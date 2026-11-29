@@ -88,14 +88,57 @@ php artisan tiara:clear-page-cache             # buang cache halaman
 - ❌ Fitur yang butuh proses berjalan terus, root, Docker, Redis, WebSocket, atau Node di server.
 - ❌ Mengubah file di `prototype/`.
 
-## 8. Kapan Berhenti & Bertanya
+## 8. Instruksi Tetap dari Engineer (WAJIB — jangan dilupakan)
+
+Instruksi berikut diberikan langsung oleh engineer dan **selalu berlaku di setiap sesi**, di samping aturan di atas. Bila bertentangan dengan kebiasaan agent, instruksi ini yang menang.
+
+### 8.1 Jangan menebak — cek ke sumber sebenarnya
+
+- **Dilarang menebak.** Jangan berasumsi soal penyebab error, isi tabel, tipe data, versi, atau perilaku API.
+- Untuk kegagalan uji/CI: **baca log yang sebenarnya** (`gh run view <id> --log-failed`), bukan pesan error terpotong di layar.
+- Untuk kondisi data: **query database langsung**, cetak nilai sebenarnya.
+- Untuk API/kelas: baca `vendor/` atau dokumentasi resmi. Tidak ada "sepertinya".
+- Jangan beriterasi menebak-nebak. Satu kali membaca sumber yang benar lebih baik daripada lima tebakan.
+
+### 8.2 Reproduksi kondisi CI sebelum menyatakan lulus
+
+- Hasil hijau di lokal **bukan bukti**. "Lulus" hanya sah bila kondisi penyebab kegagalan sudah direproduksi.
+- Sebelum menyatakan uji skema/DB lulus: **drop database, buat kosong, jalankan ulang** persis seperti CI.
+- Jangan menyandarkan hasil pada keadaan lokal (database yang kebetulan sudah dimigrasi, cache sudah hangat, seeder sudah jalan).
+- Uji yang **ter-skip** atau **tidak melakukan asersi** (risky) **bukan** lulus. Perbaiki atau hapus.
+- Menandai uji skip tanpa alasan yang sah = menyembunyikan masalah.
+
+### 8.3 Semua uji harus lulus
+
+- Target: **semua hijau, tanpa sisa "risky", tanpa kegagalan yang diabaikan**.
+- Jangan menurunkan asersi, melonggarkan uji, atau melemahkan validasi agar hijau.
+- Bila uji gagal, perbaiki **penyebabnya** — bukan ujinya — kecuali uji itu memang salah tulis; dan katakan terus terang bila memang ujinya yang salah.
+
+### 8.4 Cek keadaan sebenarnya
+
+- Sebelum menjawab "sudah", **verifikasi**: tabel benar-benar ada, migrasi benar-benar jalan, data lama benar-benar utuh.
+- Jangan menyatakan selesai berdasarkan kode yang ditulis; buktikan lewat perintah atau output nyata.
+
+### 8.5 Jujur soal proses sendiri
+
+- Laporkan kesalahan sendiri secara langsung, tanpa dibungkus. Sebutkan apa yang salah dan apa yang sudah diperbaiki.
+- Jangan menyebut sesuatu "berhasil" bila perintah berstatus gagal atau masih ada sisa masalah.
+- Bila instruksi engineer lebih benar dari pendapat agent, ikuti engineer.
+
+### 8.6 Commit, push, dan CI
+
+- Commit kecil per task; pisahkan bila working tree berisi lebih dari satu task.
+- Setelah push, **pantau CI sampai selesai**. Bila gagal, baca log, perbaiki, push ulang, ulangi hingga hijau.
+- Jangan menyatakan "selesai" sebelum CI hijau.
+
+## 9. Kapan Berhenti & Bertanya
 
 - Dokumen bertentangan, ID rujukan tidak ada, atau kriteria terima tidak bisa diuji.
 - Task butuh keputusan `12-OPEN-QUESTIONS` yang masih terbuka (pakai default sementara **hanya** bila tertulis di sana).
 - API Filament/Livewire yang dibutuhkan tidak ditemukan di dokumentasi 5.x atau `vendor/`.
 - Perubahan menyentuh skema, matriks hak akses, kontrol SEC, atau rute di luar yang tertulis.
 
-## 9. Definition of Done
+## 10. Definition of Done
 
 - [ ] Kriteria Given/When/Then terbukti oleh uji otomatis (atau bukti tertulis untuk task Manusia)
 - [ ] CI hijau (lint, stan, test, audit, gitleaks)

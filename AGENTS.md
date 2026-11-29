@@ -15,9 +15,15 @@ Berlaku untuk semua AI coding agent (Claude Code, Codex, Cursor, dan lainnya).
 7. Jangan menambah paket/plugin di luar `docs/03-ARCHITECTURE.md` §4; jangan mengarang API Filament, versi, atau pasal regulasi.
 8. Setiap UI situs: tema terang & gelap, 390–1440 px, `prefers-reduced-motion`, WCAG 2.1 AA.
 
+## Instruksi Tetap Engineer (lihat `CLAUDE.md` §8)
+
+1. **Jangan menebak.** Baca log CI sebenarnya (`gh run view <id> --log-failed`), query database langsung, baca `vendor/` untuk API. Tidak ada "sepertinya".
+2. **Reproduksi kondisi CI** sebelum menyatakan lulus: drop database, buat kosong, jalankan ulang. Hijau lokal tanpa itu bukan bukti.
+3. **Semua uji harus lulus** — tanpa sisa "risky", tanpa uji yang tidak melakukan asersi. Jangan melemahkan uji demi hijau.
+4. **Verifikasi keadaan sebenarnya** sebelum menjawab "sudah": tabel ada, migrasi jalan, data lama utuh.
+5. **Jujur soal proses sendiri** — laporkan kesalahan langsung, tanpa dibungkus.
+6. **Pantau CI sampai hijau** setelah push; baca log, perbaiki, ulangi.
+
 ## Perintah Cepat
 
-```bash
-php artisan test --parallel && composer lint && composer stan
-npm run typecheck && npm run lint && npm test && npx playwright test
-```
+
