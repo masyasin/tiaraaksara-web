@@ -99,4 +99,16 @@ return [
         'hash_key' => env('AUDIT_HASH_KEY'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Avatar panel
+    |--------------------------------------------------------------------------
+    | Avatar dibuat lokal (SVG data URI) agar CSP admin tidak perlu membuka
+    | host luar seperti ui-avatars.com. Warna latar mengikuti warna yayasan.
+    */
+
+    'avatar' => [
+        'background' => env('TIARA_AVATAR_BACKGROUND', '#0D3A2D'),
+    ],
+
 ];

@@ -143,6 +143,7 @@ Diperbarui agent setiap task selesai (`CLAUDE.md` §4). Format: `- [x] T-xxx —
 - **T-009** Kanal `security` memakai driver `daily` dengan `max_files` 90 (SEC-022) dan `RedactSecretsTap`; `replace_placeholders` dimatikan agar konteks audit tidak diinterpolasi. Penanda request HTTP memakai ada/tidaknya `REQUEST_METHOD`, sehingga perintah konsol tidak mencatat IP palsu.
 - **T-009** Email peringatan dikirim ke `SECURITY_ALERT_EMAIL` (kosong = dimatikan) untuk `auth.mfa_reset`, `user.roles_changed`, `user.scope_changed`, `system.integrity_alert`, `system.backup_failed`, `security.spmb_url_rejected`; kegagalan SMTP dicatat tanpa menggagalkan permintaan (Q-07).
 - **T-009** `security.rate_limited` dicatat agregat per jam per akun lewat cache bucket, bukan satu baris tiap percobaan. Event `content.*`, `media.*`, `setting.*`, `redirect.*`, `system.*` menyusul pada task pemiliknya (T-012…T-033).
+- **T-004 (susulan)** Avatar bawaan Filament memakai `ui-avatars.com` dan diblokir CSP admin (`img-src 'self' data: blob:`). Panel kini memakai `InitialsAvatarProvider` yang membuat SVG inisial sebagai data URI lokal (warna `tiara.avatar.background`), sehingga tidak ada permintaan ke host luar dan nama pengguna tidak terkirim ke pihak ketiga (SEC-002, SEC-021).
 
 ## 7. Komunikasi
 
