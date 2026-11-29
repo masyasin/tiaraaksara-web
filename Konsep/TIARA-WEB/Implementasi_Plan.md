@@ -1,0 +1,100 @@
+# Implementasi Plan — TIARA-WEB v2.0
+
+Portal & situs unit Sekolah Islam Tiara Aksara · PHP 8.5 · Laravel 13 · Filament 5 · React 19 · MariaDB · shared hosting cPanel
+
+## 1. Ringkasan
+
+| Item | Nilai |
+|---|---|
+| Durasi | 6 minggu kerja (4 fase) + 1 minggu cadangan |
+| Estimasi | ±165 jam: pengembangan 141 jam (Agent + review engineer), pihak yayasan/engineer 24 jam (39 task, rincian di `TASKS.md`) |
+| Tim | 1 engineer Sintech (penanggung jawab & review), Claude Code untuk task **Agent**, perwakilan yayasan untuk task **Manusia** |
+| Mulai | Senin setelah Q-01 & Q-02 terjawab (target 7 Des 2026) |
+| Lingkungan | Lokal (Herd/Valet + MariaDB 10.11), staging Hetzner Sintech, produksi shared hosting yayasan |
+| Di luar scope | Aplikasi SPMB (terpisah); situs hanya menautkan (FR-011) |
+
+## 2. Fase & Exit Gate
+
+| Fase | Minggu | Tujuan | Task | Exit gate |
+|---|---|---|---|---|
+| 0 — Fondasi | 1 | Proyek, CI, keamanan dasar, routing host, auth + MFA, RBAC + scope, audit | T-001…T-010 | T-010: CI hijau, login + MFA, uji otorisasi dasar & header lulus |
+| 1 — Admin CMS | 2–3 | Skema konten, mesin revisi, media, seluruh Resource Filament, pengaturan, pengguna, dashboard | T-011…T-023 | T-023: uji 06 §8 + BR admin hijau, demo per role ke humas |
+| 2 — Situs publik | 4 | Port prototipe, tema gelap, render + cache, SEO, `/daftar`, berita | T-024…T-030 | T-030: visual ≤ 0,2%, Lighthouse & axe sesuai 10 §3 |
+| 3 — Go-live | 5–6 | Impor WordPress, backup, integritas, hardening, E2E, deploy cPanel, konten final, UAT | T-031…T-039 | T-039: UAT ditandatangani, checklist 09 §9 lengkap |
+
+Exit gate tidak terpenuhi → fase berikutnya tidak dimulai; penyebab dicatat di §6.
+
+## 3. Jadwal
+
+```mermaid
+gantt
+  title TIARA-WEB v2.0
+  dateFormat YYYY-MM-DD
+  axisFormat %d %b
+  excludes weekends
+
+  section Fase 0 Fondasi
+  Setup dan keamanan T-001 sampai T-005 :f0a, 2026-12-07, 3d
+  Auth RBAC audit T-006 sampai T-009    :f0b, after f0a, 2d
+  Gate T-010                            :milestone, g0, after f0b, 0d
+
+  section Fase 1 Admin CMS
+  Skema revisi media T-011 sampai T-014 :f1a, after f0b, 3d
+  Resource Filament T-015 sampai T-022  :f1b, after f1a, 6d
+  Gate T-023                            :milestone, g1, after f1b, 0d
+
+  section Fase 2 Situs publik
+  Port dan render T-024 sampai T-029 :f2, after f1b, 4d
+  Gate T-030                         :milestone, g2, after f2, 0d
+
+  section Fase 3 Go-live
+  Integrasi hardening T-031 sampai T-036 :f3a, after f2, 5d
+  Konten dan UAT T-037 dan T-038         :f3b, after f3a, 3d
+  Go-live T-039                          :milestone, g3, after f3b, 0d
+```
+
+Catatan: libur 25 Des & 1 Jan dan cuti bersama dapat menggeser ±3 hari (diserap minggu cadangan). Konten final (T-037) dikerjakan yayasan paralel sejak akhir Fase 1. Go-live idealnya ≥ 2 minggu sebelum SPMB dibuka (Q-13).
+
+## 4. Jalur Kritis
+
+T-001 → T-002 → T-006 → T-008 → T-011 → T-012 → T-015 → T-023 → T-024 → T-025 → T-027 → T-030 → T-036 → T-038 → T-039.
+
+## 5. Risiko
+
+| Risiko | Peluang | Dampak | Mitigasi | Pemilik |
+|---|---|---|---|---|
+| Hosting belum menyediakan PHP 8.5 / MariaDB ≥ 10.11 | Sedang | Tinggi | Cek Q-01 di T-001; PHP 8.4 sebagai batas bawah; minta upgrade paket | Engineer |
+| Komponen Filament belum kompatibel mode CSP-safe | Sedang | Sedang | Uji di T-004; fallback `'unsafe-eval'` hanya di host admin (Q-11) | Engineer |
+| Plugin/paket belum mendukung PHP 8.5 | Rendah | Sedang | Verifikasi T-002; ganti paket sebelum kode fitur | Agent + Engineer |
+| Alur revisi membingungkan editor | Sedang | Sedang | Label jelas (07 §8.3), notifikasi, manual & pelatihan T-038 | Engineer + Humas |
+| URL/parameter aplikasi SPMB belum final | Sedang | Sedang | URL di pengaturan (tanpa ubah kode); stub di staging | Pengelola SPMB |
+| Konten & foto final terlambat | Tinggi | Sedang | Seeder prototipe sebagai default; T-037 mulai lebih awal | Humas |
+| Lonjakan kunjungan saat SPMB dibuka | Sedang | Rendah | Cache halaman penuh, aset immutable, uji beban | Engineer |
+| Defacement lewat akun admin | Rendah | Tinggi | MFA wajib, revisi + audit, integritas file, backup | Engineer + Yayasan |
+
+## 6. Status Progres
+
+Diperbarui agent setiap task selesai (`CLAUDE.md` §4). Format: `- [x] T-xxx — judul (YYYY-MM-DD, catatan singkat)`.
+
+| Fase | Status | Gate | Catatan |
+|---|---|---|---|
+| 0 — Fondasi | Belum mulai | — | Menunggu Q-01, Q-02 |
+| 1 — Admin CMS | Belum mulai | — | — |
+| 2 — Situs publik | Belum mulai | — | — |
+| 3 — Go-live | Belum mulai | — | — |
+
+### Task selesai
+
+_(kosong)_
+
+### Penyimpangan & keputusan selama eksekusi
+
+_(kosong — keputusan permanen dipindahkan ke `docs/12-OPEN-QUESTIONS.md` §2)_
+
+## 7. Komunikasi
+
+| Agenda | Frekuensi | Peserta |
+|---|---|---|
+| Demo progres staging | Mingguan (Jumat) | Engineer, humas |
+| Review pertanyaan terbuka | Mingguan | Engineer, perwakilan yayasan |
+| Laporan gate | Tiap akhir fase | Engineer → yayasan |

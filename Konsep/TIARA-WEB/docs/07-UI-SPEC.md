@@ -1,0 +1,181 @@
+# 07 — Spesifikasi UI/UX
+
+Acuan visual: **prototipe v5.1 "Galeri terang"** (`prototype/`, read-only). Situs publik memindahkan komponen prototipe ke `resources/js/site/` tanpa mengubah tampilan, lalu menambah tema gelap, data dari server, dan **mengganti dialog pendaftaran dengan tautan ke aplikasi SPMB**. Admin memakai Filament 5 (§8).
+
+## 1. Prinsip
+
+1. **Foto nyata, sedikit garis.** Bentuk lengkung (arch/soft) dan potongan model (cutout) menggantikan kartu bergaris dan tabel.
+2. **Teks ringkas.** Satu gagasan per blok; paragraf ≤ 3 kalimat.
+3. **Satu identitas per unit.** Struktur sama, warna tema berbeda; Pesantren memakai hero malam.
+4. **Satu tujuan jelas:** setiap halaman unit mengantar ke "Daftar" unit itu.
+5. **Motion menjawab konten**, bukan hiasan (§6).
+6. **Aksesibel di dua tema** (NFR-007), diuji otomatis di T-035.
+
+## 2. Design Token
+
+### 2.1 Tipografi
+
+| Peran | Font | Ukuran (mobile → desktop) | Catatan |
+|---|---|---|---|
+| Display (H1 hero) | Marcellus | 40 → 76 px, line-height 1.05 | Per kata muncul berurutan (RevealWords) |
+| H2 seksi | Marcellus | 30 → 48 px, 1.1 | — |
+| H3 kartu | Plus Jakarta Sans 600 | 18 → 22 px | — |
+| Body | Plus Jakarta Sans 400 | 16 → 17 px, 1.65 | Maks 68 karakter per baris |
+| Kecil/label | Plus Jakarta Sans 500 | 13 → 14 px | Sentence case, tanpa huruf kapital semua |
+| Arab | Amiri | 22 → 30 px | `lang="ar" dir="rtl"` |
+
+Font di-self-host via `@fontsource` (subset latin + arabic untuk Amiri), `font-display: swap`, preload 2 file (Marcellus 400, Jakarta 400).
+
+### 2.2 Variabel CSS
+
+Semua warna diekspos sebagai triplet RGB agar bisa dipakai Tailwind `rgb(var(--brand) / <alpha-value>)`:
+
+```css
+:root {                      /* tema terang (default) */
+  --paper: 255 255 255;  --ink: 28 38 33;  --muted: 92 106 99;  --line: 228 232 229;
+  --brand: …; --deep: …; --gold: 180 138 60; --accent: …; --soft: …;   /* per unit, §2.3 */
+}
+.dark {
+  --paper: 16 24 21;     --ink: 231 236 233; --muted: 163 176 170; --line: 42 54 48;
+  --surface: 24 35 30;   /* kartu/panel */
+  --brand: var(--brand-dark); --soft: var(--soft-dark); --gold: 210 169 85;
+}
+```
+
+`ThemeScope` (prototipe) menulis variabel unit ke elemen pembungkus; versi produksi menambah `--brand-dark` dan `--soft-dark`. Token ini hanya untuk bundle situs; admin memakai tema Filament (§8).
+
+### 2.3 Tema Unit
+
+| Unit | brand | deep | accent | soft | brand-dark* | soft-dark* | Catatan |
+|---|---|---|---|---|---|---|---|
+| Portal | `#0D3A2D` | `#072519` | `#2F8F86` | `#F5F6F2` | `#738D85` | `#17241F` | — |
+| TKQ | `#0E6B63` | `#073E3A` | `#F2B84B` | `#ECF5F2` | `#51948F` | `#142725` | — |
+| TKIT | `#D6563A` | `#7A2A1B` | `#F6C445` | `#FCEEE6` | `#D9644A` | `#2A1A15` | Kontras brand di putih 4,0:1 → teks kecil & tombol pakai `#C54F35` (4,6:1) |
+| SDIT | `#1D5FA8` | `#0E2D56` | `#3EAE6A` | `#EAF1FA` | `#5C8CC0` | `#141E2B` | — |
+| SMPIT | `#7B1E33` | `#3E0C19` | `#CDA856` | `#F8ECEE` | `#B07885` | `#24161A` | — |
+| SMKIT | `#1A4A60` | `#0D202C` | `#26BEB2` | `#E9F1F4` | `#718F9C` | `#14212A` | — |
+| Pesantren | `#164839` | `#071E18` | `#D4AF5F` | `#ECF2EE` | `#6F8E84` | `#14221D` | Hero malam (`night: true`) di kedua tema |
+
+\* Nilai tema gelap dihitung agar kontras teks brand terhadap `--paper` gelap ≥ 5:1; diverifikasi ulang di T-024 dengan uji kontras otomatis. Emas `#B48A3C` di latar putih hanya 3,2:1 → dipakai untuk dekorasi, ikon, dan teks ≥ 24 px; tombol emas memakai teks `--deep`.
+
+Tema unit disimpan di `units.theme` (JSON hex) dan dikonversi ke triplet RGB di server.
+
+### 2.4 Bentuk, Ruang, Bayangan
+
+| Token | Nilai |
+|---|---|
+| Radius | `soft` 28 px (foto), `arch` 999px 999px 28px 28px (foto lengkung), tombol 999 px |
+| Spasi seksi | 96 px desktop, 64 px mobile; grid 12 kolom, gutter 24 px, lebar konten 1200 px |
+| Bayangan | Hanya pada dialog & menu mengambang: `0 24px 60px -20px rgb(var(--deep) / .35)` |
+| Fokus | `outline: 3px solid rgb(var(--accent)); outline-offset: 3px` di semua elemen interaktif |
+
+## 3. Halaman Publik
+
+### 3.1 Portal (`site/Portal`)
+
+```text
+┌───────────────────────── Navbar (transparan → solid saat gulir) ──── [Tema ☾] [Daftar] ┐
+│ HERO: judul per kata · 3 foto berlapis (arch, parallax lembut) · tombol Daftar & Jelajahi │
+├── Pita keunggulan (bergulir pelan) ──────────────────────────────────────────────────────┤
+│ JENJANG: 6 kartu foto cutout model + nama + usia (tilt halus di desktop)                 │
+│ TENTANG: sejarah singkat + 4 angka (counter) + foto kampus                               │
+│ KEHIDUPAN: mozaik 4 foto kegiatan                                                        │
+│ 10 ALASAN: daftar dua kolom, ikon lucide                                                  │
+│ FASILITAS: galeri geser horizontal (snap)                                                │
+│ TESTIMONI: satu kutipan bergilir otomatis 6,5 dtk, jeda saat hover/fokus                 │
+│ FAQ umum (Accordion) · BERITA 3 terbaru · AMBULANS gratis · PANEL SPMB (§4)                   │
+└── Footer: kontak, peta, 6 unit, media sosial, privasi ───────────────────────────────────┘
+```
+
+### 3.2 Unit
+
+Hero bertema unit (Pesantren: langit malam, bulan sabit, bintang berkedip) → fakta singkat → pilar → program/kompetensi (SMKIT: 4 kompetensi bertag) → keseharian (garis waktu tergambar saat terlihat) → testimoni unit → FAQ unit → panel SPMB unit (§4) → jenjang lain.
+
+### 3.3 Berita & Lainnya
+
+- Daftar berita: grid 3 kolom (1 di mobile), sampul `soft`, filter unit sebagai chip.
+- Detail: lebar baca 680 px, sampul penuh, tanggal WIB, tombol bagikan WhatsApp.
+- 404/500: ilustrasi lengkung + tautan 6 unit + tombol beranda.
+- Privasi: teks dari pengaturan + tanggal pembaruan.
+
+### 3.4 Navigasi Antar Host
+
+Tautan unit memakai URL absolut subdomain (`https://sdit.tiaraaksara.sch.id`), diturunkan dari `TIARA_DOMAIN`. Menu mobile: panel geser dari kanan, fokus terkunci, `Esc` menutup.
+
+## 4. Tombol Daftar & Panel SPMB
+
+Dialog 4 langkah di prototipe (`Registration.tsx`) **dihapus**. Komponen `RegisterButton` menjadi tautan biasa `<a href="/daftar?unit={slug}&src={posisi}">` (bukan `target="_blank"`, agar tombol Kembali berfungsi).
+
+| Status unit (`spmb_status`) | Tombol | Panel SPMB |
+|---|---|---|
+| `open` | "Daftar di {unit}" (emas) | Label periode + 3 langkah singkat dari pengaturan + tombol |
+| `soon` | "Segera dibuka" (nonaktif) + tautan "Tanya panitia" (WhatsApp) | Label periode + "Pendaftaran dibuka {tanggal}" |
+| `closed` | "Tanya panitia" (WhatsApp) | "Pendaftaran sedang ditutup" + kontak |
+
+- Portal: tombol header "Daftar" membuka **pemilih jenjang** (menu kecil 6 unit, keyboard-accessible), tiap item ke `/daftar?unit=…&src=nav`.
+- Badge kecil "SPMB dibuka" di kartu jenjang portal bila `open`.
+- Teks tautan menjelaskan tujuan: "Daftar di SDIT Tiara Aksara"; ikon `arrow-up-right` kecil + `aria-label` "membuka aplikasi pendaftaran".
+
+## 5. Tema Gelap (FR-008)
+
+- Toggle tiga keadaan di header situs: Terang / Gelap / Ikuti perangkat (default).
+- Disimpan di `localStorage('tiara-theme')` (dibungkus try/catch) + cookie `tiara_theme` (`SameSite=Lax`, 1 tahun) agar server bisa memberi kelas `dark` sebelum render.
+- Karena halaman di-cache penuh (BR-010), kelas `dark` diterapkan oleh skrip inline kecil ber-nonce di `<head>` (bukan oleh server), sehingga satu salinan cache melayani kedua tema tanpa kedip.
+- Foto tidak diubah; overlay hero menyesuaikan token; cutout model memakai latar `--soft-dark`.
+- Uji: axe-core + kontras di kedua tema untuk 7 host publik (T-035).
+
+## 6. Motion
+
+| Pola | Penerapan | Durasi/easing | `prefers-reduced-motion: reduce` |
+|---|---|---|---|
+| Hero masuk | Judul per kata, foto berlapis | 700–900 ms, `cubic-bezier(.2,.7,.2,1)`, stagger 70 ms | Fade 300 ms tanpa geser |
+| Reveal seksi | `.reveal`, `.reveal-img` (tirai clip-path) saat masuk layar | 600–800 ms | Fade saja |
+| Counter | Angka statistik | 1,4 s ease-out | Tetap berjalan (bukan gerak spasial) |
+| Testimoni | Autoplay 6,5 dtk + bar progres | 500 ms slide | Fade; autoplay tetap, jeda saat fokus |
+| Parallax | `[data-speed]` di hero | — | Mati |
+| Ken Burns | Foto hero | 18 s | Mati |
+| Tilt kartu | Desktop pointer halus | 200 ms | Mati |
+| Pita & bintang | Pita keunggulan, bintang Pesantren | lambat (40 s / 3 s) | Mati |
+| Menu mobile | Masuk/keluar | 220 ms | Fade 120 ms |
+| Ikon toggle tema | Swap matahari/bulan | 250 ms | Instan |
+
+Aturan: hanya `transform` dan `opacity` (dan `clip-path` untuk tirai); admin memakai animasi bawaan Filament saja; konten tidak boleh tersembunyi bila JS gagal (kelas `js` pada `<html>` mengaktifkan state awal reveal).
+
+## 7. Teks Situs
+
+| Kondisi | Teks |
+|---|---|
+| Tombol utama unit | "Daftar di {unit}" |
+| Pendaftaran belum buka | "Segera dibuka" · "Tanya panitia" |
+| Pendaftaran tutup | "Pendaftaran sedang ditutup. Tanya panitia lewat WhatsApp." |
+| Berita kosong | "Belum ada berita untuk unit ini. Lihat berita semua unit." |
+| 404 | "Halaman tidak ditemukan. Pilih jenjang di bawah atau kembali ke beranda." |
+
+## 8. Panel Admin (Filament 5)
+
+### 8.1 Tampilan
+
+- Tema bawaan Filament, warna primer `#0D3A2D`, aksen `#B48A3C` (ADR-006), font Plus Jakarta Sans lokal, logo yayasan di sidebar, favicon.
+- Dark mode bawaan Filament aktif (standar Sintech).
+- Bahasa Indonesia (`id`), format tanggal `d MMM yyyy HH.mm` WIB.
+- Sidebar dapat diciutkan; grup navigasi 06 §5; badge jumlah di "Perubahan menunggu".
+
+### 8.2 Pola Form Konten
+
+- Form panjang dibagi **Tab** (Unit: Identitas · Tema · Isi · Program · Foto · SPMB & kontak · SEO).
+- Bidang foto menampilkan pratinjau, wajib alt text (BR-005), opsi "Gambar dekoratif".
+- Pilihan warna tema menampilkan kontras terhadap putih & latar gelap; < 4,5:1 → peringatan.
+- Banner atas form: status (Terbit / Menunggu persetujuan / Draf), tombol "Pratinjau di situs", riwayat revisi.
+- Halaman tinjau revisi: kolom "Sebelum" dan "Sesudah" per bidang yang berubah (diff teks), foto lama/baru berdampingan.
+
+### 8.3 Label Aksi & Notifikasi
+
+| Aksi | Tombol | Notifikasi |
+|---|---|---|
+| Simpan langsung (penerbit) | "Simpan & terbitkan" | "Perubahan diterbitkan." |
+| Ajukan (non-penerbit) | "Ajukan perubahan" | "Perubahan diajukan. Peninjau akan diberi tahu." |
+| Setujui | "Setujui & terbitkan" | "Disetujui dan diterbitkan." (ke pengaju: "Perubahan Anda pada {judul} sudah tayang.") |
+| Tolak | "Tolak" (wajib alasan) | "Ditolak." (ke pengaju: "Perubahan pada {judul} dikembalikan: {alasan}") |
+| Pulihkan versi | "Pulihkan versi ini" | "Versi {tanggal} dipulihkan." |
+| Pratinjau | "Pratinjau di situs" | Tautan berlaku 30 menit |
+| Konflik | — | "Konten sudah diubah orang lain sejak revisi ini dibuat. Buka versi terbaru lalu ajukan ulang." |

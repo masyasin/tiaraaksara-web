@@ -1,0 +1,119 @@
+# 05 — Kontrak Rute Publik & Struktur Admin Filament
+
+## 1. Konvensi
+
+| Aspek | Ketentuan |
+|---|---|
+| Nama rute | `site.*` (publik); rute Filament mengikuti penamaan Filament (`filament.admin.*`) |
+| ID di URL admin | `public_id` untuk `users` & `posts`; lainnya ID numerik dengan Policy + `UnitScope` (data di luar scope → 404, SEC-011) |
+| Validasi | Aturan validasi pada komponen form Filament **dan** pada Action domain (sumber kebenaran: Action) |
+| CSRF | Bawaan Laravel/Livewire; tanpa pengecualian kecuali `POST /csp-report` (tanpa sesi, rate limit) |
+| Waktu | Disimpan UTC, ditampilkan WIB (`->timezone('Asia/Jakarta')` di kolom/field) |
+| Bahasa | Locale `id` untuk Laravel & Filament |
+| Request ID | Header `X-Request-Id` (ULID) di semua respons |
+
+## 2. Rute Publik (host portal & unit)
+
+| Method | Path | Nama | Halaman React (`page`) | Data utama | FR |
+|---|---|---|---|---|---|
+| GET | `/` (apex) | `site.portal` | `Portal` | `hero`, `ribbon[]`, `stats[]`, `milestones[]`, `activities[]`, `reasons[]`, `facilities[]`, `testimonials[]`, `faqs[]`, `news[3]` | FR-002 |
+| GET | `/` (unit) | `site.unit` | `Unit` | `unit` (identitas, tema, foto, fakta, pilar, jadwal), `programs[]`, `testimonials[]`, `faqs[]`, `otherUnits[]` | FR-003 |
+| GET | `/berita` | `site.news.index` | `NewsIndex` | `posts[]`, `meta`, `filter.unit` | FR-004 |
+| GET | `/berita/{slug}` | `site.news.show` | `NewsShow` | `post` (HTML tersanitasi), `related[3]` | FR-004 |
+| GET | `/privasi` | `site.privacy` | `Privacy` | `body` (dari pengaturan), `updatedAt` | FR-009 |
+| GET | `/daftar` | `site.spmb` | — (302) | — | FR-011 |
+| GET | `/pratinjau/{token}` | `site.preview` | sesuai entitas | snapshot revisi; `X-Robots-Tag: noindex`, tanpa cache | FR-023 |
+| GET | `/sitemap.xml` | `site.sitemap` | XML | — | FR-006 |
+| GET | `/robots.txt` | `site.robots` | teks | — | FR-006 |
+| GET | `/up` | — | teks | Health check bawaan + cek DB | FR-034 |
+| POST | `/csp-report` | `site.csp-report` | — | Laporan CSP (204) | SEC-023 |
+
+### 2.1 Data Bersama Setiap Halaman
+
+```ts
+type SiteShared = {
+  page: 'Portal' | 'Unit' | 'NewsIndex' | 'NewsShow' | 'Privacy' | 'Error';
+  site: { context: 'portal' | 'unit'; unitSlug: string | null; domain: string };
+  units: Array<{ slug: string; shortName: string; name: string; ageLabel: string; theme: Theme; url: string;
+                 modelImage: ResponsiveImage | null }>;
+  contact: { phone: string; whatsapp: string; email: string; address: string; mapsUrl: string;
+             socials: Record<string, string>; ambulance: { enabled: boolean; phone: string; text: string } };
+  spmb: { global: SpmbState; units: Record<string, SpmbState> };
+};
+type SpmbState = { status: 'open' | 'soon' | 'closed'; periodLabel: string | null; href: string }; // href = /daftar?unit=…
+type ResponsiveImage = { src: string; srcset: string; width: number; height: number; alt: string; lqip: string | null };
+```
+
+Data dikirim di `<script type="application/json" id="page-data" nonce="…">` (ADR-002). Seluruh string sudah di-escape oleh `Js::from()`/`json_encode` dengan `JSON_HEX_TAG`.
+
+### 2.2 GET `/daftar` — Pengalihan ke Aplikasi SPMB (BR-001)
+
+| Parameter | Aturan |
+|---|---|
+| `unit` | opsional; slug unit aktif, selain itu diabaikan (→ `semua`) |
+| `src` | opsional; ∈ `nav|hero|panel|unit-card|footer|other`, default `other` |
+| `utm_source`, `utm_medium`, `utm_campaign` | opsional; diteruskan bila cocok `^[A-Za-z0-9_\-]{1,60}$` |
+
+Proses: catat klik (upsert `spmb_clicks`, di-skip untuk user agent bot umum) → bangun URL dengan `SpmbLinkBuilder` → `302 Location` + `Cache-Control: no-store`. Bila status unit `closed` dan pengaturan `spmb.closed_behavior = whatsapp`, alihkan ke `wa.me` panitia unit dengan pesan templat. Host tujuan wajib ada di allowlist `spmb.allowed_hosts` (SEC-012). Rate limit `spmb-redirect` 60/menit/IP (tetap mengalihkan saat terlampaui, hanya tidak mencatat).
+
+### 2.3 Cache Halaman
+
+Middleware `CachePublicPage` untuk GET publik (kecuali `/daftar`, `/pratinjau/*`, `/up`, `/csp-report`): kunci = `host + path + query ternormalisasi + content_version`; TTL 24 jam; header `Cache-Control: public, max-age=300`. `content_version` dinaikkan saat konten/pengaturan terbit (BR-010). Respons cache tetap menyisipkan nonce CSP baru (nonce diganti pada setiap penyajian).
+
+## 3. Panel Admin Filament (`admin.`)
+
+### 3.1 Konfigurasi Panel
+
+| Item | Nilai |
+|---|---|
+| ID / domain / path | `admin` / `admin.{TIARA_DOMAIN}` / `''` |
+| Auth | `->login()`, `->passwordReset()`, `->profile()` (ganti password, MFA, sesi) |
+| MFA | `->multiFactorAuthentication([AppAuthentication::make()->recoverable(), EmailAuthentication::make()], isRequired: true)` (FR-028) |
+| Warna | `primary` = `#0D3A2D`, `warning` = `#B48A3C`, `gray` = Zinc (ADR-006) |
+| Font | Plus Jakarta Sans lokal (tanpa CDN) |
+| Dark mode | Aktif (bawaan) |
+| Navigasi | Grup: Beranda · Konten · Persetujuan · Pengaturan · Sistem (06 §5) |
+| Notifikasi | `->databaseNotifications()` (revisi diajukan/disetujui/ditolak) |
+| Middleware tambahan | `EnsurePasswordChanged`, `EnsureUserActive`, `SecurityHeaders` (profil admin), `AssignRequestId` |
+| SPA mode | Tidak (kompatibilitas CSP & sederhana) |
+
+### 3.2 Resources & Pages
+
+| Komponen Filament | Model | Form utama | Tabel/filter | Permission | FR |
+|---|---|---|---|---|---|
+| `UnitResource` (edit saja, tanpa create/delete) | `Unit` | Tab: Identitas · Tema (color picker + uji kontras) · Fakta/Pilar/Keseharian (Repeater JSON) · Program (Repeater relasi `programs` + foto) · Foto (model cutout, hero 2, hero 3) · SPMB & kontak · SEO | Nama, status SPMB, terakhir diubah | `content.view` / `content.update` | FR-015, FR-012 |
+| `PortalBlockResource` | `ContentBlock` (`unit_id` NULL) | Tipe, judul, isi, angka, label, foto | Grup per tipe, urut drag (`->reorderable('sort_order')`) | `content.*` + `all_units` | FR-016 |
+| `FaqResource` | `Faq` | Unit (atau Umum), pertanyaan, jawaban | Filter unit, status; urut drag | `content.*` | FR-017 |
+| `FacilityResource` | `Facility` | Nama, deskripsi, foto, unit (multi), unggulan | Filter unit, unggulan | `content.*` | FR-018 |
+| `TestimonialResource` | `Testimonial` | Nama, peran, ringkasan, foto, unit (multi), **izin publikasi tersimpan** | Filter unit, status | `content.*` | FR-019 |
+| `PostResource` | `Post` | Judul, slug, ringkasan, isi (RichEditor), sampul, unit (multi), jadwal terbit, SEO | Filter unit, status, tanggal; cari judul | `content.*` | FR-020 |
+| `RevisionResource` ("Persetujuan") | `ContentRevision` | View: diff sebelum/sesudah, catatan, tombol Setujui / Tolak (alasan) / Pratinjau | Tab: Menunggu · Disetujui · Ditolak; filter unit, tipe, pengaju | `content.view` (lihat milik sendiri), `content.publish` (tinjau) | FR-022, FR-023 |
+| `RedirectResource` | `Redirect` | Host, path asal, tujuan, kode | Cari path; kolom hit, terakhir dipakai; aksi "Uji" | `redirect.manage` | FR-025 |
+| `UserResource` | `User` | Nama, email, role, scope unit / semua unit, status, vendor | Filter role, unit, status; aksi Nonaktifkan, Reset MFA, Cabut sesi | `user.*` | FR-029, FR-031 |
+| `AuditLogResource` (read-only) | `AuditLog` | View before/after | Filter aktor, aksi, entitas, unit, tanggal | `audit.view` | FR-030 |
+| Page `Dashboard` | — | Widget: revisi menunggu, klik Daftar 30 hari per unit, berita terbaru, status backup | — | `dashboard.view` | FR-027 |
+| Page `SiteSettings` | `SiteSetting` | Kontak, media sosial, SEO default, ambulans, teks privasi, four-eyes | — | `setting.view` / `setting.update` | FR-024, FR-009 |
+| Page `SpmbSettings` | `SiteSetting` + `Unit` | URL global, allowlist host, perilaku saat tutup, status & label periode per unit | — | `setting.update` (global), `content.update` (unit sendiri) | FR-012, FR-024 |
+| Page `RoleMatrix` (read-only) | — | Matriks 06 §4 dari data Spatie | — | `role.view` | FR-029 |
+| Page profil (`EditProfile` + `MySessions`) | `User` | Password, MFA, kode pemulihan, sesi aktif | — | semua pengguna | FR-028, FR-031 |
+| Aksi CLI `tiara:import-wordpress` | `Post`, `Redirect` | — | — | CLI (engineer) | FR-026 |
+
+### 3.3 Koleksi Media
+
+| Model | Koleksi | Batas | Konversi (WebP) |
+|---|---|---|---|
+| `Unit` | `model` (cutout, butuh transparansi), `hero2`, `hero3` | 1 file per koleksi | 480, 960, 1600 + LQIP |
+| `UnitProgram` | `photo` | 1 | 480, 960 |
+| `ContentBlock` | `image` | 1 | 480, 960, 1600 |
+| `Facility` | `photo` | 1 | 480, 960, 1600 |
+| `Testimonial` | `photo` | 1 | 240, 480 |
+| `Post` | `cover` (1), `inline` (gambar di isi berita) | — | 480, 960, 1600 |
+| semua | `pending` | foto dari revisi yang belum disetujui (ADR-005) | sama dengan koleksi tujuan |
+
+### 3.4 Perilaku Simpan di Admin (ADR-005)
+
+- Pengguna **dengan** `content.publish` pada scope konten: tombol "Simpan & terbitkan" menyimpan langsung + revisi `approved`.
+- Pengguna **tanpa** `content.publish`: tombol menjadi "Ajukan perubahan"; data form disimpan sebagai revisi `submitted`, konten di situs tidak berubah; notifikasi ke peninjau dalam scope.
+- Saat membuka form, bila ada revisi `submitted` milik pengguna itu, form memuat isi revisi tersebut (lanjutkan suntingan) dengan banner "Menunggu persetujuan".
+- Hapus oleh non-penerbit = revisi `delete`.
+- Semua tombol aksi memakai label 07 §8.3.
