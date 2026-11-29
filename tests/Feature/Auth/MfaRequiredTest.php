@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Domain\Access\Enums\Role;
 use App\Models\User;
+use Database\Seeders\AccessSeeder;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -14,6 +16,7 @@ beforeEach(function (): void {
     Filament::setCurrentPanel(Filament::getPanel('admin'));
 
     /** @var TestCase $this */
+    $this->seed(AccessSeeder::class);
     $this->disableVite();
 });
 
@@ -28,6 +31,7 @@ it('memaksa pengguna tanpa MFA menyiapkan MFA sebelum dashboard', function (): v
 
 it('mengizinkan dashboard setelah TOTP aktif', function (): void {
     $user = User::factory()->create(['must_change_password' => false]);
+    $user->assignRole(Role::EditorKonten->value);
     $user->saveAppAuthenticationSecret(app(AppAuthentication::class)->generateSecret());
 
     /** @var TestCase $this */

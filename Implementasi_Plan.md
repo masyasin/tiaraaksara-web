@@ -78,7 +78,7 @@ Diperbarui agent setiap task selesai (`CLAUDE.md` §4). Format: `- [x] T-xxx —
 
 | Fase | Status | Gate | Catatan |
 |---|---|---|---|
-| 0 — Fondasi | Berjalan — T-002…T-007 selesai 29 Nov 2026 | — | Scaffold lokal (XAMPP, MariaDB 11.8.9 port 3307); routing per host, baseline keamanan, skema inti, dan autentikasi panel (MFA wajib) aktif; menunggu Q-01, Q-02 untuk hosting & SPMB |
+| 0 — Fondasi | Berjalan — T-002…T-008 selesai 29 Nov 2026 | — | Scaffold lokal (XAMPP, MariaDB 11.8.9 port 3307); routing per host, baseline keamanan, skema inti, autentikasi panel (MFA wajib), dan RBAC + scope unit aktif; menunggu Q-01, Q-02 untuk hosting & SPMB |
 | 1 — Admin CMS | Belum mulai | — | — |
 | 2 — Situs publik | Belum mulai | — | — |
 | 3 — Go-live | Belum mulai | — | — |
@@ -91,6 +91,7 @@ Diperbarui agent setiap task selesai (`CLAUDE.md` §4). Format: `- [x] T-xxx —
 - [x] T-005 — Routing per host & domain panel (2026-11-29, apex/6 unit/admin via `config('tiara.domain')`, www & slug tak dikenal 301, `TrustHosts` hanya `*.TIARA_DOMAIN`, `SiteContext`; 22 uji hijau; vhost Apache + hosts lokal disiapkan)
 - [x] T-006 — Migrasi inti: framework, unit, pengguna, akses, audit (2026-11-29, `units`, `users` lengkap + MFA, `user_units`, 5 tabel Spatie tanpa teams, `audit_logs`, `notifications`; `migrate` → `rollback` → `migrate` → `seed` bersih di MariaDB 11.8.9)
 - [x] T-007 — Autentikasi panel: MFA wajib, kebijakan password, throttle (2026-11-29, TOTP + 8 kode pemulihan + email OTP, `isRequired`, password min 12 + HIBP, wajib ganti password pertama, kunci 15 menit setelah 10 gagal + alert; 12 uji baru, total 34 hijau)
+- [x] T-008 — RBAC, scope unit, Policy & navigasi (2026-11-29, enum 15 permission + 4 role + matriks, `AccessSeeder` idempoten, `UnitScope`/`HasUnitScope`, `User::inScope()`/`scopeUnitIds()`, `UnitPolicy`/`UserPolicy`, Action `AssignRoles` aturan 06 §7, gate `dashboard.view`, grup menu baku; 23 uji baru, total 57 hijau)
 
 ### Penyimpangan & keputusan selama eksekusi
 
@@ -126,6 +127,15 @@ Diperbarui agent setiap task selesai (`CLAUDE.md` §4). Format: `- [x] T-xxx —
 - **T-007** Akun suspended diputus sebelum otorisasi panel: `EnsureUserActive` menggantikan `Authenticate` Filament dan didaftarkan persistent agar request Livewire ikut diputus. `EnsurePasswordChanged` sengaja tidak persistent supaya penyimpanan form profil tidak ter-redirect ke dirinya sendiri.
 - **T-007** `users.must_change_password` dibersihkan oleh event `updating` ketika kolom password berubah (profil maupun reset), sehingga kewajiban ganti password selesai tanpa Action khusus. Sesi lain diputus oleh `AuthenticateSession` bawaan panel.
 - **T-007** Migrasi `units` melewati `ALTER TABLE ... CHECK` saat driver SQLite (uji lokal) karena SQLite tidak mendukungnya; CI memakai MariaDB sehingga constraint tetap diuji di sana dan paritas penuh menyusul di T-011.
+- **T-008** Matriks 06 §4 hidup di `Role::permissions()` dan disinkronkan `AccessSeeder`; uji `MatrixTest` menyimpan salinan matriks yang dibaca dari dokumen sebagai pembanding, sehingga perubahan enum tanpa pembaruan dokumen langsung gagal. Tanda 🔸 tetap berarti permission diberikan — batasannya ditegakkan Policy.
+- **T-008** `UnitScope` hanya aktif bila ada pengguna panel yang login; konsol, job, seeder, dan situs publik tetap membaca seluruh data. Konten yayasan (`unit_id IS NULL`) hanya ikut terlihat bila `all_units = 1` (06 §1.4), sedangkan pengguna tanpa unit & tanpa `all_units` tidak melihat apa pun.
+- **T-008** `HasUnitScope` mengasumsikan kolom `unit_id` langsung pada tabel. Model multi-unit (fasilitas, testimoni, berita) memerlukan scope relasi masing-masing di T-017/T-018 — trait ini tidak dipakai apa adanya untuk mereka.
+- **T-008** `UnitPolicy::create`/`delete` dibatasi `all_units` karena penambahan/penghapusan unit adalah keputusan yayasan dan tidak diatur eksplisit di 06 §4; dicatat agar dapat ditinjau di T-021.
+- **T-008** `UserPolicy::update`/`delete` menolak target diri sendiri dan mewajibkan peringkat role aktor lebih tinggi (06 §7.1, §7.4). Penyuntingan profil sendiri tetap lewat halaman profil Filament, bukan `UserResource`.
+- **T-008** Delegasi dikemas dalam Action `AssignRoles` (satu transaksi + `PermissionRegistrar::forgetCachedPermissions()`); peringatan 06 §7.3 (super_admin aktif non-vendor < 2) dicatat ke log, penolakan nonaktifkan super_admin terakhir menyusul di T-021.
+- **T-008** `PanelCoverageTest` menganggap Page “terlindungi” bila `canAccess()` didefinisikan di luar `vendor/`; saat ini hanya `App\Filament\Pages\Dashboard` yang memenuhi, sehingga Resource T-015…T-021 wajib menambah Policy agar uji tetap hijau. Uji juga memverifikasi detektor benar-benar mengenali Page/Model tanpa otorisasi.
+- **T-008** `tests/Authorization` ditambahkan sebagai test suite di `phpunit.xml`; tanpa itu Pest hanya menjalankan `tests/Feature` dan `tests/Unit`. `tests/Pest.php` ikut mendaftarkan direktori tersebut.
+- **T-008** Model `Unit` + `UnitFactory` ditambahkan sebagai dasar Policy dan uji scope (data unit tetap dari seeder T-014). Grup menu 06 §5 didaftarkan pada panel sebagai `NavigationGroup`; pemetaan item per role diuji bertahap saat Resource tersedia.
 
 ## 7. Komunikasi
 
