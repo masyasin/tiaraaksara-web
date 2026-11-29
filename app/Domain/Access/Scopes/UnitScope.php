@@ -37,8 +37,11 @@ final class UnitScope implements Scope
 
         $builder->where(function (Builder $query) use ($column, $unitIds, $includeFoundation): void {
             if ($unitIds === []) {
-                // Tanpa unit dan tanpa all_units tidak ada yang boleh dilihat.
-                $query->whereRaw('1 = 0');
+                // Pemegang all_units tanpa unit terpasang tetap melihat konten
+                // yayasan; tanpa itu tidak ada yang boleh dilihat.
+                $includeFoundation
+                    ? $query->whereNull($column)
+                    : $query->whereRaw('1 = 0');
 
                 return;
             }
