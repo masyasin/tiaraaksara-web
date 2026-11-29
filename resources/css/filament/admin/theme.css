@@ -1,0 +1,803 @@
+/*
+ * TIARA-WEB — lapisan tema panel admin (nuansa TailAdmin).
+ *
+ * Dimuat SETELAH CSS bawaan Filament (lihat AdminPanelProvider:
+ * PanelsRenderHook::STYLES_AFTER), jadi tema bawaan tetap utuh: berkas ini
+ * hanya menimpa tampilan memakai kelas publik Filament (.fi-*) dan token warna
+ * panel (--primary-*, --gray-*). Tidak ada markup, wire:*, x-data, atau logika
+ * Resource yang diubah.
+ */
+
+@import '@fontsource/plus-jakarta-sans/latin-400.css';
+@import '@fontsource/plus-jakarta-sans/latin-500.css';
+@import '@fontsource/plus-jakarta-sans/latin-600.css';
+@import '@fontsource/plus-jakarta-sans/latin-700.css';
+
+/* ── Token shell ────────────────────────────────────────────────────────── */
+
+html.fi {
+    /* Kalahkan `:root { --font-family }` inline milik Filament lewat spesifisitas. */
+    --font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+
+    --tiara-canvas: #f9fafb;
+    --tiara-surface: #ffffff;
+    --tiara-surface-muted: #f8f9fb;
+    --tiara-border: #e4e7ec;
+    --tiara-border-strong: #d0d5dd;
+    --tiara-border-soft: #eef0f4;
+    --tiara-hover: #f4f6f8;
+    --tiara-heading: #101828;
+    --tiara-muted: #667085;
+    --tiara-card-shadow: 0 1px 2px rgb(16 24 40 / 0.04), 0 8px 24px -16px rgb(16 24 40 / 0.18);
+    --tiara-radius-card: 1rem;
+    --tiara-radius-control: 0.625rem;
+    --tiara-accent: var(--primary-600);
+    --tiara-accent-soft: var(--primary-50);
+}
+
+html.fi.dark {
+    --tiara-canvas: #131a24;
+    --tiara-surface: #1a2332;
+    --tiara-surface-muted: #1f2a3a;
+    --tiara-border: #2a3648;
+    --tiara-border-strong: #364358;
+    --tiara-border-soft: #232f40;
+    --tiara-hover: #202b3b;
+    --tiara-heading: #f2f4f7;
+    --tiara-muted: #98a2b3;
+    --tiara-card-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+    --tiara-accent: var(--primary-400);
+    --tiara-accent-soft: rgb(255 255 255 / 0.06);
+    --tiara-accent-soft: color-mix(in srgb, var(--primary-400) 20%, transparent);
+}
+
+/* ── Kanvas & tipografi ─────────────────────────────────────────────────── */
+
+html.fi .fi-body {
+    background-color: var(--tiara-canvas);
+    color: var(--gray-950);
+    -webkit-font-smoothing: antialiased;
+}
+
+html.fi.dark .fi-body {
+    color: #e4e7ec;
+}
+
+html.fi .fi-logo {
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--tiara-heading);
+}
+
+html.fi .fi-header-heading {
+    font-size: 1.5rem;
+    line-height: 2rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--tiara-heading);
+}
+
+html.fi .fi-header-subheading {
+    margin-top: 0.375rem;
+    font-size: 0.9375rem;
+    line-height: 1.5rem;
+    color: var(--tiara-muted);
+}
+
+html.fi .fi-breadcrumbs ol li {
+    font-size: 0.875rem;
+    color: var(--tiara-muted);
+}
+
+html.fi .fi-breadcrumbs ol li a:hover {
+    color: var(--tiara-heading);
+}
+
+html.fi .fi-header {
+    align-items: center;
+    gap: 2rem;
+}
+
+/* Breadcrumb di kanan judul dalam satu baris (referensi: title kiri, remah kanan). */
+@media (min-width: 40rem) {
+    html.fi .fi-header > :first-child {
+        display: flex;
+        flex: 1 1 auto;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem 1.5rem;
+        min-width: 0;
+    }
+
+    html.fi .fi-header > :first-child > .fi-header-heading {
+        order: 1;
+        margin-block: 0;
+    }
+
+    html.fi .fi-header > :first-child > .fi-breadcrumbs {
+        order: 2;
+    }
+}
+
+html.fi .fi-main {
+    padding-inline: 1.5rem;
+}
+
+html.fi .fi-page-header-main-ctn {
+    gap: 1.5rem;
+    padding-block: 1.75rem 2rem;
+}
+
+html.fi .fi-page-content {
+    gap: 1.5rem;
+}
+
+/* ── Sidebar ────────────────────────────────────────────────────────────── */
+
+html.fi .fi-sidebar {
+    background-color: var(--tiara-surface);
+    border-inline-end: 1px solid var(--tiara-border);
+}
+
+html.fi .fi-sidebar-nav {
+    gap: 1.5rem;
+    padding: 1.25rem 0.875rem;
+}
+
+html.fi .fi-sidebar-nav-groups {
+    margin-inline: 0;
+    gap: 1.5rem;
+}
+
+html.fi .fi-sidebar-group-label {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--tiara-muted);
+}
+
+html.fi .fi-sidebar-group-btn {
+    padding: 0.375rem 0.75rem;
+}
+
+html.fi .fi-sidebar-item-btn {
+    gap: 0.75rem;
+    padding: 0.5625rem 0.75rem;
+    border-radius: 0.75rem;
+    transition: background-color 150ms ease, color 150ms ease;
+}
+
+html.fi .fi-sidebar-item-btn > .fi-icon {
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+html.fi .fi-sidebar-item-label {
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+html.fi .fi-sidebar-item.fi-sidebar-item-has-url > .fi-sidebar-item-btn:hover {
+    background-color: var(--tiara-hover);
+}
+
+/* Item aktif: pill soft tint + garis aksen halus di tepi kiri. */
+html.fi .fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    background-color: var(--tiara-accent-soft);
+}
+
+html.fi .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-icon,
+html.fi .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-sidebar-item-label {
+    color: var(--tiara-accent);
+}
+
+html.fi .fi-sidebar-item.fi-active > .fi-sidebar-item-btn::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: 0;
+    top: 50%;
+    height: 1.25rem;
+    width: 3px;
+    transform: translateY(-50%);
+    border-radius: 0 3px 3px 0;
+    background-color: var(--tiara-accent);
+}
+
+html.fi .fi-sidebar-footer {
+    border-top-color: var(--tiara-border);
+}
+
+/* Sidebar terlipat (rail ikon): jaga ikon tetap di tengah tanpa garis aksen. */
+html.fi .fi-body-has-sidebar-collapsible-on-desktop .fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-item-btn,
+html.fi .fi-body-has-sidebar-collapsible-on-desktop .fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-database-notifications-btn,
+html.fi .fi-body-has-sidebar-fully-collapsible-on-desktop .fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-item-btn {
+    padding-inline: 0;
+}
+
+html.fi .fi-body-has-sidebar-collapsible-on-desktop .fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-item.fi-active > .fi-sidebar-item-btn::before,
+html.fi .fi-body-has-sidebar-fully-collapsible-on-desktop .fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-item.fi-active > .fi-sidebar-item-btn::before {
+    display: none;
+}
+
+/* ── Topbar ─────────────────────────────────────────────────────────────── */
+
+/* Tinggi topbar 77 px = 1 px border + 16 px padding + 44 px kontrol + 16 px. */
+html.fi .fi-body {
+    --topbar-height: 4.8125rem;
+}
+
+/* Struktur ala TailAdmin: kotak brand selebar sidebar + pemisah vertikal,
+   tombol ikon bersegi, kolom pencarian lebar di kiri, aksi pengguna di kanan. */
+html.fi .fi-topbar {
+    background-color: var(--tiara-surface);
+    border-bottom: 1px solid var(--tiara-border);
+    box-shadow: none;
+    padding-inline: 1rem;
+    gap: 0;
+}
+
+html.fi .fi-topbar > .fi-topbar-open-sidebar-btn {
+    margin-inline-end: 0.75rem;
+}
+
+html.fi .fi-topbar-start {
+    align-self: stretch;
+    gap: 1.5rem;
+    margin-inline-end: 1rem;
+}
+
+html.fi .fi-topbar-start > a,
+html.fi .fi-topbar-start > .fi-logo {
+    order: 1;
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+    width: var(--sidebar-width);
+    margin-inline-start: -1rem;
+    padding-inline: 1.25rem;
+    border-inline-end: 1px solid var(--tiara-border);
+}
+
+html.fi .fi-topbar-collapse-sidebar-btn-ctn {
+    order: 2;
+}
+
+/* Sidebar terlipat: kotak brand melepas lebar tetapnya agar pemisah tidak
+   menggantung di tengah topbar. */
+@media (min-width: 64rem) {
+    html.fi:has(.fi-sidebar:not(.fi-sidebar-open)) .fi-topbar-start > a,
+    html.fi:has(.fi-sidebar:not(.fi-sidebar-open)) .fi-topbar-start > .fi-logo {
+        width: auto;
+        padding-inline: 1.25rem 1rem;
+        border-inline-end-width: 0;
+    }
+}
+
+html.fi .fi-topbar .fi-topbar-end {
+    flex: 1 1 auto;
+    gap: 0.75rem;
+    padding-inline-start: 0;
+}
+
+/* Kolom pencarian 430 px, tidak ikut melar (referensi: 430×44). */
+html.fi .fi-topbar .fi-global-search-ctn {
+    flex: 0 0 26.875rem;
+    margin-inline-end: auto;
+}
+
+html.fi .fi-topbar .fi-input-wrp {
+    min-height: 2.75rem;
+    background-color: var(--tiara-surface);
+    border-radius: 0.75rem;
+    --tw-ring-color: var(--tiara-border);
+}
+
+html.fi.dark .fi-topbar .fi-input-wrp {
+    --tw-ring-color: rgb(255 255 255 / 0.12);
+}
+
+/* Tombol ikon topbar (lipat sidebar) kotak 44 px ber-border, ikon 20 px. */
+html.fi .fi-topbar .fi-icon-btn {
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--tiara-border);
+    border-radius: 0.75rem;
+}
+
+html.fi .fi-topbar .fi-icon-btn > svg {
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+html.fi .fi-topbar .fi-icon-btn:focus-visible {
+    --tw-ring-color: var(--primary-500);
+}
+
+/* Toggle tema terang/gelap (resources/views/filament/admin/topbar-tools.blade.php). */
+html.fi .tiara-topbar-btn {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--tiara-border);
+    border-radius: 0.75rem;
+    background-color: var(--tiara-surface);
+    color: var(--gray-500);
+    transition: background-color 150ms ease, color 150ms ease;
+}
+
+html.fi .tiara-topbar-btn:hover {
+    background-color: var(--tiara-hover);
+    color: var(--gray-700);
+}
+
+html.fi .tiara-topbar-btn:focus-visible {
+    outline: 2px solid var(--primary-500);
+    outline-offset: 2px;
+}
+
+html.fi.dark .tiara-topbar-btn {
+    color: var(--gray-400);
+}
+
+html.fi.dark .tiara-topbar-btn:hover {
+    color: var(--gray-200);
+}
+
+html.fi .tiara-topbar-btn .tiara-topbar-btn-icon {
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+/* Di bawah lg brand disembunyikan Filament, jadi pencarian mengisi ruang. */
+@media (max-width: 63.9375rem) {
+    html.fi .fi-topbar .fi-topbar-end {
+        padding-inline-start: 0.75rem;
+    }
+
+    html.fi .fi-topbar .fi-global-search-ctn {
+        flex: 1 1 auto;
+    }
+}
+
+html.fi .fi-sidebar .fi-input-wrp {
+    background-color: var(--tiara-surface-muted);
+    border-radius: 0.75rem;
+}
+
+html.fi .fi-topbar .fi-user-menu-trigger {
+    gap: 0.5rem;
+    padding: 0;
+    border-radius: 0.75rem;
+}
+
+html.fi .fi-topbar .fi-user-menu-trigger:hover {
+    background-color: var(--tiara-hover);
+}
+
+html.fi .fi-topbar .fi-user-menu-trigger .fi-avatar {
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 0.75rem;
+    box-shadow: 0 0 0 1px var(--tiara-border);
+}
+
+html.fi .fi-theme-switcher-btn {
+    border-radius: var(--tiara-radius-control);
+}
+
+html.fi .fi-icon-btn {
+    border-radius: var(--tiara-radius-control);
+}
+
+/* ── Card: section, tabel, empty state, modal, halaman auth ─────────────── */
+
+html.fi .fi-section:not(.fi-section-not-contained):not(.fi-aside),
+html.fi .fi-aside > .fi-section-content-ctn,
+html.fi .fi-ta-ctn,
+html.fi .fi-empty-state:not(.fi-empty-state-not-contained) {
+    border: 1px solid var(--tiara-border);
+    border-radius: var(--tiara-radius-card);
+    box-shadow: var(--tiara-card-shadow);
+}
+
+html.fi.dark .fi-section:not(.fi-section-not-contained):not(.fi-aside),
+html.fi.dark .fi-aside > .fi-section-content-ctn,
+html.fi.dark .fi-ta-ctn,
+html.fi.dark .fi-empty-state:not(.fi-empty-state-not-contained) {
+    background-color: var(--tiara-surface);
+}
+
+html.fi .fi-section-header {
+    padding: 1.25rem 1.5rem;
+}
+
+html.fi .fi-section-header-heading {
+    font-size: 1rem;
+    line-height: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+html.fi .fi-section-header-description {
+    margin-top: 0.25rem;
+    font-size: 0.875rem;
+    color: var(--tiara-muted);
+}
+
+html.fi .fi-section-footer {
+    border-top-color: var(--tiara-border);
+}
+
+html.fi .fi-wi-stats-overview-stat {
+    border: 1px solid var(--tiara-border);
+    border-radius: var(--tiara-radius-card);
+    box-shadow: var(--tiara-card-shadow);
+}
+
+html.fi .fi-wi-stats-overview-stat-value {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+}
+
+html.fi .fi-dropdown-panel {
+    border: 1px solid var(--tiara-border);
+    border-radius: 0.875rem;
+    box-shadow: 0 16px 32px -12px rgb(16 24 40 / 0.28);
+}
+
+html.fi .fi-modal-window {
+    border: 1px solid var(--tiara-border);
+    border-radius: var(--tiara-radius-card);
+}
+
+html.fi .fi-simple-layout {
+    padding-inline: 1rem;
+    background-color: var(--tiara-canvas);
+}
+
+/* Permukaan yang di Filament diwarnai gray-900 (stone) tetap disamakan dengan
+   token tema agar mode gelap tidak bercampur cokelat-slate. */
+html.fi .fi-simple-main,
+html.fi .fi-modal-window,
+html.fi .fi-dropdown-panel {
+    background-color: var(--tiara-surface);
+}
+
+html.fi .fi-simple-main {
+    border: 1px solid var(--tiara-border);
+    border-radius: 1.25rem;
+    box-shadow: var(--tiara-card-shadow);
+}
+
+/* Halaman profil (satu-satunya halaman yang memakai label inline): label di
+   atas field, form dibungkus kartu dua kolom, aksi di baris penuh. */
+html.fi .fi-fo-field.fi-fo-field-has-inline-label {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+}
+
+html.fi .fi-fo-field-has-inline-label .fi-fo-field-label-col {
+    width: 100%;
+}
+
+html.fi .fi-page:has(.fi-fo-field-has-inline-label) .fi-sc-form > .fi-grid:first-child {
+    padding: 1.5rem;
+    background-color: var(--tiara-surface);
+    border: 1px solid var(--tiara-border);
+    border-radius: var(--tiara-radius-card);
+}
+
+@media (min-width: 48rem) {
+    html.fi .fi-page:has(.fi-fo-field-has-inline-label) .fi-sc-form > .fi-grid:first-child > .fi-grid-col > .fi-sc-component > .fi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Card dalam card (mis. halaman profil) mengikuti referensi: lebih tipis. */
+html.fi .fi-page-content .fi-section:not(.fi-section-not-contained) {
+    border-radius: var(--tiara-radius-card);
+}
+
+/* ── Toolbar, header kolom, baris tabel ─────────────────────────────────── */
+
+html.fi .fi-ta-header {
+    padding: 1.125rem 1.5rem;
+}
+
+html.fi .fi-ta-header-heading {
+    font-size: 0.9375rem;
+    letter-spacing: -0.01em;
+}
+
+html.fi .fi-ta-header-toolbar {
+    gap: 0.75rem;
+    padding-block: 0.75rem;
+}
+
+/* Toolbar tabel ala referensi: pencarian di kiri, filter/toggle kolom di kanan. */
+html.fi .fi-ta-header-toolbar {
+    justify-content: flex-start;
+}
+
+/* Pencarian di kiri, filter & toggle kolom berdampingan di kanan. */
+html.fi .fi-ta-header-toolbar > :nth-child(2) {
+    flex: 1 1 auto;
+    margin-inline-start: 0;
+    justify-content: flex-end;
+    gap: 0.75rem;
+}
+
+html.fi .fi-ta-header-toolbar .fi-ta-search-field {
+    margin-inline-end: auto;
+}
+
+html.fi .fi-ta-search-field {
+    flex: 0 1 22rem;
+    min-width: 0;
+    max-width: 22rem;
+}
+
+/* Di layar sempit toolbar tabel dibiarkan membungkus agar tombol kolom tidak
+   keluar dari kartu. */
+@media (max-width: 47.9375rem) {
+    html.fi .fi-ta-header-toolbar > :nth-child(2) {
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    html.fi .fi-ta-search-field {
+        flex: 1 1 8rem;
+        max-width: none;
+    }
+}
+
+html.fi .fi-ta-search-field .fi-input-wrp {
+    min-height: 2.75rem;
+}
+
+/* Filter/kolom sebagai tombol ber-border seperti referensi; hitungan filter
+   aktif tetap terlihat dari chip filter di atas tabel. */
+html.fi .fi-ta-filters-dropdown .fi-icon-btn,
+html.fi .fi-ta-header-toolbar > .fi-ta-actions .fi-icon-btn {
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--tiara-border);
+    border-radius: 0.75rem;
+    color: var(--gray-500);
+}
+
+html.fi .fi-ta-filters-dropdown .fi-icon-btn > svg,
+html.fi .fi-ta-header-toolbar > .fi-ta-actions .fi-icon-btn > svg {
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+html.fi .fi-ta-filters-dropdown .fi-icon-btn:hover,
+html.fi .fi-ta-header-toolbar > .fi-ta-actions .fi-icon-btn:hover {
+    background-color: var(--tiara-hover);
+    color: var(--gray-700);
+}
+
+html.fi .fi-ta-filters-dropdown .fi-badge {
+    display: none;
+}
+
+html.fi .fi-ta-table > thead > tr {
+    background-color: var(--tiara-surface-muted);
+}
+
+html.fi .fi-ta-header-cell {
+    padding-block: 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--tiara-muted);
+}
+
+html.fi .fi-ta-header-cell.fi-ta-header-cell-sorted,
+html.fi .fi-ta-header-cell .fi-ta-header-cell-sort-btn:hover {
+    color: var(--tiara-heading);
+}
+
+html.fi .fi-ta-row {
+    transition: background-color 150ms ease;
+}
+
+html.fi .fi-ta-row.fi-clickable:hover {
+    background-color: var(--tiara-hover);
+}
+
+/* Padding baris sudah dipasang Filament pada .fi-ta-text; menambah padding
+   di .fi-ta-cell membuat baris tabel terlalu tinggi (85 px). */
+html.fi .fi-ta-cell {
+    font-variant-numeric: tabular-nums;
+}
+
+html.fi .fi-ta-cell .fi-ta-text {
+    padding-block: 0.8125rem;
+}
+
+html.fi .fi-ta-summary-row > td {
+    font-variant-numeric: tabular-nums;
+}
+
+html.fi .fi-ta-ctn .fi-pagination {
+    padding-block: 0.875rem;
+}
+
+/* Tabel lebar di layar kecil: gulir horizontal halus, bukan scrollbar gemuk. */
+html.fi .fi-ta-content-ctn,
+html.fi .fi-ta-table-stacked-on-mobile {
+    scrollbar-width: thin;
+    scrollbar-color: var(--tiara-border-strong, var(--tiara-border)) transparent;
+}
+
+/* ── Tombol, input, badge ───────────────────────────────────────────────── */
+
+html.fi .fi-btn {
+    border-radius: var(--tiara-radius-control);
+    font-weight: 500;
+}
+
+/* Tombol ukuran normal 40 px dengan padding horizontal lega seperti referensi. */
+html.fi .fi-btn.fi-size-md {
+    min-height: 2.5rem;
+    padding-inline: 1rem;
+}
+
+html.fi .fi-btn.fi-color-primary {
+    box-shadow: 0 1px 2px rgb(16 24 40 / 0.06);
+}
+
+html.fi .fi-btn:active:not(.fi-disabled) {
+    transform: translateY(1px);
+}
+
+html.fi .fi-link {
+    font-weight: 500;
+}
+
+/* Tab gaya pill: strip abu di dalam kartu, tab aktif putih ber-border. */
+html.fi .fi-tabs.fi-contained {
+    margin: 1rem 1.25rem 0;
+    padding: 0.25rem;
+    gap: 0.25rem;
+    border-bottom: 0;
+    border-radius: 0.75rem;
+    background-color: var(--tiara-surface-muted);
+}
+
+html.fi .fi-tabs.fi-contained .fi-sc-tabs-tablist {
+    gap: 0.25rem;
+}
+
+html.fi .fi-tabs-item {
+    border-radius: 0.5rem;
+    color: var(--tiara-muted);
+    font-weight: 500;
+}
+
+html.fi .fi-tabs-item:hover {
+    color: var(--tiara-heading);
+}
+
+html.fi .fi-tabs-item.fi-active {
+    background-color: var(--tiara-surface);
+    color: var(--tiara-heading);
+    box-shadow: 0 1px 2px rgb(16 24 40 / 0.06);
+}
+
+html.fi.dark .fi-tabs-item.fi-active {
+    background-color: var(--tiara-border-soft);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+}
+
+/* Ring bawaan Filament dipakai sebagai border field; cukup ganti warnanya agar
+   garis tetap terlihat (jangan menimpa box-shadow, itu menghapus ring-nya). */
+html.fi .fi-input-wrp {
+    border-radius: 0.625rem;
+    --tw-ring-color: var(--tiara-border-strong);
+}
+
+html.fi.dark .fi-input-wrp {
+    --tw-ring-color: var(--tiara-border-strong);
+}
+
+/* Tinggi field formulir 44 px seperti referensi. */
+html.fi .fi-fo-field-wrp .fi-input-wrp {
+    min-height: 2.75rem;
+}
+
+html.fi .fi-ta-image img {
+    border-radius: 0.5rem;
+}
+
+html.fi .fi-fo-field-wrp-label > .fi-fo-field-wrp-label-text {
+    font-weight: 500;
+}
+
+html.fi .fi-badge {
+    padding-inline: 0.625rem;
+    border-radius: 9999px;
+    font-weight: 600;
+    letter-spacing: 0;
+}
+
+/* ── Empty state ────────────────────────────────────────────────────────── */
+
+html.fi .fi-ta-empty-state {
+    padding: 3.25rem 1.5rem 3.5rem;
+    border-top-color: var(--tiara-border);
+}
+
+html.fi .fi-ta-empty-state-content,
+html.fi .fi-empty-state-content {
+    max-width: 26rem;
+}
+
+html.fi .fi-ta-empty-state .fi-ta-empty-state-icon-bg,
+html.fi .fi-empty-state .fi-empty-state-icon-bg {
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    margin-bottom: 1.25rem;
+    padding: 0;
+    border-radius: 1rem;
+    background-color: var(--tiara-accent-soft);
+}
+
+html.fi .fi-ta-empty-state .fi-ta-empty-state-icon-bg .fi-icon,
+html.fi .fi-empty-state .fi-empty-state-icon-bg .fi-icon {
+    width: 1.5rem;
+    height: 1.5rem;
+    color: var(--tiara-accent);
+}
+
+html.fi .fi-ta-empty-state-heading,
+html.fi .fi-empty-state-heading {
+    font-size: 1rem;
+    line-height: 1.5rem;
+    letter-spacing: -0.01em;
+}
+
+html.fi .fi-ta-empty-state-description,
+html.fi .fi-empty-state-description {
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--tiara-muted);
+}
+
+html.fi .fi-ta-empty-state .fi-ta-actions,
+html.fi .fi-empty-state-footer {
+    margin-top: 1.5rem;
+}
+
+/* ── Tema gelap: teks sekunder & permukaan ──────────────────────────────── */
+
+html.fi.dark .fi-header-heading,
+html.fi.dark .fi-section-header-heading,
+html.fi.dark .fi-ta-header-heading,
+html.fi.dark .fi-ta-empty-state-heading,
+html.fi.dark .fi-empty-state-heading,
+html.fi.dark .fi-logo {
+    color: var(--tiara-heading);
+}
+
+html.fi.dark .fi-sidebar {
+    border-inline-end-color: var(--tiara-border);
+}
+
+html.fi.dark .fi-ta-header-cell {
+    color: var(--tiara-muted);
+}

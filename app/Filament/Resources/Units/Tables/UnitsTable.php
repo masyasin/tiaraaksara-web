@@ -6,6 +6,7 @@ namespace App\Filament\Resources\Units\Tables;
 
 use App\Models\Unit;
 use Filament\Actions\EditAction;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -57,6 +58,9 @@ final class UnitsTable
             ->recordActions([
                 EditAction::make()
                     ->visible(fn (Unit $record): bool => auth()->user()?->can('update', $record) ?? false),
-            ]);
+            ])
+            ->emptyStateIcon(Heroicon::OutlinedBuildingOffice2)
+            ->emptyStateHeading('Belum ada halaman unit')
+            ->emptyStateDescription('Daftar unit akan tampil di sini setelah unit ditambahkan oleh admin yayasan.');
     }
 }

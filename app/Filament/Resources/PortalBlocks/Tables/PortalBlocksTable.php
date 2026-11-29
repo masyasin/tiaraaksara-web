@@ -6,6 +6,7 @@ namespace App\Filament\Resources\PortalBlocks\Tables;
 
 use App\Filament\Resources\PortalBlocks\Schemas\PortalBlockForm;
 use Filament\Actions\EditAction;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -68,6 +69,9 @@ final class PortalBlocksTable
             ])
             ->recordActions([
                 EditAction::make(),
-            ]);
+            ])
+            ->emptyStateIcon(Heroicon::OutlinedSquares2x2)
+            ->emptyStateHeading('Belum ada blok portal')
+            ->emptyStateDescription('Blok yang ditambahkan akan tampil di beranda portal sesuai urutannya.');
     }
 }

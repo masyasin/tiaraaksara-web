@@ -7,7 +7,12 @@ export default defineConfig({
         laravel({
             // Entry situs: bundle keluar sebagai site-*.js dan site-*.css
             // (kunci manifest mengikuti path input, perilaku laravel-vite-plugin).
-            input: ['resources/js/site/main.tsx'],
+            // Entry kedua: lapisan tema panel admin (CSS saja, dimuat setelah
+            // CSS bawaan Filament lewat PanelsRenderHook::STYLES_AFTER).
+            input: [
+                'resources/js/site/main.tsx',
+                'resources/css/filament/admin/theme.css',
+            ],
             refresh: true,
         }),
         react(),
