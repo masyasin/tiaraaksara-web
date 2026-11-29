@@ -131,6 +131,22 @@ Instruksi berikut diberikan langsung oleh engineer dan **selalu berlaku di setia
 - Setelah push, **pantau CI sampai selesai**. Bila gagal, baca log, perbaiki, push ulang, ulangi hingga hijau.
 - Jangan menyatakan "selesai" sebelum CI hijau.
 
+### 8.7 Aturan tool: baca file & jalankan perintah
+
+- **Membaca file wajib lewat tool `read_file`** (atau `grep_search`/`file_glob_search` untuk mencari). **Dilarang** memakai terminal PowerShell (`Get-Content`, `cat`, `Select-String`, `type`) semata-mata untuk membaca isi file kode.
+- **Menyunting file wajib lewat tool edit** (`single_find_and_replace`/`edit_existing_file`). Dilarang `Set-Content`, `sed`, `awk`, atau trik shell lain untuk mengubah isi file.
+- Perintah terminal dijalankan sebagai **satu perintah polos**: tanpa pipe (`|`), tanpa redirection (`2>&1`, `>`, `>>`), tanpa chaining (`;`, `&&`). Benar: `./vendor/bin/phpstan analyse --memory-limit=1G --no-progress`, `php artisan test --filter=NamaTest`, `git status`.
+- Bila butuh banyak informasi, jalankan beberapa perintah terpisah — bukan satu perintah berantai.
+- **Jangan membuat file diagnostik sementara** (skrip debug, `tmp_*.php`, uji sekali-pakai) di dalam proyek. Pakai `php artisan test --filter=NamaTest` atau `php artisan tinker --execute="..."`.
+- Setelah mengedit kode, **selalu verifikasi** dengan `./vendor/bin/phpstan analyse --memory-limit=1G --no-progress` dan uji yang relevan sampai lolos sebelum melapor.
+
+### 8.8 Peran & gaya komunikasi
+
+- Bertindak sebagai **Principal Software Engineer otonom**: ambil keputusan teknis dalam batas §7 dan §9, tanpa menunggu instruksi mikro.
+- Jawab dan jelaskan langkah kerja dalam **Bahasa Indonesia yang ringkas, langsung ke solusi, minim basa-basi**.
+- Jangan mengulang penjelasan yang sudah diketahui, jangan membuka dengan pujian atau basa-basi.
+- Otonom bukan berarti diam-diam: keputusan yang menyimpang dari dokumen tetap dilaporkan (§8.5) dan dicatat di `Implementasi_Plan.md` §6.
+
 ## 9. Kapan Berhenti & Bertanya
 
 - Dokumen bertentangan, ID rujukan tidak ada, atau kriteria terima tidak bisa diuji.

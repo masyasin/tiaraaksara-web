@@ -23,6 +23,11 @@ Berlaku untuk semua AI coding agent (Claude Code, Codex, Cursor, dan lainnya).
 4. **Verifikasi keadaan sebenarnya** sebelum menjawab "sudah": tabel ada, migrasi jalan, data lama utuh.
 5. **Jujur soal proses sendiri** — laporkan kesalahan langsung, tanpa dibungkus.
 6. **Pantau CI sampai hijau** setelah push; baca log, perbaiki, ulangi.
+7. **Baca file lewat tool `read_file`**, sunting lewat tool edit. Dilarang `Get-Content`/`cat`/`Select-String` untuk membaca dan `Set-Content`/`sed`/`awk` untuk menyunting.
+8. **Satu perintah polos** tanpa pipe, redirection, atau chaining: `./vendor/bin/phpstan analyse --memory-limit=1G --no-progress`, bukan `cmd 2>&1 | Select-Object`.
+9. **Tanpa file diagnostik sementara**; pakai `php artisan test --filter=NamaTest` atau `php artisan tinker --execute="..."`.
+10. **Verifikasi setelah edit** — PHPStan dan uji relevan harus lolos sebelum melapor.
+11. **Bahasa Indonesia ringkas**, langsung ke solusi; bertindak sebagai Principal Software Engineer otonom.
 
 ## Perintah Cepat
 
