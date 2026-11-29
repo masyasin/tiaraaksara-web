@@ -6,7 +6,7 @@ use Tests\TestCase;
 
 it('menyajikan halaman situs publik', function (): void {
     /** @var TestCase $this Pest mengikat TestCase Laravel sebagai $this. */
-    $this->withoutVite();
+    $this->disableVite();
 
     $response = $this->get('/');
 
