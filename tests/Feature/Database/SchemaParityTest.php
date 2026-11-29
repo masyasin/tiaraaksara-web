@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
@@ -15,7 +16,13 @@ use Tests\TestCase;
  * Diuji pada MariaDB saja: generated column STORED, `information_schema`, dan
  * CHECK constraint tidak didukung SQLite (uji lokal), dan migrasi konten
  * memang melewati fitur itu di driver selain mysql/mariadb.
+ *
+ * RefreshDatabase wajib: uji ini membaca tabel hasil migrasi. Tanpa itu uji
+ * hanya lulus di mesin yang kebetulan sudah dimigrasi manual, tetapi gagal di
+ * CI yang database-nya kosong.
  */
+uses(RefreshDatabase::class);
+
 beforeEach(function (): void {
     /** @var TestCase $this */
     if (! in_array(DB::getDriverName(), ['mysql', 'mariadb'], true)) {
