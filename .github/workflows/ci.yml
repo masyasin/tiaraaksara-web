@@ -33,7 +33,7 @@ jobs:
                     --health-retries=12
 
         steps:
-            - uses: actions/checkout@v4
+            - uses: actions/checkout@v7
 
             - name: Siapkan PHP 8.5
               uses: shivammathur/setup-php@v2
@@ -78,7 +78,7 @@ jobs:
         timeout-minutes: 10
 
         steps:
-            - uses: actions/checkout@v4
+            - uses: actions/checkout@v7
 
             - name: Siapkan Node 22
               uses: actions/setup-node@v4
@@ -106,7 +106,7 @@ jobs:
         timeout-minutes: 10
 
         steps:
-            - uses: actions/checkout@v4
+            - uses: actions/checkout@v7
               with:
                   fetch-depth: 0
 
