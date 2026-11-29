@@ -21,6 +21,14 @@ updates:
           js-minor-patch:
               patterns: ['*']
               update-types: [minor, patch]
+      ignore:
+          # Situs publik dikunci Tailwind 3.4 (ADR-006); Tailwind 4 hanya untuk
+          # tema admin kustom yang tidak dipakai di Rilis 1.0.
+          - dependency-name: tailwindcss
+            update-types: ['version-update:semver-major']
+          # eslint-plugin-react belum mendukung ESLint 10 (peer dependency).
+          - dependency-name: eslint
+            update-types: ['version-update:semver-major']
 
     - package-ecosystem: github-actions
       directory: '/'
