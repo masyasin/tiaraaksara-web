@@ -44,7 +44,11 @@ return new class extends Migration
             $table->dateTime('updated_at');
         });
 
-        DB::statement("ALTER TABLE `units` ADD CONSTRAINT `ck_units_slug` CHECK (`slug` REGEXP '^[a-z]{2,20}$')");
+        // SQLite (uji lokal) tidak mendukung ALTER TABLE ADD CONSTRAINT;
+        // paritas CHECK MariaDB diverifikasi di T-011.
+        if (in_array(DB::getDriverName(), ['mysql', 'mariadb'], true)) {
+            DB::statement("ALTER TABLE `units` ADD CONSTRAINT `ck_units_slug` CHECK (`slug` REGEXP '^[a-z]{2,20}$')");
+        }
     }
 
     /**

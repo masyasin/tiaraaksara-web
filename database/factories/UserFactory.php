@@ -31,6 +31,13 @@ class UserFactory extends Factory
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
+            // Eloquent tidak membaca default DB setelah insert; isi eksplisit agar
+            // kondisi akun konsisten di uji dan seeding.
+            'status' => 'active',
+            'all_units' => false,
+            'is_vendor' => false,
+            'must_change_password' => true,
+            'has_email_authentication' => false,
         ];
     }
 

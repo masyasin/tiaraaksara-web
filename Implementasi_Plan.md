@@ -78,7 +78,7 @@ Diperbarui agent setiap task selesai (`CLAUDE.md` §4). Format: `- [x] T-xxx —
 
 | Fase | Status | Gate | Catatan |
 |---|---|---|---|
-| 0 — Fondasi | Berjalan — T-002…T-006 selesai 29 Nov 2026 | — | Scaffold lokal (XAMPP, MariaDB 11.8.9 port 3307); routing per host, baseline keamanan, dan skema inti aktif; menunggu Q-01, Q-02 untuk hosting & SPMB |
+| 0 — Fondasi | Berjalan — T-002…T-007 selesai 29 Nov 2026 | — | Scaffold lokal (XAMPP, MariaDB 11.8.9 port 3307); routing per host, baseline keamanan, skema inti, dan autentikasi panel (MFA wajib) aktif; menunggu Q-01, Q-02 untuk hosting & SPMB |
 | 1 — Admin CMS | Belum mulai | — | — |
 | 2 — Situs publik | Belum mulai | — | — |
 | 3 — Go-live | Belum mulai | — | — |
@@ -90,6 +90,7 @@ Diperbarui agent setiap task selesai (`CLAUDE.md` §4). Format: `- [x] T-xxx —
 - [x] T-004 — Baseline keamanan HTTP & CSP dua profil (2026-11-29, header + CSP situs ber-nonce, CSP admin dengan `'unsafe-eval'` terbatas (Q-11), `/csp-report`, redaksi log, halaman 500, `X-Request-Id`; 16 uji hijau)
 - [x] T-005 — Routing per host & domain panel (2026-11-29, apex/6 unit/admin via `config('tiara.domain')`, www & slug tak dikenal 301, `TrustHosts` hanya `*.TIARA_DOMAIN`, `SiteContext`; 22 uji hijau; vhost Apache + hosts lokal disiapkan)
 - [x] T-006 — Migrasi inti: framework, unit, pengguna, akses, audit (2026-11-29, `units`, `users` lengkap + MFA, `user_units`, 5 tabel Spatie tanpa teams, `audit_logs`, `notifications`; `migrate` → `rollback` → `migrate` → `seed` bersih di MariaDB 11.8.9)
+- [x] T-007 — Autentikasi panel: MFA wajib, kebijakan password, throttle (2026-11-29, TOTP + 8 kode pemulihan + email OTP, `isRequired`, password min 12 + HIBP, wajib ganti password pertama, kunci 15 menit setelah 10 gagal + alert; 12 uji baru, total 34 hijau)
 
 ### Penyimpangan & keputusan selama eksekusi
 
@@ -119,6 +120,12 @@ Diperbarui agent setiap task selesai (`CLAUDE.md` §4). Format: `- [x] T-xxx —
 - **T-006** MariaDB menyimpan kolom `json` sebagai `longtext` + `CHECK (json_valid(...))` otomatis; constraint slug dinamai `ck_units_slug` lewat `ALTER TABLE`, sesuai DDL 04 §5.1. `notifications` memakai bentuk bawaan Laravel 13 (termasuk `timestamp` framework).
 - **T-006** Tabel Spatie permission memakai stub resmi 8.x dengan `teams=false` (dikonfirmasi `config('permission.teams')`), bukan migrasi yang dikarang. `users.public_id` NOT NULL diisi dari `Str::ulid()` di `UserFactory`; pembuatan otomatis untuk akun non-factory menyusul di T-007.
 - **T-006** Verifikasi skema dilakukan pada DB terpisah `tiara_schema_test` (migrate → rollback → migrate → seed) agar `tiara_local` tidak terdampak sampai skema dinyatakan benar; `SHOW CREATE TABLE users` cocok dengan 04 §5.1 (perbedaan hanya format tampilan MariaDB).
+- **T-007** MFA memakai provider resmi Filament 5 (`AppAuthentication::make()->recoverable()` + `EmailAuthentication::make()`, `isRequired: true`); `User` mengimplementasikan kontrak `FilamentUser`, `HasAppAuthentication`, `HasAppAuthenticationRecovery`, dan `HasEmailAuthentication` beserta trait resminya (secret/kode terenkripsi otomatis). Email OTP tetap cadangan meski TOTP wajib dipasang.
+- **T-007** Kebijakan password dipasang global lewat `Password::defaults()` sehingga halaman reset password dan profil Filament memakai aturan yang sama: min 12, huruf, angka, `uncompromised()`. Bila HIBP tidak terjangkau, Laravel melaporkan exception lalu melewati cek (sesuai 09 §4); tidak ada password yang tersimpan di log.
+- **T-007** Lockout 10 gagal/jam per email memakai limiter terpisah dari 5/menit Filament; pada ambang ke-10 akun dikunci 15 menit dan email alert dikirim ke pemilik akun. Pengiriman alert dibungkus try/catch agar SMTP yang belum aktif (Q-07) tidak menggagalkan login.
+- **T-007** Akun suspended diputus sebelum otorisasi panel: `EnsureUserActive` menggantikan `Authenticate` Filament dan didaftarkan persistent agar request Livewire ikut diputus. `EnsurePasswordChanged` sengaja tidak persistent supaya penyimpanan form profil tidak ter-redirect ke dirinya sendiri.
+- **T-007** `users.must_change_password` dibersihkan oleh event `updating` ketika kolom password berubah (profil maupun reset), sehingga kewajiban ganti password selesai tanpa Action khusus. Sesi lain diputus oleh `AuthenticateSession` bawaan panel.
+- **T-007** Migrasi `units` melewati `ALTER TABLE ... CHECK` saat driver SQLite (uji lokal) karena SQLite tidak mendukungnya; CI memakai MariaDB sehingga constraint tetap diuji di sana dan paritas penuh menyusul di T-011.
 
 ## 7. Komunikasi
 

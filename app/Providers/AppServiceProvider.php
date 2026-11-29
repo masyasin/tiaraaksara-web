@@ -2,10 +2,16 @@
 
 namespace App\Providers;
 
+use App\Domain\Access\Support\LoginLockout;
+use App\Models\User;
+use Illuminate\Auth\Events\Failed;
+use Illuminate\Auth\Events\Login as LoginEvent;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -24,5 +30,26 @@ class AppServiceProvider extends ServiceProvider
     {
         // 09 §3: laporan CSP dibatasi 30/menit per IP.
         RateLimiter::for('csp-report', fn (Request $request): Limit => Limit::perMinute(30)->by('ip:'.$request->ip()));
+
+        // SEC-004: dipakai halaman reset password dan profil Filament.
+        // Bila HIBP tidak terjangkau, Laravel mencatat exception dan melewati cek (09 §4).
+        Password::defaults(fn (): Password => Password::min(12)->letters()->numbers()->uncompromised());
+
+        Event::listen(Failed::class, function (Failed $event): void {
+            $email = $event->credentials['email'] ?? null;
+
+            if (is_string($email) && $email !== '') {
+                LoginLockout::recordFailure($email);
+            }
+        });
+
+        Event::listen(LoginEvent::class, function (LoginEvent $event): void {
+            if (! $event->user instanceof User) {
+                return;
+            }
+
+            LoginLockout::clear($event->user->email);
+            $event->user->forceFill(['last_login_at' => now()])->saveQuietly();
+        });
     }
 }

@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace App\Providers\Filament;
 
-use Filament\Http\Middleware\Authenticate;
+use App\Filament\Pages\Auth\Login;
+use App\Http\Middleware\EnsurePasswordChanged;
+use App\Http\Middleware\EnsureUserActive;
+use Filament\Auth\MultiFactor\App\AppAuthentication;
+use Filament\Auth\MultiFactor\Email\EmailAuthentication;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
@@ -31,7 +35,9 @@ class AdminPanelProvider extends PanelProvider
             // Panel hidup di admin.<domain> dengan path kosong (03 §5).
             ->domain('admin.'.config('tiara.domain'))
             ->path('')
-            ->login()
+            ->login(Login::class)
+            ->passwordReset()
+            ->profile()
             ->brandName('Tiara Aksara')
             // Warna yayasan (07 §2.3, portal) — tema bawaan Filament tanpa Tailwind kustom (ADR-006).
             ->colors([
@@ -59,8 +65,19 @@ class AdminPanelProvider extends PanelProvider
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,
             ])
+            // SEC-005: TOTP + 8 kode pemulihan, email OTP cadangan, wajib sebelum dashboard.
+            ->multiFactorAuthentication([
+                AppAuthentication::make()->recoverable(),
+                EmailAuthentication::make(),
+            ], isRequired: true)
+            // Status akun diperiksa sebelum otorisasi panel agar sesi suspended
+            // diputus, bukan hanya ditolak 403. Berlaku juga pada Livewire (SEC-003).
             ->authMiddleware([
-                Authenticate::class,
+                EnsureUserActive::class,
+            ], isPersistent: true)
+            // Hanya pada page load agar simpan profil tidak ter-redirect sendiri.
+            ->authMiddleware([
+                EnsurePasswordChanged::class,
             ]);
     }
 }
