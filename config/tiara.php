@@ -60,4 +60,27 @@ return [
         'prefix' => env('TIARA_PAGE_CACHE_PREFIX', 'page'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Keamanan HTTP (09 §8)
+    |--------------------------------------------------------------------------
+    | Situs publik memakai CSP ketat ber-nonce. Panel admin memerlukan
+    | 'unsafe-eval' selama Filament 5 belum berjalan di mode CSP-safe Livewire 4
+    | (Q-11); saat `livewire.csp_safe` diaktifkan, 'unsafe-eval' otomatis hilang.
+    | `enforce=false` mengirim Content-Security-Policy-Report-Only (SEC-023).
+    */
+
+    'security' => [
+        'request_id' => [
+            'header' => 'X-Request-Id',
+            'pattern' => '/^[A-Za-z0-9._-]{8,64}$/',
+        ],
+
+        'csp' => [
+            'enforce' => (bool) env('CSP_ENFORCE', true),
+            'report_uri' => '/csp-report',
+            'admin_unsafe_eval' => (bool) env('CSP_ADMIN_UNSAFE_EVAL', true),
+        ],
+    ],
+
 ];

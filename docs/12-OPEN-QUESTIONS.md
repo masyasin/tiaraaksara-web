@@ -16,7 +16,7 @@
 | Q-08 | Analitik: tanpa analitik, Plausible/Umami (self-host Sintech, tanpa cookie), atau GA4 (butuh banner persetujuan) | Humas | T-026 | Tanpa analitik; Search Console + klik Daftar | Tambah skrip & CSP |
 | Q-09 | Lokasi backup di luar hosting (S3-kompatibel milik Sintech/yayasan) & penanggung biaya | Sintech / yayasan | T-032 | Bucket S3-kompatibel Sintech | Ubah `.env` |
 | Q-10 | Apakah admin perlu tema visual kustom (bukan hanya warna)? | Humas | — | Tidak (tema bawaan Filament + warna yayasan) | Tambah pipeline Tailwind 4 khusus admin (ADR-006) |
-| Q-11 | Mode CSP admin: apakah seluruh komponen Filament 5 yang dipakai berjalan dengan mode CSP-safe Livewire 4? | Sintech R&D | T-004 | Uji di T-004; fallback `'unsafe-eval'` hanya di host admin | Catat keputusan & risiko |
+| Q-11 | Mode CSP admin: apakah seluruh komponen Filament 5 yang dipakai berjalan dengan mode CSP-safe Livewire 4? | Sintech R&D | T-004 | **Diputuskan 29 Nov 2026 (T-004):** belum kompatibel pada Filament 5.12.1 — `livewire.csp_safe=false`, `'unsafe-eval'` hanya di host admin; evaluasi ulang saat Filament mendukung | Bila kelak `csp_safe=true`, `'unsafe-eval'` otomatis hilang dari CSP admin (sudah dikodekan) |
 | Q-12 | Impor WordPress: semua berita atau hanya 2 tahun terakhir? Halaman lama mana yang dipetakan ke unit? | Humas | T-031 | Semua berita; halaman unit lama → subdomain | Filter impor |
 | Q-13 | Target tanggal go-live (idealnya ≥ 2 minggu sebelum SPMB dibuka) | Yayasan | T-039 | Minggu ke-7 sejak mulai | Jadwal |
 
@@ -38,5 +38,7 @@
 | 29 Nov 2026 | **T-002:** TypeScript dipin 5.9 (bukan 7.x) sesuai 03 §4 | Agent (verifikasi T-002) | 03 §4 |
 | 29 Nov 2026 | **T-002:** Entry Vite `site` berkunci path `resources/js/site/main.tsx` pada manifest (batasan `laravel-vite-plugin`); `@vite()` memakai path tersebut | Agent (verifikasi T-002) | 03 §9 |
 | 29 Nov 2026 | **T-002:** Lokal memakai MariaDB XAMPP 11.8.9 port **3307**, DB `tiara_local`; `.env.example` tetap standar hosting (3306). PHP lokal tanpa `sodium` (argon2id tetap jalan); hosting wajib `sodium` | Agent (lingkungan lokal) | 03 §8.1 |
+| 29 Nov 2026 | **T-004 / Q-11:** Panel Filament 5.12.1 **belum berjalan** di mode CSP-safe Livewire 4 (Alpine CSP menolak ekspresi Filament; dukungan masih dibahas upstream). Keputusan: `livewire.csp_safe=false` dan `'unsafe-eval'` **hanya** pada CSP host admin; CSP situs tetap tanpa `unsafe-inline`/`unsafe-eval`. Risiko diterima karena host admin terpisah, wajib login + MFA, dan skrip lain tetap dibatasi nonce | Agent (T-004) | 09 §8, SEC-002 |
+| 29 Nov 2026 | **T-004:** CSP dua profil ber-nonce via `Vite::useCspNonce()`; mode `Content-Security-Policy-Report-Only` lewat `CSP_ENFORCE=false`; `/csp-report` (204, 30/menit per IP) menulis log `csp` 7 hari tanpa query string; `X-Request-Id` diteruskan/dibuat dan masuk konteks log; processor `RedactSecrets` dipasang lewat `tap` pada kanal single/daily | Agent (T-004) | SEC-001, SEC-002, SEC-007, SEC-016, SEC-023 |
 
 Keputusan baru ditambahkan di sini dengan tanggal, pengambil keputusan, dan dokumen yang diperbarui.

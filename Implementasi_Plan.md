@@ -64,7 +64,7 @@ T-001 → T-002 → T-006 → T-008 → T-011 → T-012 → T-015 → T-023 → 
 | Risiko | Peluang | Dampak | Mitigasi | Pemilik |
 |---|---|---|---|---|
 | Hosting belum menyediakan PHP 8.5 / MariaDB ≥ 10.11 | Sedang | Tinggi | Cek Q-01 di T-001; PHP 8.4 sebagai batas bawah; minta upgrade paket | Engineer |
-| Komponen Filament belum kompatibel mode CSP-safe | Sedang | Sedang | Uji di T-004; fallback `'unsafe-eval'` hanya di host admin (Q-11) | Engineer |
+| Komponen Filament belum kompatibel mode CSP-safe | **Terjadi** | Sedang | Terbukti pada Filament 5.12.1 (T-004); fallback `'unsafe-eval'` hanya di host admin (Q-11), dievaluasi ulang saat upstream mendukung | Engineer |
 | Plugin/paket belum mendukung PHP 8.5 | Rendah | Sedang | Verifikasi T-002; ganti paket sebelum kode fitur | Agent + Engineer |
 | Alur revisi membingungkan editor | Sedang | Sedang | Label jelas (07 §8.3), notifikasi, manual & pelatihan T-038 | Engineer + Humas |
 | URL/parameter aplikasi SPMB belum final | Sedang | Sedang | URL di pengaturan (tanpa ubah kode); stub di staging | Pengelola SPMB |
@@ -78,7 +78,7 @@ Diperbarui agent setiap task selesai (`CLAUDE.md` §4). Format: `- [x] T-xxx —
 
 | Fase | Status | Gate | Catatan |
 |---|---|---|---|
-| 0 — Fondasi | Berjalan — T-002 selesai 29 Nov 2026 | — | Scaffold lokal (XAMPP, MariaDB 11.8.9 port 3307); menunggu Q-01, Q-02 untuk hosting & SPMB |
+| 0 — Fondasi | Berjalan — T-002…T-004 selesai 29 Nov 2026 | — | Scaffold lokal (XAMPP, MariaDB 11.8.9 port 3307); baseline keamanan HTTP aktif; menunggu Q-01, Q-02 untuk hosting & SPMB |
 | 1 — Admin CMS | Belum mulai | — | — |
 | 2 — Situs publik | Belum mulai | — | — |
 | 3 — Go-live | Belum mulai | — | — |
@@ -87,6 +87,7 @@ Diperbarui agent setiap task selesai (`CLAUDE.md` §4). Format: `- [x] T-xxx —
 
 - [x] T-002 — Inisialisasi Laravel 13 + PHP 8.5 + Filament 5 + situs React/Vite (2026-11-29, lokal XAMPP/MariaDB 11.8.9; detail penyimpangan di bawah)
 - [x] T-003 — CI: Pint, Larastan 6, Pest 4 + MariaDB, ESLint, Vitest, audit, gitleaks (2026-11-29, GitHub Actions hijau di 3 job, ±1,5 menit)
+- [x] T-004 — Baseline keamanan HTTP & CSP dua profil (2026-11-29, header + CSP situs ber-nonce, CSP admin dengan `'unsafe-eval'` terbatas (Q-11), `/csp-report`, redaksi log, halaman 500, `X-Request-Id`; 16 uji hijau)
 
 ### Penyimpangan & keputusan selama eksekusi
 
@@ -103,6 +104,11 @@ Diperbarui agent setiap task selesai (`CLAUDE.md` §4). Format: `- [x] T-xxx —
 - **T-003** Uji halaman situs memakai pembungkus publik `disableVite()` di `tests/TestCase.php`: job PHP tidak membangun aset, dan `withoutVite()` bersifat protected sehingga ditandai Larastan bila dipanggil langsung.
 - **T-003** `.github/dependabot.yml` ditambahkan untuk kewajiban pembaruan mingguan (SEC-015).
 - **T-003** Kriteria "gitleaks gagal saat PR berisi kunci" **belum diuji negatif** (tidak dibuat PR berisi rahasia palsu); yang terverifikasi baru konfigurasi aturan + job berjalan hijau.
+- **T-004** Q-11: Filament 5.12.1 belum berjalan di `livewire.csp_safe` (Alpine CSP menolak ekspresi panel), jadi profil admin memakai `'unsafe-eval'` hanya di host `admin.` (09 §8). CSP situs tetap tanpa `unsafe-inline`/`unsafe-eval`. Kode sudah otomatis menghapus `'unsafe-eval'` bila `LIVEWIRE_CSP_SAFE=true` kelak.
+- **T-004** `upgrade-insecure-requests` hanya ditambahkan saat request HTTPS agar aset `http://…*.test` saat pengembangan tidak dipaksa ke TLS; HSTS juga hanya dikirim pada HTTPS.
+- **T-004** Redaksi log dipasang lewat `tap` (`RedactSecretsTap`) pada kanal `single`/`daily`, karena kunci `processors` di `config/logging.php` hanya berlaku untuk driver `monolog`.
+- **T-004** Kunci `code` disamarkan hanya bila persis (`code`, `otp`, `recovery_code`), bukan akhiran `_code`, agar `status_code`/`error_code` tetap diagnostik.
+- **T-004** Panel Filament membangun middleware sendiri; header tetap terpasang karena `SecurityHeaders` didaftarkan sebagai middleware global, dan nonce diteruskan ke aset Filament/Livewire lewat `Vite::useCspNonce()`.
 
 ## 7. Komunikasi
 

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\CspReportController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -10,3 +11,8 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', fn () => view('site'))->name('site.home');
+
+// Laporan pelanggaran CSP dari semua host; tanpa CSRF, dibatasi 30/menit.
+Route::post('/csp-report', CspReportController::class)
+    ->middleware('throttle:csp-report')
+    ->name('security.csp-report');

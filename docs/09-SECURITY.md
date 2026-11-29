@@ -42,7 +42,7 @@ Risiko khusus shared hosting: akun cPanel tunggal adalah titik kegagalan tunggal
 | ID | Kontrol | Implementasi | Uji/Bukti |
 |---|---|---|---|
 | SEC-001 | HTTPS & HSTS | AutoSSL 9 host; `.htaccess` paksa HTTPS; `Strict-Transport-Security: max-age=31536000; includeSubDomains` (preload setelah 1 bulan stabil) | Uji header, SSL Labs ≥ A |
-| SEC-002 | Header & CSP | Middleware `SecurityHeaders` dua profil (§8): **situs** CSP ketat ber-nonce; **admin** CSP untuk Livewire/Alpine — target mode CSP-safe Livewire 4 (`csp_safe`), fallback `'unsafe-eval'` hanya di host admin bila komponen Filament belum kompatibel (diputuskan di T-004, dicatat) | `SecurityHeadersTest` |
+| SEC-002 | Header & CSP | Middleware `SecurityHeaders` dua profil (§8): **situs** CSP ketat ber-nonce; **admin** CSP untuk Livewire/Alpine — **Q-11 diputuskan T-004:** Filament 5.12.1 belum berjalan di mode CSP-safe Livewire 4, jadi `csp_safe=false` dan fallback `'unsafe-eval'` dipakai **hanya** di host admin; bila `csp_safe` aktif, `'unsafe-eval'` otomatis hilang | `SecurityHeadersTest` |
 | SEC-003 | Sesi | `SESSION_DRIVER=database`, `secure`, `http_only`, `SameSite=Lax`, host-only, umur 120 menit, regenerasi saat login, invalidasi saat logout/ganti password | `SessionTest` |
 | SEC-004 | Password | Min 12 karakter, `Password::min(12)->letters()->numbers()->uncompromised()` (lewati cek HIBP bila outbound diblokir, dengan log), Argon2id, wajib ganti saat login pertama | `PasswordPolicyTest` |
 | SEC-005 | MFA wajib | Filament MFA TOTP + 8 kode pemulihan, email OTP cadangan, `isRequired: true` | `MfaRequiredTest` |

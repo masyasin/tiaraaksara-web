@@ -5,6 +5,13 @@
 
     RewriteEngine On
 
+    # Paksa HTTPS (AutoSSL cPanel) — SEC-001. Host *.test & localhost
+    # dikecualikan agar pengembangan lokal lewat Apache tetap tanpa TLS.
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+    RewriteCond %{HTTP_HOST} !(^localhost|\.test)(:[0-9]+)?$ [NC]
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
