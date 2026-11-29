@@ -1,0 +1,136 @@
+name: CI
+
+on:
+    push:
+        branches: [main]
+    pull_request:
+
+concurrency:
+    group: ci-${{ github.ref }}
+    cancel-in-progress: true
+
+permissions:
+    contents: read
+
+jobs:
+    php:
+        name: PHP 8.5 — Pint, Larastan, Pest
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+
+        services:
+            mariadb:
+                image: mariadb:11.8
+                env:
+                    MARIADB_ROOT_PASSWORD: root
+                    MARIADB_DATABASE: tiara_test
+                ports:
+                    - 3306:3306
+                options: >-
+                    --health-cmd="healthcheck.sh --connect --innodb_initialized"
+                    --health-interval=10s
+                    --health-timeout=5s
+                    --health-retries=12
+
+        steps:
+            - uses: actions/checkout@v4
+
+            - name: Siapkan PHP 8.5
+              uses: shivammathur/setup-php@v2
+              with:
+                  php-version: '8.5'
+                  extensions: bcmath, ctype, curl, dom, exif, fileinfo, gd, intl, mbstring, openssl, pdo_mysql, sodium, tokenizer, xml, zip
+                  coverage: none
+
+            - name: Cache Composer
+              uses: actions/cache@v4
+              with:
+                  path: ~/.composer/cache
+                  key: composer-${{ hashFiles('composer.lock') }}
+
+            - name: Pasang dependensi PHP
+              run: composer install --no-interaction --prefer-dist --no-progress
+
+            - name: Siapkan .env
+              run: |
+                  cp .env.example .env
+                  php artisan key:generate --ansi
+
+            - name: Pint
+              run: ./vendor/bin/pint --test
+
+            - name: Larastan level 6
+              run: ./vendor/bin/phpstan analyse --memory-limit=1G --no-progress
+
+            - name: Pest (paralel, MariaDB)
+              env:
+                  DB_CONNECTION: mariadb
+                  DB_HOST: 127.0.0.1
+                  DB_PORT: '3306'
+                  DB_DATABASE: tiara_test
+                  DB_USERNAME: root
+                  DB_PASSWORD: root
+              run: ./vendor/bin/pest --parallel
+
+    node:
+        name: Node 22 — tsc, ESLint, Vitest, build
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+
+        steps:
+            - uses: actions/checkout@v4
+
+            - name: Siapkan Node 22
+              uses: actions/setup-node@v4
+              with:
+                  node-version: '22'
+                  cache: npm
+
+            - run: npm ci
+
+            - name: TypeScript
+              run: npm run typecheck
+
+            - name: ESLint
+              run: npm run lint
+
+            - name: Vitest
+              run: npm test
+
+            - name: Build aset situs
+              run: npm run build
+
+    security:
+        name: Keamanan — audit dependensi & gitleaks
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+
+        steps:
+            - uses: actions/checkout@v4
+              with:
+                  fetch-depth: 0
+
+            - name: Siapkan PHP 8.5
+              uses: shivammathur/setup-php@v2
+              with:
+                  php-version: '8.5'
+                  coverage: none
+
+            - name: composer audit
+              run: composer audit --locked --no-interaction
+
+            - name: Siapkan Node 22
+              uses: actions/setup-node@v4
+              with:
+                  node-version: '22'
+                  cache: npm
+
+            - run: npm ci
+
+            - name: npm audit (produksi, high/critical)
+              run: npm audit --omit=dev --audit-level=high
+
+            - name: gitleaks
+              uses: gitleaks/gitleaks-action@v2
+              env:
+                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,19 @@
+title = "TIARA-WEB gitleaks"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Keluaran build, dependensi, dan prototipe read-only"
+paths = [
+    '''vendor/''',
+    '''node_modules/''',
+    '''public/build/''',
+    '''public/css/filament/''',
+    '''public/js/filament/''',
+    '''public/fonts/filament/''',
+    '''storage/''',
+    '''prototype/''',
+    '''composer.lock''',
+    '''package-lock.json''',
+]
