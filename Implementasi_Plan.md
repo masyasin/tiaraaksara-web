@@ -86,6 +86,7 @@ Diperbarui agent setiap task selesai (`CLAUDE.md` §4). Format: `- [x] T-xxx —
 ### Task selesai
 
 - [x] T-002 — Inisialisasi Laravel 13 + PHP 8.5 + Filament 5 + situs React/Vite (2026-11-29, lokal XAMPP/MariaDB 11.8.9; detail penyimpangan di bawah)
+- [x] T-003 — CI: Pint, Larastan 6, Pest 4 + MariaDB, ESLint, Vitest, audit, gitleaks (2026-11-29, GitHub Actions hijau di 3 job, ±1,5 menit)
 
 ### Penyimpangan & keputusan selama eksekusi
 
@@ -97,6 +98,11 @@ Diperbarui agent setiap task selesai (`CLAUDE.md` §4). Format: `- [x] T-xxx —
 - **T-002** Lingkungan lokal Windows/XAMPP: MariaDB 11.8.9 di **port 3307**, database `tiara_local`, user `root` tanpa kata sandi. Hanya untuk `.env` lokal; `.env.example` tetap port 3306 dan user aplikasi.
 - **T-002** PHP XAMPP **tanpa ekstensi `sodium`**; `argon2id` tetap tersedia lewat `password_algos()`. Hosting tetap wajib menyediakan `sodium` (03 §8.1) — diverifikasi di T-001.
 - **T-002** `TIARA_DOMAIN=tiara.test` untuk lokal; routing per host baru dipasang di T-005 (route sementara tanpa `Route::domain()`).
+- **T-003** ESLint dipin ke **9.x** (bukan 10.x): `eslint-plugin-react` 7.37 masih memblokir peer `eslint ^10` (ERESOLVE). Dicatat untuk dievaluasi ulang saat plugin mendukung ESLint 10.
+- **T-003** Konfigurasi ESLint memakai **flat config `eslint.config.js`**, bukan `.eslintrc.cjs` yang tertulis di T-003 — ESLint 9 menjadikan flat config format utama.
+- **T-003** Uji halaman situs memakai pembungkus publik `disableVite()` di `tests/TestCase.php`: job PHP tidak membangun aset, dan `withoutVite()` bersifat protected sehingga ditandai Larastan bila dipanggil langsung.
+- **T-003** `.github/dependabot.yml` ditambahkan untuk kewajiban pembaruan mingguan (SEC-015).
+- **T-003** Kriteria "gitleaks gagal saat PR berisi kunci" **belum diuji negatif** (tidak dibuat PR berisi rahasia palsu); yang terverifikasi baru konfigurasi aturan + job berjalan hijau.
 
 ## 7. Komunikasi
 
