@@ -78,7 +78,7 @@ Diperbarui agent setiap task selesai (`CLAUDE.md` §4). Format: `- [x] T-xxx —
 
 | Fase | Status | Gate | Catatan |
 |---|---|---|---|
-| 0 — Fondasi | Berjalan — T-002…T-005 selesai 29 Nov 2026 | — | Scaffold lokal (XAMPP, MariaDB 11.8.9 port 3307); routing per host & baseline keamanan aktif; menunggu Q-01, Q-02 untuk hosting & SPMB |
+| 0 — Fondasi | Berjalan — T-002…T-006 selesai 29 Nov 2026 | — | Scaffold lokal (XAMPP, MariaDB 11.8.9 port 3307); routing per host, baseline keamanan, dan skema inti aktif; menunggu Q-01, Q-02 untuk hosting & SPMB |
 | 1 — Admin CMS | Belum mulai | — | — |
 | 2 — Situs publik | Belum mulai | — | — |
 | 3 — Go-live | Belum mulai | — | — |
@@ -89,6 +89,7 @@ Diperbarui agent setiap task selesai (`CLAUDE.md` §4). Format: `- [x] T-xxx —
 - [x] T-003 — CI: Pint, Larastan 6, Pest 4 + MariaDB, ESLint, Vitest, audit, gitleaks (2026-11-29, GitHub Actions hijau di 3 job, ±1,5 menit)
 - [x] T-004 — Baseline keamanan HTTP & CSP dua profil (2026-11-29, header + CSP situs ber-nonce, CSP admin dengan `'unsafe-eval'` terbatas (Q-11), `/csp-report`, redaksi log, halaman 500, `X-Request-Id`; 16 uji hijau)
 - [x] T-005 — Routing per host & domain panel (2026-11-29, apex/6 unit/admin via `config('tiara.domain')`, www & slug tak dikenal 301, `TrustHosts` hanya `*.TIARA_DOMAIN`, `SiteContext`; 22 uji hijau; vhost Apache + hosts lokal disiapkan)
+- [x] T-006 — Migrasi inti: framework, unit, pengguna, akses, audit (2026-11-29, `units`, `users` lengkap + MFA, `user_units`, 5 tabel Spatie tanpa teams, `audit_logs`, `notifications`; `migrate` → `rollback` → `migrate` → `seed` bersih di MariaDB 11.8.9)
 
 ### Penyimpangan & keputusan selama eksekusi
 
@@ -114,6 +115,10 @@ Diperbarui agent setiap task selesai (`CLAUDE.md` §4). Format: `- [x] T-xxx —
 - **T-005** `TrustHosts` memakai pola `^(.+\.)?TIARA_DOMAIN$`; `localhost`/`127.0.0.1` hanya ditambahkan pada `APP_ENV=local|testing` untuk `artisan serve`. Laravel melewati penegakan TrustHosts di local/testing, sehingga uji penolakan host dijalankan dengan env produksi simulasi (400).
 - **T-005** Status unit “aktif” masih bersumber dari `config('tiara.units')`; pengecekan tabel `units` menyusul di T-006/T-015.
 - **T-005** Vhost Apache lokal: `tiara.test` + `ServerAlias *.tiara.test` → `D:/program/tiaraaksara-web/public`, vhost `localhost` dipertahankan, entri hosts 9 host ditambahkan; cadangan `httpd-vhosts.conf.bak-tiara`.
+- **T-006** Migrasi `users` bawaan skeleton dipecah: `0001_01_01_000000_create_framework_tables` (sessions & password reset) lalu `users` baru pada `0001_01_01_000004`; urutan mengikuti 04 §5 (framework → units → users → akses → audit). Database lokal di-`migrate:fresh --seed` karena nama migrasi lama berubah (data lokal hanya tabel skeleton).
+- **T-006** MariaDB menyimpan kolom `json` sebagai `longtext` + `CHECK (json_valid(...))` otomatis; constraint slug dinamai `ck_units_slug` lewat `ALTER TABLE`, sesuai DDL 04 §5.1. `notifications` memakai bentuk bawaan Laravel 13 (termasuk `timestamp` framework).
+- **T-006** Tabel Spatie permission memakai stub resmi 8.x dengan `teams=false` (dikonfirmasi `config('permission.teams')`), bukan migrasi yang dikarang. `users.public_id` NOT NULL diisi dari `Str::ulid()` di `UserFactory`; pembuatan otomatis untuk akun non-factory menyusul di T-007.
+- **T-006** Verifikasi skema dilakukan pada DB terpisah `tiara_schema_test` (migrate → rollback → migrate → seed) agar `tiara_local` tidak terdampak sampai skema dinyatakan benar; `SHOW CREATE TABLE users` cocok dengan 04 §5.1 (perbedaan hanya format tampilan MariaDB).
 
 ## 7. Komunikasi
 
