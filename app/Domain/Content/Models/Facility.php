@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Content\Models;
 
+use App\Domain\Access\Concerns\HasMultiUnitScope;
+use App\Domain\Access\Contracts\MultiUnitContent;
 use App\Domain\Content\Concerns\Revisionable;
 use App\Domain\Content\Contracts\RevisionableModel;
 use App\Domain\Content\Enums\PublishStatus;
@@ -30,8 +32,9 @@ use Spatie\MediaLibrary\HasMedia;
     'created_by',
     'updated_by',
 ])]
-final class Facility extends Model implements HasMedia, RevisionableModel
+final class Facility extends Model implements HasMedia, MultiUnitContent, RevisionableModel
 {
+    use HasMultiUnitScope;
     use Revisionable;
     use UsesPhotoCollections;
 
@@ -84,14 +87,22 @@ final class Facility extends Model implements HasMedia, RevisionableModel
     }
 
     /**
+     * @return list<int>
+     */
+    public function unitIds(): array
+    {
+        $ids = $this->units()->orderBy('units.id')->pluck('units.id')->all();
+
+        return array_values(array_map(static fn (mixed $id): int => (int) $id, $ids));
+    }
+
+    /**
      * Fasilitas bersifat multi-unit; revisi dianggap yayasan bila tidak
      * terhubung ke unit mana pun.
      */
     public function revisionUnitId(): ?int
     {
-        $first = $this->units()->orderBy('units.id')->value('units.id');
-
-        return $first === null ? null : (int) $first;
+        return $this->unitIds()[0] ?? null;
     }
 
     /**

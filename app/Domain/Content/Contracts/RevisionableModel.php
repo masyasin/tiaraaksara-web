@@ -32,6 +32,13 @@ interface RevisionableModel
     public function buildRevisionSnapshot(): array;
 
     /**
+     * @param  array<string, mixed>  $attributes
+     * @param  array<string, list<int>>  $pivotIds
+     * @return array<string, mixed>
+     */
+    public function buildSubmissionSnapshot(array $attributes, array $pivotIds = []): array;
+
+    /**
      * @param  array<string, mixed>  $snapshot
      */
     public function applyRevisionSnapshot(array $snapshot): void;

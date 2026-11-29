@@ -236,6 +236,41 @@ trait Revisionable
     }
 
     /**
+     * Snapshot untuk pengajuan yang belum disetujui: atribut dari form dan
+     * pilihan relasi pivot dari form, **tanpa** menyentuh tabel konten.
+     *
+     * Dipakai jalur "Ajukan perubahan" pada konten multi-unit: pilihan unit
+     * harus ikut snapshot, tetapi pivot terbit tidak boleh berubah sebelum
+     * revisi disetujui (BR-003, BR-014).
+     *
+     * @param  array<string, mixed>  $attributes
+     * @param  array<string, list<int>>  $pivotIds
+     * @return array{attributes: array<string, mixed>, pivots: array<string, list<array<string, mixed>>>, media: array<string, list<int>>}
+     */
+    public function buildSubmissionSnapshot(array $attributes, array $pivotIds = []): array
+    {
+        $snapshot = $this->buildRevisionSnapshot();
+        $snapshot['attributes'] = array_merge($snapshot['attributes'], $attributes);
+
+        foreach ($this->revisionPivotRelations() as $relation => $columns) {
+            if (! array_key_exists($relation, $pivotIds)) {
+                continue;
+            }
+
+            /** @var Model $related */
+            $related = $this->{$relation}()->getRelated();
+            $keyName = $related->getKeyName();
+
+            $snapshot['pivots'][$relation] = array_map(
+                static fn (int $id): array => [$keyName => $id] + array_fill_keys($columns, 0),
+                $pivotIds[$relation],
+            );
+        }
+
+        return $snapshot;
+    }
+
+    /**
      * Terapkan snapshot ke model **tanpa menyimpan** (04 §7). Pemanggil yang
      * menyimpan agar transaksi persetujuan tetap memegang kendali.
      *
