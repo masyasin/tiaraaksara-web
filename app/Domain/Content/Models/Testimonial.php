@@ -7,11 +7,14 @@ namespace App\Domain\Content\Models;
 use App\Domain\Content\Concerns\Revisionable;
 use App\Domain\Content\Contracts\RevisionableModel;
 use App\Domain\Content\Enums\PublishStatus;
+use App\Domain\Content\Media\MediaCollection;
+use App\Domain\Content\Media\UsesPhotoCollections;
 use App\Models\Unit;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Spatie\MediaLibrary\HasMedia;
 
 /**
  * Testimoni (04 §5.2 `testimonials`). Multi-unit lewat `testimonial_units`.
@@ -31,9 +34,36 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
     'created_by',
     'updated_by',
 ])]
-final class Testimonial extends Model implements RevisionableModel
+final class Testimonial extends Model implements HasMedia, RevisionableModel
 {
     use Revisionable;
+    use UsesPhotoCollections;
+
+    /**
+     * 05 §3.3: foto testimoni cukup 240 & 480 px.
+     *
+     * @return list<string>
+     */
+    protected function photoCollections(): array
+    {
+        return [MediaCollection::TESTIMONIAL_PHOTO];
+    }
+
+    /**
+     * @return list<int>
+     */
+    protected function photoWidths(): array
+    {
+        return [240, 480];
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function revisionMediaRelations(): array
+    {
+        return [MediaCollection::TESTIMONIAL_PHOTO];
+    }
 
     public static function revisionAlias(): string
     {

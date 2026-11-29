@@ -12,9 +12,11 @@ use App\Models\Unit;
 use Database\Factories\FaqFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 /**
  * Pertanyaan umum per unit atau yayasan (04 §5.2 `faqs`).
@@ -41,6 +43,33 @@ final class Faq extends Model implements RevisionableModel
     public static function revisionAlias(): string
     {
         return 'faq';
+    }
+
+    /**
+     * FAQ tidak punya foto (05 §3.3).
+     *
+     * @return list<string>
+     */
+    protected function revisionMediaRelations(): array
+    {
+        return [];
+    }
+
+    /**
+     * @param  list<string>  $relations
+     * @return array<string, EloquentCollection<int, Media>>
+     */
+    public function revisionMediaRecords(array $relations): array
+    {
+        return array_fill_keys($relations, new EloquentCollection);
+    }
+
+    /**
+     * @param  array<string, mixed>  $media
+     */
+    public function syncRevisionMedia(array $media): void
+    {
+        // FAQ tanpa media.
     }
 
     /**

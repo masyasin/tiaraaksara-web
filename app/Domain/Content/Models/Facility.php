@@ -7,11 +7,14 @@ namespace App\Domain\Content\Models;
 use App\Domain\Content\Concerns\Revisionable;
 use App\Domain\Content\Contracts\RevisionableModel;
 use App\Domain\Content\Enums\PublishStatus;
+use App\Domain\Content\Media\MediaCollection;
+use App\Domain\Content\Media\UsesPhotoCollections;
 use App\Models\Unit;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Spatie\MediaLibrary\HasMedia;
 
 /**
  * Fasilitas (04 §5.2 `facilities`). Tidak punya `unit_id` langsung: unit
@@ -27,9 +30,36 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
     'created_by',
     'updated_by',
 ])]
-final class Facility extends Model implements RevisionableModel
+final class Facility extends Model implements HasMedia, RevisionableModel
 {
     use Revisionable;
+    use UsesPhotoCollections;
+
+    /**
+     * Koleksi foto fasilitas (05 §3.3).
+     *
+     * @return list<string>
+     */
+    protected function photoCollections(): array
+    {
+        return [MediaCollection::FACILITY_PHOTO];
+    }
+
+    /**
+     * @return list<int>
+     */
+    protected function photoWidths(): array
+    {
+        return [480, 960, 1600];
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function revisionMediaRelations(): array
+    {
+        return [MediaCollection::FACILITY_PHOTO];
+    }
 
     public static function revisionAlias(): string
     {

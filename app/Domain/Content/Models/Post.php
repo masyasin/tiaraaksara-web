@@ -7,12 +7,15 @@ namespace App\Domain\Content\Models;
 use App\Domain\Content\Concerns\Revisionable;
 use App\Domain\Content\Contracts\RevisionableModel;
 use App\Domain\Content\Enums\PostStatus;
+use App\Domain\Content\Media\MediaCollection;
+use App\Domain\Content\Media\UsesPhotoCollections;
 use App\Models\Unit;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Spatie\MediaLibrary\HasMedia;
 
 /**
  * Berita (04 §5.2 `posts`). Multi-unit lewat `post_units`, soft delete.
@@ -36,10 +39,37 @@ use Illuminate\Database\Eloquent\SoftDeletes;
     'created_by',
     'updated_by',
 ])]
-final class Post extends Model implements RevisionableModel
+final class Post extends Model implements HasMedia, RevisionableModel
 {
     use Revisionable;
     use SoftDeletes;
+    use UsesPhotoCollections;
+
+    /**
+     * Sampul + gambar dalam isi (05 §3.3).
+     *
+     * @return list<string>
+     */
+    protected function photoCollections(): array
+    {
+        return [MediaCollection::POST_COVER, MediaCollection::POST_INLINE];
+    }
+
+    /**
+     * @return list<int>
+     */
+    protected function photoWidths(): array
+    {
+        return [480, 960, 1600];
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function revisionMediaRelations(): array
+    {
+        return [MediaCollection::POST_COVER, MediaCollection::POST_INLINE];
+    }
 
     public static function revisionAlias(): string
     {

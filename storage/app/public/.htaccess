@@ -1,0 +1,25 @@
+# Media publik tidak boleh dieksekusi sebagai skrip (SEC-010, 09 §7.3).
+Options -Indexes
+
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+
+<IfModule mod_php7.c>
+    php_flag engine off
+</IfModule>
+
+<IfModule mod_php8.c>
+    php_flag engine off
+</IfModule>
+
+RemoveHandler .php .phtml .phar .php3 .php4 .php5 .php7 .php8 .phps
+RemoveType .php .phtml .phar .php3 .php4 .php5 .php7 .php8 .phps
+
+<FilesMatch "\.(php|phtml|phar|php[0-9]?|phps|cgi|pl|py|rb|sh|asp|aspx|jsp|exe|js|mjs|html?|svg)$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+</IfModule>

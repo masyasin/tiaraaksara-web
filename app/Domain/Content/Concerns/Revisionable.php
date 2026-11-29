@@ -7,9 +7,12 @@ namespace App\Domain\Content\Concerns;
 use App\Domain\Content\Contracts\RevisionableModel;
 use App\Domain\Content\Enums\RevisionAction;
 use App\Domain\Content\Models\ContentRevision;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 /**
  * Mesin revisi untuk model konten (ADR-005, BR-003, 04 §7).
@@ -34,6 +37,99 @@ trait Revisionable
      * Alias morph pendek sesuai 04 §5.2 (`faq`, `post`, ...).
      */
     abstract public static function revisionAlias(): string;
+
+    /**
+     * Nama koleksi media library yang id-nya ikut snapshot (T-013).
+     *
+     * Diisi model berpoto lewat `UsesPhotoCollections`; model tanpa foto
+     * memakai default kosong.
+     *
+     * @return list<string>
+     */
+    protected function revisionMediaRelations(): array
+    {
+        return [];
+    }
+
+    /**
+     * Media per koleksi untuk snapshot revisi.
+     *
+     * @param  list<string>  $relations
+     * @return array<string, EloquentCollection<int, Media>>
+     */
+    public function revisionMediaRecords(array $relations): array
+    {
+        $records = [];
+
+        foreach ($relations as $collection) {
+            if ($this instanceof HasMedia) {
+                /** @var list<Media> $items */
+                $items = $this->getMedia($collection)->all();
+                $records[$collection] = new EloquentCollection($items);
+
+                continue;
+            }
+
+            $records[$collection] = new EloquentCollection;
+        }
+
+        return $records;
+    }
+
+    /**
+     * Samakan koleksi media dengan snapshot revisi. Media milik model lain
+     * tidak pernah dipindahkan ke sini, sehingga snapshot tidak bisa dipakai
+     * mengambil alih berkas entitas lain.
+     *
+     * @param  array<string, mixed>  $media
+     */
+    public function syncRevisionMedia(array $media): void
+    {
+        if (! $this instanceof HasMedia) {
+            return;
+        }
+
+        foreach ($media as $collection => $ids) {
+            if (! is_string($collection) || ! is_array($ids)) {
+                continue;
+            }
+
+            $wanted = array_values(array_map(static fn (mixed $id): int => (int) $id, $ids));
+
+            foreach ($this->getMedia($collection) as $item) {
+                if (! in_array((int) $item->getKey(), $wanted, true)) {
+                    $item->delete();
+                }
+            }
+
+            foreach ($wanted as $position => $id) {
+                $existing = $this->getMedia($collection)->firstWhere('id', $id);
+
+                if ($existing !== null) {
+                    if ((int) $existing->order_column !== $position + 1) {
+                        $existing->order_column = $position + 1;
+                        $existing->save();
+                    }
+
+                    continue;
+                }
+
+                $orphan = Media::query()
+                    ->whereKey($id)
+                    ->where('model_type', $this->getMorphClass())
+                    ->where('model_id', $this->getKey())
+                    ->first();
+
+                if ($orphan === null) {
+                    continue;
+                }
+
+                $orphan->collection_name = $collection;
+                $orphan->order_column = $position + 1;
+                $orphan->save();
+            }
+        }
+    }
 
     /**
      * Nama kolom yang tidak ikut snapshot: kolom teknis yang diatur mesin
@@ -63,16 +159,6 @@ trait Revisionable
      * @return array<string, list<string>>
      */
     protected function revisionPivotRelations(): array
-    {
-        return [];
-    }
-
-    /**
-     * Relasi media library yang id-nya ikut snapshot (T-013).
-     *
-     * @return list<string>
-     */
-    protected function revisionMediaRelations(): array
     {
         return [];
     }
@@ -133,14 +219,13 @@ trait Revisionable
 
         $media = [];
 
-        foreach ($this->revisionMediaRelations() as $relation) {
-            /** @var list<int> $ids */
-            $ids = $this->{$relation}()
-                ->get()
-                ->map(static fn (Model $row): int => (int) $row->getKey())
-                ->all();
+        foreach ($this->revisionMediaRelations() as $collection) {
+            $items = $this->revisionMediaRecords([$collection])[$collection] ?? new EloquentCollection;
 
-            $media[$relation] = $ids;
+            $media[$collection] = collect($items)
+                ->map(static fn (Model $row): int => (int) $row->getKey())
+                ->values()
+                ->all();
         }
 
         return [
@@ -213,13 +298,7 @@ trait Revisionable
         $media = $snapshot['media'] ?? [];
 
         if (is_array($media)) {
-            foreach ($media as $relation => $ids) {
-                if (! is_string($relation) || ! is_array($ids)) {
-                    continue;
-                }
-
-                $this->{$relation}()->sync(array_map(static fn (mixed $id): int => (int) $id, $ids));
-            }
+            $this->syncRevisionMedia($media);
         }
     }
 

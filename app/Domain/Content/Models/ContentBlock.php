@@ -8,11 +8,14 @@ use App\Domain\Access\Concerns\HasUnitScope;
 use App\Domain\Content\Concerns\Revisionable;
 use App\Domain\Content\Contracts\RevisionableModel;
 use App\Domain\Content\Enums\PublishStatus;
+use App\Domain\Content\Media\MediaCollection;
+use App\Domain\Content\Media\UsesPhotoCollections;
 use App\Models\Unit;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Spatie\MediaLibrary\HasMedia;
 
 /**
  * Blok halaman portal yayasan (04 §5.2 `content_blocks`).
@@ -32,10 +35,35 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'created_by',
     'updated_by',
 ])]
-final class ContentBlock extends Model implements RevisionableModel
+final class ContentBlock extends Model implements HasMedia, RevisionableModel
 {
     use HasUnitScope;
     use Revisionable;
+    use UsesPhotoCollections;
+
+    /**
+     * @return list<string>
+     */
+    protected function photoCollections(): array
+    {
+        return [MediaCollection::BLOCK_IMAGE];
+    }
+
+    /**
+     * @return list<int>
+     */
+    protected function photoWidths(): array
+    {
+        return [480, 960, 1600];
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function revisionMediaRelations(): array
+    {
+        return [MediaCollection::BLOCK_IMAGE];
+    }
 
     /**
      * Nilai `block_type` 04 §5.2.

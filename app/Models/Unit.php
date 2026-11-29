@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\Content\Media\MediaCollection;
+use App\Domain\Content\Media\UsesPhotoCollections;
 use Database\Factories\UnitFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Spatie\MediaLibrary\HasMedia;
 
 #[Fillable([
     'slug',
@@ -38,10 +41,30 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
     'created_by',
     'updated_by',
 ])]
-class Unit extends Model
+class Unit extends Model implements HasMedia
 {
     /** @use HasFactory<UnitFactory> */
     use HasFactory;
+
+    use UsesPhotoCollections;
+
+    /**
+     * Foto unit: cutout model + dua foto hero (05 §3.3).
+     *
+     * @return list<string>
+     */
+    protected function photoCollections(): array
+    {
+        return [MediaCollection::UNIT_MODEL, MediaCollection::UNIT_HERO2, MediaCollection::UNIT_HERO3];
+    }
+
+    /**
+     * @return list<int>
+     */
+    protected function photoWidths(): array
+    {
+        return [480, 960, 1600];
+    }
 
     /**
      * @return BelongsToMany<User, $this>

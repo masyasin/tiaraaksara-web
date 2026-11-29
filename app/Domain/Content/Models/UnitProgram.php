@@ -7,10 +7,13 @@ namespace App\Domain\Content\Models;
 use App\Domain\Access\Concerns\HasUnitScope;
 use App\Domain\Content\Concerns\Revisionable;
 use App\Domain\Content\Contracts\RevisionableModel;
+use App\Domain\Content\Media\MediaCollection;
+use App\Domain\Content\Media\UsesPhotoCollections;
 use App\Models\Unit;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Spatie\MediaLibrary\HasMedia;
 
 /**
  * Program unggulan per unit (04 §5.2 `unit_programs`).
@@ -26,10 +29,37 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'tag',
     'sort_order',
 ])]
-final class UnitProgram extends Model implements RevisionableModel
+final class UnitProgram extends Model implements HasMedia, RevisionableModel
 {
     use HasUnitScope;
     use Revisionable;
+    use UsesPhotoCollections;
+
+    /**
+     * 05 §3.3: foto program cukup 480 & 960 px.
+     *
+     * @return list<string>
+     */
+    protected function photoCollections(): array
+    {
+        return [MediaCollection::PROGRAM_PHOTO];
+    }
+
+    /**
+     * @return list<int>
+     */
+    protected function photoWidths(): array
+    {
+        return [480, 960];
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function revisionMediaRelations(): array
+    {
+        return [MediaCollection::PROGRAM_PHOTO];
+    }
 
     /**
      * Tag SMKIT 04 §5.2: DKV|MP|AK|TKJ.
