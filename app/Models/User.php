@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 use Spatie\Permission\Traits\HasRoles;
 
 #[Fillable(['name', 'email', 'password'])]
@@ -138,6 +139,12 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
      */
     protected static function booted(): void
     {
+        static::creating(function (User $user): void {
+            if (blank($user->public_id)) {
+                $user->public_id = (string) Str::ulid();
+            }
+        });
+
         static::updating(function (User $user): void {
             if ($user->isDirty('password')) {
                 $user->must_change_password = false;

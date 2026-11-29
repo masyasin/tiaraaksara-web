@@ -19,19 +19,31 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call(AccessSeeder::class);
+        $this->call(UnitSeeder::class);
+        $this->call(SettingsSeeder::class);
+        $this->call(PrototypeContentSeeder::class);
+        $this->call(PrototypeMediaSeeder::class);
 
-        // Akun contoh hanya untuk pengembangan lokal; produksi memakai
-        // pembuatan akun awal di T-039.
+        // Data demo hanya local/staging (04 §8); produksi memakai akun awal T-039.
+        if (app()->environment(['local', 'staging'])) {
+            $this->call(DemoSeeder::class);
+        }
+
         if (! app()->environment('local')) {
             return;
         }
 
-        $user = User::factory()->create([
-            'name' => 'Super Admin Lokal',
-            'email' => 'admin@tiara.test',
-            'all_units' => true,
-        ]);
+        $user = User::query()->firstOrCreate(
+            ['email' => 'admin@tiara.test'],
+            [
+                'name' => 'Super Admin Lokal',
+                'password' => 'TiaraAksara2026!',
+                'all_units' => true,
+                'must_change_password' => false,
+                'email_verified_at' => now(),
+            ],
+        );
 
-        $user->assignRole(Role::SuperAdmin->value);
+        $user->syncRoles([Role::SuperAdmin->value]);
     }
 }
