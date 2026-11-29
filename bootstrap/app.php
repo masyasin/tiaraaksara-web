@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\AssignRequestId;
+use App\Http\Middleware\ResolveSiteContext;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -14,9 +15,23 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Hanya *.TIARA_DOMAIN (03 §5); localhost untuk `artisan serve` lokal.
+        $middleware->trustHosts(at: static function (): array {
+            $domain = preg_quote(strtolower((string) config('tiara.domain')), '/');
+            $hosts = ['^(.+\.)?'.$domain.'$'];
+
+            if (app()->environment(['local', 'testing'])) {
+                $hosts[] = '^localhost$';
+                $hosts[] = '^127\.0\.0\.1$';
+            }
+
+            return $hosts;
+        }, subdomains: false);
+
         $middleware->append([
             AssignRequestId::class,
             SecurityHeaders::class,
+            ResolveSiteContext::class,
         ]);
 
         // Satu-satunya pengecualian CSRF: endpoint laporan CSP (SEC-007).

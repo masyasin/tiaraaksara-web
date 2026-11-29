@@ -78,7 +78,7 @@ Diperbarui agent setiap task selesai (`CLAUDE.md` §4). Format: `- [x] T-xxx —
 
 | Fase | Status | Gate | Catatan |
 |---|---|---|---|
-| 0 — Fondasi | Berjalan — T-002…T-004 selesai 29 Nov 2026 | — | Scaffold lokal (XAMPP, MariaDB 11.8.9 port 3307); baseline keamanan HTTP aktif; menunggu Q-01, Q-02 untuk hosting & SPMB |
+| 0 — Fondasi | Berjalan — T-002…T-005 selesai 29 Nov 2026 | — | Scaffold lokal (XAMPP, MariaDB 11.8.9 port 3307); routing per host & baseline keamanan aktif; menunggu Q-01, Q-02 untuk hosting & SPMB |
 | 1 — Admin CMS | Belum mulai | — | — |
 | 2 — Situs publik | Belum mulai | — | — |
 | 3 — Go-live | Belum mulai | — | — |
@@ -88,6 +88,7 @@ Diperbarui agent setiap task selesai (`CLAUDE.md` §4). Format: `- [x] T-xxx —
 - [x] T-002 — Inisialisasi Laravel 13 + PHP 8.5 + Filament 5 + situs React/Vite (2026-11-29, lokal XAMPP/MariaDB 11.8.9; detail penyimpangan di bawah)
 - [x] T-003 — CI: Pint, Larastan 6, Pest 4 + MariaDB, ESLint, Vitest, audit, gitleaks (2026-11-29, GitHub Actions hijau di 3 job, ±1,5 menit)
 - [x] T-004 — Baseline keamanan HTTP & CSP dua profil (2026-11-29, header + CSP situs ber-nonce, CSP admin dengan `'unsafe-eval'` terbatas (Q-11), `/csp-report`, redaksi log, halaman 500, `X-Request-Id`; 16 uji hijau)
+- [x] T-005 — Routing per host & domain panel (2026-11-29, apex/6 unit/admin via `config('tiara.domain')`, www & slug tak dikenal 301, `TrustHosts` hanya `*.TIARA_DOMAIN`, `SiteContext`; 22 uji hijau; vhost Apache + hosts lokal disiapkan)
 
 ### Penyimpangan & keputusan selama eksekusi
 
@@ -109,6 +110,10 @@ Diperbarui agent setiap task selesai (`CLAUDE.md` §4). Format: `- [x] T-xxx —
 - **T-004** Redaksi log dipasang lewat `tap` (`RedactSecretsTap`) pada kanal `single`/`daily`, karena kunci `processors` di `config/logging.php` hanya berlaku untuk driver `monolog`.
 - **T-004** Kunci `code` disamarkan hanya bila persis (`code`, `otp`, `recovery_code`), bukan akhiran `_code`, agar `status_code`/`error_code` tetap diagnostik.
 - **T-004** Panel Filament membangun middleware sendiri; header tetap terpasang karena `SecurityHeaders` didaftarkan sebagai middleware global, dan nonce diteruskan ke aset Filament/Livewire lewat `Vite::useCspNonce()`.
+- **T-005** Redirect `www` dan slug tak dikenal dilakukan `ResolveSiteContext` sebagai middleware global, bukan rute fallback: rute fallback akan menangkap host `admin.` sebelum rute panel Filament (yang didaftarkan setelah rute web). Rute situs tetap dibatasi `Route::domain()` apex/{unit}, dan host `admin.` dilewatkan ke panel.
+- **T-005** `TrustHosts` memakai pola `^(.+\.)?TIARA_DOMAIN$`; `localhost`/`127.0.0.1` hanya ditambahkan pada `APP_ENV=local|testing` untuk `artisan serve`. Laravel melewati penegakan TrustHosts di local/testing, sehingga uji penolakan host dijalankan dengan env produksi simulasi (400).
+- **T-005** Status unit “aktif” masih bersumber dari `config('tiara.units')`; pengecekan tabel `units` menyusul di T-006/T-015.
+- **T-005** Vhost Apache lokal: `tiara.test` + `ServerAlias *.tiara.test` → `D:/program/tiaraaksara-web/public`, vhost `localhost` dipertahankan, entri hosts 9 host ditambahkan; cadangan `httpd-vhosts.conf.bak-tiara`.
 
 ## 7. Komunikasi
 
