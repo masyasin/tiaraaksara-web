@@ -78,7 +78,7 @@ Diperbarui agent setiap task selesai (`CLAUDE.md` §4). Format: `- [x] T-xxx —
 
 | Fase | Status | Gate | Catatan |
 |---|---|---|---|
-| 0 — Fondasi | Berjalan — T-002…T-008 selesai 29 Nov 2026 | — | Scaffold lokal (XAMPP, MariaDB 11.8.9 port 3307); routing per host, baseline keamanan, skema inti, autentikasi panel (MFA wajib), dan RBAC + scope unit aktif; menunggu Q-01, Q-02 untuk hosting & SPMB |
+| 0 — Fondasi | Berjalan — T-002…T-009 selesai 29 Nov 2026 | — | Scaffold lokal (XAMPP, MariaDB 11.8.9 port 3307); routing per host, baseline keamanan, skema inti, autentikasi panel (MFA wajib), RBAC + scope unit, dan audit log + log keamanan aktif; menunggu Q-01, Q-02 untuk hosting & SPMB |
 | 1 — Admin CMS | Belum mulai | — | — |
 | 2 — Situs publik | Belum mulai | — | — |
 | 3 — Go-live | Belum mulai | — | — |
@@ -92,6 +92,7 @@ Diperbarui agent setiap task selesai (`CLAUDE.md` §4). Format: `- [x] T-xxx —
 - [x] T-006 — Migrasi inti: framework, unit, pengguna, akses, audit (2026-11-29, `units`, `users` lengkap + MFA, `user_units`, 5 tabel Spatie tanpa teams, `audit_logs`, `notifications`; `migrate` → `rollback` → `migrate` → `seed` bersih di MariaDB 11.8.9)
 - [x] T-007 — Autentikasi panel: MFA wajib, kebijakan password, throttle (2026-11-29, TOTP + 8 kode pemulihan + email OTP, `isRequired`, password min 12 + HIBP, wajib ganti password pertama, kunci 15 menit setelah 10 gagal + alert; 12 uji baru, total 34 hijau)
 - [x] T-008 — RBAC, scope unit, Policy & navigasi (2026-11-29, enum 15 permission + 4 role + matriks, `AccessSeeder` idempoten, `UnitScope`/`HasUnitScope`, `User::inScope()`/`scopeUnitIds()`, `UnitPolicy`/`UserPolicy`, Action `AssignRoles` aturan 06 §7, gate `dashboard.view`, grup menu baku; 23 uji baru, total 57 hijau)
+- [x] T-009 — Audit log & logging keamanan (2026-11-29, `AuditLog` append-only, `Audit::record()` + HMAC IP, subscriber auth/password/MFA, `user.roles_changed`/`user.scope_changed` dari `AssignRoles`, kanal `security` 90 hari, email peringatan SEC-022; 10 uji baru, total 67 hijau)
 
 ### Penyimpangan & keputusan selama eksekusi
 
@@ -136,6 +137,12 @@ Diperbarui agent setiap task selesai (`CLAUDE.md` §4). Format: `- [x] T-xxx —
 - **T-008** `PanelCoverageTest` menganggap Page “terlindungi” bila `canAccess()` didefinisikan di luar `vendor/`; saat ini hanya `App\Filament\Pages\Dashboard` yang memenuhi, sehingga Resource T-015…T-021 wajib menambah Policy agar uji tetap hijau. Uji juga memverifikasi detektor benar-benar mengenali Page/Model tanpa otorisasi.
 - **T-008** `tests/Authorization` ditambahkan sebagai test suite di `phpunit.xml`; tanpa itu Pest hanya menjalankan `tests/Feature` dan `tests/Unit`. `tests/Pest.php` ikut mendaftarkan direktori tersebut.
 - **T-008** Model `Unit` + `UnitFactory` ditambahkan sebagai dasar Policy dan uji scope (data unit tetap dari seeder T-014). Grup menu 06 §5 didaftarkan pada panel sebagai `NavigationGroup`; pemetaan item per role diuji bertahap saat Resource tersedia.
+- **T-009** Append-only ditegakkan lewat event model `updating`/`deleting`; `AuditLog::query()->where(...)->delete()` tetap bisa melewati event, sehingga GRANT `INSERT/SELECT` saja di hosting (09 §7.7) menjadi lapis kedua sesuai SEC-013. Model juga tidak punya `updated_at` (04 §5.1).
+- **T-009** IP & identitas disimpan sebagai HMAC-SHA256 dengan `AUDIT_HASH_KEY`; bila kunci kosong dipakai turunan `APP_KEY` agar IP tidak pernah tersimpan mentah, dan `.env.example` mewajibkan kunci terpisah di produksi. Email pada login gagal disimpan sebagai hash (`email_hash`), bukan alamat mentah.
+- **T-009** Filament 5.12 tidak mengirim event MFA, jadi `auth.mfa_enabled`/`auth.mfa_disabled`/`auth.mfa_reset` dideteksi dari perubahan kolom `app_authentication_secret`; reset oleh super_admin akan mencatat `auth.mfa_reset` eksplisit di T-021.
+- **T-009** Kanal `security` memakai driver `daily` dengan `max_files` 90 (SEC-022) dan `RedactSecretsTap`; `replace_placeholders` dimatikan agar konteks audit tidak diinterpolasi. Penanda request HTTP memakai ada/tidaknya `REQUEST_METHOD`, sehingga perintah konsol tidak mencatat IP palsu.
+- **T-009** Email peringatan dikirim ke `SECURITY_ALERT_EMAIL` (kosong = dimatikan) untuk `auth.mfa_reset`, `user.roles_changed`, `user.scope_changed`, `system.integrity_alert`, `system.backup_failed`, `security.spmb_url_rejected`; kegagalan SMTP dicatat tanpa menggagalkan permintaan (Q-07).
+- **T-009** `security.rate_limited` dicatat agregat per jam per akun lewat cache bucket, bukan satu baris tiap percobaan. Event `content.*`, `media.*`, `setting.*`, `redirect.*`, `system.*` menyusul pada task pemiliknya (T-012…T-033).
 
 ## 7. Komunikasi
 

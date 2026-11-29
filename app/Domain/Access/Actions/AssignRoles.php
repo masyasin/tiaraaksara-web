@@ -6,6 +6,7 @@ namespace App\Domain\Access\Actions;
 
 use App\Domain\Access\Enums\Permission;
 use App\Domain\Access\Enums\Role;
+use App\Domain\Audit\Services\Audit;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
@@ -20,6 +21,8 @@ use Spatie\Permission\PermissionRegistrar;
  */
 final class AssignRoles
 {
+    public function __construct(private readonly Audit $audit) {}
+
     /**
      * @param  list<int>  $unitIds
      *
@@ -29,6 +32,12 @@ final class AssignRoles
     {
         $unitIds = array_values(array_unique(array_map(static fn (mixed $id): int => (int) $id, $unitIds)));
         $actorRole = $this->authorize($actor, $target, $role, $unitIds, $allUnits);
+
+        $before = [
+            'roles' => $target->getRoleNames()->values()->all(),
+            'unit_ids' => $target->scopeUnitIds(),
+            'all_units' => (bool) $target->all_units,
+        ];
 
         DB::transaction(function () use ($actor, $target, $role, $unitIds, $allUnits): void {
             $target->syncRoles([$role->value]);
@@ -51,6 +60,22 @@ final class AssignRoles
 
         $target->unsetRelation('roles')->unsetRelation('permissions');
         $target->flushScopeCache();
+
+        $after = [
+            'roles' => [$role->value],
+            'unit_ids' => $allUnits ? [] : $unitIds,
+            'all_units' => $allUnits,
+        ];
+
+        // SEC-022: perubahan role/scope memicu email peringatan & audit.
+        $this->audit->record(
+            action: $before['roles'] === $after['roles'] ? 'user.scope_changed' : 'user.roles_changed',
+            actorId: (int) $actor->getKey(),
+            entityType: 'user',
+            entityId: (int) $target->getKey(),
+            before: $before,
+            after: $after,
+        );
 
         // Peringatan 06 §7.3 bila super_admin aktif non-vendor tinggal satu.
         if ($role === Role::SuperAdmin && $this->activeSuperAdmins() < 2) {

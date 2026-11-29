@@ -134,6 +134,18 @@ return [
             'handler' => NullHandler::class,
         ],
 
+        // Audit & logging keamanan, disimpan 90 hari (SEC-022, 09 §6).
+        // Nilai konteks sengaja tidak diinterpolasi karena berasal dari data
+        // audit yang sudah dibersihkan.
+        'security' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/security.log'),
+            'level' => 'info',
+            'max_files' => (int) env('SECURITY_LOG_DAYS', 90),
+            'replace_placeholders' => false,
+            'tap' => [RedactSecretsTap::class],
+        ],
+
         // Laporan pelanggaran CSP, disimpan 7 hari (SEC-023).
         'csp' => [
             'driver' => 'daily',

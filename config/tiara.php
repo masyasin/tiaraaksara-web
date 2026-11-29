@@ -71,6 +71,10 @@ return [
     */
 
     'security' => [
+        // SEC-022: alamat penerima email peringatan keamanan. Kosong = tidak
+        // ada email (audit & log tetap berjalan).
+        'alert_email' => env('SECURITY_ALERT_EMAIL'),
+
         'request_id' => [
             'header' => 'X-Request-Id',
             'pattern' => '/^[A-Za-z0-9._-]{8,64}$/',
@@ -81,6 +85,18 @@ return [
             'report_uri' => '/csp-report',
             'admin_unsafe_eval' => (bool) env('CSP_ADMIN_UNSAFE_EVAL', true),
         ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Audit (SEC-013, 09 §6)
+    |--------------------------------------------------------------------------
+    | `AUDIT_HASH_KEY` dipakai untuk HMAC IP dan identitas pada audit log.
+    | Kunci ini tidak boleh sama dengan APP_KEY produksi dan disimpan di .env.
+    */
+
+    'audit' => [
+        'hash_key' => env('AUDIT_HASH_KEY'),
     ],
 
 ];

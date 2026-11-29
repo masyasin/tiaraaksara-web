@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Domain\Access\Support\LoginLockout;
+use App\Domain\Audit\Listeners\AuthEventSubscriber;
 use App\Models\User;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login as LoginEvent;
@@ -51,5 +52,9 @@ class AppServiceProvider extends ServiceProvider
             LoginLockout::clear($event->user->email);
             $event->user->forceFill(['last_login_at' => now()])->saveQuietly();
         });
+
+        // SEC-013: event autentikasi, password, dan MFA masuk audit log.
+        Event::subscribe(AuthEventSubscriber::class);
+        User::updated(fn (User $user) => app(AuthEventSubscriber::class)->handleUserUpdated($user));
     }
 }
