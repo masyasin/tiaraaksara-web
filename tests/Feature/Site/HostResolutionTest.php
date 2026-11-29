@@ -6,6 +6,11 @@ use App\Domain\Content\SiteContext;
 use Illuminate\Http\Request;
 use Tests\TestCase;
 
+beforeEach(function (): void {
+    /** @var TestCase $this */
+    $this->disableVite();
+});
+
 function hostFor(string $subdomain = ''): string
 {
     $domain = strtolower((string) config('tiara.domain'));
