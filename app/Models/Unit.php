@@ -4,13 +4,17 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\Content\Concerns\Revisionable;
+use App\Domain\Content\Contracts\RevisionableModel;
 use App\Domain\Content\Media\MediaCollection;
 use App\Domain\Content\Media\UsesPhotoCollections;
+use App\Domain\Content\Models\UnitProgram;
 use Database\Factories\UnitFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\MediaLibrary\HasMedia;
 
 #[Fillable([
@@ -41,12 +45,34 @@ use Spatie\MediaLibrary\HasMedia;
     'created_by',
     'updated_by',
 ])]
-class Unit extends Model implements HasMedia
+class Unit extends Model implements HasMedia, RevisionableModel
 {
     /** @use HasFactory<UnitFactory> */
     use HasFactory;
 
+    use Revisionable;
     use UsesPhotoCollections;
+
+    public static function revisionAlias(): string
+    {
+        return 'unit';
+    }
+
+    /**
+     * Revisi unit memakai id unit itu sendiri sebagai scope.
+     */
+    public function revisionUnitId(): ?int
+    {
+        return (int) $this->getKey();
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function revisionMediaRelations(): array
+    {
+        return [MediaCollection::UNIT_MODEL, MediaCollection::UNIT_HERO2, MediaCollection::UNIT_HERO3];
+    }
 
     /**
      * Foto unit: cutout model + dua foto hero (05 §3.3).
@@ -64,6 +90,14 @@ class Unit extends Model implements HasMedia
     protected function photoWidths(): array
     {
         return [480, 960, 1600];
+    }
+
+    /**
+     * @return HasMany<UnitProgram, $this>
+     */
+    public function programs(): HasMany
+    {
+        return $this->hasMany(UnitProgram::class)->orderBy('sort_order');
     }
 
     /**

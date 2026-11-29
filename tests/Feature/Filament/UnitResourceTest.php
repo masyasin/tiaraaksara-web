@@ -1,0 +1,104 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Domain\Access\Enums\Role;
+use App\Domain\Content\Models\ContentRevision;
+use App\Filament\Forms\Components\ThemeColorPicker;
+use App\Filament\Resources\Units\Pages\EditUnit;
+use App\Models\Unit;
+use App\Models\User;
+use Database\Seeders\AccessSeeder;
+use Filament\Facades\Filament;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+uses(RefreshDatabase::class);
+
+beforeEach(function (): void {
+    Filament::setCurrentPanel(Filament::getPanel('admin'));
+    Storage::fake('public');
+
+    /** @var TestCase $this */
+    $this->seed(AccessSeeder::class);
+    $this->disableVite();
+});
+
+/**
+ * @return array{unit: Unit, admin: User, editor: User}
+ */
+function unitActors(): array
+{
+    $unit = Unit::factory()->create(['slug' => 'smkit']);
+    $admin = User::factory()->create(['all_units' => false]);
+    $admin->assignRole(Role::AdminUnit->value);
+    $admin->units()->attach($unit->getKey(), ['created_by' => null, 'created_at' => now()]);
+
+    $editor = User::factory()->create(['all_units' => false]);
+    $editor->assignRole(Role::EditorKonten->value);
+    $editor->units()->attach($unit->getKey(), ['created_by' => null, 'created_at' => now()]);
+
+    return ['unit' => $unit, 'admin' => $admin, 'editor' => $editor];
+}
+
+it('menyimpan langsung dan mencatat revisi approved untuk penerbit', function (): void {
+    ['unit' => $unit, 'admin' => $admin] = unitActors();
+
+    /** @var TestCase $this */
+    $this->actingAs($admin);
+
+    Livewire::test(EditUnit::class, ['record' => $unit->getRouteKey()])
+        ->fillForm(['tagline' => 'Siap kerja, siap kuliah'])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($unit->refresh()->tagline)->toBe('Siap kerja, siap kuliah')
+        ->and(ContentRevision::query()->where('status', 'approved')->count())->toBe(1)
+        ->and(ContentRevision::query()->firstOrFail()->reviewed_by)->toBe($admin->getKey());
+});
+
+it('menyimpan program baru saat penerbit menyimpan halaman unit', function (): void {
+    ['unit' => $unit, 'admin' => $admin] = unitActors();
+
+    /** @var TestCase $this */
+    $this->actingAs($admin);
+
+    Livewire::test(EditUnit::class, ['record' => $unit->getRouteKey()])
+        ->fillForm([
+            'programs' => [
+                ['title' => 'Desain Komunikasi Visual', 'description' => 'Desain grafis dan konten digital.', 'tag' => 'DKV'],
+            ],
+        ])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($unit->programs()->where('title', 'Desain Komunikasi Visual')->exists())->toBeTrue();
+});
+
+it('mengajukan revisi tanpa mengubah konten terbit untuk editor', function (): void {
+    ['unit' => $unit, 'editor' => $editor] = unitActors();
+    $original = $unit->tagline;
+
+    /** @var TestCase $this */
+    $this->actingAs($editor);
+
+    Livewire::test(EditUnit::class, ['record' => $unit->getRouteKey()])
+        ->assertSee('Ajukan perubahan')
+        ->fillForm(['tagline' => 'Usulan editor'])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    $revision = ContentRevision::query()->where('status', 'submitted')->firstOrFail();
+
+    expect($unit->refresh()->tagline)->toBe($original)
+        ->and($revision->submitted_by)->toBe($editor->getKey())
+        ->and(data_get($revision->snapshot, 'attributes.tagline'))->toBe('Usulan editor');
+});
+
+it('memperingatkan warna brand dengan kontras di bawah 4,5:1', function (): void {
+    expect(ThemeColorPicker::contrastRatio('#D6563A', '#FFFFFF'))->toBeLessThan(ThemeColorPicker::MIN_CONTRAST)
+        ->and(ThemeColorPicker::contrastRatio('#C54F35', '#FFFFFF'))->toBeGreaterThanOrEqual(ThemeColorPicker::MIN_CONTRAST)
+        ->and(ThemeColorPicker::contrastRatio('#1D5FA8', '#FFFFFF'))->toBeGreaterThan(ThemeColorPicker::MIN_CONTRAST);
+});
