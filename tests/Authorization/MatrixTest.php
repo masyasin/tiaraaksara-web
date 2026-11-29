@@ -6,8 +6,10 @@ use App\Domain\Access\Enums\Permission;
 use App\Domain\Access\Enums\Role;
 use App\Models\User;
 use Database\Seeders\AccessSeeder;
+use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
 
 uses(RefreshDatabase::class);
@@ -171,3 +173,23 @@ it('idempoten saat seeder dijalankan ulang', function (): void {
     expect($user->can('content.publish'))->toBeTrue()
         ->and($user->can('redirect.manage'))->toBeFalse();
 });
+
+it('berhasil pada database kosong dengan cache permission kosong', function (): void {
+    // Regresi gate T-010: `migrate:fresh --seed` pada MariaDB gagal karena
+    // cache permission Spatie terisi sebelum baris ditulis. `DatabaseSeeder`
+    // dipanggil pada keadaan benar-benar kosong agar jalur itu teruji.
+    DB::table('role_has_permissions')->delete();
+    DB::table('roles')->delete();
+    DB::table('permissions')->delete();
+    app(PermissionRegistrar::class)->forgetCachedPermissions();
+
+    /** @var TestCase $this */
+    $this->seed(DatabaseSeeder::class);
+
+    expect(DB::table('permissions')->count())->toBe(15)
+        ->and(DB::table('roles')->count())->toBe(4)
+        ->and(DB::table('role_has_permissions')->count())->toBe(46);
+})->skip(
+    fn (): bool => ! in_array(DB::getDriverName(), ['mysql', 'mariadb'], true),
+    'Perilaku cache Spatie diuji pada MariaDB.',
+);

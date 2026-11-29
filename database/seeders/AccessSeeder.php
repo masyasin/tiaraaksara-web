@@ -22,17 +22,23 @@ final class AccessSeeder extends Seeder
     {
         $guard = 'web';
 
-        app(PermissionRegistrar::class)->forgetCachedPermissions();
+        $registrar = app(PermissionRegistrar::class);
 
+        $registrar->forgetCachedPermissions();
+
+        // Permission ditulis dulu tanpa cache agar idempoten saat `migrate:fresh
+        // --seed` (proses baru, cache kosong) maupun `db:seed` berulang.
         foreach (PermissionEnum::cases() as $permission) {
             Permission::findOrCreate($permission->value, $guard);
         }
+
+        $registrar->forgetCachedPermissions();
 
         foreach (RoleEnum::cases() as $role) {
             $model = Role::findOrCreate($role->value, $guard);
             $model->syncPermissions($role->permissionNames());
         }
 
-        app(PermissionRegistrar::class)->forgetCachedPermissions();
+        $registrar->forgetCachedPermissions();
     }
 }
