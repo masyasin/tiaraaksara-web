@@ -1,0 +1,89 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Content\Models;
+
+use App\Domain\Content\Concerns\Revisionable;
+use App\Domain\Content\Contracts\RevisionableModel;
+use App\Domain\Content\Enums\PublishStatus;
+use App\Models\Unit;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+
+/**
+ * Fasilitas (04 §5.2 `facilities`). Tidak punya `unit_id` langsung: unit
+ * dihubungkan lewat pivot `unit_facilities` (06 §1.3, model multi-unit).
+ */
+#[Fillable([
+    'name',
+    'description',
+    'is_featured',
+    'status',
+    'sort_order',
+    'lock_version',
+    'created_by',
+    'updated_by',
+])]
+final class Facility extends Model implements RevisionableModel
+{
+    use Revisionable;
+
+    public static function revisionAlias(): string
+    {
+        return 'facility';
+    }
+
+    /**
+     * @return BelongsToMany<Unit, $this>
+     */
+    public function units(): BelongsToMany
+    {
+        return $this->belongsToMany(Unit::class, 'unit_facilities')
+            ->withPivot('sort_order');
+    }
+
+    /**
+     * @param  Builder<$this>  $query
+     */
+    public function scopePublished(Builder $query): void
+    {
+        $query->where('status', PublishStatus::Published->value);
+    }
+
+    /**
+     * Fasilitas bersifat multi-unit; revisi dianggap yayasan bila tidak
+     * terhubung ke unit mana pun.
+     */
+    public function revisionUnitId(): ?int
+    {
+        $first = $this->units()->orderBy('units.id')->value('units.id');
+
+        return $first === null ? null : (int) $first;
+    }
+
+    /**
+     * @return array<string, list<string>>
+     */
+    protected function revisionPivotRelations(): array
+    {
+        return ['units' => ['sort_order']];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'status' => PublishStatus::class,
+            'is_featured' => 'boolean',
+            'sort_order' => 'integer',
+            'lock_version' => 'integer',
+            'created_at' => 'datetime',
+            'updated_at' => 'datetime',
+        ];
+    }
+}
