@@ -79,12 +79,13 @@ Diperbarui agent setiap task selesai (`CLAUDE.md` §4). Format: `- [x] T-xxx —
 | Fase | Status | Gate | Catatan |
 |---|---|---|---|
 | 0 — Fondasi | **Selesai — T-002…T-010 (29 Nov 2026)** | **Lulus (agent) setelah verifikasi ulang:** CI hijau di SQLite **dan** MariaDB, `migrate:fresh --seed` bersih, login + MFA, uji otorisasi & header lulus — menunggu tanda tangan engineer untuk membuka Fase 1 | Scaffold lokal (XAMPP, MariaDB 11.8.9 port 3307); routing per host, baseline keamanan, skema inti, autentikasi panel (MFA wajib), RBAC + scope unit, audit log + log keamanan, dan uji exit gate `tests/Feature/Gate` aktif; Q-01/Q-02 belum terjawab (hosting & SPMB) tetapi tidak memblokir Fase 1 |
-| 1 — Admin CMS | **Berjalan — T-011 selesai (29 Nov 2026)** | — | 13 tabel konten 04 §5.2 + `spmb_clicks` + `media`; `SchemaParityTest` membandingkan langsung dengan DDL dokumen |
+| 1 — Admin CMS | **Berjalan — T-012 selesai (29 Nov 2026)** | — | 13 tabel konten 04 §5.2 + `spmb_clicks` + `media`; `SchemaParityTest` membandingkan langsung dengan DDL dokumen; mesin revisi (ajukan/setujui/tolak/rollback) dengan superseded, four-eyes, dan deteksi konflik |
 | 2 — Situs publik | Belum mulai | — | — |
 | 3 — Go-live | Belum mulai | — | — |
 
 ### Task selesai
 
+- [x] T-012 — Mesin revisi: ajukan, setujui, tolak, rollback (2026-11-29, trait `Revisionable` + `RevisionableModel`, Action `SubmitRevision`/`ApproveRevision`/`RejectRevision`/`RollbackRevision`/`ApplyRevisionSnapshot` mengikuti 04 §7; superseded otomatis, four-eyes BR-003, deteksi konflik BR-006 tanpa perubahan data, notifikasi database Filament ke peninjau & pengaju, audit `content.*`; model konten 04 §5.2 + `FaqFactory`; 19 uji baru — `RevisionFlowTest` 13, `SnapshotTest` 6. **CI hijau MariaDB: 392 lulus / 865 asersi**, SQLite lokal 105 lulus + 287 skip khusus-MariaDB; Pint & Larastan level 6 bersih)
 - [x] T-011 — Migrasi tabel konten + media + statistik klik & uji paritas skema (2026-11-29, 13 tabel 04 §5.2 + `spmb_clicks` 04 §5.3 + `media` stub resmi; `SchemaParityTest` membandingkan nama/tipe/nullability kolom, index, FK, dan CHECK terhadap DDL dokumen; migrate → rollback → migrate bersih di MariaDB; Pest MariaDB 373 lulus / 802 asersi, SQLite 86 lulus + 287 skip khusus-MariaDB)
 - [x] T-002 — Inisialisasi Laravel 13 + PHP 8.5 + Filament 5 + situs React/Vite (2026-11-29, lokal XAMPP/MariaDB 11.8.9; detail penyimpangan di bawah)
 - [x] T-003 — CI: Pint, Larastan 6, Pest 4 + MariaDB, ESLint, Vitest, audit, gitleaks (2026-11-29, GitHub Actions hijau di 3 job, ±1,5 menit)
@@ -97,6 +98,15 @@ Diperbarui agent setiap task selesai (`CLAUDE.md` §4). Format: `- [x] T-xxx —
 - [x] T-010 — Exit gate Fase 0 (2026-11-29, uji gate `tests/Feature/Gate/Phase0GateTest.php` 16 uji: tamu → login, MFA wajib sebelum dashboard, dashboard terbuka untuk 4 role setelah MFA, pengguna tanpa role 403, header keamanan + CSP di 8 host; Pint bersih, Larastan level 6 tanpa error; `npm run typecheck`, `npm run lint`, `npm test` hijau. **Diverifikasi ulang 29 Nov 2026:** gate dijalankan pada baseline tanpa pekerjaan T-011 — SQLite 86 lulus / 478 asersi, **MariaDB 87 lulus / 481 asersi**, dan `migrate:fresh --seed` pada skema MariaDB kosong. Verifikasi ini menemukan **cacat pada `AccessSeeder`** (lihat di bawah) yang membuat gate sebelumnya lulus semu; sudah diperbaiki + uji regresi. Tanda tangan engineer di staging masih menyusul)
 
 ### Penyimpangan & keputusan selama eksekusi
+
+- **T-012** Revisi menyimpan **snapshot keadaan saat diajukan**, bukan diff. Karena itu `SubmitRevision` dipanggil dengan model yang atributnya sudah diubah di memori dan **belum** disimpan (form Filament harus memakai jalur ini, bukan `->save()` biasa). `RollbackRevision` membuat revisi `action=rollback` baru yang langsung `approved` dari snapshot lama; riwayat asal tetap utuh (append-only).
+- **T-012** Kunci konkurensi memakai `SELECT ... FOR UPDATE` pada baris konten **dan** baris revisi, lalu `lock_version` dibandingkan dengan `base_lock_version`. Bila berbeda → `RevisionException` dengan pesan `Konten sudah diubah orang lain`, tanpa menulis apa pun (BR-006).
+- **T-012** `Superseded` diberikan kepada revisi `submitted` lain untuk entitas yang sama di dalam transaksi persetujuan; pengaju revisi yang kalah tetap mendapat notifikasi agar tidak mengira usulannya hilang.
+- **T-012** Four-eyes dibaca **saat persetujuan**, bukan saat pengajuan, sehingga pengaturan `SiteSetting::FOUR_EYES` dapat dinyalakan tanpa mengubah revisi yang sudah antre. Default mati, sesuai BR-003 yang menggantungkan kewajiban pada pengaturan.
+- **T-012** Notifikasi memakai kanal `database` (bukan mail) sesuai kriteria task; format `filament` diuji eksplisit di payload `data` agar muncul di lonceng panel. `RevisionConflict` disiapkan untuk kasus konflik yang perlu diberitahukan ke pengaju.
+- **T-012** `PublishStatus` (konten umum) dan `PostStatus` (berita, punya `scheduled` BR-009 & `archived`) dipisah karena 04 §5.2 mendefinisikan dua domain status berbeda; menyatukannya akan memaksa kolom yang tidak ada di DDL.
+- **T-012** **Cacat di berkas uji saya sendiri:** uji semula memakai properti `$this->unit`/`$this->editor` dari `beforeEach`, yang ditolak Larastan (di closure Pest, `$this` bertipe `TestCall`). Diganti helper `revisiActors()` yang dipanggil di tiap uji. Skrip tulis saya juga menghasilkan **CRLF** pada 6 berkas sehingga Pint gagal — diperbaiki dan diverifikasi ulang (pemindaian byte `13` di `app/`, `tests/`, `database/` bersih).
+- **T-012** Uji `menolak menerapkan snapshot ke model tanpa kolom lock_version` semula gagal karena **fixture**, bukan kode: model anonim memakai `$fillable = ['title']` sehingga `MassAssignmentException` terjadi sebelum kode yang diuji berjalan. Fixture diubah ke `$guarded = []`; asersi tidak dilunakkan.
 
 - **T-002** Skeleton Laravel 13.44.1 membawa `AGENTS.md`/`CLAUDE.md` sendiri; berkas skeletal tidak dipakai agar instruksi proyek tidak tertimpa.
 - **T-002** Skeleton memakai Tailwind 4 + `@tailwindcss/vite`; diganti **Tailwind 3.4 + PostCSS** khusus bundle situs (ADR-006). Tidak ada Tailwind 4 di build aplikasi.
