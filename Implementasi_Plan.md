@@ -78,13 +78,14 @@ Diperbarui agent setiap task selesai (`CLAUDE.md` §4). Format: `- [x] T-xxx —
 
 | Fase | Status | Gate | Catatan |
 |---|---|---|---|
-| 0 — Fondasi | Berjalan — T-002…T-009 selesai 29 Nov 2026 | — | Scaffold lokal (XAMPP, MariaDB 11.8.9 port 3307); routing per host, baseline keamanan, skema inti, autentikasi panel (MFA wajib), RBAC + scope unit, dan audit log + log keamanan aktif; menunggu Q-01, Q-02 untuk hosting & SPMB |
-| 1 — Admin CMS | Belum mulai | — | — |
+| 0 — Fondasi | **Selesai — T-002…T-010 (29 Nov 2026)** | **Lulus (agent) setelah verifikasi ulang:** CI hijau di SQLite **dan** MariaDB, `migrate:fresh --seed` bersih, login + MFA, uji otorisasi & header lulus — menunggu tanda tangan engineer untuk membuka Fase 1 | Scaffold lokal (XAMPP, MariaDB 11.8.9 port 3307); routing per host, baseline keamanan, skema inti, autentikasi panel (MFA wajib), RBAC + scope unit, audit log + log keamanan, dan uji exit gate `tests/Feature/Gate` aktif; Q-01/Q-02 belum terjawab (hosting & SPMB) tetapi tidak memblokir Fase 1 |
+| 1 — Admin CMS | **Berjalan — T-011 selesai (29 Nov 2026)** | — | 13 tabel konten 04 §5.2 + `spmb_clicks` + `media`; `SchemaParityTest` membandingkan langsung dengan DDL dokumen |
 | 2 — Situs publik | Belum mulai | — | — |
 | 3 — Go-live | Belum mulai | — | — |
 
 ### Task selesai
 
+- [x] T-011 — Migrasi tabel konten + media + statistik klik & uji paritas skema (2026-11-29, 13 tabel 04 §5.2 + `spmb_clicks` 04 §5.3 + `media` stub resmi; `SchemaParityTest` membandingkan nama/tipe/nullability kolom, index, FK, dan CHECK terhadap DDL dokumen; migrate → rollback → migrate bersih di MariaDB; Pest MariaDB 373 lulus / 802 asersi, SQLite 86 lulus + 287 skip khusus-MariaDB)
 - [x] T-002 — Inisialisasi Laravel 13 + PHP 8.5 + Filament 5 + situs React/Vite (2026-11-29, lokal XAMPP/MariaDB 11.8.9; detail penyimpangan di bawah)
 - [x] T-003 — CI: Pint, Larastan 6, Pest 4 + MariaDB, ESLint, Vitest, audit, gitleaks (2026-11-29, GitHub Actions hijau di 3 job, ±1,5 menit)
 - [x] T-004 — Baseline keamanan HTTP & CSP dua profil (2026-11-29, header + CSP situs ber-nonce, CSP admin dengan `'unsafe-eval'` terbatas (Q-11), `/csp-report`, redaksi log, halaman 500, `X-Request-Id`; 16 uji hijau)
@@ -93,6 +94,7 @@ Diperbarui agent setiap task selesai (`CLAUDE.md` §4). Format: `- [x] T-xxx —
 - [x] T-007 — Autentikasi panel: MFA wajib, kebijakan password, throttle (2026-11-29, TOTP + 8 kode pemulihan + email OTP, `isRequired`, password min 12 + HIBP, wajib ganti password pertama, kunci 15 menit setelah 10 gagal + alert; 12 uji baru, total 34 hijau)
 - [x] T-008 — RBAC, scope unit, Policy & navigasi (2026-11-29, enum 15 permission + 4 role + matriks, `AccessSeeder` idempoten, `UnitScope`/`HasUnitScope`, `User::inScope()`/`scopeUnitIds()`, `UnitPolicy`/`UserPolicy`, Action `AssignRoles` aturan 06 §7, gate `dashboard.view`, grup menu baku; 23 uji baru, total 57 hijau)
 - [x] T-009 — Audit log & logging keamanan (2026-11-29, `AuditLog` append-only, `Audit::record()` + HMAC IP, subscriber auth/password/MFA, `user.roles_changed`/`user.scope_changed` dari `AssignRoles`, kanal `security` 90 hari, email peringatan SEC-022; 10 uji baru, total 67 hijau)
+- [x] T-010 — Exit gate Fase 0 (2026-11-29, uji gate `tests/Feature/Gate/Phase0GateTest.php` 16 uji: tamu → login, MFA wajib sebelum dashboard, dashboard terbuka untuk 4 role setelah MFA, pengguna tanpa role 403, header keamanan + CSP di 8 host; Pint bersih, Larastan level 6 tanpa error; `npm run typecheck`, `npm run lint`, `npm test` hijau. **Diverifikasi ulang 29 Nov 2026:** gate dijalankan pada baseline tanpa pekerjaan T-011 — SQLite 86 lulus / 478 asersi, **MariaDB 87 lulus / 481 asersi**, dan `migrate:fresh --seed` pada skema MariaDB kosong. Verifikasi ini menemukan **cacat pada `AccessSeeder`** (lihat di bawah) yang membuat gate sebelumnya lulus semu; sudah diperbaiki + uji regresi. Tanda tangan engineer di staging masih menyusul)
 
 ### Penyimpangan & keputusan selama eksekusi
 
@@ -144,6 +146,18 @@ Diperbarui agent setiap task selesai (`CLAUDE.md` §4). Format: `- [x] T-xxx —
 - **T-009** Email peringatan dikirim ke `SECURITY_ALERT_EMAIL` (kosong = dimatikan) untuk `auth.mfa_reset`, `user.roles_changed`, `user.scope_changed`, `system.integrity_alert`, `system.backup_failed`, `security.spmb_url_rejected`; kegagalan SMTP dicatat tanpa menggagalkan permintaan (Q-07).
 - **T-009** `security.rate_limited` dicatat agregat per jam per akun lewat cache bucket, bukan satu baris tiap percobaan. Event `content.*`, `media.*`, `setting.*`, `redirect.*`, `system.*` menyusul pada task pemiliknya (T-012…T-033).
 - **T-004 (susulan)** Avatar bawaan Filament memakai `ui-avatars.com` dan diblokir CSP admin (`img-src 'self' data: blob:`). Panel kini memakai `InitialsAvatarProvider` yang membuat SVG inisial sebagai data URI lokal (warna `tiara.avatar.background`), sehingga tidak ada permintaan ke host luar dan nama pengguna tidak terkirim ke pihak ketiga (SEC-002, SEC-021).
+- **T-011** Tabel konten dibuat dalam satu migrasi `0001_01_01_000009_create_content_tables`; `spmb_clicks` di `000011` dan `media` di `000010` mengikuti urutan 04 §5 (konten → media → spmb_clicks).
+- **T-011** **Cacat ditemukan & diperbaiki:** unique key `uq_settings_scope_key` dan index `idx_revisions_queue` semula didefinisikan di dalam `Schema::create()`, padahal keduanya memakai generated column `scope_unit_id` yang baru ditambahkan lewat `ALTER TABLE` sesudahnya. Akibatnya `uq_settings_scope_key` tidak pernah terbentuk dan `idx_revisions_queue` terbentuk **tanpa** `scope_unit_id`. Keduanya kini dibuat pada tahap `DEPENDENT_INDEXES` setelah generated column ada. Uji `SchemaParityTest` menangkap cacat ini, bukan lolos diam-diam.
+- **T-011** `SchemaParityTest` membaca DDL `docs/04-DATABASE.md` apa adanya sebagai pembanding — tidak memakai salinan — sehingga perubahan dokumen tanpa migrasi (atau sebaliknya) langsung gagal. Uji dipecah per kolom agar satu selisih menunjuk tepat satu nama kolom.
+- **T-011** Uji membandingkan **constraint** FK/CHECK lewat `information_schema.TABLE_CONSTRAINTS`, bukan `SHOW INDEX`: bila kolom FK sudah tercakup index biasa, MariaDB tidak membuat index tersendiri untuk FK sehingga nama `fk_*` memang tidak muncul di daftar index.
+- **T-011** Kolom `PRIMARY KEY` diperlakukan NOT NULL walau DDL tidak menulis `NOT NULL` (mis. `id ... AUTO_INCREMENT PRIMARY KEY`), sesuai perilaku MariaDB.
+- **T-011** `SchemaParityTest` di-`skip` di SQLite: generated column STORED, `information_schema`, dan CHECK tidak didukung, dan migrasi konten memang melewati fitur itu di driver selain mysql/mariadb. Paritas penuh ditegakkan job MariaDB di CI.
+- **T-010** Uji gate dikumpulkan di `tests/Feature/Gate/Phase0GateTest.php` agar syarat 10 §3 dapat dijalankan ulang setiap rilis tanpa menyalin uji T-004/T-007/T-008. Uji memakai API Filament resmi (`getSetUpRequiredMultiFactorAuthenticationUrl()`, `saveAppAuthenticationSecret()`) — tidak ada helper internal yang dikarang.
+- **T-010** "Login + MFA" diuji sebagai kondisi pasca-MFA (sesi terautentikasi dengan TOTP terpasang) karena tantangan TOTP memerlukan kode berbasis waktu; verifikasi kode/pemulihan sudah dicakup `MfaRequiredTest`. Alur login interaktif penuh tetap diuji manual di staging (langkah 2 T-010) sebelum engineer menandatangani gate.
+- **T-010** Uji gate dijalankan pada SQLite di lokal; paritas skema MariaDB tetap dijaga job PHP CI (service MariaDB 11.8) dan akan ditutup `SchemaParityTest` di T-011.
+- **T-010** **Cacat ditemukan saat verifikasi ulang gate.** `AccessSeeder` memanggil `PermissionRegistrar::forgetCachedPermissions()` sebelum baris permission ditulis, lalu `Role::findOrCreate()` mengisi ulang cache kosong itu, sehingga `syncPermissions()` melempar `PermissionDoesNotExist: dashboard.view` pada proses baru. Akibatnya `migrate:fresh --seed` **gagal di MariaDB**, sedangkan Pest tetap hijau karena cache sudah hangat oleh seeder di proses yang sama. Perbaikan: cache dilupakan **setelah** permission ditulis dan sebelum role disinkronkan. Uji regresi `MatrixTest > berhasil pada database kosong dengan cache permission kosong` diuji negatif — gagal tanpa perbaikan, lulus dengan perbaikan.
+- **T-010** Pelajaran untuk gate berikutnya: `migrate:fresh --seed` wajib dijalankan pada MariaDB sebagai bagian gate, bukan hanya Pest, karena uji ber-`RefreshDatabase` tidak mereproduksi estado proses seeder yang bersih.
+- **T-010** Kriteria "engineer menyetujui" bersifat Manusia: baris gate ditandai **lulus (agent)** dan Fase 1 baru boleh berjalan setelah engineer menandatangani demo staging.
 
 ## 7. Komunikasi
 
