@@ -1,6 +1,6 @@
 import { useEffect, useRef, type RefObject } from 'react';
 
-const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Reveal `.reveal` elements once as they scroll into view (CSS transitions, so never on first paint above the fold twice). */
 export const useReveal = (key: string) => {

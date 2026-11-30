@@ -1,8 +1,9 @@
-import { useRef, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Ambulance, ChevronLeft, ChevronRight } from 'lucide-react';
 import { site, waLink } from '@/data/site';
 import { unitById, units } from '@/data/units';
 import { hasMedia, media } from '@/data/media';
+import { reduced } from '@/lib/reveal';
 import { domainFor, hrefFor, scrollToId } from '@/lib/routing';
 import { Star, rgb } from '@/components/ornaments';
 import { Photo } from '@/components/Photo';
@@ -24,6 +25,27 @@ const links = [
 
 const HERO = 'Mahkota ilmu untuk generasi berakhlak mulia.';
 const H = heroTiming(HERO.split(' ').length, 120);
+const HERO_SLIDE_MS = 5000;
+
+// Tiap slot kolase hero berganti isi secara bergilir (posisi & ukuran tetap
+// sama seperti desain prototipe — hanya kontennya hidup, atas permintaan
+// engineer). hero-1 memakai `position` yang sudah disetel khusus; foto lain
+// memakai posisi tengah default `Photo`.
+const HERO_SLOT_A = [
+    { k: 'hero-1', alt: 'Siswi Tiara Aksara dalam upacara bendera', position: '50% 30%' },
+    { k: 'tkq', alt: 'Siswa TKQ Tiara Aksara' },
+    { k: 'sdit', alt: 'Siswa SDIT Tiara Aksara' },
+] as const;
+const HERO_SLOT_B = [
+    { k: 'hero-2', alt: 'Siswa TKIT bermain bersama guru' },
+    { k: 'act-seni', alt: 'Siswa Tiara Aksara berkreasi seni' },
+    { k: 'tkit', alt: 'Siswa TKIT Tiara Aksara' },
+] as const;
+const HERO_SLOT_C = [
+    { k: 'hero-3', alt: 'Siswa SDIT membaca bersama' },
+    { k: 'act-ibadah', alt: 'Siswa Tiara Aksara membiasakan ibadah' },
+    { k: 'smpit', alt: 'Siswa SMPIT Tiara Aksara' },
+] as const;
 
 // Sumber: tiaraaksara.sch.id/ambulance-gratis (halaman resmi yayasan).
 const AMBULANCE_TERMS = [
@@ -56,7 +78,27 @@ const PTN_LOGOS = ['ptn-1', 'ptn-2', 'ptn-3', 'ptn-4', 'ptn-5', 'ptn-6'];
 const INDUSTRI_LOGOS = ['mitra-industri-1', 'mitra-industri-2', 'mitra-industri-3', 'mitra-industri-4', 'mitra-industri-5', 'mitra-industri-6', 'mitra-industri-7', 'mitra-industri-8'];
 const STRATEGIS_LOGOS = ['mitra-strategis-1', 'mitra-strategis-2', 'mitra-strategis-3', 'mitra-strategis-4'];
 
+type HeroPhoto = { k: string; alt: string; position?: string };
+
+function HeroSlide({ photos, index, shape, frame }: { photos: readonly HeroPhoto[]; index: number; shape: 'arch' | 'soft'; frame?: boolean }) {
+    return (
+        <>
+            {photos.map((p, i) => (
+                <div key={p.k} className="absolute inset-0 transition-opacity duration-700" style={{ opacity: i === index ? 1 : 0 }} aria-hidden={i !== index || undefined}>
+                    <Photo k={p.k} alt={p.alt} theme={T} shape={shape} frame={frame} eager kenburns position={p.position} className="h-full w-full" />
+                </div>
+            ))}
+        </>
+    );
+}
+
 function Hero() {
+    const [slide, setSlide] = useState(0);
+    useEffect(() => {
+        if (reduced()) return;
+        const t = setInterval(() => setSlide((i) => (i + 1) % HERO_SLOT_A.length), HERO_SLIDE_MS);
+        return () => clearInterval(t);
+    }, []);
     return (
         <section className="relative overflow-hidden">
             <div aria-hidden className="pointer-events-none absolute -right-40 -top-40 h-[720px] w-[720px] rounded-full" style={{ background: `radial-gradient(closest-side, ${rgb(T.gold, 0.16)}, transparent)` }} />
@@ -74,12 +116,14 @@ function Hero() {
                 </div>
 
                 <div className="enter relative mx-auto h-[440px] w-full max-w-[600px] sm:h-[560px]" style={at(H.extra - 200)}>
-                    <Photo k="hero-1" alt="Siswi Tiara Aksara dalam upacara bendera" theme={T} shape="arch" frame eager kenburns position="50% 30%" className="absolute bottom-0 left-0 h-[92%] w-[58%]" />
+                    <div className="absolute bottom-0 left-0 h-[92%] w-[58%]">
+                        <HeroSlide photos={HERO_SLOT_A} index={slide} shape="arch" frame />
+                    </div>
                     <div data-speed="-0.04" className="absolute right-0 top-0 h-[40%] w-[44%]">
-                        <Photo k="hero-2" alt="Siswa TKIT bermain bersama guru" theme={T} shape="soft" eager kenburns className="h-full w-full" />
+                        <HeroSlide photos={HERO_SLOT_B} index={slide} shape="soft" />
                     </div>
                     <div data-speed="0.05" className="absolute bottom-[4%] right-[2%] h-[50%] w-[38%]">
-                        <Photo k="hero-3" alt="Siswa SDIT membaca bersama" theme={T} shape="arch" eager kenburns className="h-full w-full" />
+                        <HeroSlide photos={HERO_SLOT_C} index={slide} shape="arch" />
                     </div>
                     <span className="absolute left-[54%] top-[6%] block"><Star size={30} className="spin-slow text-gold" /></span>
                     {[[4, 18, 0], [96, 52, 900], [48, 96, 1800]].map(([x, y, t]) => (
@@ -283,18 +327,36 @@ const FACS = [
     { k: 'fac-mushola', t: 'Mushola' },
     { k: 'fac-lapangan', t: 'Lapangan olahraga' },
     { k: 'fac-bankmini', t: 'Bank Mini & Tiara Mart' },
+    { k: 'fac-uks', t: 'UKS' },
+    { k: 'fac-gazebo', t: 'Gazebo' },
 ];
 
 const EDGE = 'max(calc((100vw - 1240px) / 2 + max(5vw, 20px)), max(5vw, 20px))';
 
+const FASILITAS_AUTOPLAY_MS = 3500;
+
 function Fasilitas() {
     const row = useRef<HTMLDivElement>(null);
+    const [paused, setPaused] = useState(false);
     const move = (d: number) => row.current?.scrollBy({ left: d * row.current.clientWidth * 0.75, behavior: 'smooth' });
+
+    useEffect(() => {
+        if (reduced()) return;
+        const t = setInterval(() => {
+            if (paused) return;
+            const el = row.current;
+            if (!el) return;
+            const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 8;
+            el.scrollTo({ left: atEnd ? 0 : el.scrollLeft + el.clientWidth * 0.75, behavior: 'smooth' });
+        }, FASILITAS_AUTOPLAY_MS);
+        return () => clearInterval(t);
+    }, [paused]);
+
     return (
         <section id="fasilitas" className="band overflow-hidden bg-soft">
             <div className="wrap">
                 <div className="flex flex-wrap items-end justify-between gap-6">
-                    <SectionHead title="Fasilitas yang membuat anak betah" lead="Juga tersedia ruang kelas ber-AC, UKS, ruang bimbingan konseling, dan gazebo." className="!mb-0" />
+                    <SectionHead title="Fasilitas yang membuat anak betah" lead="Juga tersedia ruang kelas ber-AC dan ruang bimbingan konseling." className="!mb-0" />
                     <div className="reveal flex gap-2">
                         <button aria-label="Fasilitas sebelumnya" onClick={() => move(-1)} className="grid h-12 w-12 place-items-center rounded-full bg-white text-deep shadow-[0_8px_24px_-12px_rgba(7,37,25,.4)]"><ChevronLeft size={20} /></button>
                         <button aria-label="Fasilitas berikutnya" onClick={() => move(1)} className="grid h-12 w-12 place-items-center rounded-full bg-white text-deep shadow-[0_8px_24px_-12px_rgba(7,37,25,.4)]"><ChevronRight size={20} /></button>
@@ -302,7 +364,9 @@ function Fasilitas() {
                 </div>
             </div>
             <div ref={row} className="snap-x-row mt-12" style={{ paddingInline: EDGE, scrollPaddingInline: EDGE }} tabIndex={0} aria-label="Galeri fasilitas"
-                onKeyDown={(e) => { if (e.key === 'ArrowRight') move(1); if (e.key === 'ArrowLeft') move(-1); }}>
+                onKeyDown={(e) => { if (e.key === 'ArrowRight') move(1); if (e.key === 'ArrowLeft') move(-1); }}
+                onPointerEnter={() => setPaused(true)} onPointerLeave={() => setPaused(false)}
+                onFocusCapture={() => setPaused(true)} onBlurCapture={() => setPaused(false)}>
                 {FACS.map((f, i) => (
                     <figure key={f.k} className="group w-[78vw] flex-none sm:w-[380px]">
                         <Photo k={f.k} alt={f.t} theme={T} shape={i % 2 ? 'soft' : 'arch'} className="h-[420px] w-full" />

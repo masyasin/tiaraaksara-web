@@ -26,6 +26,11 @@ async function openLight(page: Page, url: string) {
         }
         document.cookie = 'tiara_theme=light; Path=/; SameSite=Lax';
     });
+    // Hero kini bergilir otomatis tiap 5 dtk (HERO_SLIDE_MS, Portal.tsx) — baku
+    // `reduced-motion` di sini (hanya untuk potret baseline, bukan uji
+    // perilaku reduced-motion itu sendiri, lihat describe terpisah di bawah)
+    // agar potret tak kebetulan kejepret di tengah pergantian slide.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(url, { waitUntil: 'load' });
     await page.waitForTimeout(1800);
 }
