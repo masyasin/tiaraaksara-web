@@ -6,8 +6,10 @@ namespace Database\Seeders;
 
 use App\Domain\Access\Enums\Role;
 use App\Domain\Content\Actions\SubmitRevision;
+use App\Domain\Content\Enums\PostStatus;
 use App\Domain\Content\Models\ContentRevision;
 use App\Domain\Content\Models\Faq;
+use App\Domain\Content\Models\Post;
 use App\Models\Unit;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -70,6 +72,7 @@ final class DemoSeeder extends Seeder
         }
 
         $this->seedExampleRevision($sdit);
+        $this->seedExamplePosts($sdit, $tkit);
         $this->seedClicks();
     }
 
@@ -99,6 +102,45 @@ final class DemoSeeder extends Seeder
         $faq->answer = $faq->answer.' Kami siap membantu orang tua pada jam kerja.';
 
         app(SubmitRevision::class)->handle($faq, $editor, note: 'Contoh revisi dari DemoSeeder.');
+    }
+
+    /**
+     * Berita demo agar widget "Berita terbaru" (T-022) dan `PostResource`
+     * tidak kosong di local/staging tanpa menjalankan `PrototypeContentSeeder`
+     * (yang perlu `data/prototype.json` + foto). Dilewati bila sudah ada
+     * berita sama sekali — mis. `PrototypeContentSeeder` sudah jalan lebih
+     * dulu di `DatabaseSeeder` — supaya tidak dobel.
+     */
+    private function seedExamplePosts(?Unit $sdit, ?Unit $tkit): void
+    {
+        if (Post::query()->exists()) {
+            return;
+        }
+
+        $posts = [
+            ['title' => 'Pendaftaran Santri Baru Tahun Ajaran Mendatang Resmi Dibuka', 'unit' => $sdit, 'daysAgo' => 1],
+            ['title' => 'Siswa Raih Juara Olimpiade Sains Tingkat Kota', 'unit' => $sdit, 'daysAgo' => 5],
+            ['title' => 'Kegiatan Belajar Sambil Bermain di Semester Ini', 'unit' => $tkit, 'daysAgo' => 9],
+        ];
+
+        foreach ($posts as $row) {
+            $unit = $row['unit'];
+
+            if (! $unit instanceof Unit) {
+                continue;
+            }
+
+            $post = Post::query()->create([
+                'title' => $row['title'],
+                'excerpt' => 'Berita contoh dari DemoSeeder untuk menguji tampilan daftar & widget dashboard.',
+                'body_html' => '<p>Ini adalah berita contoh yang dibuat otomatis oleh <strong>DemoSeeder</strong> untuk kebutuhan pengujian tampilan di local/staging.</p>',
+                'status' => PostStatus::Published->value,
+                'published_at' => now()->subDays($row['daysAgo']),
+                'lock_version' => 1,
+            ]);
+
+            $post->units()->sync([$unit->getKey()]);
+        }
     }
 
     private function seedClicks(): void

@@ -9,6 +9,7 @@ use App\Models\Unit;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Agregat klik tombol Daftar untuk widget dashboard (FR-027). `spmb_clicks`
@@ -45,6 +46,46 @@ final class SpmbClickStats
             ->map(static fn (mixed $total): int => (int) $total);
 
         return $totals->all();
+    }
+
+    /**
+     * Total klik per hari (seluruh unit dalam scope digabung), untuk tren
+     * harian 30 hari terakhir. Hari tanpa klik sama sekali tetap muncul
+     * dengan nilai 0 agar garis tren berkesinambungan (tidak bolong).
+     *
+     * Dibaca lewat query builder polos (`DB::table`), bukan model `SpmbClick`
+     * — menghindari cast `day` => `date` Eloquent mengubah bentuk kunci array
+     * saat dipakai sebagai `pluck($value, $key)`.
+     *
+     * @return array<string, int> Kunci `Y-m-d`, terurut tanggal menaik.
+     */
+    public function dailyTotals(?User $user, int $days = self::WINDOW_DAYS): array
+    {
+        $since = CarbonImmutable::now('Asia/Jakarta')->subDays($days - 1)->toDateString();
+
+        $query = DB::table('spmb_clicks')
+            ->where('day', '>=', $since)
+            ->selectRaw('day, SUM(clicks) as total')
+            ->groupBy('day');
+
+        if ($user instanceof User) {
+            $slugs = $this->allowedSlugs($user);
+
+            $query->whereIn('unit_slug', $slugs === [] ? [''] : $slugs);
+        }
+
+        /** @var Collection<string, int> $rows */
+        $rows = $query->pluck('total', 'day')
+            ->map(static fn (mixed $total): int => (int) $total);
+
+        $series = [];
+
+        for ($daysAgo = $days - 1; $daysAgo >= 0; $daysAgo--) {
+            $date = CarbonImmutable::now('Asia/Jakarta')->subDays($daysAgo)->toDateString();
+            $series[$date] = $rows[$date] ?? 0;
+        }
+
+        return $series;
     }
 
     /**

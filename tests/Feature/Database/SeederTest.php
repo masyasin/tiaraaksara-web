@@ -144,3 +144,28 @@ it('mengisi akun demo, revisi contoh, dan klik 30 hari di local', function (): v
         ->and(ContentRevision::query()->where('status', 'submitted')->count())->toBe(1)
         ->and(DB::table('spmb_clicks')->count())->toBe(30 * 6 * 3);
 });
+
+it('mengisi berita demo bila belum ada berita sama sekali', function (): void {
+    /** @var TestCase $this */
+    $this->seed(AccessSeeder::class);
+    $this->seed(UnitSeeder::class);
+    app()->detectEnvironment(static fn (): string => 'local');
+
+    (new DemoSeeder)->run();
+
+    expect(Post::query()->where('status', 'published')->count())->toBe(3);
+});
+
+it('tidak menduplikasi berita demo bila PrototypeContentSeeder sudah mengisi berita', function (): void {
+    /** @var TestCase $this */
+    $this->seed(AccessSeeder::class);
+    $this->seed(UnitSeeder::class);
+    $this->seed(PrototypeContentSeeder::class);
+    app()->detectEnvironment(static fn (): string => 'local');
+
+    $before = Post::query()->count();
+
+    (new DemoSeeder)->run();
+
+    expect(Post::query()->count())->toBe($before);
+});

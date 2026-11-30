@@ -17,7 +17,33 @@ use Illuminate\Support\Facades\Auth;
  */
 final class SpmbClicksChartWidget extends ChartWidget
 {
+    /**
+     * Palet warna per batang (bukan token CSS situs 07 §2.2 — ini konfigurasi
+     * chart.js admin, dipilih agar kontras & enak dilihat di tema terang/gelap).
+     *
+     * @var list<string>
+     */
+    private const PALETTE = [
+        '#0D3A2D', // hijau primer panel
+        '#2563EB',
+        '#D97706',
+        '#DB2777',
+        '#7C3AED',
+        '#0891B2',
+        '#DC2626',
+    ];
+
     protected ?string $heading = 'Klik "Daftar" (30 hari terakhir)';
+
+    // 1 dari grid 2 kolom Dashboard — berdampingan dengan SpmbClicksTrendWidget
+    // (keduanya diisi penuh via CSS section, tidak menyisakan ruang kosong).
+    protected int|string|array $columnSpan = 1;
+
+    // Chart tetap dimuat sejak halaman dibuka, tidak menunggu digulir ke
+    // area pandang (default lazy Filament membuatnya tampak macet "Memuat...").
+    protected static ?bool $isLazyLoaded = false;
+
+    protected static ?int $sort = -2;
 
     public static function canView(): bool
     {
@@ -45,10 +71,14 @@ final class SpmbClicksChartWidget extends ChartWidget
 
         $data = [];
         $chartLabels = [];
+        $colors = [];
+        $index = 0;
 
         foreach ($totals as $slug => $total) {
             $chartLabels[] = $slug === 'semua' ? 'Portal' : ($labels[$slug] ?? $slug);
             $data[] = $total;
+            $colors[] = self::PALETTE[$index % count(self::PALETTE)];
+            $index++;
         }
 
         return [
@@ -56,8 +86,7 @@ final class SpmbClicksChartWidget extends ChartWidget
                 [
                     'label' => 'Klik',
                     'data' => $data,
-                    // Warna primer panel (AdminPanelProvider::panel() ->colors()).
-                    'backgroundColor' => '#0D3A2D',
+                    'backgroundColor' => $colors,
                 ],
             ],
             'labels' => $chartLabels,

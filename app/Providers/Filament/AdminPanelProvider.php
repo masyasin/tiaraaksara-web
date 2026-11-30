@@ -22,14 +22,13 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\View\TablesIconAlias;
 use Filament\View\PanelsIconAlias;
 use Filament\View\PanelsRenderHook;
-use Filament\Widgets\AccountWidget;
-use Filament\Widgets\FilamentInfoWidget;
 use Illuminate\Contracts\View\View;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\HtmlString;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class AdminPanelProvider extends PanelProvider
@@ -48,6 +47,27 @@ class AdminPanelProvider extends PanelProvider
             // halaman profil dashboard pada referensi, bukan kartu terpusat.
             ->profile(isSimple: false)
             ->brandName('Tiara Aksara')
+            // Lambang resmi yayasan (sumber: tiaraaksara.sch.id), diubah ke WebP
+            // & diperkecil untuk aset statis panel — lihat public/images/brand/.
+            // `.fi-logo` Filament sudah `display:flex` + tipografi brand name
+            // (text-xl bold) — lambang & tulisan "Tiara Aksara" dikirim sebagai
+            // satu Htmlable agar keduanya tampil berdampingan, bukan logo saja.
+            ->brandLogo(new HtmlString(
+                // alt="" sengaja kosong (dekoratif): teks "Tiara Aksara" di
+                // sampingnya sudah jadi nama aksesibel tautan, menghindari
+                // pembaca layar mengumumkan "Tiara Aksara" dua kali.
+                '<img src="'.e(asset('images/brand/logo.webp')).'" alt="" style="height:100%;width:auto" class="shrink-0" />'
+                // Wordmark gradasi: hijau primer panel (`--tiara-accent`, sudah
+                // menyesuaikan terang/gelap) → merah lambang asli (#E62129,
+                // disampel langsung dari logo.webp) — menyatukan dua warna
+                // yang sudah ada di brand, bukan warna baru yang diada-adakan.
+                .'<span style="margin-inline-start:0.625rem;font-weight:800;letter-spacing:-0.01em;'
+                .'background:linear-gradient(90deg,var(--tiara-accent) 0%,#E62129 100%);'
+                .'background-clip:text;-webkit-background-clip:text;color:transparent;-webkit-text-fill-color:transparent">'
+                .'Tiara Aksara</span>',
+            ))
+            ->brandLogoHeight('2.5rem')
+            ->favicon(asset('images/brand/favicon-64.png'))
             // Avatar dibuat lokal sebagai data URI; ui-avatars.com diblokir CSP admin.
             ->defaultAvatarProvider(InitialsAvatarProvider::class)
             // Grup menu baku 06 §5; Resource berikutnya hanya merujuk nama ini.
@@ -90,11 +110,9 @@ class AdminPanelProvider extends PanelProvider
             ->pages([
                 Dashboard::class,
             ])
+            // Widget bawaan Filament (sapaan akun, info versi) sengaja tidak
+            // didaftarkan — dasbor hanya berisi widget FR-027 di atas.
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
-            ->widgets([
-                AccountWidget::class,
-                FilamentInfoWidget::class,
-            ])
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,

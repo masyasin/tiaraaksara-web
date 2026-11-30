@@ -11,10 +11,10 @@ use App\Domain\Content\Models\Post;
 use App\Domain\Content\Services\BackupStatus;
 use App\Domain\Content\Services\SpmbClickStats;
 use App\Filament\Pages\Dashboard;
-use App\Filament\Widgets\BackupStatusWidget;
-use App\Filament\Widgets\PendingRevisionsWidget;
+use App\Filament\Widgets\DashboardStatsWidget;
 use App\Filament\Widgets\RecentPostsWidget;
 use App\Filament\Widgets\SpmbClicksChartWidget;
+use App\Filament\Widgets\SpmbClicksTrendWidget;
 use App\Models\Unit;
 use App\Models\User;
 use Database\Seeders\AccessSeeder;
@@ -143,7 +143,61 @@ it('widget klik SPMB: admin_yayasan (all_units) ikut melihat klik portal "semua"
     expect($totals)->toHaveKey('sdit')->and($totals)->toHaveKey('semua');
 });
 
-it('widget revisi menunggu menghitung sesuai scope unit aktor', function (): void {
+it('tren klik harian: total per hari sama dengan SUM(clicks) di DB, bolong diisi 0', function (): void {
+    [$sdit, $tkit] = dashboardTestUnits();
+
+    // Hanya 5 hari terakhir yang punya data: sisanya di jendela 30 hari
+    // harus tetap muncul sebagai 0, bukan hilang dari seri.
+    seedDashboardClicks($sdit->slug, 5, clicksPerDay: 3);
+    seedDashboardClicks($tkit->slug, 5, clicksPerDay: 2);
+
+    $yayasan = dashboardTestUser(Role::AdminYayasan, allUnits: true);
+
+    $daily = app(SpmbClickStats::class)->dailyTotals($yayasan);
+
+    $since = now('Asia/Jakarta')->subDays(SpmbClickStats::WINDOW_DAYS - 1)->toDateString();
+    $expected = DB::table('spmb_clicks')
+        ->where('day', '>=', $since)
+        ->selectRaw('day, SUM(clicks) as total')
+        ->groupBy('day')
+        ->pluck('total', 'day')
+        ->map(static fn (mixed $total): int => (int) $total)
+        ->all();
+
+    $today = now('Asia/Jakarta')->toDateString();
+
+    expect($daily)->toHaveCount(SpmbClickStats::WINDOW_DAYS)
+        ->and(array_sum($daily))->toBe(25) // 5 hari x (3 + 2)
+        ->and($daily[$today])->toBe($expected[$today] ?? 0)
+        ->and(array_filter($daily, fn (int $v): bool => $v === 0))->toHaveCount(SpmbClickStats::WINDOW_DAYS - 5);
+});
+
+it('tren klik harian membatasi scope: admin_unit SDIT tidak ikut menghitung klik unit lain', function (): void {
+    [$sdit, $tkit] = dashboardTestUnits();
+
+    seedDashboardClicks($sdit->slug, 3, clicksPerDay: 4);
+    seedDashboardClicks($tkit->slug, 3, clicksPerDay: 100);
+
+    $adminSdit = dashboardTestUser(Role::AdminUnit, $sdit);
+
+    $daily = app(SpmbClickStats::class)->dailyTotals($adminSdit);
+
+    expect(array_sum($daily))->toBe(12); // 3 hari x 4, TKIT tidak ikut
+});
+
+it('widget tren klik harian merender tanpa galat', function (): void {
+    [$sdit] = dashboardTestUnits();
+    seedDashboardClicks($sdit->slug, 10);
+
+    $adminSdit = dashboardTestUser(Role::AdminUnit, $sdit);
+
+    /** @var TestCase $this */
+    $this->actingAs($adminSdit);
+
+    Livewire::test(SpmbClicksTrendWidget::class)->assertOk();
+});
+
+it('widget statistik: revisi menunggu menghitung sesuai scope unit aktor', function (): void {
     [$sdit, $tkit] = dashboardTestUnits();
 
     dashboardRevisionFor($sdit);
@@ -155,7 +209,7 @@ it('widget revisi menunggu menghitung sesuai scope unit aktor', function (): voi
     /** @var TestCase $this */
     $this->actingAs($adminSdit);
 
-    Livewire::test(PendingRevisionsWidget::class)
+    Livewire::test(DashboardStatsWidget::class)
         ->assertOk()
         ->assertSee('Revisi menunggu')
         ->assertSee('2');
@@ -178,7 +232,7 @@ it('widget berita terbaru hanya menampilkan berita dalam scope unit admin', func
         ->assertCanNotSeeTableRecords([$tkitPost]);
 });
 
-it('status backup tidak gagal walau belum ada backup tersimpan', function (): void {
+it('widget statistik: status backup tidak gagal walau belum ada backup tersimpan', function (): void {
     $yayasan = dashboardTestUser(Role::AdminYayasan, allUnits: true);
 
     /** @var TestCase $this */
@@ -188,7 +242,10 @@ it('status backup tidak gagal walau belum ada backup tersimpan', function (): vo
 
     expect($report->hasBackup())->toBeFalse();
 
-    Livewire::test(BackupStatusWidget::class)->assertOk();
+    Livewire::test(DashboardStatsWidget::class)
+        ->assertOk()
+        ->assertSee('Backup terakhir')
+        ->assertSee('Belum ada backup');
 });
 
 it('halaman dashboard memuat seluruh widget tanpa galat untuk super_admin', function (): void {
@@ -204,4 +261,5 @@ it('halaman dashboard memuat seluruh widget tanpa galat untuk super_admin', func
 
     Livewire::test(Dashboard::class)->assertOk();
     Livewire::test(SpmbClicksChartWidget::class)->assertOk();
+    Livewire::test(SpmbClicksTrendWidget::class)->assertOk();
 });
