@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { Ambulance, ChevronLeft, ChevronRight, Play } from 'lucide-react';
+import { Ambulance, BookOpen, ChevronLeft, ChevronRight, Play } from 'lucide-react';
 import { site, waLink } from '@/data/site';
 import { unitById, units } from '@/data/units';
 import { hasMedia, media } from '@/data/media';
@@ -361,6 +361,37 @@ function Alasan() {
     );
 }
 
+const KURIKULUM_PROGRAM = [
+    { t: 'Kurikulum Nasional', d: 'Capaian pembelajaran resmi tiap jenjang, dipadukan literasi, numerasi, dan keterampilan abad ke-21.' },
+    { t: 'Kurikulum Khas Islami', d: 'Pelajaran diniyah — akidah, fikih, sirah, dan bahasa Arab — di setiap jenjang.' },
+    { t: 'Program akademik', d: 'Mata pelajaran inti dengan metode belajar aktif untuk kreativitas dan berpikir kritis.' },
+    { t: 'Program khusus', d: 'Bimbingan belajar tambahan, remedial, pengembangan minat bakat, hingga persiapan karier siswa SMKIT.' },
+];
+
+function Kurikulum() {
+    return (
+        <section id="kurikulum" className="band">
+            <div className="wrap grid gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20">
+                <div className="reveal lg:sticky lg:top-28 lg:self-start">
+                    <h2 className="h-section text-head">Kurikulum &amp; program pembelajaran</h2>
+                    <p className="lead mt-5 max-w-[40ch] text-ink/65">Memadukan kurikulum nasional dengan nilai keislaman, didukung program akademik dan program khusus di setiap jenjang.</p>
+                </div>
+                <ul className="grid gap-x-10 gap-y-7 sm:grid-cols-2">
+                    {KURIKULUM_PROGRAM.map((r, i) => (
+                        <li key={r.t} className="reveal flex gap-4" style={at((i % 2) * 80)}>
+                            <span className="mt-1 grid h-9 w-9 flex-none place-items-center rounded-full bg-soft"><BookOpen size={14} className="text-gold" /></span>
+                            <span>
+                                <span className="block font-display text-[21px] leading-snug text-head">{r.t}</span>
+                                <span className="mt-1 block text-[15px] text-ink/60">{r.d}</span>
+                            </span>
+                        </li>
+                    ))}
+                </ul>
+            </div>
+        </section>
+    );
+}
+
 const FACS = [
     { k: 'fac-kolam', t: 'Kolam renang' },
     { k: 'fac-perpus', t: 'Perpustakaan' },
@@ -501,6 +532,7 @@ export function Portal() {
                 <Tentang />
                 <Kehidupan />
                 <Alasan />
+                <Kurikulum />
                 <Fasilitas />
                 <JejakDigital />
                 <section className="band bg-soft">
