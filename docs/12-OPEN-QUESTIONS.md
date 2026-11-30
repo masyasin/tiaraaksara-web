@@ -19,6 +19,7 @@
 | Q-11 | Mode CSP admin: apakah seluruh komponen Filament 5 yang dipakai berjalan dengan mode CSP-safe Livewire 4? | Sintech R&D | T-004 | **Diputuskan 29 Nov 2026 (T-004):** belum kompatibel pada Filament 5.12.1 — `livewire.csp_safe=false`, `'unsafe-eval'` hanya di host admin; evaluasi ulang saat Filament mendukung | Bila kelak `csp_safe=true`, `'unsafe-eval'` otomatis hilang dari CSP admin (sudah dikodekan) |
 | Q-12 | Impor WordPress: semua berita atau hanya 2 tahun terakhir? Halaman lama mana yang dipetakan ke unit? | Humas | T-031 | Semua berita; halaman unit lama → subdomain | Filter impor |
 | Q-13 | Target tanggal go-live (idealnya ≥ 2 minggu sebelum SPMB dibuka) | Yayasan | T-039 | Minggu ke-7 sejak mulai | Jadwal |
+| Q-14 | Formulir berlangganan newsletter (ditemukan di beranda live `tiaraaksara.sch.id`, belum ada di TASKS.md/SRS): apakah tetap dibutuhkan di situs baru? Perlu migrasi `newsletter_subscribers`, route, controller, dan kebijakan privasi/consent — bukan tampilan semata | Humas / yayasan | — | Tidak dikerjakan di T-024 (di luar scope "tampilan"); ditahan sampai ada keputusan & task tersendiri | Bila "ya": tambah task baru (migrasi + endpoint + rate limit + consent), bukan bagian T-024 |
 
 **Blocker utama: Q-01…Q-05.** Q-01 & Q-02 diperlukan sebelum T-002/T-005.
 
