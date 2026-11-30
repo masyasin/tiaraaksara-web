@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\Posts\Tables;
 
+use App\Domain\Content\Enums\PostStatus;
 use App\Domain\Content\Models\Post;
 use App\Filament\Resources\Posts\Schemas\PostForm;
 use App\Filament\Support\UnitScopeOptions;
@@ -36,12 +37,11 @@ final class PostsTable
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge()
-                    ->formatStateUsing(fn (string $state): string => PostForm::statusOptions()[$state] ?? $state)
-                    ->color(fn (string $state): string => match ($state) {
-                        'published' => 'success',
-                        'scheduled' => 'warning',
-                        'archived' => 'gray',
-                        default => 'gray',
+                    ->formatStateUsing(fn (PostStatus $state): string => $state->label())
+                    ->color(fn (PostStatus $state): string => match ($state) {
+                        PostStatus::Published => 'success',
+                        PostStatus::Scheduled => 'warning',
+                        PostStatus::Archived, PostStatus::Draft => 'gray',
                     }),
                 TextColumn::make('published_at')
                     ->label('Tanggal terbit')
