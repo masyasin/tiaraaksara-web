@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { Ambulance, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Ambulance, ChevronLeft, ChevronRight, Play } from 'lucide-react';
 import { site, waLink } from '@/data/site';
 import { unitById, units } from '@/data/units';
 import { hasMedia, media } from '@/data/media';
@@ -77,6 +77,23 @@ const PTN_LOGOS = ['ptn-1', 'ptn-2', 'ptn-3', 'ptn-4', 'ptn-5', 'ptn-6'];
 // dan "Kemitraan Strategis Tiara Aksara" di beranda resmi.
 const INDUSTRI_LOGOS = ['mitra-industri-1', 'mitra-industri-2', 'mitra-industri-3', 'mitra-industri-4', 'mitra-industri-5', 'mitra-industri-6', 'mitra-industri-7', 'mitra-industri-8'];
 const STRATEGIS_LOGOS = ['mitra-strategis-1', 'mitra-strategis-2', 'mitra-strategis-3', 'mitra-strategis-4'];
+
+// Sumber: galeri "Jejak Digital di Tiara Aksara" di beranda live — video
+// YouTube diverifikasi nyata lewat oembed resmi (bukan ditebak; thumbnail
+// unduh langsung, judul disederhanakan dari judul asli yang gaya media
+// sosial). Separuh item lain di galeri sumber ternyata tak bertaut video
+// sama sekali (atribut videonya kosong di markup aslinya) — tak disalin.
+const VIDEOS = [
+    { id: 'ONrVLuG27os', thumb: 'video-1', title: 'Highlight wisuda Yayasan Lembaga Islam Tiara Aksara 2024' },
+    { id: 'QX0i0Gb1c4Y', thumb: 'video-2', title: 'Podcast T.A.L.K — Hari Guru Nasional' },
+    { id: 'jCwCxuzmw1Y', thumb: 'video-3', title: 'Teaser program spesial Ramadhan Tiara Aksara' },
+    { id: 'WFuIJHF7EL4', thumb: 'video-4', title: 'Latihan dasar kepemimpinan & sertijab OSIS SMKIT' },
+    { id: 'dgnywbTYMDM', thumb: 'video-5', title: 'Orasi & puisi memperingati Sumpah Pemuda' },
+    { id: 'SxxIgGlxeRQ', thumb: 'video-6', title: 'Sketsa Ramadhan: latihan puasa untuk anak-anak' },
+    { id: 'PKDQvisBpR4', thumb: 'video-7', title: 'Podcast: mengapa buku penting untuk anak?' },
+    { id: 'PQOlqRs-7Mg', thumb: 'video-8', title: 'Leadership starts here' },
+    { id: '5QpVhVxYpB8', thumb: 'video-9', title: 'Bersholawat bersama Alma Esbeye di Maulid Nabi Muhammad SAW' },
+] as const;
 
 type HeroPhoto = { k: string; alt: string; position?: string };
 
@@ -378,6 +395,29 @@ function Fasilitas() {
     );
 }
 
+function JejakDigital() {
+    return (
+        <section className="band overflow-hidden">
+            <div className="wrap">
+                <SectionHead title="Jejak digital di Tiara Aksara" lead="Rekaman keseharian, acara, dan karya siswa di kanal YouTube resmi kami." />
+            </div>
+            <div className="snap-x-row" style={{ paddingInline: EDGE, scrollPaddingInline: EDGE }} tabIndex={0} aria-label="Galeri video">
+                {VIDEOS.map((v) => (
+                    <a key={v.id} href={`https://www.youtube.com/watch?v=${v.id}`} target="_blank" rel="noreferrer" className="group block w-[78vw] flex-none sm:w-[320px]">
+                        <div className="photo relative aspect-video w-full overflow-hidden rounded-[20px] shadow-[0_30px_60px_-30px_rgba(7,37,25,.45)]">
+                            <img src={media[v.thumb]} alt={v.title} loading="lazy" className="h-full w-full object-cover" />
+                            <span className="absolute inset-0 grid place-items-center bg-black/15 transition-colors group-hover:bg-black/25">
+                                <span className="grid h-14 w-14 place-items-center rounded-full bg-white/90 text-deep shadow-lg transition-transform group-hover:scale-110"><Play size={22} className="ml-1" fill="currentColor" /></span>
+                            </span>
+                        </div>
+                        <span className="mt-3 block font-display text-[16px] leading-snug text-head group-hover:underline">{v.title}</span>
+                    </a>
+                ))}
+            </div>
+        </section>
+    );
+}
+
 function Berita() {
     return (
         <section id="berita" className="band">
@@ -419,6 +459,7 @@ export function Portal() {
                 <Kehidupan />
                 <Alasan />
                 <Fasilitas />
+                <JejakDigital />
                 <section className="band bg-soft">
                     <div className="wrap"><Testimonials items={site.testimonials} /></div>
                 </section>
