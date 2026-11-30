@@ -9,6 +9,7 @@ use App\Domain\Content\Models\ContentRevision;
 use App\Domain\Content\Models\Faq;
 use App\Domain\Content\Models\SiteSetting;
 use App\Filament\Resources\Revisions\RevisionResource;
+use App\Filament\Resources\Revisions\Tables\RevisionsTable;
 use App\Models\Unit;
 use App\Models\User;
 use Database\Seeders\AccessSeeder;
@@ -136,6 +137,21 @@ it('four-eyes tidak aktif: admin boleh meninjau revisinya sendiri', function ():
     $revision = revisionFor($sdit, $admin);
 
     expect($admin->can('review', $revision))->toBeTrue();
+});
+
+it('badge tab menunggu hanya menghitung revisi dalam scope, tidak membocorkan unit lain', function (): void {
+    [$sdit, $tkit] = revisionTestUnits();
+
+    revisionFor($sdit);
+    revisionFor($sdit);
+    revisionFor($tkit);
+
+    $adminSdit = revisionTestUser(Role::AdminUnit, $sdit);
+
+    /** @var TestCase $this */
+    $this->actingAs($adminSdit);
+
+    expect(RevisionsTable::tabs()['menunggu']->getBadge())->toBe('2');
 });
 
 it('admin unit lain tidak dapat meninjau revisi di luar scope', function (): void {

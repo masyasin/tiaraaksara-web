@@ -6,7 +6,7 @@ namespace App\Filament\Resources\Revisions\Tables;
 
 use App\Domain\Content\Enums\RevisionAction;
 use App\Domain\Content\Enums\RevisionStatus;
-use App\Domain\Content\Models\ContentRevision;
+use App\Filament\Resources\Revisions\RevisionResource;
 use App\Filament\Support\UnitScopeOptions;
 use Filament\Actions\ViewAction;
 use Filament\Schemas\Components\Tabs\Tab;
@@ -103,7 +103,7 @@ final class RevisionsTable
         return [
             'menunggu' => Tab::make('Menunggu')
                 ->modifyQueryUsing(fn (Builder $query): Builder => $query->where('status', RevisionStatus::Submitted->value))
-                ->badge(fn (): int => ContentRevision::query()->where('status', RevisionStatus::Submitted->value)->count()),
+                ->badge(fn (): int => RevisionResource::getEloquentQuery()->where('status', RevisionStatus::Submitted->value)->count()),
             'disetujui' => Tab::make('Disetujui')
                 ->modifyQueryUsing(fn (Builder $query): Builder => $query->where('status', RevisionStatus::Approved->value)),
             'ditolak' => Tab::make('Ditolak')
