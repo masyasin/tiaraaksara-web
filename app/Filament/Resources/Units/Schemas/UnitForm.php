@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Filament\Resources\Units\Schemas;
 
 use App\Domain\Content\Media\MediaCollection;
+use App\Domain\Content\Services\SpmbLinkBuilder;
 use App\Filament\Forms\Components\PhotoUpload;
 use App\Filament\Forms\Components\ThemeColorPicker;
+use Closure;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -16,6 +18,7 @@ use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
+use Illuminate\Contracts\Validation\ValidationRule;
 
 /**
  * Form halaman unit 05 §3.2: Identitas · Tema · Fakta/Pilar/Keseharian ·
@@ -228,7 +231,9 @@ final class UnitForm
                                 TextInput::make('spmb_url')
                                     ->label('URL SPMB unit')
                                     ->url()
-                                    ->maxLength(255),
+                                    ->maxLength(255)
+                                    ->rules([self::spmbUrlAllowlistRule()])
+                                    ->helperText('Kosongkan untuk memakai URL SPMB global. Host tujuan wajib ada di allowlist SPMB (BR-001, SEC-012).'),
                                 TextInput::make('whatsapp_e164')
                                     ->label('WhatsApp (format 62…)')
                                     ->tel()
@@ -250,5 +255,26 @@ final class UnitForm
                             ->columns(2),
                     ]),
             ]);
+    }
+
+    /**
+     * BR-001/SEC-012: kosong diperbolehkan (memakai `spmb.base_url` global);
+     * terisi wajib `https` dan host-nya ada di allowlist SPMB.
+     */
+    private static function spmbUrlAllowlistRule(): ValidationRule
+    {
+        return new class implements ValidationRule
+        {
+            public function validate(string $attribute, mixed $value, Closure $fail): void
+            {
+                if (! is_string($value) || $value === '') {
+                    return;
+                }
+
+                if (! app(SpmbLinkBuilder::class)->isAllowedUrl($value)) {
+                    $fail('Host URL SPMB harus ada di allowlist SPMB (SEC-012).');
+                }
+            }
+        };
     }
 }

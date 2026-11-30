@@ -30,9 +30,47 @@ final class SiteSetting extends Model
     public const CREATED_AT = null;
 
     /**
-     * Kunci pengaturan yang dikenal (08 §6; daftar lengkap diisi T-020).
+     * Kunci pengaturan dikenal (08 §6).
      */
     public const FOUR_EYES = 'content.four_eyes';
+
+    public const CONTACT_PHONE = 'contact.phone';
+
+    public const CONTACT_WHATSAPP = 'contact.whatsapp';
+
+    public const CONTACT_EMAIL = 'contact.email';
+
+    public const CONTACT_ADDRESS = 'contact.address';
+
+    public const CONTACT_MAPS_URL = 'contact.maps_url';
+
+    public const CONTACT_SOCIALS = 'contact.socials';
+
+    public const SEO_DEFAULT_TITLE = 'seo.default_title';
+
+    public const SEO_DEFAULT_DESCRIPTION = 'seo.default_description';
+
+    public const AMBULANCE_ENABLED = 'ambulance.enabled';
+
+    public const AMBULANCE_PHONE = 'ambulance.phone';
+
+    public const AMBULANCE_TEXT = 'ambulance.text';
+
+    public const SPMB_BASE_URL = 'spmb.base_url';
+
+    public const SPMB_ALLOWED_HOSTS = 'spmb.allowed_hosts';
+
+    public const SPMB_CLOSED_BEHAVIOR = 'spmb.closed_behavior';
+
+    public const SPMB_STEPS = 'spmb.steps';
+
+    public const PRIVACY_BODY = 'privacy.body';
+
+    public const PRIVACY_UPDATED_AT = 'privacy.updated_at';
+
+    public const ANALYTICS_PROVIDER = 'analytics.provider';
+
+    public const ANALYTICS_SITE_ID = 'analytics.site_id';
 
     /**
      * @return BelongsTo<Unit, $this>
@@ -58,6 +96,42 @@ final class SiteSetting extends Model
         }
 
         return filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) ?? false;
+    }
+
+    /**
+     * Baca satu kunci pengaturan (08 §6); `$default` bila belum pernah
+     * diatur (mis. nilai awal dari `config('tiara.*')` sebelum admin
+     * menyimpan lewat halaman Pengaturan/SPMB).
+     */
+    public static function get(string $key, mixed $default = null, ?int $unitId = null): mixed
+    {
+        $setting = self::query()
+            ->where('setting_key', $key)
+            ->where('unit_id', $unitId)
+            ->first();
+
+        return $setting?->getAttribute('value') ?? $default;
+    }
+
+    /**
+     * Simpan satu kunci pengaturan, menimpa baris yang sudah ada pada
+     * scope (global/unit) yang sama (`uq_settings_scope_key`).
+     */
+    public static function set(string $key, mixed $value, ?int $unitId = null, ?int $updatedBy = null): self
+    {
+        $setting = self::query()
+            ->where('setting_key', $key)
+            ->where('unit_id', $unitId)
+            ->first() ?? new self([
+                'unit_id' => $unitId,
+                'setting_key' => $key,
+            ]);
+
+        $setting->setAttribute('value', $value);
+        $setting->setAttribute('updated_by', $updatedBy);
+        $setting->save();
+
+        return $setting;
     }
 
     /**

@@ -4,15 +4,19 @@ declare(strict_types=1);
 
 namespace App\Domain\Content\Models;
 
+use App\Domain\Content\Services\RedirectDestinationValidator;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Redirect 301/302/410 (04 §5.2 `redirects`, BR-008).
  *
- * Model ini baru dipakai untuk mencatat redirect otomatis saat slug berita
- * terbit berubah (BR-011). Resolver permintaan (`HandleRedirects`) dan
- * validasi tujuan allowlist (SEC-012) menyusul di task redirect.
+ * `from_path` selalu dinormalkan dan `to_url` selalu divalidasi
+ * (`RedirectDestinationValidator`) di `saving`, sehingga invarian BR-008
+ * berlaku di setiap jalur tulis — form `RedirectResource`, pencatatan
+ * otomatis slug berita (T-018), dan impor WordPress (T-026) — bukan hanya
+ * validasi form.
  */
 #[Fillable([
     'from_host',
@@ -33,6 +37,22 @@ final class Redirect extends Model
         $path = trim(mb_strtolower($path), '/');
 
         return $path === '' ? '/' : '/'.$path.'/';
+    }
+
+    protected static function booted(): void
+    {
+        self::saving(function (Redirect $redirect): void {
+            $redirect->setAttribute('from_path', self::normalizePath((string) $redirect->getAttribute('from_path')));
+
+            $error = app(RedirectDestinationValidator::class)->validate(
+                (string) $redirect->getAttribute('from_host'),
+                (string) $redirect->getAttribute('to_url'),
+            );
+
+            if ($error !== null) {
+                throw ValidationException::withMessages(['data.to_url' => $error]);
+            }
+        });
     }
 
     /**

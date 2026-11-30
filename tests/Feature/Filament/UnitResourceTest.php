@@ -97,6 +97,34 @@ it('mengajukan revisi tanpa mengubah konten terbit untuk editor', function (): v
         ->and(data_get($revision->snapshot, 'attributes.tagline'))->toBe('Usulan editor');
 });
 
+it('menolak URL SPMB unit dengan host di luar allowlist (T-020, SEC-012)', function (): void {
+    ['unit' => $unit, 'admin' => $admin] = unitActors();
+
+    /** @var TestCase $this */
+    $this->actingAs($admin);
+
+    Livewire::test(EditUnit::class, ['record' => $unit->getRouteKey()])
+        ->fillForm(['spmb_url' => 'https://evil.example.com/daftar'])
+        ->call('save')
+        ->assertHasFormErrors(['spmb_url']);
+
+    expect($unit->refresh()->spmb_url)->toBeNull();
+});
+
+it('menerima URL SPMB unit dengan host TIARA_DOMAIN atau allowlist SPMB', function (): void {
+    ['unit' => $unit, 'admin' => $admin] = unitActors();
+
+    /** @var TestCase $this */
+    $this->actingAs($admin);
+
+    Livewire::test(EditUnit::class, ['record' => $unit->getRouteKey()])
+        ->fillForm(['spmb_url' => 'https://spmb.tiaraaksara.sch.id/'.$unit->slug])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($unit->refresh()->spmb_url)->toBe('https://spmb.tiaraaksara.sch.id/'.$unit->slug);
+});
+
 it('memperingatkan warna brand dengan kontras di bawah 4,5:1', function (): void {
     expect(ThemeColorPicker::contrastRatio('#D6563A', '#FFFFFF'))->toBeLessThan(ThemeColorPicker::MIN_CONTRAST)
         ->and(ThemeColorPicker::contrastRatio('#C54F35', '#FFFFFF'))->toBeGreaterThanOrEqual(ThemeColorPicker::MIN_CONTRAST)
