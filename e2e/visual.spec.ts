@@ -1,0 +1,75 @@
+import { test, expect, type Page } from '@playwright/test';
+
+/**
+ * T-024 — kriteria terima (dipindah maju dari T-035 atas permintaan
+ * engineer). Server situs (`*.tiara.test` via XAMPP/Apache, T-005) harus
+ * sudah berjalan sebelum `npx playwright test` dijalankan.
+ */
+
+const HOSTS = [
+    { name: 'portal', url: 'http://tiara.test/' },
+    { name: 'tkq', url: 'http://tkq.tiara.test/' },
+    { name: 'tkit', url: 'http://tkit.tiara.test/' },
+    { name: 'sdit', url: 'http://sdit.tiara.test/' },
+    { name: 'smpit', url: 'http://smpit.tiara.test/' },
+    { name: 'smkit', url: 'http://smkit.tiara.test/' },
+    { name: 'pesantren', url: 'http://pesantren.tiara.test/' },
+];
+
+/** Tema terang + lewati counter (`Counter`, durasi 1600ms, T-024 motion.tsx) agar potret stabil. */
+async function openLight(page: Page, url: string) {
+    await page.addInitScript(() => {
+        try {
+            localStorage.setItem('tiara-theme', 'light');
+        } catch {
+            /* mode privat — cookie di bawah cukup */
+        }
+        document.cookie = 'tiara_theme=light; Path=/; SameSite=Lax';
+    });
+    await page.goto(url, { waitUntil: 'load' });
+    await page.waitForTimeout(1800);
+}
+
+test.describe('T-024 — visual hero 7 host (tema terang)', () => {
+    for (const host of HOSTS) {
+        test(`hero ${host.name}`, async ({ page }) => {
+            await openLight(page, host.url);
+            const hero = page.locator('main > :first-child');
+            await expect(hero).toHaveScreenshot(`hero-${host.name}.png`, { animations: 'disabled' });
+        });
+    }
+});
+
+test.describe('T-024 — tema gelap tanpa kedip saat muat ulang', () => {
+    test('kelas .dark sudah terpasang sebelum body dirender', async ({ page }) => {
+        await page.addInitScript(() => {
+            try {
+                localStorage.setItem('tiara-theme', 'dark');
+            } catch {
+                /* noop */
+            }
+            document.cookie = 'tiara_theme=dark; Path=/; SameSite=Lax';
+        });
+        // `waitUntil: 'domcontentloaded'` cukup — skrip anti-kedip ber-nonce di
+        // <head> (site.blade.php) berjalan sinkron sebelum <body> di-parse,
+        // jadi kelas `.dark` wajib sudah ada di titik ini, bukan belakangan.
+        await page.goto('http://tiara.test/', { waitUntil: 'domcontentloaded' });
+        const hasDark = await page.evaluate(() => document.documentElement.classList.contains('dark'));
+        expect(hasDark).toBe(true);
+    });
+});
+
+test.describe('T-024 — prefers-reduced-motion', () => {
+    test('chip ".enter" beralih ke keyframe fade-only (tanpa transform), konten tetap terlihat', async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await page.goto('http://tiara.test/', { waitUntil: 'load' });
+        // `.enter` (site.css §Motion) memakai keyframe `enter` (ada translateY) secara
+        // normal; di bawah reduced-motion ditimpa ke `fade-only` (hanya opacity) —
+        // ini bukti langsung animasi spasial dimatikan, bukan sekadar transform
+        // "none" di akhir animasi (yang juga true untuk animasi normal setelah selesai).
+        const chip = page.locator('.enter.chip').first();
+        await expect(chip).toBeVisible();
+        await expect(chip).toHaveCSS('animation-name', 'fade-only');
+        await expect(chip).toHaveCSS('opacity', '1');
+    });
+});

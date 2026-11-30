@@ -5,12 +5,14 @@
     "scripts": {
         "build": "vite build",
         "dev": "vite",
+        "e2e": "playwright test",
         "lint": "eslint .",
         "test": "vitest run",
-        "typecheck": "tsc --noEmit"
+        "typecheck": "tsc --noEmit && tsc --noEmit -p e2e/tsconfig.json"
     },
     "devDependencies": {
         "@eslint/js": "^9.39.5",
+        "@playwright/test": "^1.65.1",
         "@testing-library/jest-dom": "^8.0.0",
         "@testing-library/react": "^16.3.3",
         "@types/react": "^19.3.3",

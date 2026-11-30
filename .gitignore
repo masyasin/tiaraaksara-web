@@ -31,3 +31,8 @@ Thumbs.db
 
 /.freebuff
 /.remember
+
+/test-results
+/playwright-report
+/blob-report
+/playwright/.cache

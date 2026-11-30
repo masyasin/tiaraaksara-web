@@ -1,0 +1,77 @@
+import type { SiteData } from '@/types/page-data';
+
+// Fixture T-024 — sumber sama dengan `data/prototype.json` yang sudah
+// di-seed ke DB (T-014, PrototypeContentSeeder). T-025 mengganti sumber ini
+// dengan `window.__PAGE_DATA__.site` tanpa mengubah komponen pemakainya.
+const fixtureSite: SiteData = {
+    rootDomain: 'tiaraaksara.sch.id',
+    contact: {
+        yayasan: 'Yayasan Lembaga Islam Tiara Aksara',
+        address: 'Jl. H. Aning No.17 RT.001/RW.003, Kel. Sangiang Jaya, Kec. Periuk, Kota Tangerang, Banten',
+        phone: '0812 8410 5330',
+        whatsapp: '6281287814227',
+        whatsappLabel: '0812 8781 4227',
+        email: 'admin@tiaraaksara.sch.id',
+        hours: 'Senin – Jumat, 07.00 – 14.00 WIB',
+        brochure: 'https://tiaraaksara.sch.id/ppdb/',
+        maps: 'https://maps.google.com/?q=Jl.+H.+Aning+No.17+Sangiang+Jaya+Periuk+Tangerang',
+        socials: [
+            { label: 'Instagram', href: 'https://www.instagram.com/tiaraaksara' },
+            { label: 'YouTube', href: 'https://www.youtube.com/@SekolahIslamTiaraAksara' },
+            { label: 'TikTok', href: 'https://www.tiktok.com/@sekolahislam_tiaraaksara' },
+            { label: 'Facebook', href: 'https://www.facebook.com/share/1CNPTzfxZx/' },
+        ],
+    },
+    portalTheme: {
+        paper: '255 255 255',
+        ink: '28 38 33',
+        brand: '13 58 45',
+        deep: '7 37 25',
+        gold: '180 138 60',
+        accent: '47 143 134',
+        soft: '245 246 242',
+        brandDark: '115 141 133',
+        softDark: '23 36 31',
+    },
+    stats: [
+        { value: 1039, suffix: '', label: 'Siswa aktif' },
+        { value: 96, suffix: '', label: 'Guru & tenaga kependidikan' },
+        { value: 576, suffix: '+', label: 'Alumni' },
+        { value: 15, suffix: '', label: 'MoU perusahaan mitra' },
+    ],
+    reasons: [
+        { t: 'Didampingi konsultan pendidikan', d: 'Program sekolah dirancang bersama konsultan agar mutu terjaga di setiap jenjang.' },
+        { t: 'Terakreditasi A', d: 'Mutu layanan pendidikan yang telah diakui secara resmi.' },
+        { t: 'Guru kompeten', d: 'Pendidik yang sabar, tulus, dan terus belajar.' },
+        { t: 'Program unggulan', d: 'Tahfidz, Multiple Intelligence, hingga kelas industri.' },
+        { t: 'Lokasi strategis', d: 'Mudah dijangkau di Periuk, Kota Tangerang.' },
+        { t: 'Lingkungan bersih & nyaman', d: 'Ruang belajar yang tertata, hijau, dan ramah anak.' },
+        { t: 'Fasilitas modern & lengkap', d: 'Dari laboratorium hingga kolam renang.' },
+        { t: 'Ekstrakurikuler beragam', d: 'Pramuka, silat, hadroh, paskibra, dan lainnya.' },
+        { t: 'Pembiasaan ibadah', d: 'Ibadah wajib dan sunnah menjadi kebiasaan harian.' },
+        { t: 'Kurikulum terbaru', d: 'Kurikulum nasional terkini yang dipadukan nilai Islam.' },
+    ],
+    programs: [
+        { t: 'Keagamaan', items: ['Pembiasaan ibadah harian', 'Tahsin & tahfidz Al-Qur\'an', 'Menulis Al-Qur\'an'] },
+        { t: 'Kreativitas seni', items: ['Cooking class', 'Tari & menggambar', 'Melukis', 'Market Day'] },
+        { t: 'Ekstrakurikuler', items: ['Pramuka & Paskibra', 'Pencak silat', 'Hadroh & Rohis', 'Olahraga & PMR'] },
+        { t: 'Kegiatan luar ruang', items: ['Study tour & field trip', 'Outbound', 'Kunjungan industri'] },
+    ],
+    testimonials: [
+        { name: 'Ibu Ayugumay', role: 'Wali murid SDIT & TKIT', units: ['sdit', 'tkit'], summary: 'Melihat nilai, rasa percaya diri, dan tanggung jawab kedua anaknya terus tumbuh sejak bersekolah di Tiara Aksara.' },
+        { name: 'Siti Saadah, S.Pd', role: 'Guru Kelas 1 SDIT', units: ['sdit'], summary: 'Mendampingi siswa yang cerdas, berkarakter, dan penuh potensi untuk tumbuh setiap hari.' },
+        { name: 'Neneng Hasanah', role: 'Wali murid SMPIT', units: ['smpit'], summary: 'Puas dengan komunikasi sekolah yang terbuka dan perhatian guru kepada setiap anak.' },
+        { name: 'Muhammad Fathan Syamil', role: 'Siswa SDIT', units: ['sdit'], summary: 'Berterima kasih kepada guru yang membimbing dengan sabar dan tulus.' },
+        { name: 'Ibu Suci Nurfitriani', role: 'Wali murid TKIT', units: ['tkit'], summary: 'Mengapresiasi kehangatan bunda guru dalam mendampingi anak-anak belajar sambil bermain.' },
+        { name: 'Afiqah Adelia Wijaya', role: 'Siswi kelas 8 SMPIT', units: ['smpit'], summary: 'Bisa menambah hafalan Al-Qur\'an sambil tetap fokus pada pelajaran akademik.' },
+    ],
+    news: [
+        { unit: 'tkit', t: 'Kamis Ceria, belajar aktif lewat gerak dan bermain', d: 'Siswa TKIT belajar konsep baru melalui permainan gerak setiap Kamis.' },
+        { unit: 'sdit', t: 'Sehat itu penting! Siswa SDIT ikuti BIAS', d: 'Bulan Imunisasi Anak Sekolah bersama Puskesmas Sangiang Jaya.' },
+        { unit: 'smpit', t: 'Tiga paslon, satu pilihan: debat & pemilu OSIS SMPIT', d: 'Siswa belajar berdemokrasi lewat debat terbuka dan pemungutan suara.' },
+    ],
+};
+
+export const site: SiteData = (typeof window !== 'undefined' && window.__PAGE_DATA__?.site) || fixtureSite;
+
+export const waLink = (text: string) => `https://wa.me/${site.contact.whatsapp}?text=${encodeURIComponent(text)}`;
