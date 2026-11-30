@@ -51,6 +51,11 @@ const LEADERS = [
 // gambarnya sendiri — belum dipastikan kampus mana, lihat Implementasi_Plan.
 const PTN_LOGOS = ['ptn-1', 'ptn-2', 'ptn-3', 'ptn-4', 'ptn-5', 'ptn-6'];
 
+// Sumber: tiaraaksara.sch.id, galeri "Kerja sama Industri SMK Tiara Aksara"
+// dan "Kemitraan Strategis Tiara Aksara" di beranda resmi.
+const INDUSTRI_LOGOS = ['mitra-industri-1', 'mitra-industri-2', 'mitra-industri-3', 'mitra-industri-4', 'mitra-industri-5', 'mitra-industri-6', 'mitra-industri-7', 'mitra-industri-8'];
+const STRATEGIS_LOGOS = ['mitra-strategis-1', 'mitra-strategis-2', 'mitra-strategis-3', 'mitra-strategis-4'];
+
 function Hero() {
     return (
         <section className="relative overflow-hidden">
@@ -164,15 +169,15 @@ function Pimpinan() {
     );
 }
 
-function JejakAlumni() {
+function LogoStrip({ title, lead, logos, alt, soft }: { title: string; lead: string; logos: readonly string[]; alt: string; soft?: boolean }) {
     return (
-        <section className="band bg-soft">
+        <section className={`band ${soft ? 'bg-soft' : ''}`}>
             <div className="wrap text-center">
-                <h2 className="h-section text-head">Jejak alumni di PTN favorit</h2>
-                <p className="lead mx-auto mt-5 max-w-[58ch] text-ink/65">Lulusan Tiara Aksara melanjutkan ke berbagai perguruan tinggi negeri.</p>
+                <h2 className="h-section text-head">{title}</h2>
+                <p className="lead mx-auto mt-5 max-w-[58ch] text-ink/65">{lead}</p>
                 <div className="reveal mt-10 flex flex-wrap items-center justify-center gap-x-10 gap-y-6">
-                    {PTN_LOGOS.map((k) => (
-                        <img key={k} src={media[k]} alt="Logo perguruan tinggi negeri" className="h-16 w-auto object-contain opacity-80 grayscale transition-all duration-300 hover:opacity-100 hover:grayscale-0" />
+                    {logos.map((k) => (
+                        <img key={k} src={media[k]} alt={alt} className="h-16 w-auto object-contain opacity-80 grayscale transition-all duration-300 hover:opacity-100 hover:grayscale-0" />
                     ))}
                 </div>
             </div>
@@ -343,7 +348,9 @@ export function Portal() {
                 <Ribbon />
                 <Jenjang />
                 <Pimpinan />
-                <JejakAlumni />
+                <LogoStrip title="Jejak alumni di PTN favorit" lead="Lulusan Tiara Aksara melanjutkan ke berbagai perguruan tinggi negeri." logos={PTN_LOGOS} alt="Logo perguruan tinggi negeri" soft />
+                <LogoStrip title="Kerja sama industri SMKIT" lead="Mitra perusahaan untuk kunjungan industri, praktik kerja, dan penyaluran lulusan SMKIT." logos={INDUSTRI_LOGOS} alt="Logo mitra industri" />
+                <LogoStrip title="Kemitraan strategis Tiara Aksara" lead="Perusahaan dan institusi yang mendukung program pendidikan Tiara Aksara." logos={STRATEGIS_LOGOS} alt="Logo mitra kemitraan strategis" soft />
                 <Tentang />
                 <Kehidupan />
                 <Alasan />
