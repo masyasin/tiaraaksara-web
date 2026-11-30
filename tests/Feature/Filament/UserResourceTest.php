@@ -13,6 +13,7 @@ use App\Models\User;
 use Database\Seeders\AccessSeeder;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -124,4 +125,67 @@ it('mengubah role lewat form edit memanggil AssignRoles dan mencatat audit', fun
 
     expect($target->refresh()->hasRole(Role::AdminUnit->value))->toBeTrue()
         ->and(AuditLog::query()->where('action', 'user.roles_changed')->exists())->toBeTrue();
+});
+
+/**
+ * Temuan review keamanan: admin mereset password pengguna lain tidak boleh
+ * membebaskan kewajiban ganti password (hook generik di User::booted()
+ * mengasumsikan pemilik akun yang mengganti password sendiri), sesi lama
+ * target harus dicabut (SEC-024), dan audit harus mencatat **admin**
+ * sebagai pelaku dengan aksi yang jelas-jelas beda dari ganti password
+ * sendiri.
+ */
+it('admin mereset password pengguna lain memaksa ganti password, mencabut sesi, dan mencatat audit dengan pelaku admin', function (): void {
+    $superAdmin = User::factory()->create(['all_units' => true, 'must_change_password' => false]);
+    $superAdmin->assignRole(Role::SuperAdmin->value);
+
+    $target = User::factory()->create(['all_units' => true, 'must_change_password' => false]);
+    $target->assignRole(Role::EditorKonten->value);
+
+    DB::table('sessions')->insert([
+        'id' => 'sesi-target',
+        'user_id' => $target->getKey(),
+        'ip_address' => '127.0.0.1',
+        'user_agent' => 'uji',
+        'payload' => base64_encode('x'),
+        'last_activity' => now()->timestamp,
+    ]);
+
+    /** @var TestCase $this */
+    $this->actingAs($superAdmin);
+
+    Livewire::test(EditUser::class, ['record' => $target->getKey()])
+        ->fillForm(['password' => 'PasswordBaruDariAdmin123!'])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    $log = AuditLog::query()->where('action', 'user.updated')->where('entity_id', $target->getKey())->firstOrFail();
+
+    expect($target->refresh()->must_change_password)->toBeTrue()
+        ->and(DB::table('sessions')->where('user_id', $target->getKey())->exists())->toBeFalse()
+        ->and($log->actor_id)->toBe((int) $superAdmin->getKey())
+        ->and($log->after_data['password_changed'] ?? null)->toBeTrue();
+});
+
+it('mengubah email pengguna lewat form edit mencatat audit user.updated dengan pelaku admin', function (): void {
+    $superAdmin = User::factory()->create(['all_units' => true, 'must_change_password' => false]);
+    $superAdmin->assignRole(Role::SuperAdmin->value);
+
+    $target = User::factory()->create(['email' => 'lama@tiara.test', 'all_units' => true, 'must_change_password' => false]);
+    $target->assignRole(Role::EditorKonten->value);
+
+    /** @var TestCase $this */
+    $this->actingAs($superAdmin);
+
+    Livewire::test(EditUser::class, ['record' => $target->getKey()])
+        ->fillForm(['email' => 'baru@tiara.test'])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    $log = AuditLog::query()->where('action', 'user.updated')->where('entity_id', $target->getKey())->firstOrFail();
+
+    expect($target->refresh()->email)->toBe('baru@tiara.test')
+        ->and($log->actor_id)->toBe((int) $superAdmin->getKey())
+        ->and($log->before_data['email'] ?? null)->toBe('lama@tiara.test')
+        ->and($log->after_data['email'] ?? null)->toBe('baru@tiara.test');
 });

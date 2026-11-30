@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\AuditLogs\Tables;
 
+use App\Models\User;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Tables\Columns\TextColumn;
@@ -41,7 +42,21 @@ final class AuditLogsTable
             ->filters([
                 SelectFilter::make('actor_id')
                     ->label('Pelaku')
-                    ->relationship('actor', 'name'),
+                    // 06 §4 catatan 6: opsi filter tidak boleh membocorkan
+                    // nama pengguna di luar scope admin_unit, meski baris
+                    // log itu sendiri sudah dibatasi `getEloquentQuery()`.
+                    ->relationship('actor', 'name', modifyQueryUsing: function (Builder $query): Builder {
+                        $actor = auth()->user();
+
+                        if (! $actor instanceof User || $actor->all_units) {
+                            return $query;
+                        }
+
+                        return $query->where(function (Builder $q) use ($actor): void {
+                            $q->whereKey($actor->getKey())
+                                ->orWhereHas('units', fn (Builder $units) => $units->whereIn('units.id', $actor->scopeUnitIds()));
+                        });
+                    }),
                 Filter::make('created_at')
                     ->label('Tanggal')
                     ->schema([
