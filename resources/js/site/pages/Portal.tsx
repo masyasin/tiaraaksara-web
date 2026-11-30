@@ -34,6 +34,23 @@ const AMBULANCE_TERMS = [
     'Berikan tip sepantasnya sebagai bentuk apresiasi untuk driver.',
 ];
 
+// Sumber: tiaraaksara.sch.id/struktur-personalia-3 (halaman resmi yayasan,
+// Masa Khidmat 2026-2027). Hanya kepala sekolah tiap jenjang yang ditampilkan
+// di situs publik — bukan seluruh ~70 staf (banyak rangkap unit & data
+// kontradiktif di sumbernya), dan tanpa NUPTK/tanggal lahir (data pribadi
+// yang tak perlu tampil publik meski ada di halaman sumber).
+const LEADERS = [
+    { photo: 'kepala-tkit', name: 'Lisnawati, S.Pd.I', role: 'Kepala TKQ & TKIT Tiara Aksara' },
+    { photo: 'kepala-sdit', name: 'Fitria Rachmawati, S.P., S.Pd', role: 'Kepala SDIT Tiara Aksara' },
+    { photo: 'kepala-smpit', name: 'Sukma Sanjaya, S.Kom', role: 'Kepala SMPIT Tiara Aksara' },
+    { photo: 'kepala-smkit', name: 'H. Sayuti, S.Pd., M.Si', role: 'Kepala SMK Tiara Aksara' },
+] as const;
+
+// Sumber: tiaraaksara.sch.id (galeri "Jejak Alumni di Perguruan Tinggi Negeri
+// Favorit"). 2 logo generik ("uin-a"/"uin-b") tak bertuliskan nama kampus di
+// gambarnya sendiri — belum dipastikan kampus mana, lihat Implementasi_Plan.
+const PTN_LOGOS = ['ptn-1', 'ptn-2', 'ptn-3', 'ptn-4', 'ptn-5', 'ptn-6'];
+
 function Hero() {
     return (
         <section className="relative overflow-hidden">
@@ -120,6 +137,43 @@ function Jenjang() {
                 <SectionHead title="Enam jenjang, satu keluarga" lead="Setiap unit punya situsnya sendiri. Pilih jenjang anak Anda untuk melihat program, keseharian, dan cara mendaftar." />
                 <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
                     {units.map((u, i) => <JenjangCard key={u.id} u={u} i={i} />)}
+                </div>
+            </div>
+        </section>
+    );
+}
+
+function Pimpinan() {
+    return (
+        <section className="band">
+            <div className="wrap">
+                <SectionHead title="Dipimpin guru-guru terbaik" lead="Kepala sekolah di tiap jenjang, mendampingi langsung keseharian belajar anak Anda." />
+                <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4">
+                    {LEADERS.map((l) => (
+                        <figure key={l.name} className="reveal text-center">
+                            <img src={media[l.photo]} alt={l.name} className="mx-auto h-[140px] w-[140px] rounded-full object-cover object-top shadow-[0_20px_40px_-20px_rgba(7,37,25,.4)] sm:h-[160px] sm:w-[160px]" />
+                            <figcaption className="mt-4">
+                                <span className="block font-display text-[17px] leading-snug text-head">{l.name}</span>
+                                <span className="mt-1 block text-[13px] text-ink/60">{l.role}</span>
+                            </figcaption>
+                        </figure>
+                    ))}
+                </div>
+            </div>
+        </section>
+    );
+}
+
+function JejakAlumni() {
+    return (
+        <section className="band bg-soft">
+            <div className="wrap text-center">
+                <h2 className="h-section text-head">Jejak alumni di PTN favorit</h2>
+                <p className="lead mx-auto mt-5 max-w-[58ch] text-ink/65">Lulusan Tiara Aksara melanjutkan ke berbagai perguruan tinggi negeri.</p>
+                <div className="reveal mt-10 flex flex-wrap items-center justify-center gap-x-10 gap-y-6">
+                    {PTN_LOGOS.map((k) => (
+                        <img key={k} src={media[k]} alt="Logo perguruan tinggi negeri" className="h-16 w-auto object-contain opacity-80 grayscale transition-all duration-300 hover:opacity-100 hover:grayscale-0" />
+                    ))}
                 </div>
             </div>
         </section>
@@ -288,9 +342,11 @@ export function Portal() {
                 <Hero />
                 <Ribbon />
                 <Jenjang />
+                <Pimpinan />
                 <Tentang />
                 <Kehidupan />
                 <Alasan />
+                <JejakAlumni />
                 <Fasilitas />
                 <section className="band bg-soft">
                     <div className="wrap"><Testimonials items={site.testimonials} /></div>
