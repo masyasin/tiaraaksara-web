@@ -1,0 +1,71 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Content\Services;
+
+use App\Domain\Content\Models\SpmbClick;
+use App\Models\Unit;
+use App\Models\User;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
+
+/**
+ * Agregat klik tombol Daftar untuk widget dashboard (FR-027). `spmb_clicks`
+ * disimpan per `unit_slug`, bukan `unit_id` (04 §5.3), jadi scope unit (06
+ * §4 catatan) diterapkan di sini lewat pemetaan slug, bukan `UnitScope`.
+ */
+final class SpmbClickStats
+{
+    public const WINDOW_DAYS = 30;
+
+    /**
+     * Total klik 30 hari terakhir per unit, dibatasi scope unit `$user`.
+     * `$user` null (proses konsol) mengembalikan seluruh unit tanpa batas.
+     *
+     * @return array<string, int> Kunci `unit_slug`, nilai total klik.
+     */
+    public function totalsPerUnit(?User $user, int $days = self::WINDOW_DAYS): array
+    {
+        $since = CarbonImmutable::now('Asia/Jakarta')->subDays($days - 1)->toDateString();
+
+        $query = SpmbClick::query()
+            ->where('day', '>=', $since)
+            ->selectRaw('unit_slug, SUM(clicks) as total')
+            ->groupBy('unit_slug');
+
+        if ($user instanceof User) {
+            $slugs = $this->allowedSlugs($user);
+
+            $query->whereIn('unit_slug', $slugs === [] ? [''] : $slugs);
+        }
+
+        /** @var Collection<string, int> $totals */
+        $totals = $query->pluck('total', 'unit_slug')
+            ->map(static fn (mixed $total): int => (int) $total);
+
+        return $totals->all();
+    }
+
+    /**
+     * Slug unit dalam scope `$user` (06 §4 catatan 4: hanya unitnya sendiri
+     * untuk admin_unit). `semua` (klik portal tanpa unit) hanya untuk
+     * pemegang `all_units`.
+     *
+     * @return list<string>
+     */
+    private function allowedSlugs(User $user): array
+    {
+        if ($user->all_units) {
+            return [...Unit::query()->pluck('slug')->all(), 'semua'];
+        }
+
+        $unitIds = $user->scopeUnitIds();
+
+        if ($unitIds === []) {
+            return [];
+        }
+
+        return Unit::query()->whereIn('id', $unitIds)->pluck('slug')->all();
+    }
+}
