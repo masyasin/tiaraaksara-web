@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\CspReportController;
+use App\Http\Controllers\Site\PreviewController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\View\View;
 
@@ -25,6 +26,10 @@ Route::domain($domain)
     ->get('/', $home)
     ->name('site.home');
 
+Route::domain($domain)
+    ->get('/pratinjau/{token}', PreviewController::class)
+    ->name('site.preview');
+
 Route::domain('{unit}.'.$domain)
     ->get('/', $home)
     ->where('unit', implode('|', array_map(
@@ -32,3 +37,11 @@ Route::domain('{unit}.'.$domain)
         $units,
     )))
     ->name('unit.home');
+
+Route::domain('{unit}.'.$domain)
+    ->get('/pratinjau/{token}', PreviewController::class)
+    ->where('unit', implode('|', array_map(
+        static fn (int|string $slug): string => preg_quote((string) $slug, '/'),
+        $units,
+    )))
+    ->name('unit.preview');

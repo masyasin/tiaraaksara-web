@@ -62,6 +62,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Pratinjau revisi (FR-023, SEC-026, 08 §7.3)
+    |--------------------------------------------------------------------------
+    | Token acak 32 byte; hash-nya (bukan token mentah) disimpan di cache
+    | selama `ttl_minutes`. `noindex` dipasang di PreviewController.
+    */
+
+    'preview' => [
+        'ttl_minutes' => (int) env('TIARA_PREVIEW_TTL_MINUTES', 30),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Keamanan HTTP (09 §8)
     |--------------------------------------------------------------------------
     | Situs publik memakai CSP ketat ber-nonce. Panel admin memerlukan
