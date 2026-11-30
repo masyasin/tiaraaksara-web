@@ -343,10 +343,10 @@ export function Portal() {
                 <Ribbon />
                 <Jenjang />
                 <Pimpinan />
+                <JejakAlumni />
                 <Tentang />
                 <Kehidupan />
                 <Alasan />
-                <JejakAlumni />
                 <Fasilitas />
                 <section className="band bg-soft">
                     <div className="wrap"><Testimonials items={site.testimonials} /></div>
