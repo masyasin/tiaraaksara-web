@@ -6,6 +6,7 @@ namespace App\Filament\Pages;
 
 use App\Domain\Access\Enums\NavigationGroup;
 use App\Domain\Access\Enums\Permission;
+use App\Domain\Audit\Services\Audit;
 use App\Domain\Content\Models\SiteSetting;
 use App\Models\User;
 use BackedEnum;
@@ -70,6 +71,12 @@ final class SiteSettings extends Page
     public function mount(): void
     {
         $this->form->fill([
+            // Default sama dengan `PageDataService`, agar simpan pertama tidak
+            // menimpa nama yayasan dengan string kosong.
+            'contact_yayasan' => SiteSetting::get(SiteSetting::CONTACT_YAYASAN, (string) config('app.name', 'Tiara Aksara')),
+            'contact_hours' => SiteSetting::get(SiteSetting::CONTACT_HOURS, ''),
+            'contact_brochure' => SiteSetting::get(SiteSetting::CONTACT_BROCHURE, ''),
+            'contact_app_url' => SiteSetting::get(SiteSetting::CONTACT_APP_URL, ''),
             'contact_phone' => SiteSetting::get(SiteSetting::CONTACT_PHONE, ''),
             'contact_whatsapp' => SiteSetting::get(SiteSetting::CONTACT_WHATSAPP, ''),
             'contact_email' => SiteSetting::get(SiteSetting::CONTACT_EMAIL, ''),
@@ -104,11 +111,27 @@ final class SiteSettings extends Page
             ->components([
                 Section::make('Kontak')
                     ->schema([
+                        TextInput::make('contact_yayasan')->label('Nama yayasan')->required()->maxLength(120)->columnSpanFull(),
                         TextInput::make('contact_phone')->label('Telepon')->maxLength(30),
                         TextInput::make('contact_whatsapp')->label('WhatsApp')->maxLength(30),
                         TextInput::make('contact_email')->label('Email')->email()->maxLength(120),
                         Textarea::make('contact_address')->label('Alamat')->rows(2)->columnSpanFull(),
                         TextInput::make('contact_maps_url')->label('URL Google Maps')->url()->columnSpanFull(),
+                        TextInput::make('contact_hours')->label('Jam layanan')->maxLength(80)->columnSpanFull(),
+                        TextInput::make('contact_brochure')
+                            ->label('Tautan brosur')
+                            ->url()
+                            ->rule('url:https')
+                            ->maxLength(255)
+                            ->helperText('Wajib diawali https://')
+                            ->columnSpanFull(),
+                        TextInput::make('contact_app_url')
+                            ->label('Tautan aplikasi Tiara Aksara Mobile')
+                            ->url()
+                            ->rule('url:https')
+                            ->maxLength(255)
+                            ->helperText('Wajib diawali https://')
+                            ->columnSpanFull(),
                     ])
                     ->columns(2),
                 Section::make('Media sosial')
@@ -162,38 +185,53 @@ final class SiteSettings extends Page
 
         /** @var array<string, mixed> $data */
         $data = $this->form->getState();
-        $userId = Auth::id();
+        $userId = Auth::id() === null ? null : (int) Auth::id();
 
         // Filament mendehidrasi TextInput/Textarea kosong menjadi `null`,
         // sementara `site_settings.value` NOT NULL — teks kosong disimpan
         // sebagai string kosong, bukan null.
         $str = static fn (mixed $value): string => $value ?? '';
 
-        SiteSetting::set(SiteSetting::CONTACT_PHONE, $str($data['contact_phone']), null, $userId);
-        SiteSetting::set(SiteSetting::CONTACT_WHATSAPP, $str($data['contact_whatsapp']), null, $userId);
-        SiteSetting::set(SiteSetting::CONTACT_EMAIL, $str($data['contact_email']), null, $userId);
-        SiteSetting::set(SiteSetting::CONTACT_ADDRESS, $str($data['contact_address']), null, $userId);
-        SiteSetting::set(SiteSetting::CONTACT_MAPS_URL, $str($data['contact_maps_url']), null, $userId);
-        SiteSetting::set(SiteSetting::CONTACT_SOCIALS, [
-            'instagram' => $str($data['social_instagram']),
-            'facebook' => $str($data['social_facebook']),
-            'youtube' => $str($data['social_youtube']),
-            'tiktok' => $str($data['social_tiktok']),
-        ], null, $userId);
-        SiteSetting::set(SiteSetting::SEO_DEFAULT_TITLE, $str($data['seo_default_title']), null, $userId);
-        SiteSetting::set(SiteSetting::SEO_DEFAULT_DESCRIPTION, $str($data['seo_default_description']), null, $userId);
-        SiteSetting::set(SiteSetting::AMBULANCE_ENABLED, (bool) $data['ambulance_enabled'], null, $userId);
-        SiteSetting::set(SiteSetting::AMBULANCE_PHONE, $str($data['ambulance_phone']), null, $userId);
-        SiteSetting::set(SiteSetting::AMBULANCE_TEXT, $str($data['ambulance_text']), null, $userId);
+        $values = [
+            SiteSetting::CONTACT_YAYASAN => $str($data['contact_yayasan']),
+            SiteSetting::CONTACT_PHONE => $str($data['contact_phone']),
+            SiteSetting::CONTACT_WHATSAPP => $str($data['contact_whatsapp']),
+            SiteSetting::CONTACT_EMAIL => $str($data['contact_email']),
+            SiteSetting::CONTACT_ADDRESS => $str($data['contact_address']),
+            SiteSetting::CONTACT_MAPS_URL => $str($data['contact_maps_url']),
+            SiteSetting::CONTACT_HOURS => $str($data['contact_hours']),
+            SiteSetting::CONTACT_BROCHURE => $str($data['contact_brochure']),
+            SiteSetting::CONTACT_APP_URL => $str($data['contact_app_url']),
+            SiteSetting::CONTACT_SOCIALS => [
+                'instagram' => $str($data['social_instagram']),
+                'facebook' => $str($data['social_facebook']),
+                'youtube' => $str($data['social_youtube']),
+                'tiktok' => $str($data['social_tiktok']),
+            ],
+            SiteSetting::SEO_DEFAULT_TITLE => $str($data['seo_default_title']),
+            SiteSetting::SEO_DEFAULT_DESCRIPTION => $str($data['seo_default_description']),
+            SiteSetting::AMBULANCE_ENABLED => (bool) $data['ambulance_enabled'],
+            SiteSetting::AMBULANCE_PHONE => $str($data['ambulance_phone']),
+            SiteSetting::AMBULANCE_TEXT => $str($data['ambulance_text']),
+            SiteSetting::PRIVACY_BODY => $str($data['privacy_body']),
+            SiteSetting::FOUR_EYES => (bool) $data['four_eyes'],
+        ];
 
-        $newPrivacyBody = $str($data['privacy_body']);
-
-        if ($newPrivacyBody !== SiteSetting::get(SiteSetting::PRIVACY_BODY, '')) {
-            SiteSetting::set(SiteSetting::PRIVACY_UPDATED_AT, now()->toDateString(), null, $userId);
+        if ($values[SiteSetting::PRIVACY_BODY] !== SiteSetting::get(SiteSetting::PRIVACY_BODY, '')) {
+            $values[SiteSetting::PRIVACY_UPDATED_AT] = now()->toDateString();
         }
 
-        SiteSetting::set(SiteSetting::PRIVACY_BODY, $newPrivacyBody, null, $userId);
-        SiteSetting::set(SiteSetting::FOUR_EYES, (bool) $data['four_eyes'], null, $userId);
+        $changes = SiteSetting::setMany($values, $userId);
+
+        if ($changes['after'] !== []) {
+            app(Audit::class)->record(
+                'setting.updated',
+                actorId: $userId,
+                entityType: 'site_setting',
+                before: $changes['before'],
+                after: $changes['after'],
+            );
+        }
 
         Notification::make()->title('Pengaturan disimpan.')->success()->send();
     }

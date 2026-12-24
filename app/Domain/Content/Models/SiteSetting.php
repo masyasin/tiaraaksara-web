@@ -55,6 +55,11 @@ final class SiteSetting extends Model
 
     public const CONTACT_SOCIALS = 'contact.socials';
 
+    /**
+     * Tautan aplikasi Tiara Aksara Mobile.
+     */
+    public const CONTACT_APP_URL = 'contact.app_url';
+
     public const SEO_DEFAULT_TITLE = 'seo.default_title';
 
     public const SEO_DEFAULT_DESCRIPTION = 'seo.default_description';
@@ -72,6 +77,19 @@ final class SiteSetting extends Model
     public const SPMB_CLOSED_BEHAVIOR = 'spmb.closed_behavior';
 
     public const SPMB_STEPS = 'spmb.steps';
+
+    /**
+     * Isian awal form bila `spmb.steps` belum pernah diatur; sama dengan
+     * alur yang tampil di situs (`resources/js/site/data/spmb.ts`).
+     *
+     * @var list<string>
+     */
+    public const DEFAULT_SPMB_STEPS = [
+        'Isi formulir pendaftaran',
+        'Tim SPMB menghubungi Anda',
+        'Kunjungi sekolah',
+        'Selesaikan administrasi',
+    ];
 
     public const PRIVACY_BODY = 'privacy.body';
 
@@ -141,6 +159,31 @@ final class SiteSetting extends Model
         $setting->save();
 
         return $setting;
+    }
+
+    /**
+     * Simpan beberapa kunci global sekaligus dan kembalikan hanya yang
+     * nilainya berubah, untuk audit before/after (09 §6).
+     *
+     * @param  array<string, mixed>  $values
+     * @return array{before: array<string, mixed>, after: array<string, mixed>}
+     */
+    public static function setMany(array $values, ?int $updatedBy = null): array
+    {
+        $changes = ['before' => [], 'after' => []];
+
+        foreach ($values as $key => $value) {
+            $previous = self::get($key);
+
+            if ($previous !== $value) {
+                $changes['before'][$key] = $previous;
+                $changes['after'][$key] = $value;
+            }
+
+            self::set($key, $value, null, $updatedBy);
+        }
+
+        return $changes;
     }
 
     /**

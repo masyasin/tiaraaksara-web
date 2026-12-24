@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Domain\Access\Enums\Role;
+use App\Domain\Audit\Models\AuditLog;
 use App\Domain\Content\Enums\SpmbClosedBehavior;
 use App\Domain\Content\Models\SiteSetting;
 use App\Filament\Pages\SiteSettings;
@@ -11,6 +12,7 @@ use App\Models\Unit;
 use App\Models\User;
 use Database\Seeders\AccessSeeder;
 use Filament\Facades\Filament;
+use Filament\Forms\Components\Repeater;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -57,6 +59,250 @@ it('menyimpan pengaturan global lewat halaman SiteSettings', function (): void {
         ->and(SiteSetting::get(SiteSetting::CONTACT_EMAIL))->toBe('info@tiaraaksara.sch.id')
         ->and(SiteSetting::get(SiteSetting::AMBULANCE_ENABLED))->toBeTrue()
         ->and(SiteSetting::fourEyesEnabled())->toBeTrue();
+});
+
+/**
+ * Isian `globalForm` yang sah, dengan langkah SPMB berbentuk item repeater
+ * (dipakai bersama `Repeater::fake()` agar kunci item numerik).
+ *
+ * @param  list<string>  $steps
+ * @return array<string, mixed>
+ */
+function spmbGlobalFormData(array $steps): array
+{
+    return [
+        'base_url' => 'https://spmb.tiaraaksara.sch.id/',
+        'allowed_hosts' => 'spmb.tiaraaksara.sch.id',
+        'closed_behavior' => SpmbClosedBehavior::Whatsapp->value,
+        'steps' => array_map(static fn (string $step): array => ['step' => $step], $steps),
+    ];
+}
+
+it('menyimpan empat kunci kontak baru lewat halaman SiteSettings', function (): void {
+    /** @var TestCase $this */
+    $this->actingAs(settingsUser(Role::AdminYayasan, allUnits: true));
+
+    Livewire::test(SiteSettings::class)
+        ->fillForm([
+            'contact_yayasan' => 'Yayasan Sekolah Islam Tiara Aksara',
+            'contact_hours' => 'Senin – Jumat, 07.00 – 14.00 WIB',
+            'contact_brochure' => 'https://tiaraaksara.sch.id/ppdb/',
+            'contact_app_url' => 'https://play.google.com/store/apps/details?id=id.sch.tiaraaksara',
+        ])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect(SiteSetting::CONTACT_APP_URL)->toBe('contact.app_url')
+        ->and(SiteSetting::get(SiteSetting::CONTACT_YAYASAN))->toBe('Yayasan Sekolah Islam Tiara Aksara')
+        ->and(SiteSetting::get(SiteSetting::CONTACT_HOURS))->toBe('Senin – Jumat, 07.00 – 14.00 WIB')
+        ->and(SiteSetting::get(SiteSetting::CONTACT_BROCHURE))->toBe('https://tiaraaksara.sch.id/ppdb/')
+        ->and(SiteSetting::get(SiteSetting::CONTACT_APP_URL))->toBe('https://play.google.com/store/apps/details?id=id.sch.tiaraaksara');
+});
+
+it('memuat nilai kontak tersimpan ke form SiteSettings', function (): void {
+    SiteSetting::set(SiteSetting::CONTACT_YAYASAN, 'Yayasan Uji');
+    SiteSetting::set(SiteSetting::CONTACT_HOURS, 'Sabtu, 08.00 – 12.00 WIB');
+    SiteSetting::set(SiteSetting::CONTACT_BROCHURE, 'https://drive.google.com/brosur');
+    SiteSetting::set(SiteSetting::CONTACT_APP_URL, 'https://app.tiaraaksara.sch.id/');
+
+    /** @var TestCase $this */
+    $this->actingAs(settingsUser(Role::AdminYayasan, allUnits: true));
+
+    Livewire::test(SiteSettings::class)
+        ->assertSchemaStateSet([
+            'contact_yayasan' => 'Yayasan Uji',
+            'contact_hours' => 'Sabtu, 08.00 – 12.00 WIB',
+            'contact_brochure' => 'https://drive.google.com/brosur',
+            'contact_app_url' => 'https://app.tiaraaksara.sch.id/',
+        ]);
+});
+
+it('tidak mengosongkan nama yayasan saat kuncinya belum pernah diatur', function (): void {
+    /** @var TestCase $this */
+    $this->actingAs(settingsUser(Role::AdminYayasan, allUnits: true));
+
+    Livewire::test(SiteSettings::class)
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect(SiteSetting::get(SiteSetting::CONTACT_YAYASAN))->toBe(config('app.name'));
+});
+
+it('menolak tautan brosur dan aplikasi yang bukan https', function (string $field, string $url): void {
+    /** @var TestCase $this */
+    $this->actingAs(settingsUser(Role::AdminYayasan, allUnits: true));
+
+    Livewire::test(SiteSettings::class)
+        ->fillForm([$field => $url])
+        ->call('save')
+        ->assertHasFormErrors([$field]);
+
+    expect(SiteSetting::query()->count())->toBe(0);
+})->with(['contact_brochure', 'contact_app_url'])->with([
+    'http' => 'http://tiaraaksara.sch.id/ppdb/',
+    'javascript' => 'javascript:alert(1)',
+    'tanpa skema' => 'tiaraaksara.sch.id/ppdb',
+]);
+
+it('menyimpan langkah SPMB sesuai urutan isian', function (): void {
+    /** @var TestCase $this */
+    $this->actingAs(settingsUser(Role::AdminYayasan, allUnits: true));
+    $undoRepeaterFake = Repeater::fake();
+
+    Livewire::test(SpmbSettings::class)
+        ->fillForm(spmbGlobalFormData(['Ketiga', 'Pertama', 'Kedua']), form: 'globalForm')
+        ->call('saveGlobal')
+        ->assertHasNoFormErrors(form: 'globalForm');
+
+    $undoRepeaterFake();
+
+    expect(SiteSetting::get(SiteSetting::SPMB_STEPS))->toBe(['Ketiga', 'Pertama', 'Kedua']);
+});
+
+it('mempertahankan langkah SPMB tersimpan saat disimpan ulang tanpa diubah', function (): void {
+    SiteSetting::set(SiteSetting::SPMB_STEPS, ['Satu', 'Dua']);
+
+    /** @var TestCase $this */
+    $this->actingAs(settingsUser(Role::AdminYayasan, allUnits: true));
+
+    Livewire::test(SpmbSettings::class)
+        ->call('saveGlobal')
+        ->assertHasNoFormErrors(form: 'globalForm');
+
+    expect(SiteSetting::get(SiteSetting::SPMB_STEPS))->toBe(['Satu', 'Dua']);
+});
+
+it('mengisi awal empat langkah bawaan saat spmb.steps belum pernah diatur', function (): void {
+    /** @var TestCase $this */
+    $this->actingAs(settingsUser(Role::AdminYayasan, allUnits: true));
+
+    Livewire::test(SpmbSettings::class)
+        ->call('saveGlobal')
+        ->assertHasNoFormErrors(form: 'globalForm');
+
+    expect(SiteSetting::get(SiteSetting::SPMB_STEPS))->toBe([
+        'Isi formulir pendaftaran',
+        'Tim SPMB menghubungi Anda',
+        'Kunjungi sekolah',
+        'Selesaikan administrasi',
+    ]);
+});
+
+it('menerima 1 dan 6 langkah SPMB', function (int $count): void {
+    /** @var TestCase $this */
+    $this->actingAs(settingsUser(Role::AdminYayasan, allUnits: true));
+    $undoRepeaterFake = Repeater::fake();
+    $steps = array_map(static fn (int $n): string => "Langkah {$n}", range(1, $count));
+
+    Livewire::test(SpmbSettings::class)
+        ->fillForm(spmbGlobalFormData($steps), form: 'globalForm')
+        ->call('saveGlobal')
+        ->assertHasNoFormErrors(form: 'globalForm');
+
+    $undoRepeaterFake();
+
+    expect(SiteSetting::get(SiteSetting::SPMB_STEPS))->toBe($steps);
+})->with([1, 6]);
+
+it('menolak 0 atau 7 langkah SPMB', function (int $count): void {
+    /** @var TestCase $this */
+    $this->actingAs(settingsUser(Role::AdminYayasan, allUnits: true));
+    $undoRepeaterFake = Repeater::fake();
+    $steps = $count === 0 ? [] : array_map(static fn (int $n): string => "Langkah {$n}", range(1, $count));
+
+    Livewire::test(SpmbSettings::class)
+        ->fillForm(spmbGlobalFormData($steps), form: 'globalForm')
+        ->call('saveGlobal')
+        ->assertHasFormErrors(['steps'], form: 'globalForm');
+
+    $undoRepeaterFake();
+
+    expect(SiteSetting::query()->count())->toBe(0);
+})->with([0, 7]);
+
+it('menolak langkah SPMB yang kosong', function (): void {
+    /** @var TestCase $this */
+    $this->actingAs(settingsUser(Role::AdminYayasan, allUnits: true));
+    $undoRepeaterFake = Repeater::fake();
+
+    Livewire::test(SpmbSettings::class)
+        ->fillForm(spmbGlobalFormData(['Isi formulir', '']), form: 'globalForm')
+        ->call('saveGlobal')
+        ->assertHasFormErrors(['steps.1.step'], form: 'globalForm');
+
+    $undoRepeaterFake();
+
+    expect(SiteSetting::query()->count())->toBe(0);
+});
+
+it('admin unit tidak bisa mengubah spmb.steps', function (): void {
+    SiteSetting::set(SiteSetting::SPMB_STEPS, ['Langkah resmi']);
+    $sdit = Unit::factory()->create(['slug' => 'sdit']);
+
+    /** @var TestCase $this */
+    $this->actingAs(settingsUser(Role::AdminUnit, $sdit));
+    $undoRepeaterFake = Repeater::fake();
+
+    Livewire::test(SpmbSettings::class)
+        ->assertFormFieldIsDisabled('steps', 'globalForm')
+        ->fillForm(spmbGlobalFormData(['Disusupkan']), form: 'globalForm')
+        ->call('saveGlobal')
+        ->assertForbidden();
+
+    $undoRepeaterFake();
+
+    expect(SiteSetting::get(SiteSetting::SPMB_STEPS))->toBe(['Langkah resmi']);
+});
+
+it('mencatat audit setting.updated berisi kunci yang berubah saja', function (): void {
+    SiteSetting::set(SiteSetting::CONTACT_YAYASAN, 'Nama lama');
+    $yayasan = settingsUser(Role::AdminYayasan, allUnits: true);
+
+    /** @var TestCase $this */
+    $this->actingAs($yayasan);
+
+    // Simpan pertama mengisi kunci yang belum ada; catatannya dibuang dari hitungan.
+    Livewire::test(SiteSettings::class)->call('save')->assertHasNoFormErrors();
+    $sebelum = AuditLog::query()->where('action', 'setting.updated')->count();
+
+    Livewire::test(SiteSettings::class)
+        ->fillForm(['contact_yayasan' => 'Nama baru'])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    Livewire::test(SiteSettings::class)->call('save')->assertHasNoFormErrors();
+
+    $logs = AuditLog::query()->where('action', 'setting.updated')->orderBy('id')->get();
+    $log = $logs->last();
+
+    expect($logs)->toHaveCount($sebelum + 1)
+        ->and($log?->actor_id)->toBe($yayasan->getKey())
+        ->and($log?->entity_type)->toBe('site_setting')
+        ->and($log?->before_data)->toBe(['contact.yayasan' => 'Nama lama'])
+        ->and($log?->after_data)->toBe(['contact.yayasan' => 'Nama baru']);
+});
+
+it('mencatat audit spmb.updated saat pengaturan SPMB global berubah', function (): void {
+    SiteSetting::set(SiteSetting::SPMB_STEPS, ['Lama']);
+    $yayasan = settingsUser(Role::AdminYayasan, allUnits: true);
+
+    /** @var TestCase $this */
+    $this->actingAs($yayasan);
+    $undoRepeaterFake = Repeater::fake();
+
+    Livewire::test(SpmbSettings::class)
+        ->fillForm(spmbGlobalFormData(['Baru']), form: 'globalForm')
+        ->call('saveGlobal')
+        ->assertHasNoFormErrors(form: 'globalForm');
+
+    $undoRepeaterFake();
+
+    $log = AuditLog::query()->where('action', 'spmb.updated')->sole();
+
+    expect($log->actor_id)->toBe($yayasan->getKey())
+        ->and($log->entity_type)->toBe('site_setting')
+        ->and($log->before_data['spmb.steps'] ?? null)->toBe(['Lama'])
+        ->and($log->after_data['spmb.steps'] ?? null)->toBe(['Baru']);
 });
 
 it('admin unit tanpa all_units tidak dapat mengakses SiteSettings', function (): void {

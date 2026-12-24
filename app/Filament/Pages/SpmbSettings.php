@@ -6,6 +6,7 @@ namespace App\Filament\Pages;
 
 use App\Domain\Access\Enums\NavigationGroup;
 use App\Domain\Access\Enums\Permission;
+use App\Domain\Audit\Services\Audit;
 use App\Domain\Content\Enums\SpmbClosedBehavior;
 use App\Domain\Content\Enums\SpmbStatus;
 use App\Domain\Content\Models\SiteSetting;
@@ -13,6 +14,7 @@ use App\Models\Unit;
 use App\Models\User;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
@@ -109,6 +111,7 @@ final class SpmbSettings extends Page
             'base_url' => (string) SiteSetting::get(SiteSetting::SPMB_BASE_URL, config('tiara.spmb.base_url')),
             'allowed_hosts' => implode(', ', (array) SiteSetting::get(SiteSetting::SPMB_ALLOWED_HOSTS, config('tiara.spmb.allowed_hosts'))),
             'closed_behavior' => (string) SiteSetting::get(SiteSetting::SPMB_CLOSED_BEHAVIOR, SpmbClosedBehavior::Whatsapp->value),
+            'steps' => (array) SiteSetting::get(SiteSetting::SPMB_STEPS, SiteSetting::DEFAULT_SPMB_STEPS),
         ]);
 
         $user = Auth::user();
@@ -162,6 +165,18 @@ final class SpmbSettings extends Page
                             ->options(SpmbClosedBehavior::options())
                             ->required()
                             ->native(false),
+                        Repeater::make('steps')
+                            ->label('Langkah pendaftaran')
+                            ->helperText('Tampil berurutan di panel SPMB beranda dan halaman Informasi SPMB (1–6 langkah).')
+                            ->simple(
+                                TextInput::make('step')->label('Langkah')->required()->maxLength(80),
+                            )
+                            ->required()
+                            ->minItems(1)
+                            ->maxItems(6)
+                            ->reorderable()
+                            ->addActionLabel('Tambah langkah')
+                            ->columnSpanFull(),
                     ]),
             ])
             ->disabled(! self::canEditGlobal())
@@ -212,7 +227,7 @@ final class SpmbSettings extends Page
 
         /** @var array<string, mixed> $data */
         $data = $this->globalForm->getState();
-        $userId = Auth::id();
+        $userId = Auth::id() === null ? null : (int) Auth::id();
 
         $hosts = array_values(array_filter(array_map('trim', explode(',', (string) $data['allowed_hosts']))));
         $baseUrl = (string) $data['base_url'];
@@ -225,9 +240,22 @@ final class SpmbSettings extends Page
             ]);
         }
 
-        SiteSetting::set(SiteSetting::SPMB_BASE_URL, $baseUrl, null, $userId);
-        SiteSetting::set(SiteSetting::SPMB_ALLOWED_HOSTS, $hosts, null, $userId);
-        SiteSetting::set(SiteSetting::SPMB_CLOSED_BEHAVIOR, (string) $data['closed_behavior'], null, $userId);
+        $changes = SiteSetting::setMany([
+            SiteSetting::SPMB_BASE_URL => $baseUrl,
+            SiteSetting::SPMB_ALLOWED_HOSTS => $hosts,
+            SiteSetting::SPMB_CLOSED_BEHAVIOR => (string) $data['closed_behavior'],
+            SiteSetting::SPMB_STEPS => array_values(array_map('strval', (array) $data['steps'])),
+        ], $userId);
+
+        if ($changes['after'] !== []) {
+            app(Audit::class)->record(
+                'spmb.updated',
+                actorId: $userId,
+                entityType: 'site_setting',
+                before: $changes['before'],
+                after: $changes['after'],
+            );
+        }
 
         Notification::make()->title('Pengaturan SPMB global disimpan.')->success()->send();
     }
