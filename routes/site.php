@@ -5,6 +5,8 @@ declare(strict_types=1);
 use App\Http\Controllers\CspReportController;
 use App\Http\Controllers\Site\PortalController;
 use App\Http\Controllers\Site\PreviewController;
+use App\Http\Controllers\Site\PrivacyController;
+use App\Http\Controllers\Site\SitemapController;
 use App\Http\Controllers\Site\UnitController;
 use App\Http\Middleware\CachePublicPage;
 use Illuminate\Support\Facades\Route;
@@ -35,6 +37,20 @@ Route::domain($domain)
     ->get('/pratinjau/{token}', PreviewController::class)
     ->name('site.preview');
 
+// SEO: meta/JSON-LD dirender dalam PortalController/UnitController
+// (MetaBuilder); sitemap, robots, dan privasi per host (FR-006, FR-009, T-026).
+Route::domain($domain)
+    ->get('/sitemap.xml', [SitemapController::class, 'sitemap'])
+    ->name('site.sitemap');
+
+Route::domain($domain)
+    ->get('/robots.txt', [SitemapController::class, 'robots'])
+    ->name('site.robots');
+
+Route::domain($domain)
+    ->get('/privasi', PrivacyController::class)
+    ->name('site.privacy');
+
 Route::domain('{unit}.'.$domain)
     ->get('/', UnitController::class)
     ->middleware(CachePublicPage::class)
@@ -51,3 +67,27 @@ Route::domain('{unit}.'.$domain)
         $units,
     )))
     ->name('unit.preview');
+
+Route::domain('{unit}.'.$domain)
+    ->get('/sitemap.xml', [SitemapController::class, 'sitemap'])
+    ->where('unit', implode('|', array_map(
+        static fn (int|string $slug): string => preg_quote((string) $slug, '/'),
+        $units,
+    )))
+    ->name('unit.sitemap');
+
+Route::domain('{unit}.'.$domain)
+    ->get('/robots.txt', [SitemapController::class, 'robots'])
+    ->where('unit', implode('|', array_map(
+        static fn (int|string $slug): string => preg_quote((string) $slug, '/'),
+        $units,
+    )))
+    ->name('unit.robots');
+
+Route::domain('{unit}.'.$domain)
+    ->get('/privasi', PrivacyController::class)
+    ->where('unit', implode('|', array_map(
+        static fn (int|string $slug): string => preg_quote((string) $slug, '/'),
+        $units,
+    )))
+    ->name('unit.privacy');
