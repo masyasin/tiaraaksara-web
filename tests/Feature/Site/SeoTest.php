@@ -213,11 +213,15 @@ it('menampilkan halaman 500 bermerek dengan tautan ke 6 unit tanpa detail teknis
     $html = view('errors.500')->render();
 
     expect($html)->not->toContain('Stack trace')
-        ->and($html)->not->toContain('Exception')
-        ->and($html)->toContain('http://'.$domain);
+        ->and($html)->not->toContain('Exception');
+
+    // Dirender di luar request: skema mengikuti APP_URL, jadi yang diperiksa host tujuannya.
+    $linkTo = static fn (string $host): string => '#href="https?://'.preg_quote($host, '#').'"#';
+
+    expect($html)->toMatch($linkTo($domain));
 
     foreach (array_keys((array) config('tiara.units')) as $slug) {
-        expect($html)->toContain('http://'.$slug.'.'.$domain);
+        expect($html)->toMatch($linkTo($slug.'.'.$domain));
     }
 });
 
