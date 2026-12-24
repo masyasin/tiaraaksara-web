@@ -8,6 +8,7 @@ use App\Http\Controllers\Site\PreviewController;
 use App\Http\Controllers\Site\PrivacyController;
 use App\Http\Controllers\Site\SitemapController;
 use App\Http\Controllers\Site\SpmbPageController;
+use App\Http\Controllers\Site\SpmbRedirectController;
 use App\Http\Controllers\Site\UnitController;
 use App\Http\Middleware\CachePublicPage;
 use Illuminate\Support\Facades\Route;
@@ -42,6 +43,19 @@ Route::domain($domain)
 Route::domain($domain)
     ->get('/pratinjau/{token}', PreviewController::class)
     ->name('site.preview');
+
+// Tautan Daftar (05 §2.2): tanpa CachePublicPage — klik harus selalu sampai.
+Route::domain($domain)
+    ->get('/daftar', SpmbRedirectController::class)
+    ->name('site.daftar');
+
+Route::domain('{unit}.'.$domain)
+    ->get('/daftar', SpmbRedirectController::class)
+    ->where('unit', implode('|', array_map(
+        static fn (int|string $slug): string => preg_quote((string) $slug, '/'),
+        $units,
+    )))
+    ->name('unit.daftar');
 
 // SEO: meta/JSON-LD dirender dalam PortalController/UnitController
 // (MetaBuilder); sitemap, robots, dan privasi per host (FR-006, FR-009, T-026).

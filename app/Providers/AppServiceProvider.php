@@ -38,6 +38,10 @@ class AppServiceProvider extends ServiceProvider
         // 09 §3: laporan CSP dibatasi 30/menit per IP.
         RateLimiter::for('csp-report', fn (Request $request): Limit => Limit::perMinute(30)->by('ip:'.$request->ip()));
 
+        // 09 §3: /daftar 60/menit per IP. Dibaca controller, bukan middleware
+        // `throttle`, karena melewati batas tetap dialihkan — hanya tidak dicatat.
+        RateLimiter::for('spmb-redirect', fn (Request $request): Limit => Limit::perMinute(60)->by('ip:'.$request->ip()));
+
         // SEC-004: dipakai halaman reset password dan profil Filament.
         // Bila HIBP tidak terjangkau, Laravel mencatat exception dan melewati cek (09 §4).
         Password::defaults(fn (): Password => Password::min(12)->letters()->numbers()->uncompromised());

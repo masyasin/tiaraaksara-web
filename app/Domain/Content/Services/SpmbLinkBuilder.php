@@ -56,12 +56,25 @@ final class SpmbLinkBuilder
     /**
      * SEC-012: skema `https` wajib, host wajib ada di
      * `spmb.allowed_hosts` (site_settings, default `config('tiara.spmb.allowed_hosts')`).
+     *
+     * `parse_url` dan peramban tidak sepakat soal `\`: pada
+     * `https://jahat\@spmb…` PHP membaca host `spmb…`, peramban membuka
+     * `jahat`. Karena itu `\`, spasi, karakter kendali, dan info pengguna
+     * ditolak, agar host yang diperiksa sama dengan host yang dibuka.
      */
     public function isAllowedUrl(string $url): bool
     {
+        if (preg_match('/[\x00-\x20\x7F\\\\]/', $url) !== 0) {
+            return false;
+        }
+
         $parts = parse_url($url);
 
         if (! is_array($parts) || ($parts['scheme'] ?? null) !== 'https') {
+            return false;
+        }
+
+        if (isset($parts['user']) || isset($parts['pass'])) {
             return false;
         }
 

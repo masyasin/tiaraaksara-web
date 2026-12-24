@@ -86,6 +86,19 @@ it('menolak URL dengan skema bukan https', function (): void {
     expect(app(SpmbLinkBuilder::class)->build($unit))->toBeNull();
 });
 
+// SEC-012: pada URL seperti ini `parse_url` membaca host yang diizinkan,
+// sedangkan peramban membuka `evil.example`.
+it('menolak URL yang hostnya dibaca berbeda oleh peramban', function (string $url): void {
+    expect(app(SpmbLinkBuilder::class)->isAllowedUrl($url))->toBeFalse();
+})->with([
+    'backslash sebelum @' => 'https://evil.example\@spmb.tiaraaksara.sch.id/',
+    'info pengguna' => 'https://evil.example@spmb.tiaraaksara.sch.id/',
+    'kata sandi' => 'https://a:b@spmb.tiaraaksara.sch.id/',
+    'spasi' => 'https://spmb.tiaraaksara.sch.id/ x',
+    'baris baru' => "https://spmb.tiaraaksara.sch.id/\n",
+    'backslash di path' => 'https://spmb.tiaraaksara.sch.id\x',
+]);
+
 it('membaca spmb.base_url dari site_settings bila sudah diatur, mengabaikan config', function (): void {
     SiteSetting::set(SiteSetting::SPMB_BASE_URL, 'https://spmb.tiaraaksara.sch.id/v2/');
     SiteSetting::set(SiteSetting::SPMB_ALLOWED_HOSTS, ['spmb.tiaraaksara.sch.id']);

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\AssignRequestId;
+use App\Http\Middleware\HandleRedirects;
 use App\Http\Middleware\ResolveSiteContext;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
@@ -32,6 +33,8 @@ return Application::configure(basePath: dirname(__DIR__))
             AssignRequestId::class,
             SecurityHeaders::class,
             ResolveSiteContext::class,
+            // Terdalam: hasil redirect tetap mendapat header keamanan (BR-008).
+            HandleRedirects::class,
         ]);
 
         // Satu-satunya pengecualian CSRF: endpoint laporan CSP (SEC-007).
