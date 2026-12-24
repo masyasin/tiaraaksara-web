@@ -6,6 +6,7 @@ namespace App\Filament\Resources\Faqs\Tables;
 
 use App\Domain\Content\Enums\PublishStatus;
 use App\Domain\Content\Models\Faq;
+use App\Domain\Content\Services\PageCache;
 use App\Filament\Resources\Faqs\Schemas\FaqForm;
 use App\Filament\Support\UnitScopeOptions;
 use App\Models\User;
@@ -22,6 +23,8 @@ final class FaqsTable
         return $table
             ->defaultSort('sort_order')
             ->reorderable('sort_order')
+            // Urut-tarik memakai query massal tanpa event model (BR-010).
+            ->afterReordering(fn () => app(PageCache::class)->bump())
             ->columns([
                 TextColumn::make('sort_order')
                     ->label('Urutan')

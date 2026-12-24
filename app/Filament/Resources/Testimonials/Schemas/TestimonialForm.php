@@ -7,7 +7,9 @@ namespace App\Filament\Resources\Testimonials\Schemas;
 use App\Domain\Access\Enums\Permission;
 use App\Domain\Content\Enums\PublishStatus;
 use App\Domain\Content\Media\MediaCollection;
+use App\Domain\Content\Models\Testimonial;
 use App\Filament\Forms\Components\PhotoUpload;
+use App\Filament\Support\LiveContentLock;
 use App\Filament\Support\UnitScopeOptions;
 use App\Models\User;
 use Filament\Forms\Components\Select;
@@ -81,11 +83,14 @@ final class TestimonialForm
                     ->collection(MediaCollection::TESTIMONIAL_PHOTO)
                     ->alt(fn (Get $get): ?string => $get('photo_alt'))
                     ->decorative(false)
+                    ->disabled(fn (?Testimonial $record): bool => LiveContentLock::applies($record))
+                    ->helperText(fn (?Testimonial $record): ?string => LiveContentLock::applies($record) ? LiveContentLock::PHOTO_HELP : null)
                     ->columnSpanFull(),
                 TextInput::make('photo_alt')
                     ->label('Alt foto')
                     ->maxLength(160)
                     ->dehydrated(false)
+                    ->disabled(fn (?Testimonial $record): bool => LiveContentLock::applies($record))
                     ->columnSpanFull(),
                 TextInput::make('lock_version')
                     ->label('Versi kunci')

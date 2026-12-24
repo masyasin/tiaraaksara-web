@@ -8,6 +8,8 @@ use App\Domain\Content\Media\MediaCollection;
 use App\Domain\Content\Services\SpmbLinkBuilder;
 use App\Filament\Forms\Components\PhotoUpload;
 use App\Filament\Forms\Components\ThemeColorPicker;
+use App\Filament\Support\LiveContentLock;
+use App\Models\Unit;
 use Closure;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
@@ -171,7 +173,11 @@ final class UnitForm
                                     ->reorderableWithButtons()
                                     ->itemLabel(fn (array $state): ?string => $state['title'] ?? null)
                                     ->addActionLabel('Tambah program')
-                                    ->default([]),
+                                    ->default([])
+                                    ->disabled(fn (?Unit $record): bool => LiveContentLock::applies($record))
+                                    ->helperText(fn (?Unit $record): ?string => LiveContentLock::applies($record)
+                                        ? 'Program unggulan hanya bisa diubah oleh penerbit.'
+                                        : null),
                             ]),
 
                         Tab::make('Foto')
@@ -180,38 +186,50 @@ final class UnitForm
                                     ->label('Foto model (cutout, wajib transparan)')
                                     ->collection(MediaCollection::UNIT_MODEL)
                                     ->alt(fn (Get $get): ?string => $get('model_alt'))
-                                    ->decorative(fn (Get $get): bool => (bool) $get('model_decorative')),
+                                    ->decorative(fn (Get $get): bool => (bool) $get('model_decorative'))
+                                    ->disabled(fn (?Unit $record): bool => LiveContentLock::applies($record))
+                                    ->helperText(fn (?Unit $record): ?string => LiveContentLock::applies($record) ? LiveContentLock::PHOTO_HELP : null),
                                 TextInput::make('model_alt')
                                     ->label('Alt foto model')
                                     ->maxLength(160)
-                                    ->dehydrated(false),
+                                    ->dehydrated(false)
+                                    ->disabled(fn (?Unit $record): bool => LiveContentLock::applies($record)),
                                 Toggle::make('model_decorative')
                                     ->label('Dekoratif (tanpa alt)')
-                                    ->dehydrated(false),
+                                    ->dehydrated(false)
+                                    ->disabled(fn (?Unit $record): bool => LiveContentLock::applies($record)),
                                 PhotoUpload::make('hero2_photo')
                                     ->label('Foto hero 2')
                                     ->collection(MediaCollection::UNIT_HERO2)
                                     ->alt(fn (Get $get): ?string => $get('hero2_alt'))
-                                    ->decorative(fn (Get $get): bool => (bool) $get('hero2_decorative')),
+                                    ->decorative(fn (Get $get): bool => (bool) $get('hero2_decorative'))
+                                    ->disabled(fn (?Unit $record): bool => LiveContentLock::applies($record))
+                                    ->helperText(fn (?Unit $record): ?string => LiveContentLock::applies($record) ? LiveContentLock::PHOTO_HELP : null),
                                 TextInput::make('hero2_alt')
                                     ->label('Alt foto hero 2')
                                     ->maxLength(160)
-                                    ->dehydrated(false),
+                                    ->dehydrated(false)
+                                    ->disabled(fn (?Unit $record): bool => LiveContentLock::applies($record)),
                                 Toggle::make('hero2_decorative')
                                     ->label('Dekoratif (tanpa alt)')
-                                    ->dehydrated(false),
+                                    ->dehydrated(false)
+                                    ->disabled(fn (?Unit $record): bool => LiveContentLock::applies($record)),
                                 PhotoUpload::make('hero3_photo')
                                     ->label('Foto hero 3')
                                     ->collection(MediaCollection::UNIT_HERO3)
                                     ->alt(fn (Get $get): ?string => $get('hero3_alt'))
-                                    ->decorative(fn (Get $get): bool => (bool) $get('hero3_decorative')),
+                                    ->decorative(fn (Get $get): bool => (bool) $get('hero3_decorative'))
+                                    ->disabled(fn (?Unit $record): bool => LiveContentLock::applies($record))
+                                    ->helperText(fn (?Unit $record): ?string => LiveContentLock::applies($record) ? LiveContentLock::PHOTO_HELP : null),
                                 TextInput::make('hero3_alt')
                                     ->label('Alt foto hero 3')
                                     ->maxLength(160)
-                                    ->dehydrated(false),
+                                    ->dehydrated(false)
+                                    ->disabled(fn (?Unit $record): bool => LiveContentLock::applies($record)),
                                 Toggle::make('hero3_decorative')
                                     ->label('Dekoratif (tanpa alt)')
-                                    ->dehydrated(false),
+                                    ->dehydrated(false)
+                                    ->disabled(fn (?Unit $record): bool => LiveContentLock::applies($record)),
                             ])
                             ->columns(2),
 

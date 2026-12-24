@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\PortalBlocks\Pages;
 
+use App\Filament\Resources\Concerns\EditContentRecord;
 use App\Filament\Resources\PortalBlocks\PortalBlockResource;
 use Filament\Actions\DeleteAction;
-use Filament\Resources\Pages\EditRecord;
 
-final class EditPortalBlock extends EditRecord
+final class EditPortalBlock extends EditContentRecord
 {
     protected static string $resource = PortalBlockResource::class;
 

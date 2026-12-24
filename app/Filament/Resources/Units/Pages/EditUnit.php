@@ -77,11 +77,11 @@ final class EditUnit extends EditRecord
 
     private function submitForReview(Unit $record, User $user): void
     {
+        // Halaman unit selalu tayang: kait simpan relasi (foto, program)
+        // dimatikan agar pengajuan tidak mengubah situs.
         /** @var array<string, mixed> $data */
-        $data = $this->form->getState();
+        $data = $this->form->getState(shouldCallHooksBefore: false);
 
-        // Relasi program disimpan hanya saat terbit; snapshot revisi memuat
-        // atribut unit agar isi form tidak hilang saat pengajuan.
         unset($data['programs']);
 
         $record->fill($data);

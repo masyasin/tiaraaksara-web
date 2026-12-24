@@ -6,6 +6,7 @@ namespace App\Filament\Resources\Facilities\Tables;
 
 use App\Domain\Content\Enums\PublishStatus;
 use App\Domain\Content\Models\Facility;
+use App\Domain\Content\Services\PageCache;
 use App\Filament\Resources\Facilities\Schemas\FacilityForm;
 use App\Filament\Support\UnitScopeOptions;
 use App\Models\User;
@@ -25,6 +26,8 @@ final class FacilitiesTable
         return $table
             ->defaultSort('sort_order')
             ->reorderable('sort_order')
+            // Urut-tarik memakai query massal tanpa event model (BR-010).
+            ->afterReordering(fn () => app(PageCache::class)->bump())
             ->columns([
                 TextColumn::make('sort_order')
                     ->label('Urutan')

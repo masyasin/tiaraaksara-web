@@ -8,6 +8,7 @@ use App\Domain\Content\Actions\SubmitRevision;
 use App\Domain\Content\Contracts\RevisionableModel;
 use App\Domain\Content\Enums\RevisionAction;
 use App\Domain\Content\Models\ContentRevision;
+use App\Domain\Content\Support\LiveContent;
 use App\Models\User;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
@@ -87,13 +88,19 @@ abstract class EditContentRecord extends EditRecord
 
     private function submitContentForReview(Model&RevisionableModel $record, User $user): void
     {
+        // `getState()` bawaan menyimpan unggahan dan relasi begitu form
+        // dibaca. Pada konten tayang itu berarti situs berubah sebelum
+        // disetujui, jadi kaitnya dimatikan. Draf belum tampil di situs,
+        // sehingga unggahannya tetap disimpan.
         /** @var array<string, mixed> $data */
-        $data = $this->form->getState();
+        $data = $this->form->getState(shouldCallHooksBefore: ! LiveContent::isLive($record));
 
         $pivotIds = [];
 
         foreach ($this->snapshotRelationKeys() as $relation) {
-            $selected = $data[$relation] ?? [];
+            // Relasi tidak ikut di `$data` bila kait dimatikan; ambil dari
+            // state form yang barusan lolos validasi.
+            $selected = $this->data[$relation] ?? [];
             unset($data[$relation]);
 
             $pivotIds[$relation] = array_values(array_map(

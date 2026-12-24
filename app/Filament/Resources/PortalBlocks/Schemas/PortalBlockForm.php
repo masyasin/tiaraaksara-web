@@ -7,6 +7,7 @@ namespace App\Filament\Resources\PortalBlocks\Schemas;
 use App\Domain\Content\Media\MediaCollection;
 use App\Domain\Content\Models\ContentBlock;
 use App\Filament\Forms\Components\PhotoUpload;
+use App\Filament\Support\LiveContentLock;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -80,11 +81,16 @@ final class PortalBlockForm
                     ->alt(fn (Get $get): ?string => $get('block_alt'))
                     ->decorative(fn (Get $get): bool => (bool) $get('block_decorative'))
                     ->columnSpanFull()
+                    ->disabled(fn (?ContentBlock $record): bool => LiveContentLock::applies($record))
+                    ->helperText(fn (?ContentBlock $record): ?string => LiveContentLock::applies($record)
+                        ? LiveContentLock::PHOTO_HELP
+                        : null)
                     ->visible(fn (Get $get): bool => in_array($get('block_type'), ['hero', 'activity'], true)),
                 TextInput::make('block_alt')
                     ->label('Alt foto')
                     ->maxLength(160)
                     ->dehydrated(false)
+                    ->disabled(fn (?ContentBlock $record): bool => LiveContentLock::applies($record))
                     ->visible(fn (Get $get): bool => in_array($get('block_type'), ['hero', 'activity'], true)),
                 TextInput::make('sort_order')
                     ->label('Urutan')

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Resources\PortalBlocks\Tables;
 
 use App\Domain\Content\Enums\PublishStatus;
+use App\Domain\Content\Services\PageCache;
 use App\Filament\Resources\PortalBlocks\Schemas\PortalBlockForm;
 use Filament\Actions\EditAction;
 use Filament\Support\Icons\Heroicon;
@@ -19,6 +20,8 @@ final class PortalBlocksTable
         return $table
             ->defaultSort('sort_order')
             ->reorderable('sort_order')
+            // Urut-tarik memakai query massal tanpa event model (BR-010).
+            ->afterReordering(fn () => app(PageCache::class)->bump())
             ->columns([
                 TextColumn::make('sort_order')
                     ->label('Urutan')

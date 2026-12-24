@@ -6,6 +6,7 @@ namespace App\Filament\Resources\Testimonials\Tables;
 
 use App\Domain\Content\Enums\PublishStatus;
 use App\Domain\Content\Models\Testimonial;
+use App\Domain\Content\Services\PageCache;
 use App\Filament\Resources\Testimonials\Schemas\TestimonialForm;
 use App\Filament\Support\UnitScopeOptions;
 use App\Models\User;
@@ -25,6 +26,8 @@ final class TestimonialsTable
         return $table
             ->defaultSort('sort_order')
             ->reorderable('sort_order')
+            // Urut-tarik memakai query massal tanpa event model (BR-010).
+            ->afterReordering(fn () => app(PageCache::class)->bump())
             ->columns([
                 TextColumn::make('sort_order')
                     ->label('Urutan')

@@ -10,6 +10,7 @@ use App\Domain\Content\Media\MediaCollection;
 use App\Domain\Content\Models\Post;
 use App\Domain\Content\Services\HtmlSanitizer;
 use App\Filament\Forms\Components\PhotoUpload;
+use App\Filament\Support\LiveContentLock;
 use App\Filament\Support\UnitScopeOptions;
 use App\Models\User;
 use Filament\Forms\Components\DateTimePicker;
@@ -71,11 +72,14 @@ final class PostForm
                     ->collection(MediaCollection::POST_COVER)
                     ->alt(fn (Get $get): ?string => $get('cover_alt'))
                     ->decorative(false)
+                    ->disabled(fn (?Post $record): bool => LiveContentLock::applies($record))
+                    ->helperText(fn (?Post $record): ?string => LiveContentLock::applies($record) ? LiveContentLock::PHOTO_HELP : null)
                     ->columnSpanFull(),
                 TextInput::make('cover_alt')
                     ->label('Alt sampul')
                     ->maxLength(160)
                     ->dehydrated(false)
+                    ->disabled(fn (?Post $record): bool => LiveContentLock::applies($record))
                     ->columnSpanFull(),
                 Select::make('units')
                     ->label('Unit')

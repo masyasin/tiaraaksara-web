@@ -49,4 +49,14 @@ final class FacilityPolicy
         return $user->can(Permission::ContentPublish->value)
             && MultiUnitScopeGuard::allInScope($user, $facility);
     }
+
+    /**
+     * Urutan berlaku untuk seluruh situs dan daftar admin unit memuat baris
+     * bersama unit lain yang tidak boleh ia ubah (06 §1.5), jadi urut-tarik
+     * mensyaratkan hak terbit dan `all_units`.
+     */
+    public function reorder(User $user): bool
+    {
+        return $user->can(Permission::ContentPublish->value) && $user->all_units;
+    }
 }

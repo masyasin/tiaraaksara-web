@@ -48,6 +48,15 @@ final class FaqPolicy
             && $user->inScope($this->unitId($faq));
     }
 
+    /**
+     * Urut-tarik langsung mengubah situs tanpa jalur revisi, jadi hanya untuk
+     * penerbit. Baris yang ikut terurut sudah dibatasi `UnitScope`.
+     */
+    public function reorder(User $user): bool
+    {
+        return $user->can(Permission::ContentPublish->value);
+    }
+
     private function unitId(Faq $faq): ?int
     {
         $unitId = $faq->getAttribute('unit_id');
