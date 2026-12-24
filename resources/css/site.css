@@ -92,8 +92,10 @@ memutuskan `--brand`/`--soft` aktif dari keduanya, murni lewat stylesheet.
 @layer components {
     .wrap { width: 100%; max-width: 1240px; margin-inline: auto; padding-inline: max(5vw, 20px); }
     .band { padding-block: clamp(72px, 10vw, 136px); }
-    .h-display { font-family: Marcellus, Georgia, serif; font-weight: 400; line-height: 1.06; letter-spacing: -0.01em; }
-    .h-section { font-family: Marcellus, Georgia, serif; font-weight: 400; font-size: clamp(32px, 4.2vw, 52px); line-height: 1.1; letter-spacing: -0.005em; }
+    .h-display { font-family: Lora, Georgia, serif; font-weight: 600; line-height: 1.06; letter-spacing: -0.01em; }
+    .h-section { font-family: Lora, Georgia, serif; font-weight: 600; font-size: clamp(32px, 4.2vw, 52px); line-height: 1.1; letter-spacing: -0.005em; }
+    /* Judul tebal; angka, kutipan, dan label `font-display` lain tetap 400. */
+    :where(h1, h2, h3).font-display { font-weight: 600; }
     .lead { font-size: clamp(17px, 1.4vw, 19px); line-height: 1.7; }
     .gilt { background: linear-gradient(120deg, #efdca6, rgb(var(--gold)) 50%, #8f6a28); }
     .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 26px; font-weight: 600; font-size: 15px; border-radius: 999px; white-space: nowrap; transition: transform .25s var(--ease-out), box-shadow .25s var(--ease-out), background-color .25s; }

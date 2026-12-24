@@ -43,7 +43,7 @@ function Brand({ theme, title = 'Tiara Aksara', sub = 'Sekolah Islam di Kota Tan
         <span className="flex items-center gap-3">
             <Logo size={44} theme={theme} />
             <span className="leading-tight">
-                <span className={`block whitespace-nowrap font-display text-[21px] ${light ? 'text-white' : 'text-head'}`}>{title}</span>
+                <span className={`block font-display text-[18px] xl:text-[21px] ${light ? 'text-white' : 'text-head'}`}>{title}</span>
                 <span className={`block text-[13px] ${subClassName} ${light ? 'text-white/60' : 'text-ink/55'}`}>{sub}</span>
             </span>
         </span>
@@ -160,14 +160,15 @@ export function Navbar({ theme, links, title, sub, view, onDark }: { theme: Them
                 <a href={hrefFor('portal')} aria-label="Ke beranda">
                     <Brand theme={theme} title={title} sub={sub} light={light} />
                 </a>
-                <nav className="hidden items-center gap-1 lg:flex">
+                {/* Menu dan tombol tidak menyusut; bila header penuh, judul yang turun baris. */}
+                <nav className="hidden shrink-0 items-center gap-1 lg:flex">
                     {links.map((l) => (
-                        <button key={l.id} onClick={() => go(l.id)} className={`min-h-[44px] whitespace-nowrap rounded-full px-3.5 text-[15px] font-medium transition-colors ${light ? 'text-white/80 hover:bg-white/10 hover:text-white' : 'text-ink/70 hover:bg-soft hover:text-head'}`}>
+                        <button key={l.id} onClick={() => go(l.id)} className={`min-h-[44px] whitespace-nowrap rounded-full px-2 text-[15px] font-medium transition-colors xl:px-3.5 ${light ? 'text-white/80 hover:bg-white/10 hover:text-white' : 'text-ink/70 hover:bg-soft hover:text-head'}`}>
                             {l.label}
                         </button>
                     ))}
                 </nav>
-                <div className="flex items-center gap-2">
+                <div className="flex shrink-0 items-center gap-2">
                     {view !== 'portal' && (
                         <a href={hrefFor('portal')} className={`hidden min-h-[44px] items-center whitespace-nowrap px-3 text-[14px] font-medium 2xl:flex ${light ? 'text-white/70 hover:text-white' : 'text-ink/60 hover:text-head'}`}>Semua jenjang</a>
                     )}
@@ -175,7 +176,11 @@ export function Navbar({ theme, links, title, sub, view, onDark }: { theme: Them
                     {view === 'portal' ? (
                         <JenjangPicker />
                     ) : (
-                        <RegisterButton unit={unitId} src="nav" className="btn btn-gold hidden sm:inline-flex" />
+                        // Status "soon" berisi dua tombol: di ponsel semuanya disembunyikan (ada di
+                        // menu); di 1024–1279 px hanya label nonaktifnya, agar header muat.
+                        <div className="hidden sm:flex lg:max-xl:[&_[aria-disabled]]:hidden">
+                            <RegisterButton unit={unitId} src="nav" className="btn btn-gold" />
+                        </div>
                     )}
                     <button
                         aria-label={open ? 'Tutup menu' : 'Buka menu'}

@@ -17,14 +17,15 @@ Acuan visual: **prototipe v5.1 "Galeri terang"** (`prototype/`, read-only). Situ
 
 | Peran | Font | Ukuran (mobile → desktop) | Catatan |
 |---|---|---|---|
-| Display (H1 hero) | Marcellus | 40 → 76 px, line-height 1.05 | Per kata muncul berurutan (RevealWords) |
-| H2 seksi | Marcellus | 30 → 48 px, 1.1 | — |
-| H3 kartu | Plus Jakarta Sans 600 | 18 → 22 px | — |
-| Body | Plus Jakarta Sans 400 | 16 → 17 px, 1.65 | Maks 68 karakter per baris |
-| Kecil/label | Plus Jakarta Sans 500 | 13 → 14 px | Sentence case, tanpa huruf kapital semua |
+| Display (H1 hero) | Lora 600 | 40 → 76 px, line-height 1.05 | Per kata muncul berurutan (RevealWords) |
+| H2 seksi | Lora 600 | 30 → 48 px, 1.1 | — |
+| H3 kartu | Lora 600 | 18 → 24 px | — |
+| Angka, kutipan, nama di navbar | Lora 400 | sesuai komponen | Utilitas `font-display` di luar heading |
+| Body | Nunito 400 | 16 → 17 px, 1.65 | Maks 68 karakter per baris |
+| Kecil/label | Nunito 500–600 | 13 → 14 px | Sentence case, tanpa huruf kapital semua |
 | Arab | Amiri | 22 → 30 px | `lang="ar" dir="rtl"` |
 
-Font di-self-host via `@fontsource` (subset latin + arabic untuk Amiri), `font-display: swap`, preload 2 file (Marcellus 400, Jakarta 400).
+Font situs di-self-host via `@fontsource`, `font-display: swap`. Pasangan Lora + Nunito menggantikan Marcellus + Plus Jakarta Sans atas pilihan engineer (25 Des 2026); panel admin tetap Plus Jakarta Sans.
 
 ### 2.2 Variabel CSS
 

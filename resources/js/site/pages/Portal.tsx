@@ -270,9 +270,11 @@ function Tentang() {
                             H. Saiful Milah, S.Pd.I, Ketua Yayasan
                         </figcaption>
                     </figure>
-                    <dl className="mt-10 grid grid-cols-2 gap-x-8 gap-y-7 sm:grid-cols-4">
+                    {/* Kolom mengikuti isi agar "1.039" tidak menempel ke tetangganya; `min-w-min`
+                        membatalkan `* { min-width: 0 }`. Di lg kolom teks sempit, jadi 2 × 2. */}
+                    <dl className="mt-10 grid grid-cols-2 gap-x-8 gap-y-7 sm:grid-cols-[repeat(4,auto)] lg:grid-cols-2 xl:grid-cols-[repeat(4,auto)]">
                         {site.stats.map((x) => (
-                            <div key={x.label} className="flex flex-col-reverse justify-end">
+                            <div key={x.label} className="flex min-w-min flex-col-reverse justify-end">
                                 <dt className="mt-1 text-[14px] leading-snug text-ink/60">{x.label}</dt>
                                 <dd><Counter to={x.value} suffix={x.suffix} className="font-display text-[clamp(34px,3.4vw,44px)] leading-none text-gold" /></dd>
                             </div>

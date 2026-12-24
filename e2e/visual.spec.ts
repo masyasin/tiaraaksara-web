@@ -31,24 +31,30 @@ async function openLight(page: Page, url: string) {
     // perilaku reduced-motion itu sendiri, lihat describe terpisah di bawah)
     // agar potret tak kebetulan kejepret di tengah pergantian slide.
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    // Label tombol hero mengikuti status SPMB; diseragamkan `open` agar potret tidak
-    // bergantung pada isi database mesin yang menjalankan uji. Lewat setter, bukan
-    // `page.route`: dokumen yang diganti membuat Chromium memblokir aset lokalnya.
-    await page.addInitScript(() => {
+    await forceSpmbStatus(page, 'open');
+    await page.goto(url, { waitUntil: 'load' });
+    await page.waitForTimeout(1800);
+}
+
+/**
+ * Label tombol mengikuti status SPMB; diseragamkan agar uji tidak bergantung pada
+ * isi database mesin yang menjalankannya. Lewat setter, bukan `page.route`:
+ * dokumen yang diganti membuat Chromium memblokir aset lokalnya.
+ */
+async function forceSpmbStatus(page: Page, status: 'open' | 'soon' | 'closed') {
+    await page.addInitScript((forced) => {
         let data: { units?: { spmb: { status: string } }[] } | undefined;
         Object.defineProperty(window, '__PAGE_DATA__', {
             configurable: true,
             get: () => data,
             set: (value: typeof data) => {
                 value?.units?.forEach((unit) => {
-                    unit.spmb.status = 'open';
+                    unit.spmb.status = forced;
                 });
                 data = value;
             },
         });
-    });
-    await page.goto(url, { waitUntil: 'load' });
-    await page.waitForTimeout(1800);
+    }, status);
 }
 
 test.describe('T-024 — visual hero 7 host (tema terang)', () => {
@@ -57,6 +63,113 @@ test.describe('T-024 — visual hero 7 host (tema terang)', () => {
             await openLight(page, host.url);
             const hero = page.locator('main > :first-child');
             await expect(hero).toHaveScreenshot(`hero-${host.name}.png`, { animations: 'disabled' });
+        });
+    }
+});
+
+test.describe('T-024 — font situs', () => {
+    test('judul memakai Lora dan isi memakai Nunito, dimuat dari server sendiri', async ({ page }) => {
+        await page.goto('http://tiara.test/', { waitUntil: 'load' });
+
+        const heading = page.locator('h1').first();
+        await expect(heading).toHaveCSS('font-family', /^"?Lora/);
+        await expect(heading).toHaveCSS('font-weight', '600');
+        await expect(page.locator('body')).toHaveCSS('font-family', /^"?Nunito/);
+        // `font-family` saja lulus walau berkasnya gagal dimuat.
+        const loaded = await page.evaluate(async () => {
+            await document.fonts.ready;
+            const families: string[] = [];
+            document.fonts.forEach((face) => {
+                if (face.status === 'loaded') families.push(face.family.replace(/"/g, ''));
+            });
+            return families;
+        });
+        expect(loaded).toContain('Lora');
+        expect(loaded).toContain('Nunito');
+    });
+});
+
+test.describe('T-024 — angka statistik tidak berdempetan', () => {
+    for (const width of [390, 1024, 1280, 1920]) {
+        test(`${width}px: antarkolom berjarak minimal 24 px`, async ({ page }) => {
+            await page.setViewportSize({ width, height: 900 });
+            await page.goto('http://tiara.test/', { waitUntil: 'load' });
+            await page.evaluate(() => document.fonts.ready);
+            const list = page.locator('#tentang dl');
+            await list.scrollIntoViewIfNeeded();
+            await page.waitForTimeout(2200); // hitungan naik 1,6 dtk
+
+            const cells = await list.evaluate((element) =>
+                Array.from(element.children).map((cell) => {
+                    const number = cell.querySelector('dd span')!;
+                    const next = cell.nextElementSibling?.getBoundingClientRect();
+                    const sameRow = next !== undefined && Math.abs(next.top - cell.getBoundingClientRect().top) < 2;
+                    return { text: number.textContent ?? '', gap: sameRow ? next.left - number.getBoundingClientRect().right : null };
+                }),
+            );
+
+            expect(cells).toHaveLength(4);
+            for (const cell of cells) {
+                expect(cell.text).not.toMatch(/^0/);
+                if (cell.gap !== null) expect(cell.gap, `jarak setelah ${cell.text}`).toBeGreaterThanOrEqual(24);
+            }
+            expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+        });
+    }
+});
+
+test.describe('T-024 — judul navbar tidak menabrak tombol dan menu', () => {
+    const cases = [360, 390, 1024, 1280].flatMap((width) => (['open', 'soon', 'closed'] as const).map((status) => ({ width, status })));
+    for (const { width, status } of cases) {
+        test(`${width}px, SPMB ${status}: tujuh situs`, async ({ page }) => {
+            await page.setViewportSize({ width, height: 800 });
+            await forceSpmbStatus(page, status);
+            for (const { url, name } of HOSTS) {
+                await page.goto(url, { waitUntil: 'load' });
+                await page.evaluate(() => document.fonts.ready);
+                const gap = await page.locator('header span.font-display').first().evaluate((title) => {
+                    const range = document.createRange();
+                    range.selectNodeContents(title);
+                    const text = range.getBoundingClientRect();
+                    const lefts = Array.from(title.closest('header')!.querySelectorAll('button, nav a'))
+                        .map((element) => element.getBoundingClientRect())
+                        .filter((box) => box.width > 0 && box.left >= text.left)
+                        .map((box) => box.left);
+                    return Math.min(...lefts) - text.right;
+                });
+                expect(gap, `${name} di ${width}px`).toBeGreaterThanOrEqual(8);
+                // Isi header tidak boleh terdorong keluar layar.
+                const overflow = await page.locator('header').first().evaluate((header) =>
+                    Math.max(0, ...Array.from(header.querySelectorAll('button, a'))
+                        .map((element) => element.getBoundingClientRect())
+                        .filter((box) => box.width > 0)
+                        .map((box) => box.right - document.documentElement.clientWidth)),
+                );
+                expect(overflow, `${name} di ${width}px: header melewati layar`).toBeLessThanOrEqual(0);
+                // Menu tidak boleh menindih tombol di sebelahnya.
+                const overlap = await page.locator('header').first().evaluate((header) => {
+                    const links = Array.from(header.querySelectorAll('nav button'))
+                        .map((element) => element.getBoundingClientRect())
+                        .filter((box) => box.width > 0);
+                    const controls = header.querySelector('nav + div')!.getBoundingClientRect();
+                    return links.length === 0 ? 0 : Math.max(...links.map((box) => box.right)) - controls.left;
+                });
+                expect(overlap, `${name} di ${width}px: menu menindih tombol`).toBeLessThanOrEqual(0);
+            }
+        });
+    }
+});
+
+test.describe('T-024 — warna menu navbar', () => {
+    for (const { url, name, color } of [
+        { url: 'http://tiara.test/', name: 'header terang', color: 'rgba(28, 38, 33, 0.7)' },
+        { url: 'http://pesantren.tiara.test/', name: 'header gelap', color: 'rgba(255, 255, 255, 0.8)' },
+    ]) {
+        test(`${name}: tautan menu memakai warnanya`, async ({ page }) => {
+            await page.setViewportSize({ width: 1280, height: 800 });
+            await page.emulateMedia({ colorScheme: 'light' });
+            await page.goto(url, { waitUntil: 'load' });
+            await expect(page.locator('header nav button').first()).toHaveCSS('color', color);
         });
     }
 });

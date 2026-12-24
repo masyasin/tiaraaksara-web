@@ -24,8 +24,8 @@ export default {
                 tint: 'rgb(var(--tint) / <alpha-value>)',
             },
             fontFamily: {
-                sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-                display: ['Marcellus', 'ui-serif', 'Georgia', 'serif'],
+                sans: ['Nunito', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+                display: ['Lora', 'ui-serif', 'Georgia', 'serif'],
                 arabic: ['Amiri', 'ui-serif', 'serif'],
             },
             keyframes: {

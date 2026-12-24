@@ -78,7 +78,7 @@ Versi mayor dikunci di `composer.json`/`package.json`; versi persis di lock file
 | Styling situs | **Tailwind CSS 3.4** (`darkMode: 'class'`) | Ditetapkan klien; prototipe memakai v3 | Hanya untuk bundle situs (ADR-006) |
 | Komponen situs | **shadcn/ui Accordion (Radix)** + **lucide-react** | Ditetapkan klien | Komponen lain dari prototipe |
 | Animasi | CSS murni + IntersectionObserver (ADR-004) | 0 KB, sudah teruji | framer-motion/GSAP hanya lewat ADR baru |
-| Font | **@fontsource**: Marcellus, Plus Jakarta Sans, Amiri (self-host, situs & admin) | Tanpa request pihak ketiga | Admin: font lokal lewat konfigurasi font Filament (verifikasi T-002) |
+| Font | **@fontsource** (self-host): situs Lora, Nunito, Amiri; admin Plus Jakarta Sans | Tanpa request pihak ketiga | Admin: font lokal lewat konfigurasi font Filament (verifikasi T-002) |
 | DB | **MariaDB ≥ 10.11 LTS** (10.11 / 11.4 / 11.8), InnoDB, `utf8mb4_unicode_ci` | Ditetapkan klien | MariaDB 10.6 sudah lewat akhir dukungan → minta upgrade hosting |
 | Queue/Cache/Session | Driver **database** (cache halaman: **file**) | Tanpa Redis di shared hosting | Pindah ke Redis bila ke VPS (§8.4) |
 | Test | **Pest 4** · **Larastan 3** · **Pint** · Vitest · Playwright · axe-core | Standar mutu | — |

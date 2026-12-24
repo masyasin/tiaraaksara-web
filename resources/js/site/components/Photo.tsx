@@ -67,7 +67,7 @@ export function Photo({
 
 export function Logo({ size = 44, theme }: { size?: number; theme: Theme }) {
     const src = media['logo'];
-    if (src) return <img src={src} alt="Logo Tiara Aksara" width={size} height={size} className="object-contain" style={{ width: size, height: size }} />;
+    if (src) return <img src={src} alt="Logo Tiara Aksara" width={size} height={size} className="flex-none object-contain" style={{ width: size, height: size }} />;
     return <PlaceholderCrown size={size} theme={theme} />;
 }
 
