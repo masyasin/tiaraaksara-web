@@ -64,6 +64,80 @@ test.describe('T-024 — tema gelap tanpa kedip saat muat ulang', () => {
     });
 });
 
+test.describe('T-024 — logo PTN & mitra', () => {
+    test('tampil dengan warna asli, tidak hitam putih atau diredupkan', async ({ page }) => {
+        await page.goto('http://tiara.test/', { waitUntil: 'load' });
+
+        const logos = page.locator('img[alt^="Logo "]:not([alt="Logo Tiara Aksara"])');
+        // 6 PTN + 8 industri + 4 strategis.
+        await expect(logos).toHaveCount(18);
+
+        const muted = await logos.evaluateAll((images) =>
+            images
+                .map((image) => getComputedStyle(image))
+                .filter((style) => style.filter !== 'none' || style.opacity !== '1')
+                .map((style) => `${style.filter} / ${style.opacity}`),
+        );
+        expect(muted).toEqual([]);
+    });
+});
+
+test.describe('T-024 — baris logo rapi', () => {
+    for (const width of [390, 768, 1000, 1280, 1440]) {
+        test(`tiap baris logo berisi jumlah yang sama di ${width} px`, async ({ page }) => {
+            await page.setViewportSize({ width, height: 900 });
+            await page.goto('http://tiara.test/', { waitUntil: 'load' });
+
+            for (const alt of ['Logo perguruan tinggi negeri', 'Logo mitra industri', 'Logo mitra kemitraan strategis']) {
+                const logos = page.locator(`img[alt="${alt}"]`);
+                await expect(logos.first()).toBeAttached();
+                const perRow = await logos.evaluateAll((images) => {
+                    const rows = new Map<number, number>();
+                    for (const image of images) {
+                        const box = image.getBoundingClientRect();
+                        const row = Math.round((box.top + box.height / 2) / 30);
+                        rows.set(row, (rows.get(row) ?? 0) + 1);
+                    }
+                    return Array.from(rows.values());
+                });
+                expect(new Set(perRow).size, `${alt}: ${perRow.join('+')}`).toBe(1);
+            }
+        });
+    }
+});
+
+test.describe('T-024 — marquee galeri video', () => {
+    test('bergerak sendiri, berhenti saat disorot', async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: 'no-preference' });
+        await page.goto('http://tiara.test/', { waitUntil: 'load' });
+
+        const gallery = page.getByLabel('Galeri video');
+        await gallery.scrollIntoViewIfNeeded();
+        await page.mouse.move(0, 0);
+        const position = () => gallery.evaluate((el) => el.scrollLeft);
+
+        const start = await position();
+        await expect.poll(position).toBeGreaterThan(start + 20);
+
+        await gallery.hover();
+        await page.waitForTimeout(200);
+        const paused = await position();
+        await page.waitForTimeout(600);
+        expect(await position()).toBe(paused);
+    });
+
+    test('diam dan tanpa salinan saat gerak dikurangi', async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await page.goto('http://tiara.test/', { waitUntil: 'load' });
+
+        const gallery = page.getByLabel('Galeri video');
+        await gallery.scrollIntoViewIfNeeded();
+        await expect(gallery.locator('a')).toHaveCount(9);
+        await page.waitForTimeout(600);
+        expect(await gallery.evaluate((el) => el.scrollLeft)).toBe(0);
+    });
+});
+
 test.describe('T-024 — prefers-reduced-motion', () => {
     test('chip ".enter" beralih ke keyframe fade-only (tanpa transform), konten tetap terlihat', async ({ page }) => {
         await page.emulateMedia({ reducedMotion: 'reduce' });

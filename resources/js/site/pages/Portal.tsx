@@ -232,14 +232,16 @@ function Pimpinan() {
 }
 
 function LogoStrip({ title, lead, logos, alt, soft }: { title: string; lead: string; logos: readonly string[]; alt: string; soft?: boolean }) {
+    // Kolomnya pembagi habis jumlah logo, jadi tidak ada satu logo tertinggal di baris bawah.
+    const columns = logos.length % 4 === 0 ? 'grid-cols-2 md:grid-cols-4' : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-6';
     return (
         <section className={`band ${soft ? 'bg-soft' : ''}`}>
             <div className="wrap text-center">
                 <h2 className="h-section text-head">{title}</h2>
                 <p className="lead mx-auto mt-5 max-w-[58ch] text-ink/65">{lead}</p>
-                <div className="reveal mt-10 flex flex-wrap items-center justify-center gap-x-10 gap-y-6">
+                <div className={`reveal mt-10 grid items-center gap-x-8 gap-y-8 ${columns}`}>
                     {logos.map((k) => (
-                        <img key={k} src={media[k]} alt={alt} className="h-16 w-auto object-contain opacity-80 grayscale transition-all duration-300 hover:opacity-100 hover:grayscale-0" />
+                        <img key={k} src={media[k]} alt={alt} className="h-16 w-full object-contain" />
                     ))}
                 </div>
             </div>
@@ -427,24 +429,53 @@ function Fasilitas() {
     );
 }
 
+const VIDEO_SPEED_PX_PER_S = 40;
+
 function JejakDigital() {
+    const row = useRef<HTMLDivElement>(null);
+    const [paused, setPaused] = useState(false);
+    // Gerak dikurangi: galeri geser manual biasa, tanpa salinan kartu (07 §6).
+    const moving = !reduced();
+
+    // Gulir, bukan animasi transform, agar tetap bisa digeser jari di layar sentuh.
+    useEffect(() => {
+        const el = row.current;
+        if (!moving || paused || !el) return;
+        let position = el.scrollLeft;
+        let last = performance.now();
+        let frame = requestAnimationFrame(function step(now) {
+            // Satu putaran = jarak kartu pertama ke salinannya, jadi lompatan baliknya tak terlihat.
+            const loop = (el.children[VIDEOS.length] as HTMLElement).offsetLeft - (el.children[0] as HTMLElement).offsetLeft;
+            position = (position + (Math.max(0, now - last) / 1000) * VIDEO_SPEED_PX_PER_S) % loop;
+            last = now;
+            el.scrollLeft = position;
+            frame = requestAnimationFrame(step);
+        });
+        return () => cancelAnimationFrame(frame);
+    }, [moving, paused]);
+
     return (
         <section className="band overflow-hidden">
             <div className="wrap">
                 <SectionHead title="Jejak digital di Tiara Aksara" lead="Rekaman keseharian, acara, dan karya siswa di kanal YouTube resmi kami." />
             </div>
-            <div className="snap-x-row" style={{ paddingInline: EDGE, scrollPaddingInline: EDGE }} tabIndex={0} aria-label="Galeri video">
-                {VIDEOS.map((v) => (
-                    <a key={v.id} href={`https://www.youtube.com/watch?v=${v.id}`} target="_blank" rel="noreferrer" className="group block w-[78vw] flex-none sm:w-[320px]">
-                        <div className="photo relative aspect-video w-full overflow-hidden rounded-[20px] shadow-[0_30px_60px_-30px_rgba(7,37,25,.45)]">
-                            <img src={media[v.thumb]} alt={v.title} loading="lazy" className="h-full w-full object-cover" />
-                            <span className="absolute inset-0 grid place-items-center bg-black/15 transition-colors group-hover:bg-black/25">
-                                <span className="grid h-14 w-14 place-items-center rounded-full bg-white/90 text-deep shadow-lg transition-transform group-hover:scale-110"><Play size={22} className="ml-1" fill="currentColor" /></span>
-                            </span>
-                        </div>
-                        <span className="mt-3 block font-display text-[16px] leading-snug text-head group-hover:underline">{v.title}</span>
-                    </a>
-                ))}
+            <div ref={row} className={`snap-x-row ${moving ? 'snap-none' : ''}`} style={{ paddingInline: EDGE, scrollPaddingInline: EDGE }} tabIndex={0} aria-label="Galeri video"
+                onPointerEnter={() => setPaused(true)} onPointerLeave={() => setPaused(false)}
+                onFocusCapture={() => setPaused(true)} onBlurCapture={() => setPaused(false)}>
+                {(moving ? [...VIDEOS, ...VIDEOS] : VIDEOS).map((v, i) => {
+                    const copy = i >= VIDEOS.length;
+                    return (
+                        <a key={`${v.id}-${copy}`} href={`https://www.youtube.com/watch?v=${v.id}`} target="_blank" rel="noreferrer" aria-hidden={copy || undefined} tabIndex={copy ? -1 : undefined} className="group block w-[78vw] flex-none sm:w-[320px]">
+                            <div className="photo relative aspect-video w-full overflow-hidden rounded-[20px] shadow-[0_30px_60px_-30px_rgba(7,37,25,.45)]">
+                                <img src={media[v.thumb]} alt={v.title} loading="lazy" className="h-full w-full object-cover" />
+                                <span className="absolute inset-0 grid place-items-center bg-black/15 transition-colors group-hover:bg-black/25">
+                                    <span className="grid h-14 w-14 place-items-center rounded-full bg-white/90 text-deep shadow-lg transition-transform group-hover:scale-110"><Play size={22} className="ml-1" fill="currentColor" /></span>
+                                </span>
+                            </div>
+                            <span className="mt-3 block font-display text-[16px] leading-snug text-head group-hover:underline">{v.title}</span>
+                        </a>
+                    );
+                })}
             </div>
         </section>
     );
