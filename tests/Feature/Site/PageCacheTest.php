@@ -47,12 +47,12 @@ it('menyimpan cache saat MISS dan menyajikannya tanpa query ulang saat HIT', fun
     $first->assertOk();
 
     expect((string) $first->headers->get('Cache-Control'))
-        ->toContain('public')
+        ->toContain('private')
         ->toContain('max-age=300');
 
     $version = app(PageCache::class)->version();
     $prefix = (string) config('tiara.cache.prefix');
-    $key = $prefix.':'.$domain.':/::v'.$version;
+    $key = $prefix.':'.$domain.':/:v'.$version;
 
     expect($store->has($key))->toBeTrue();
 
@@ -104,6 +104,24 @@ it('menyajikan isi baru segera setelah content_version naik (BR-010)', function 
 
     expect($second->getContent())->toContain('Alasan lama')
         ->and($second->getContent())->toContain('Alasan baru');
+});
+
+it('mengabaikan query string pada kunci cache (cegah DoS kuota disk)', function (): void {
+    /** @var TestCase $this */
+    $domain = (string) config('tiara.domain');
+    $store = Cache::store((string) config('tiara.cache.store'));
+
+    $this->get('http://'.$domain.'/')->assertOk();
+    $withQuery = $this->get('http://'.$domain.'/?x=1&y=2');
+    $withQuery->assertOk();
+
+    $version = app(PageCache::class)->version();
+    $prefix = (string) config('tiara.cache.prefix');
+    $key = $prefix.':'.$domain.':/:v'.$version;
+
+    expect($store->has($key))->toBeTrue()
+        ->and(pageDataFromCache((string) $withQuery->getContent()))
+        ->toBe(pageDataFromCache((string) $this->get('http://'.$domain.'/')->getContent()));
 });
 
 it('tidak menaikkan versi cache untuk perubahan draf (BR-010)', function (): void {

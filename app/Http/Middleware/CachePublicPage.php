@@ -13,9 +13,9 @@ use Illuminate\Support\Facades\Vite;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Cache halaman publik penuh (05 §2.3, BR-010). Kunci = host + path + query
- * ternormalisasi + `content_version` (T-025); TTL & store dari
- * `config('tiara.cache')`.
+ * Cache halaman publik penuh (05 §2.3, BR-010). Kunci = host + path +
+ * `content_version` (T-025, tinjauan keamanan pasca-commit — lihat di
+ * bawah); TTL & store dari `config('tiara.cache')`.
  *
  * Nonce CSP: `SecurityHeaders` menetapkan header `Content-Security-Policy`
  * dari nonce yang dibuatnya sendiri sebelum `$next()` dipanggil dan tidak
@@ -25,6 +25,22 @@ use Symfony\Component\HttpFoundation\Response;
  * berkas cache berisi placeholder (bukan nonce sekali-pakai yang hanya
  * valid untuk request itu); placeholder ditukar ke nonce asli tiap kali
  * disajikan (hit maupun miss) sebelum respons dikirim ke klien.
+ *
+ * `Cache-Control: private` (bukan `public`): rute ini terdaftar lewat
+ * `web:` di `bootstrap/app.php`, jadi grup middleware `web` bawaan
+ * (`StartSession`, `AddQueuedCookiesToResponse`) tetap memasang
+ * `Set-Cookie` sesi pada SETIAP respons (hit maupun miss) — terlepas dari
+ * cache server-side ini. `public` akan memberi tahu shared cache/CDN di
+ * masa depan bahwa respons berisi cookie sesi satu pengunjung boleh
+ * disajikan ulang ke pengunjung lain. `private` hanya mengizinkan cache
+ * milik satu browser, tidak mengubah mekanisme cache server-side di atas.
+ *
+ * Kunci tanpa query string: `PageDataService` tidak pernah membaca query
+ * string (keluaran halaman sama untuk query apa pun), jadi menyertakannya
+ * di kunci hanya membuka celah penyerang membanjiri store `file` dengan
+ * entri tak terbatas (variasi query tak berhingga) — risiko nyata di
+ * shared hosting berkuota terbatas. Permintaan dengan query apa pun kini
+ * disajikan dari entri kanonis yang sama.
  */
 final class CachePublicPage
 {
@@ -46,7 +62,7 @@ final class CachePublicPage
 
         if (is_array($cached)) {
             return $this->serve($cached['content'], $cached['content_type'], $nonce)
-                ->header('Cache-Control', 'public, max-age=300');
+                ->header('Cache-Control', 'private, max-age=300');
         }
 
         Vite::useCspNonce(self::NONCE_PLACEHOLDER);
@@ -63,7 +79,7 @@ final class CachePublicPage
             ], now()->addMinutes($ttl));
 
             return $this->serve($content, $response->headers->get('Content-Type'), $nonce, $response)
-                ->header('Cache-Control', 'public, max-age=300');
+                ->header('Cache-Control', 'private, max-age=300');
         }
 
         return $response;
@@ -83,14 +99,10 @@ final class CachePublicPage
 
     private function key(Request $request, int $version): string
     {
-        $query = $request->query();
-        ksort($query);
-
         return implode(':', [
             (string) config('tiara.cache.prefix'),
             $request->getHost(),
             $request->getPathInfo(),
-            http_build_query($query),
             'v'.$version,
         ]);
     }
