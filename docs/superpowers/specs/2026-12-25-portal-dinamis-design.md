@@ -1,6 +1,6 @@
 # Rancangan — Portal dinamis dan pemindahan konten situs lama
 
-Tanggal: 25 Desember 2026 · Status: **menunggu persetujuan engineer**
+Tanggal: 25 Desember 2026 · Status: **disetujui engineer (25 Desember 2026)**
 
 Tanda **[usulan]** = keputusan yang diisi penulis, belum pernah diucapkan engineer. Silakan dikoreksi.
 
@@ -228,7 +228,7 @@ Sumber: REST API publik WordPress (138 berita, 91 halaman, 2.838 media per 25 De
 - Hanya media yang dipakai galeri dan berita yang diunduh. Kuota disk cPanel dicek sebelum impor (NFR-001 memproyeksikan media < 3 GB).
 - Disunting sekolah sebelum terbit: salah ketik, nama jurusan SMK yang tidak seragam, teks SMK yang menyebut SMPIT, penyebutan TKQ/TPQ.
 
-**Menunggu jawaban engineer:** daftar guru, serta nama dan foto siswa di prestasi dan galeri, sudah publik di situs lama. **[usulan]** Semuanya masuk sebagai draf dan sekolah yang menerbitkan; tanpa kolom izin tambahan.
+**Disetujui engineer:** daftar guru, serta nama dan foto siswa di prestasi dan galeri, masuk sebagai draf dan baru tayang setelah sekolah menerbitkannya; tanpa kolom izin tambahan.
 
 ## 10. Tahapan
 
