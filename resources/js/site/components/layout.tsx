@@ -132,6 +132,12 @@ export function Navbar({ theme, links, title, sub, view, onDark }: { theme: Them
     const unitId = view === 'portal' ? undefined : (view as UnitId);
     const go = (id: string) => { setOpen(false); scrollToId(id); };
     const light = !!onDark && !scrolled && !open;
+    // Mengecil lewat `transform`, bukan tinggi (CLAUDE §5 motion): header naik 12 px,
+    // isinya turun 6 px agar tetap di tengah. Menu ponsel terbuka = ukuran penuh.
+    const compact = scrolled && !open;
+    const [mark, setMark] = useState({ x: 0, width: 0, on: false });
+    const pointAt = (item: HTMLElement) => setMark({ x: item.offsetLeft + 8, width: item.offsetWidth - 16, on: true });
+    const unpoint = () => setMark((m) => ({ ...m, on: false }));
 
     useEffect(() => {
         const on = () => setScrolled(window.scrollY > 12);
@@ -155,18 +161,25 @@ export function Navbar({ theme, links, title, sub, view, onDark }: { theme: Them
     }, [open]);
 
     return (
-        <header className={`sticky top-0 z-40 transition-[background-color,box-shadow] duration-300 ${scrolled || open ? 'bg-paper/90 shadow-[0_10px_30px_-20px_rgba(7,37,25,.35)] backdrop-blur-xl' : 'bg-paper/0'}`}>
-            <div className="wrap flex h-[80px] items-center justify-between gap-4">
+        <header className={`sticky top-0 z-40 transition-[background-color,box-shadow,transform] duration-300 motion-reduce:transition-[background-color,box-shadow] ${compact ? '-translate-y-3' : ''} ${scrolled || open ? 'bg-paper/90 shadow-[0_10px_30px_-20px_rgba(7,37,25,.35)] backdrop-blur-xl' : 'bg-paper/0'}`}>
+            <div className={`wrap flex h-[80px] items-center justify-between gap-4 transition-transform duration-300 motion-reduce:transition-none ${compact ? 'translate-y-1.5' : ''}`}>
                 <a href={hrefFor('portal')} aria-label="Ke beranda">
                     <Brand theme={theme} title={title} sub={sub} light={light} />
                 </a>
                 {/* Menu dan tombol tidak menyusut; bila header penuh, judul yang turun baris. */}
-                <nav className="hidden shrink-0 items-center gap-1 lg:flex">
+                <nav className="relative hidden shrink-0 items-center gap-1 lg:flex" onPointerLeave={unpoint} onBlur={unpoint}>
                     {links.map((l) => (
-                        <button key={l.id} onClick={() => go(l.id)} className={`min-h-[44px] whitespace-nowrap rounded-full px-2 text-[15px] font-medium transition-colors xl:px-3.5 ${light ? 'text-white/80 hover:bg-white/10 hover:text-white' : 'text-ink/70 hover:bg-soft hover:text-head'}`}>
+                        <button key={l.id} onClick={() => go(l.id)} onPointerEnter={(e) => pointAt(e.currentTarget)} onFocus={(e) => pointAt(e.currentTarget)} className={`min-h-[44px] whitespace-nowrap rounded-full px-2 text-[15px] font-medium transition-colors xl:px-3.5 ${light ? 'text-white/80 hover:bg-white/10 hover:text-white' : 'text-ink/70 hover:bg-soft hover:text-head'}`}>
                             {l.label}
                         </button>
                     ))}
+                    {/* Satu garis untuk semua menu: meluncur ke menu yang disorot. */}
+                    <span
+                        aria-hidden
+                        data-testid="nav-indicator"
+                        className={`pointer-events-none absolute bottom-1 left-0 h-[2px] w-[100px] origin-left gilt transition-[transform,opacity] duration-300 motion-reduce:transition-opacity ${mark.on ? 'opacity-100' : 'opacity-0'}`}
+                        style={{ transform: `translateX(${mark.x}px) scaleX(${mark.width / 100})` }}
+                    />
                 </nav>
                 <div className="flex shrink-0 items-center gap-2">
                     {view !== 'portal' && (

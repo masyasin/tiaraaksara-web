@@ -137,6 +137,20 @@ transisi saja, tanpa overshoot. Hanya `transform`/`opacity`/`clip-path`.
 .quote-slide { grid-area: 1 / 1; transition: opacity 450ms var(--ease-out), transform 450ms var(--ease-out), filter 450ms var(--ease-out); }
 .quote-slide[data-on="false"] { opacity: 0; transform: translateY(12px); filter: blur(4px); pointer-events: none; }
 
+/*
+Hero slider: teks slide aktif naik per kata (animasi diputar ulang tiap kali
+`data-on` menyala), foto baru menyapu foto lama seperti tirai.
+*/
+@keyframes hero-rise { from { opacity: 0; transform: translateY(0.5em); } to { opacity: 1; transform: none; } }
+.hero-slide { transition: opacity 300ms var(--ease-out); }
+.hero-slide[data-on="false"] { opacity: 0; visibility: hidden; transition: opacity 200ms ease-in, visibility 0s linear 200ms; }
+.hero-slide[data-on="true"] .hero-rise { animation: hero-rise 700ms var(--ease-out) backwards; animation-delay: calc(var(--d, 0) * 1ms); }
+
+@keyframes hero-wipe { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
+.hero-shot { opacity: 0; }
+.hero-shot[data-state="previous"] { opacity: 1; z-index: 1; }
+.hero-shot[data-state="active"] { opacity: 1; z-index: 2; animation: hero-wipe 900ms var(--ease-out); }
+
 /* Curtain reveal for photos + settle-in zoom */
 .js .reveal-img { clip-path: inset(100% 0 0 0); transition: clip-path 1100ms var(--ease-out); }
 .js .reveal-img.is-in { clip-path: inset(0 0 0 0); }
@@ -195,6 +209,7 @@ mengambang, berputar, bergeser, dan pita berjalan.
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     .enter { animation-name: fade-only; }
+    .hero-slide[data-on="true"] .hero-rise, .hero-shot[data-state="active"] { animation-name: fade-only; }
     .js .reveal { transform: none; filter: none; transition: opacity 700ms var(--ease-out); transition-delay: calc(var(--d, 0) * 1ms); }
     .js .reveal-words .rw { transform: none; filter: none; transition: opacity 700ms var(--ease-out); transition-delay: calc(var(--w) * 70ms); }
     .js .reveal-img, .js .reveal-img.is-in { clip-path: none; transition: opacity 900ms var(--ease-out); }

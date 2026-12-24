@@ -4,11 +4,11 @@ import { site, waLink } from '@/data/site';
 import { unitById, units } from '@/data/units';
 import { hasMedia, media } from '@/data/media';
 import { reduced } from '@/lib/reveal';
-import { domainFor, hrefFor, scrollToId } from '@/lib/routing';
+import { domainFor, hrefFor } from '@/lib/routing';
 import { Star, rgb } from '@/components/ornaments';
 import { Photo } from '@/components/Photo';
-import { Counter, Words, at, heroTiming, useTilt } from '@/components/motion';
-import { RegisterButton } from '@/components/RegisterButton';
+import { Counter, at, useTilt } from '@/components/motion';
+import { HeroSlider } from '@/components/HeroSlider';
 import { EnrollPanel, Footer, Navbar, SectionHead, Testimonials, ThemeScope } from '@/components/layout';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import type { Unit } from '@/types/page-data';
@@ -23,30 +23,6 @@ const links = [
     { id: 'faq', label: 'FAQ' },
     { id: 'kontak', label: 'Kontak' },
 ];
-
-const HERO = 'Mahkota ilmu untuk generasi berakhlak mulia.';
-const H = heroTiming(HERO.split(' ').length, 120);
-const HERO_SLIDE_MS = 5000;
-
-// Tiap slot kolase hero berganti isi secara bergilir (posisi & ukuran tetap
-// sama seperti desain prototipe — hanya kontennya hidup, atas permintaan
-// engineer). hero-1 memakai `position` yang sudah disetel khusus; foto lain
-// memakai posisi tengah default `Photo`.
-const HERO_SLOT_A = [
-    { k: 'hero-1', alt: 'Siswi Tiara Aksara dalam upacara bendera', position: '50% 30%' },
-    { k: 'tkq', alt: 'Siswa TKQ Tiara Aksara' },
-    { k: 'sdit', alt: 'Siswa SDIT Tiara Aksara' },
-] as const;
-const HERO_SLOT_B = [
-    { k: 'hero-2', alt: 'Siswa TKIT bermain bersama guru' },
-    { k: 'act-seni', alt: 'Siswa Tiara Aksara berkreasi seni' },
-    { k: 'tkit', alt: 'Siswa TKIT Tiara Aksara' },
-] as const;
-const HERO_SLOT_C = [
-    { k: 'hero-3', alt: 'Siswa SDIT membaca bersama' },
-    { k: 'act-ibadah', alt: 'Siswa Tiara Aksara membiasakan ibadah' },
-    { k: 'smpit', alt: 'Siswa SMPIT Tiara Aksara' },
-] as const;
 
 // Sumber: tiaraaksara.sch.id/ambulance-gratis (halaman resmi yayasan).
 const AMBULANCE_TERMS = [
@@ -95,67 +71,6 @@ const VIDEOS = [
     { id: 'PQOlqRs-7Mg', thumb: 'video-8', title: 'Leadership starts here' },
     { id: '5QpVhVxYpB8', thumb: 'video-9', title: 'Bersholawat bersama Alma Esbeye di Maulid Nabi Muhammad SAW' },
 ] as const;
-
-type HeroPhoto = { k: string; alt: string; position?: string };
-
-function HeroSlide({ photos, index, shape, frame }: { photos: readonly HeroPhoto[]; index: number; shape: 'arch' | 'soft'; frame?: boolean }) {
-    return (
-        <>
-            {photos.map((p, i) => (
-                <div key={p.k} className="absolute inset-0 transition-opacity duration-700" style={{ opacity: i === index ? 1 : 0 }} aria-hidden={i !== index || undefined}>
-                    <Photo k={p.k} alt={p.alt} theme={T} shape={shape} frame={frame} eager kenburns position={p.position} className="h-full w-full" />
-                </div>
-            ))}
-        </>
-    );
-}
-
-function Hero() {
-    const [slide, setSlide] = useState(0);
-    useEffect(() => {
-        if (reduced()) return;
-        const t = setInterval(() => setSlide((i) => (i + 1) % HERO_SLOT_A.length), HERO_SLIDE_MS);
-        return () => clearInterval(t);
-    }, []);
-    return (
-        <section className="relative overflow-hidden">
-            <div aria-hidden className="pointer-events-none absolute -right-40 -top-40 h-[720px] w-[720px] rounded-full" style={{ background: `radial-gradient(closest-side, ${rgb(T.gold, 0.16)}, transparent)` }} />
-            <div className="wrap relative grid items-center gap-14 pb-20 pt-8 md:pt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-10 lg:pb-28">
-                <div>
-                    <span className="enter chip" style={at(40)}><span className="h-2 w-2 rounded-full gilt" />SPMB 2027/2028 sudah dibuka</span>
-                    <h1 className="h-display mt-7 text-[clamp(44px,6.2vw,80px)] text-head"><Words text={HERO} start={H.title} /></h1>
-                    <p className="lead enter mt-7 max-w-[44ch] text-ink/65" style={at(H.body)}>
-                        Sekolah Islam ramah anak di Kota Tangerang. Dari TKQ hingga pesantren, dalam satu yayasan sejak 1997.
-                    </p>
-                    <div className="enter mt-9 flex flex-wrap gap-3" style={at(H.actions)}>
-                        <RegisterButton src="hero">Daftar sekarang</RegisterButton>
-                        <button type="button" onClick={() => scrollToId('jenjang')} className="btn btn-line">Lihat enam jenjang</button>
-                    </div>
-                </div>
-
-                <div className="enter relative mx-auto h-[440px] w-full max-w-[600px] sm:h-[560px]" style={at(H.extra - 200)}>
-                    <div className="absolute bottom-0 left-0 h-[92%] w-[58%]">
-                        <HeroSlide photos={HERO_SLOT_A} index={slide} shape="arch" frame />
-                    </div>
-                    <div data-speed="-0.04" className="absolute right-0 top-0 h-[40%] w-[44%]">
-                        <HeroSlide photos={HERO_SLOT_B} index={slide} shape="soft" />
-                    </div>
-                    <div data-speed="0.05" className="absolute bottom-[4%] right-[2%] h-[50%] w-[38%]">
-                        <HeroSlide photos={HERO_SLOT_C} index={slide} shape="arch" />
-                    </div>
-                    <span className="absolute left-[54%] top-[6%] block"><Star size={30} className="spin-slow text-gold" /></span>
-                    {[[4, 18, 0], [96, 52, 900], [48, 96, 1800]].map(([x, y, t]) => (
-                        <span key={t} className="twinkle absolute block" style={{ left: `${x}%`, top: `${y}%`, '--t': t } as CSSProperties}><Star size={12} className="text-gold" /></span>
-                    ))}
-                    <div className="bob absolute -bottom-6 left-[8%] flex items-center gap-3 rounded-2xl bg-white/95 px-5 py-4 shadow-[0_20px_50px_-20px_rgba(7,37,25,.45)] backdrop-blur sm:left-[18%]">
-                        <Counter to={29} className="font-display text-[30px] leading-none text-gold" />
-                        <span className="text-[14px] leading-snug text-deep/70">tahun mendidik,<br />berawal dari sebuah TPA</span>
-                    </div>
-                </div>
-            </div>
-        </section>
-    );
-}
 
 const RIBBON = ["Tahfidz Al-Qur'an", 'Multiple Intelligence', 'Terakreditasi A', 'Pembiasaan ibadah', 'Kelas industri', 'Ramah anak', 'Kolam renang', 'Sejak 1997'];
 
@@ -531,7 +446,7 @@ export function Portal() {
         <ThemeScope theme={T}>
             <Navbar theme={T} links={links} view="portal" />
             <main>
-                <Hero />
+                <HeroSlider />
                 <Ribbon />
                 <Jenjang />
                 <Pimpinan />

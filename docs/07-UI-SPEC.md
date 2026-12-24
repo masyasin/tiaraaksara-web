@@ -76,7 +76,7 @@ Tema unit disimpan di `units.theme` (JSON hex) dan dikonversi ke triplet RGB di 
 
 ```text
 ┌───────────────────────── Navbar (transparan → solid saat gulir) ──── [Tema ☾] [Daftar] ┐
-│ HERO: judul per kata · 3 foto berlapis (arch, parallax lembut) · tombol Daftar & Jelajahi │
+│ HERO SLIDER: 3 slide (judul per kata · foto arch · tombol Daftar + tombol per slide) (§3.1.1)│
 ├── Pita keunggulan (bergulir pelan) ──────────────────────────────────────────────────────┤
 │ JENJANG: 6 kartu foto cutout model + nama + usia (tilt halus di desktop)                 │
 │ TENTANG: sejarah singkat + 4 angka (counter) + foto kampus                               │
@@ -87,6 +87,17 @@ Tema unit disimpan di `units.theme` (JSON hex) dan dikonversi ke triplet RGB di 
 │ FAQ umum (Accordion) · BERITA 3 terbaru · AMBULANS gratis · PANEL SPMB (§4)                   │
 └── Footer: kontak, peta, 6 unit, media sosial, privasi ───────────────────────────────────┘
 ```
+
+#### 3.1.1 Hero slider dan navbar portal
+
+Menggantikan kolase tiga foto prototipe (keputusan engineer, 25 Des 2026).
+
+- **Isi slide** mengikuti blok konten `hero` (04 §5.2): judul, kalimat, foto. Selama T-025 belum menyambungkan database, isinya di `resources/js/site/data/hero.ts`.
+- "Daftar sekarang" tetap di tempat; tombol kedua berganti per slide dan menggulir ke seksi terkait.
+- **Putaran** 6 dtk, digerakkan selesainya bilah progres. Tertahan saat teks disorot atau fokus papan ketik ada di dalamnya. Ada panah, penanda slide, jeda/putar, dan geser jari (≥ 48 px).
+- **Gerak dikurangi:** tidak berputar sendiri; pengunjung bisa menyalakannya, pergantian hanya fade.
+- **Ukuran:** judul terpanjang maksimal 3 baris; di 1366×700 kontrol slider terlihat tanpa menggulir. Di bawah 1024 px foto berada di atas teks.
+- **Navbar:** setelah digulir mengecil 12 px (lewat `transform`); di menu desktop satu garis emas meluncur ke item yang disorot atau difokus.
 
 ### 3.2 Unit
 
@@ -129,7 +140,9 @@ Dialog 4 langkah di prototipe (`Registration.tsx`) **dihapus**. Komponen `Regist
 
 | Pola | Penerapan | Durasi/easing | `prefers-reduced-motion: reduce` |
 |---|---|---|---|
-| Hero masuk | Judul per kata, foto berlapis | 700–900 ms, `cubic-bezier(.2,.7,.2,1)`, stagger 70 ms | Fade 300 ms tanpa geser |
+| Hero masuk | Judul per kata, foto | 700–900 ms, `cubic-bezier(.2,.7,.2,1)`, stagger 70 ms | Fade 300 ms tanpa geser |
+| Hero slider | Ganti slide: tirai foto, judul naik per kata | 900 ms tirai, 700 ms kata; putaran 6 dtk | Tidak berputar sendiri; fade saja |
+| Navbar | Mengecil saat digulir, garis menu meluncur | 300 ms | Tanpa transisi gerak |
 | Reveal seksi | `.reveal`, `.reveal-img` (tirai clip-path) saat masuk layar | 600–800 ms | Fade saja |
 | Counter | Angka statistik | 1,4 s ease-out | Tetap berjalan (bukan gerak spasial) |
 | Testimoni | Autoplay 6,5 dtk + bar progres | 500 ms slide | Fade; autoplay tetap, jeda saat fokus |

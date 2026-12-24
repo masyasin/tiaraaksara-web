@@ -1,0 +1,126 @@
+import { test, expect, type Page } from '@playwright/test';
+
+/** T-024 — hero slider & navbar portal. Butuh situs yang sudah di-build di `tiara.test`. */
+
+const open = async (page: Page, motion: 'reduce' | 'no-preference', width = 1440, height = 900) => {
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ reducedMotion: motion });
+    await page.goto('http://tiara.test/', { waitUntil: 'load' });
+    await page.evaluate(() => document.fonts.ready);
+    const carousel = page.getByRole('region', { name: 'Sorotan Tiara Aksara' });
+    return { carousel, slide: (n: number) => carousel.getByRole('group', { name: `${n} dari 3` }) };
+};
+
+/** Lebih lama dari satu putaran (6 dtk) — bila masih di slide 1, memang tertahan. */
+const LONGER_THAN_ONE_SLIDE = 7500;
+
+test.describe('T-024 — hero slider', () => {
+    test('berputar sendiri saat gerak diizinkan', async ({ page }) => {
+        const { slide } = await open(page, 'no-preference');
+        await page.mouse.move(0, 0);
+
+        await expect(slide(1)).toBeVisible();
+        await expect(slide(2)).toBeVisible({ timeout: 10_000 });
+    });
+
+    test('ditahan selama teksnya disorot, lanjut setelah ditinggalkan', async ({ page }) => {
+        const { carousel, slide } = await open(page, 'no-preference');
+
+        await carousel.getByRole('heading', { level: 1 }).hover();
+        await page.waitForTimeout(LONGER_THAN_ONE_SLIDE);
+        await expect(slide(1)).toBeVisible();
+
+        await page.mouse.move(0, 0);
+        await expect(slide(2)).toBeVisible({ timeout: 10_000 });
+    });
+
+    test('ditahan selama fokus papan ketik ada di dalamnya', async ({ page }) => {
+        const { carousel, slide } = await open(page, 'no-preference');
+        await page.mouse.move(0, 0);
+
+        await carousel.getByRole('button', { name: 'Slide berikutnya' }).focus();
+        await page.waitForTimeout(LONGER_THAN_ONE_SLIDE);
+
+        await expect(slide(1)).toBeVisible();
+    });
+
+    test('gerak dikurangi: diam, panah dan tombol putar tetap bekerja', async ({ page }) => {
+        const { carousel, slide } = await open(page, 'reduce');
+        await page.mouse.move(0, 0);
+
+        await page.waitForTimeout(LONGER_THAN_ONE_SLIDE);
+        await expect(slide(1)).toBeVisible();
+
+        await carousel.getByRole('button', { name: 'Slide berikutnya' }).click();
+        await expect(slide(2)).toBeVisible();
+
+        await carousel.getByRole('button', { name: 'Putar slide otomatis' }).click();
+        await page.mouse.move(0, 0);
+        await expect(slide(3)).toBeVisible({ timeout: 10_000 });
+    });
+
+    test('laptop 1366×700: judul sampai kontrol slider muat di layar pertama', async ({ page }) => {
+        const { carousel } = await open(page, 'reduce', 1366, 700);
+        const next = (await carousel.getByRole('button', { name: 'Slide berikutnya' }).boundingBox())!;
+
+        expect(next.y + next.height).toBeLessThanOrEqual(700);
+    });
+
+    test('ponsel 390×844: foto di atas judul, tombol daftar di layar pertama', async ({ page }) => {
+        const { carousel } = await open(page, 'reduce', 390, 844);
+        const photo = (await carousel.getByRole('img', { name: 'Siswi Tiara Aksara dalam upacara bendera' }).boundingBox())!;
+        const title = (await carousel.getByRole('heading', { level: 1 }).boundingBox())!;
+        const register = (await carousel.getByRole('link', { name: /aplikasi pendaftaran/i }).boundingBox())!;
+
+        expect(photo.y).toBeLessThan(title.y);
+        expect(register.y + register.height).toBeLessThanOrEqual(844);
+    });
+
+    for (const width of [390, 1024, 1440]) {
+        test(`${width}px: tinggi sama di setiap slide, tanpa gulir mendatar`, async ({ page }) => {
+            const { carousel, slide } = await open(page, 'reduce', width);
+            const heights: number[] = [];
+
+            for (const n of [1, 2, 3]) {
+                await carousel.getByRole('button', { name: `Tampilkan slide ${n}` }).click();
+                await expect(slide(n)).toBeVisible();
+                heights.push(await carousel.evaluate((el) => el.getBoundingClientRect().height));
+                expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+            }
+
+            expect(new Set(heights).size, heights.join(', ')).toBe(1);
+        });
+    }
+});
+
+test.describe('T-024 — navbar portal', () => {
+    test('mengecil 12 px setelah digulir', async ({ page }) => {
+        await open(page, 'reduce', 1280);
+        const header = page.locator('header').first();
+        const bottom = () => header.evaluate((el) => el.getBoundingClientRect().bottom);
+
+        expect(await bottom()).toBe(80);
+        await page.evaluate(() => window.scrollTo(0, 600));
+
+        await expect.poll(bottom).toBe(68);
+    });
+
+    test('garis bawah meluncur ke menu yang disorot', async ({ page }) => {
+        await open(page, 'no-preference', 1280);
+        const nav = page.locator('header nav');
+        const mark = nav.locator('[data-testid="nav-indicator"]');
+        await expect(mark).toHaveCSS('opacity', '0');
+
+        for (const label of ['Tentang', 'Fasilitas']) {
+            const item = nav.getByRole('button', { name: label });
+            await item.hover();
+            await expect(mark).toHaveCSS('opacity', '1');
+            const target = (await item.boundingBox())!;
+            // Garis harus berada tepat di dalam lebar menu yang disorot.
+            await expect.poll(async () => {
+                const box = (await mark.boundingBox())!;
+                return box.x >= target.x - 1 && box.x + box.width <= target.x + target.width + 1 && box.width >= target.width / 2;
+            }).toBe(true);
+        }
+    });
+});
