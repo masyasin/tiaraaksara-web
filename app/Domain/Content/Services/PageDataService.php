@@ -40,6 +40,8 @@ final class PageDataService
         'night' => false,
     ];
 
+    private const SOCIAL_LABELS = ['youtube' => 'YouTube', 'tiktok' => 'TikTok'];
+
     private const GLOBAL_PAPER = '255 255 255';
 
     private const GLOBAL_INK = '28 38 33';
@@ -92,7 +94,9 @@ final class PageDataService
             'brochure' => (string) Setting::get(Setting::CONTACT_BROCHURE, ''),
             'maps' => (string) Setting::get(Setting::CONTACT_MAPS_URL, ''),
             'socials' => collect($socials)
-                ->map(static fn (mixed $href, string $label): array => ['label' => ucfirst($label), 'href' => (string) $href])
+                ->filter(static fn (mixed $href): bool => (string) $href !== '')
+                // Ejaan label = kunci ikon di `SocialIcon.tsx`.
+                ->map(static fn (mixed $href, string $key): array => ['label' => self::SOCIAL_LABELS[$key] ?? ucfirst($key), 'href' => (string) $href])
                 ->values()
                 ->all(),
         ];
