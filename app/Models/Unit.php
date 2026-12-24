@@ -54,6 +54,7 @@ class Unit extends Model implements HasMedia, RevisionableModel
 
     /** @use HasFactory<UnitFactory> */
     use HasFactory;
+
     use Revisionable;
     use UsesPhotoCollections;
 

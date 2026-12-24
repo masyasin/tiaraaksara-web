@@ -39,6 +39,7 @@ final class Faq extends Model implements RevisionableModel
 
     /** @use HasFactory<FaqFactory> */
     use HasFactory;
+
     use HasUnitScope;
     use Revisionable;
 
