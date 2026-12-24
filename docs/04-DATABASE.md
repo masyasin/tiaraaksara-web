@@ -378,7 +378,7 @@ CREATE TABLE spmb_clicks (
 
 | Tabel | Sumber | Catatan proyek |
 |---|---|---|
-| `media` | Migrasi `spatie/laravel-medialibrary` 11 | `custom_properties` menyimpan `alt` (wajib, BR-005), `decorative` (bool), `has_alpha` (bool, dideteksi saat unggah). Koleksi per model: 05 §3.3 |
+| `media` | Migrasi `spatie/laravel-medialibrary` 11 | `custom_properties` menyimpan `alt` (wajib, BR-005), `decorative` (bool), `has_alpha` (bool, dideteksi saat unggah). Koleksi per model: 05 §3.3. `model_type` berisi alias morph yang sama dengan `revisable_type` (didaftarkan di `AppServiceProvider`), bukan nama kelas; migrasi `2026_12_25_000001` menyeragamkan data lama |
 | `roles`, `permissions`, `model_has_roles`, `model_has_permissions`, `role_has_permissions` | Migrasi `spatie/laravel-permission` 8 | Tanpa teams |
 | `sessions`, `password_reset_tokens`, `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`, `notifications` | Bawaan Laravel 13 | `notifications` untuk notifikasi database Filament (revisi diajukan/disetujui) |
 

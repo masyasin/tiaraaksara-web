@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\Faqs\Tables;
 
+use App\Domain\Content\Enums\PublishStatus;
 use App\Domain\Content\Models\Faq;
 use App\Filament\Resources\Faqs\Schemas\FaqForm;
 use App\Filament\Support\UnitScopeOptions;
@@ -38,8 +39,8 @@ final class FaqsTable
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge()
-                    ->formatStateUsing(fn (string $state): string => $state === 'published' ? 'Terbit' : 'Draf')
-                    ->color(fn (string $state): string => $state === 'published' ? 'success' : 'gray'),
+                    ->formatStateUsing(fn (PublishStatus $state): string => $state->label())
+                    ->color(fn (PublishStatus $state): string => $state === PublishStatus::Published ? 'success' : 'gray'),
                 TextColumn::make('updated_at')
                     ->label('Terakhir diubah')
                     ->dateTime('d M Y H:i')

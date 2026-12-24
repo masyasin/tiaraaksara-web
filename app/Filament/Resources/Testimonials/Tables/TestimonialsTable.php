@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\Testimonials\Tables;
 
+use App\Domain\Content\Enums\PublishStatus;
 use App\Domain\Content\Models\Testimonial;
 use App\Filament\Resources\Testimonials\Schemas\TestimonialForm;
 use App\Filament\Support\UnitScopeOptions;
@@ -46,8 +47,8 @@ final class TestimonialsTable
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge()
-                    ->formatStateUsing(fn (string $state): string => $state === 'published' ? 'Terbit' : 'Draf')
-                    ->color(fn (string $state): string => $state === 'published' ? 'success' : 'gray'),
+                    ->formatStateUsing(fn (PublishStatus $state): string => $state->label())
+                    ->color(fn (PublishStatus $state): string => $state === PublishStatus::Published ? 'success' : 'gray'),
                 TextColumn::make('updated_at')
                     ->label('Terakhir diubah')
                     ->dateTime('d M Y H:i')

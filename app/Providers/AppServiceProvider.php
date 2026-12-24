@@ -4,10 +4,12 @@ namespace App\Providers;
 
 use App\Domain\Access\Support\LoginLockout;
 use App\Domain\Audit\Listeners\AuthEventSubscriber;
+use App\Domain\Content\Models\ContentRevision;
 use App\Models\User;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login as LoginEvent;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
@@ -29,6 +31,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Peta morph didaftarkan utuh sekali di sini: `revisable_type` dan
+        // `media.model_type` memakai alias yang sama apa pun urutan boot model.
+        Relation::morphMap(ContentRevision::MORPH_MAP);
+
         // 09 §3: laporan CSP dibatasi 30/menit per IP.
         RateLimiter::for('csp-report', fn (Request $request): Limit => Limit::perMinute(30)->by('ip:'.$request->ip()));
 

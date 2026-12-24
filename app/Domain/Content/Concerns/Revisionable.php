@@ -10,7 +10,6 @@ use App\Domain\Content\Models\ContentRevision;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
-use Illuminate\Database\Eloquent\Relations\Relation;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
@@ -358,14 +357,5 @@ trait Revisionable
             'note' => $note,
             'submitted_by' => $submittedBy,
         ]);
-    }
-
-    /**
-     * Registrasi alias morph pendek di boot agar `morphTo()` pada
-     * `ContentRevision` menemukan kelas model ini.
-     */
-    public static function bootRevisionable(): void
-    {
-        Relation::morphMap([static::revisionAlias() => static::class], false);
     }
 }
