@@ -118,6 +118,20 @@ it('membangkitkan title/description unit otomatis bila seo_title/seo_description
         ->and($html)->toContain('Belajar dengan adab dan prestasi');
 });
 
+it('tidak membiarkan isian SEO keluar dari blok JSON-LD (XSS tersimpan)', function (): void {
+    /** @var TestCase $this */
+    $payload = '</script><script nonce="__TIARA_CSP_NONCE__">alert(1)</script>';
+    Unit::factory()->create(['slug' => 'sdit', 'is_active' => true, 'seo_description' => $payload]);
+
+    $html = (string) $this->get('http://sdit.'.(string) config('tiara.domain').'/')->getContent();
+
+    expect($html)->not->toContain('</script><script nonce=')
+        ->and($html)->not->toContain('<script nonce="__');
+
+    $school = collect(jsonLdBlocksFrom($html))->firstWhere('@type', 'School');
+    expect($school['description'])->toBe($payload);
+});
+
 it('menyajikan sitemap.xml per host (FR-006)', function (): void {
     /** @var TestCase $this */
     $domain = (string) config('tiara.domain');

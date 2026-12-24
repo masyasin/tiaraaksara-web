@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Vite;
+use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -21,8 +22,9 @@ use Symfony\Component\HttpFoundation\Response;
  * dari nonce yang dibuatnya sendiri sebelum `$next()` dipanggil dan tidak
  * membacanya ulang — jadi header selalu benar terlepas dari cache. Yang
  * perlu dijaga hanya HTML yang disimpan: saat cache MISS, nonce asli
- * diganti sementara dengan placeholder sebelum halaman dirender, sehingga
- * berkas cache berisi placeholder (bukan nonce sekali-pakai yang hanya
+ * diganti sementara dengan placeholder acak per entri (placeholder tetap bisa
+ * ditulis penyusup di konten lalu ditukar menjadi nonce sah) sebelum halaman
+ * dirender, sehingga berkas cache berisi placeholder (bukan nonce sekali-pakai yang hanya
  * valid untuk request itu); placeholder ditukar ke nonce asli tiap kali
  * disajikan (hit maupun miss) sebelum respons dikirim ke klien.
  *
@@ -44,8 +46,6 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class CachePublicPage
 {
-    private const NONCE_PLACEHOLDER = '__TIARA_CSP_NONCE__';
-
     public function handle(Request $request, Closure $next): Response
     {
         if (! $request->isMethod('GET')) {
@@ -57,15 +57,16 @@ final class CachePublicPage
         $key = $this->key($request, $version);
         $nonce = (string) Vite::cspNonce();
 
-        /** @var array{content: string, content_type: ?string}|null $cached */
+        /** @var array{content: string, content_type: ?string, placeholder?: string}|null $cached */
         $cached = $store->get($key);
 
-        if (is_array($cached)) {
-            return $this->serve($cached['content'], $cached['content_type'], $nonce)
+        if (isset($cached['placeholder'])) {
+            return $this->serve($cached['content'], $cached['content_type'], $cached['placeholder'], $nonce)
                 ->header('Cache-Control', 'private, max-age=300');
         }
 
-        Vite::useCspNonce(self::NONCE_PLACEHOLDER);
+        $placeholder = '__TIARA_NONCE_'.Str::random(32).'__';
+        Vite::useCspNonce($placeholder);
 
         try {
             $response = $next($request);
@@ -81,19 +82,20 @@ final class CachePublicPage
             $store->put($key, [
                 'content' => $content,
                 'content_type' => $response->headers->get('Content-Type'),
+                'placeholder' => $placeholder,
             ], now()->addMinutes($ttl));
 
-            return $this->serve($content, $response->headers->get('Content-Type'), $nonce, $response)
+            return $this->serve($content, $response->headers->get('Content-Type'), $placeholder, $nonce, $response)
                 ->header('Cache-Control', 'private, max-age=300');
         }
 
         return $response;
     }
 
-    private function serve(string $content, ?string $contentType, string $nonce, ?HttpResponse $base = null): HttpResponse
+    private function serve(string $content, ?string $contentType, string $placeholder, string $nonce, ?HttpResponse $base = null): HttpResponse
     {
         $response = $base ?? new HttpResponse;
-        $response->setContent(str_replace(self::NONCE_PLACEHOLDER, $nonce, $content));
+        $response->setContent(str_replace($placeholder, $nonce, $content));
 
         if ($contentType !== null) {
             $response->headers->set('Content-Type', $contentType);

@@ -85,7 +85,7 @@ it('nonce CSP pada HTML tersaji selalu cocok dengan header CSP, baik MISS maupun
         $headerNonce = $m[1];
 
         expect($response->getContent())->toContain('nonce="'.$headerNonce.'"')
-            ->and($response->getContent())->not->toContain('__TIARA_CSP_NONCE__');
+            ->and($response->getContent())->not->toContain('__TIARA_NONCE_');
     }
 });
 
@@ -96,8 +96,19 @@ it('mengembalikan nonce asli setelah render, sehingga aset yang disisipkan belak
 
     $response = $this->get('http://'.(string) config('tiara.domain').'/');
 
-    expect($response->getContent())->not->toContain('__TIARA_CSP_NONCE__')
-        ->and(Vite::cspNonce())->not->toBe('__TIARA_CSP_NONCE__');
+    expect($response->getContent())->not->toContain('__TIARA_NONCE_')
+        ->and(Vite::cspNonce())->not->toStartWith('__TIARA_NONCE_');
+});
+
+it('tidak menukar teks konten yang menyerupai placeholder menjadi nonce asli', function (): void {
+    /** @var TestCase $this */
+    reasonBlock('__TIARA_CSP_NONCE__');
+    $url = 'http://'.(string) config('tiara.domain').'/';
+
+    foreach ([1, 2] as $attempt) {
+        expect(pageDataFromCache((string) $this->get($url)->getContent())['site']['reasons'][0]['t'])
+            ->toBe('__TIARA_CSP_NONCE__');
+    }
 });
 
 it('menyajikan isi baru segera setelah content_version naik (BR-010)', function (): void {
