@@ -6,6 +6,7 @@ import { Portal } from '@/pages/Portal';
 import { SpmbPage } from '@/pages/SpmbPage';
 import { UnitPage } from '@/pages/UnitPage';
 import { ScrollProgress } from '@/components/layout';
+import { MotionRoot } from '@/components/motion-root';
 
 /**
  * Setiap unit sudah punya subdomain asli (T-005) — pandangan halaman
@@ -22,9 +23,9 @@ export default function App() {
     useReveal(view);
     useParallax(view);
     return (
-        <>
+        <MotionRoot>
             <ScrollProgress theme={view === 'portal' ? site.portalTheme : unitById[view].theme} />
             {view !== 'portal' ? <UnitPage u={unitById[view]} /> : isSpmbPage() ? <SpmbPage /> : <Portal />}
-        </>
+        </MotionRoot>
     );
 }

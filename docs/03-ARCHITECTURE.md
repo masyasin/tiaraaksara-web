@@ -77,7 +77,7 @@ Versi mayor dikunci di `composer.json`/`package.json`; versi persis di lock file
 | Situs publik | **React 19 + TypeScript 5 strict + Vite** (versi mengikuti `laravel-vite-plugin` Laravel 13) | Ditetapkan klien; prototipe v5.1 | Entry Vite `site` |
 | Styling situs | **Tailwind CSS 3.4** (`darkMode: 'class'`) | Ditetapkan klien; prototipe memakai v3 | Hanya untuk bundle situs (ADR-006) |
 | Komponen situs | **shadcn/ui Accordion (Radix)** + **lucide-react** | Ditetapkan klien | Komponen lain dari prototipe |
-| Animasi | CSS murni + IntersectionObserver (ADR-004) | 0 KB, sudah teruji | framer-motion/GSAP hanya lewat ADR baru |
+| Animasi | **motion 15** (`motion/react`) + CSS (ADR-007) | Diminta engineer; `m` + `LazyMotion` menjaga muatan awal kecil | GSAP atau pustaka kedua hanya lewat ADR baru |
 | Font | **@fontsource** (self-host): situs Lora, Nunito, Amiri; admin Plus Jakarta Sans | Tanpa request pihak ketiga | Admin: font lokal lewat konfigurasi font Filament (verifikasi T-002) |
 | DB | **MariaDB ≥ 10.11 LTS** (10.11 / 11.4 / 11.8), InnoDB, `utf8mb4_unicode_ci` | Ditetapkan klien | MariaDB 10.6 sudah lewat akhir dukungan → minta upgrade hosting |
 | Queue/Cache/Session | Driver **database** (cache halaman: **file**) | Tanpa Redis di shared hosting | Pindah ke Redis bila ke VPS (§8.4) |
@@ -149,7 +149,7 @@ Aturan: Resource/Controller tipis → Action/Service → Model. Logika persetuju
 - **Alasan:** satu sumber kebenaran, tanpa format nama permission bawaan plugin, satu dependency lebih sedikit.
 - **Konsekuensi:** tidak ada UI edit matriks bebas; halaman "Peran & hak akses" menampilkan matriks (read-only) — perubahan lewat seeder + review.
 
-### ADR-004 — Motion CSS sebagai default
+### ADR-004 — Motion CSS sebagai default (digantikan ADR-007)
 - **Keputusan:** animasi situs memakai CSS + IntersectionObserver dari prototipe v5.1. Library animasi hanya lewat ADR baru, maksimal satu, dimuat lazy.
 
 ### ADR-005 — Model persetujuan: konten terbit di tabel, perubahan non-penerbit sebagai revisi
@@ -162,6 +162,12 @@ Aturan: Resource/Controller tipis → Action/Service → Model. Logika persetuju
 - **Konteks:** klien menetapkan Tailwind 3; Filament 5 memakai Tailwind 4.1+ untuk tema kustom.
 - **Keputusan:** bundle situs memakai Tailwind 3.4. Admin memakai tema bawaan Filament dengan warna yayasan diatur lewat `->colors()` (PHP), tanpa tema kustom pada Rilis 1.0.
 - **Konsekuensi:** tidak ada dua versi Tailwind dalam satu build. Bila kelak admin butuh tema kustom: pipeline Vite terpisah dengan Tailwind 4 khusus admin, atau migrasi situs ke Tailwind 4 (ADR baru). Diverifikasi di T-002 bahwa panel berjalan tanpa Tailwind di build aplikasi.
+
+### ADR-007 — Pustaka animasi `motion`
+- **Konteks:** engineer meminta situs terasa hidup dan menunjuk Framer Motion (25 Des 2026). Pustaka itu kini bernama `motion` (MIT).
+- **Keputusan:** dipakai untuk kemunculan berurutan saat digulir dan sorotan kartu. `m` + `LazyMotion`, fitur `domAnimation` dimuat belakangan; `domMax` tidak dipakai. `MotionConfig reducedMotion="user"` dengan nonce CSP.
+- **Tetap CSS:** hero (harus terlihat tanpa menunggu pustaka), pita, bilah progres.
+- **Konsekuensi:** bila berkas fitur gagal dimuat, `<html>` diberi kelas `motion-off` yang memaksa isi terlihat. Anggaran JavaScript tetap ≤ 160 KB gzip (NFR-003).
 
 ## 8. Deployment di Shared Hosting cPanel
 

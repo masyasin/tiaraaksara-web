@@ -93,6 +93,9 @@ memutuskan `--brand`/`--soft` aktif dari keduanya, murni lewat stylesheet.
     }
 }
 
+/* Berkas fitur `motion` gagal dimuat (ADR-007): paksa isi terlihat. */
+.motion-off [data-motion] { opacity: 1 !important; transform: none !important; }
+
 /* ---------- Komponen (07 §2.4, kelas util dipakai lintas halaman) ---------- */
 @layer components {
     .wrap { width: 100%; max-width: 1240px; margin-inline: auto; padding-inline: max(5vw, 20px); }

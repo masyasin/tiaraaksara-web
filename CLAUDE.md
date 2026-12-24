@@ -10,7 +10,7 @@ Portal yayasan + 6 situs unit (TKQ, TKIT, SDIT, SMPIT, SMKIT, Pesantren) di subd
 
 - **PHP 8.5** · **Laravel 13.x** · struktur `app/Domain/*` + `app/Filament/*`
 - Admin: **Filament 5.x** (Livewire 4) — tema bawaan + warna yayasan, tanpa tema kustom Tailwind 4 (ADR-006)
-- Situs publik: **React 19 + TypeScript strict + Vite**, **Tailwind CSS 3.4** (`darkMode: 'class'`), shadcn/ui Accordion (Radix), lucide-react, animasi CSS + IntersectionObserver (ADR-004). Tanpa Inertia, tanpa SSR (ADR-002)
+- Situs publik: **React 19 + TypeScript strict + Vite**, **Tailwind CSS 3.4** (`darkMode: 'class'`), shadcn/ui Accordion (Radix), lucide-react, `motion` (`motion/react`, `m` + `LazyMotion`) + animasi CSS (ADR-007). Tanpa Inertia, tanpa SSR (ADR-002)
 - spatie/laravel-permission 8 (tanpa Filament Shield, ADR-003) · spatie/laravel-medialibrary 11 + plugin Filament 5 · spatie/laravel-backup 10 · symfony/html-sanitizer
 - **MariaDB ≥ 10.11 LTS**, `utf8mb4_unicode_ci`, `DATETIME` UTC
 - Queue/session driver `database`, cache halaman `file`; tugas latar via cron `schedule:run` (tanpa Redis, Supervisor, Docker, Node di server)
