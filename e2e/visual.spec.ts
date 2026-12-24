@@ -77,4 +77,29 @@ test.describe('T-024 — prefers-reduced-motion', () => {
         await expect(chip).toHaveCSS('animation-name', 'fade-only');
         await expect(chip).toHaveCSS('opacity', '1');
     });
+
+    for (const width of [390, 1440]) {
+        test(`pita keunggulan diam dan seluruh butirnya terlihat di ${width} px`, async ({ page }) => {
+            await page.setViewportSize({ width, height: 900 });
+            await page.emulateMedia({ reducedMotion: 'reduce' });
+            await page.goto('http://tiara.test/', { waitUntil: 'load' });
+
+            const ribbon = page.locator('.ribbon');
+            await expect(ribbon).toHaveCSS('animation-name', 'none');
+
+            // Tanpa hitungan ini daftar kosong di bawah bisa lulus hanya karena selektornya meleset.
+            await expect(ribbon.locator(':scope > :not([aria-hidden]) > span')).toHaveCount(8);
+
+            // Pembungkusnya `overflow-hidden`: butir di luar lebar layar berarti hilang.
+            const clipped = await ribbon.evaluate((el) =>
+                Array.from(el.querySelectorAll(':scope > :not([aria-hidden]) > span'))
+                    .filter((item) => {
+                        const box = item.getBoundingClientRect();
+                        return box.left < 0 || box.right > document.documentElement.clientWidth;
+                    })
+                    .map((item) => item.textContent),
+            );
+            expect(clipped).toEqual([]);
+        });
+    }
 });

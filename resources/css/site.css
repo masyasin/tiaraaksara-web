@@ -203,6 +203,8 @@ mengambang, berputar, bergeser, dan pita berjalan.
     .kenburns img, .bob, .spin-slow { animation: none; }
     .twinkle { animation-name: fade-pulse; }
     .ribbon { animation: none; flex-wrap: wrap; width: auto; justify-content: center; }
+    /* Baris di dalamnya juga harus membungkus, kalau tidak butirnya terpotong `overflow-hidden`. */
+    .ribbon > div { flex: 1 1 100%; flex-wrap: wrap; justify-content: center; row-gap: 8px; }
     .ribbon [aria-hidden="true"] { display: none; }
     .tilt { transform: none !important; }
     .cutout-img, .group:hover .cutout-img, .photo img, .group:hover .photo img, .photo:hover img { transform: none; }
