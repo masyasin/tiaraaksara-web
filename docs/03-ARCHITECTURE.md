@@ -222,11 +222,13 @@ flowchart LR
   S --> G{"Disetujui engineer?"}
   G -->|Tidak| F(["Perbaiki"])
   G -->|Ya| D["Produksi: artisan down --secret<br/>rsync SSH (fallback lftp FTPS)"]
-  D --> M["migrate --force · optimize · filament:optimize"]
+  D --> M["migrate --force · storage:link · optimize · filament:optimize"]
   M --> U["artisan up · tiara:clear-page-cache · smoke /up"]
   U --> OK(["Selesai"])
   M -->|Gagal| RB["Pulihkan rilis sebelumnya<br/>+ restore DB bila perlu"]
 ```
+
+`storage:link` wajib: foto situs publik dilayani dari `/storage/...`. Tanpa tautan itu permintaan jatuh ke rute disk privat Laravel dan dijawab 403.
 
 Migrasi wajib *backward-compatible* satu versi. Pindah ke VPS kelak: ubah driver queue/cache/session ke Redis + Supervisor, tanpa ubah kode.
 

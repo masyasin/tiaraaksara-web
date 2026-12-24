@@ -68,6 +68,7 @@ composer install && npm ci
 cp .env.example .env && php artisan key:generate
 php artisan migrate --seed                     # lokal: + DemoSeeder
 php artisan filament:assets
+php artisan storage:link                       # foto situs dilayani dari /storage
 npm run dev                                    # Vite situs
 php artisan test --parallel                    # Pest
 composer lint | composer stan                  # Pint --test | Larastan

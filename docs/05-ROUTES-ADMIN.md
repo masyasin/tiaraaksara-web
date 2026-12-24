@@ -38,12 +38,15 @@ type SiteShared = {
   units: Array<{ slug: string; shortName: string; name: string; ageLabel: string; theme: Theme; url: string;
                  modelImage: ResponsiveImage | null }>;
   contact: { phone: string; whatsapp: string; email: string; address: string; mapsUrl: string;
-             socials: Record<string, string>; ambulance: { enabled: boolean; phone: string; text: string } };
+             socials: Record<string, string>; appUrl: string;
+             ambulance: { enabled: boolean; phone: string; phoneLabel: string; text: string } };
   spmb: { global: SpmbState; units: Record<string, SpmbState> };
 };
 type SpmbState = { status: 'open' | 'soon' | 'closed'; periodLabel: string | null; href: string }; // href = /daftar?unit=…
 type ResponsiveImage = { src: string; srcset: string; width: number; height: number; alt: string; lqip: string | null };
 ```
+
+Data halaman publik juga memuat `heroSlides[]`, `programs[]`, `facilities[]`, `news[]` (`unit: null` = berita yayasan), `spmbSteps[]`, dan `images` per unit; tiap foto berupa `ResponsiveImage | null` dari media library.
 
 Data dikirim di `<script type="application/json" id="page-data" nonce="…">` (ADR-002). Seluruh string sudah di-escape oleh `Js::from()`/`json_encode` dengan `JSON_HEX_TAG`.
 

@@ -314,6 +314,11 @@ Diperbarui agent setiap task selesai (`CLAUDE.md` §4). Format: `- [x] T-xxx —
   - **Salah sendiri, sudah diperbaiki:** saat mengganti kelas, spasi hilang (`sheenautoplay-bar`) sehingga slider hero berhenti berputar. Tertangkap Playwright; ditambah uji Vitest karena Playwright tidak berjalan di CI.
   - **Cacat lama ikut diperbaiki:** ikon YouTube dan TikTok di footer kosong (label "Youtube"/"Tiktok" tidak cocok dengan kunci ikon), dan tautan sosial yang kosong ikut dikirim.
   - **Cacat lama ikut diperbaiki:** tanpa testimoni terbit, portal menampilkan slider kosong bertulisan "1 / 0". Keenam testimoni di database lokal masih draft tanpa izin publikasi (BR-004), jadi seksinya kini disembunyikan.
+- **Portal dinamis tahap 1 (T-019, T-025, T-027; rancangan `docs/superpowers/specs/2026-12-25-portal-dinamis-design.md`)** Situs membaca slide hero, fasilitas, berita, testimoni, ambulans, dan langkah SPMB dari database; `/daftar` dan pengalihan URL lama berjalan; `contact.yayasan/hours/brochure/app_url` dan `spmb.steps` bisa diisi di admin. 722/722 Pest di MariaDB kosong.
+  - **Celah lama ditutup (BR-003):** "Ajukan perubahan" menyimpan foto, pilihan unit, dan program langsung ke konten tayang, karena `getState()` Filament menyimpan relasi. Kait simpan kini dimatikan untuk konten tayang; kolom foto dan program dikunci bagi non-penerbit (usulan belum bisa membawa unggahan).
+  - **Celah lama ditutup (SEC-012):** allowlist SPMB bisa dilewati dengan `https://jahat\@host-resmi/`. `isAllowedUrl` kini menolak `\`, spasi, karakter kendali, dan info pengguna.
+  - **Penyimpangan:** urut-tarik fasilitas dan testimoni hanya untuk penerbit `all_units`; hapus blok portal hanya untuk penerbit; `ambulance.enabled` di seeder menjadi `true`; halaman pengaturan kini menulis audit.
+  - **Terbuka:** simpan langsung penerbit tidak menaikkan `lock_version` (BR-006, belum diuji); ubah pilihan unit saja tidak menaikkan `content_version`; validator redirect belum menolak rantai; ubah status SPMB per unit belum diaudit; pratinjau revisi masih memakai data contoh.
 
 ## 7. Komunikasi
 

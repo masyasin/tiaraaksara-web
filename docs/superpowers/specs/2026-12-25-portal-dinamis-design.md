@@ -146,6 +146,28 @@ Pustaka: `motion` (nama sekarang Framer Motion), diimpor dari `motion/react`. AD
 - Animasi CSS yang sudah berjalan baik (pita, progres) tidak ditulis ulang.
 - Isi slide hero pertama langsung terlihat tanpa menunggu pustaka; konten tidak boleh tersembunyi bila JS gagal (07 §6).
 
+### 5.7 Responsif (wajib, permintaan engineer 25 Des 2026)
+
+- Diperiksa pada lebar 320, 360, 375, 390, 430, 768, 1024, 1366, 1920 px dan HP rebah (844×390).
+- Lulus bila: tidak ada gulir mendatar, tidak ada elemen saling menimpa, judul hero terlihat tanpa digulir.
+- Di bawah 1001 px menu menjadi tombol (tertutup oleh Escape atau saat tautan dipilih). Tombol "Informasi SPMB" tetap terlihat; di bawah 375 px labelnya menjadi "SPMB".
+
+### 5.8 Smooth (wajib, permintaan engineer 25 Des 2026)
+
+- Animasi hanya `transform`, `opacity`, `clip-path` (CLAUDE §5), dapat disela di tengah jalan, dan menghormati `prefers-reduced-motion`. Tanpa `backdrop-filter` pada elemen yang menempel saat digulir.
+- Ukuran lulus, gulir beranda di HP dengan prosesor diperlambat 4×: jeda bingkai p95 ≤ 20 ms **[usulan]**, CLS ≤ 0,1, tidak ada tugas panjang > 200 ms **[usulan]**.
+
+### 5.9 PWA (wajib, permintaan engineer 25 Des 2026)
+
+- Tiap host (portal dan 6 jenjang) dapat dipasang sendiri, karena peramban menganggap tiap subdomain aplikasi terpisah. **[usulan]** Nama dan warna mengikuti jenjang. Host admin tidak.
+- Manifest lewat rute `/manifest.webmanifest` per host; service worker `public/sw.js` ditulis sendiri, tanpa paket baru (ADR-008).
+- Aturan simpan: halaman HTML jaringan dulu, supaya suntingan admin langsung terlihat (BR-010); aset build dan font dari cache dulu (nama ber-hash); foto dari cache sambil diperbarui, dengan batas jumlah.
+- Tidak pernah disimpan: `/daftar` (klik tetap terhitung), pratinjau, admin, permintaan selain GET, asal lain.
+- Luring: halaman yang pernah dibuka tetap terbaca; selain itu tampil halaman berisi nama, alamat, telepon, dan WhatsApp.
+- Ikon 192, 512, maskable, dan 180 px (iOS). Logo di proyek baru 360×339 px, jadi perlu berkas asli minimal 1024 px dari sekolah.
+- iOS tidak menyediakan tombol pasang, jadi ditampilkan petunjuk "Bagikan, lalu Tambah ke Layar Utama".
+- Notifikasi dorong tidak termasuk.
+
 ## 6. Model data
 
 ### 6.1 `content_blocks` (diperluas)
@@ -235,12 +257,12 @@ Sumber: REST API publik WordPress (138 berita, 91 halaman, 2.838 media per 25 De
 Tiap tahap bisa dipakai sendiri, punya rencana kerja sendiri, dan berakhir dengan semua uji hijau.
 
 1. **Sambungkan yang sudah ada** (tanpa migrasi): perbaikan simpan blok portal; foto media library ke situs; `/daftar`; field admin yang hilang; teks dan foto hero, kegiatan, fasilitas, berita, testimoni, ambulans, dan alur SPMB dari database; judul panel SPMB mengikuti status jenjang; "29 tahun" dihitung; berita yayasan tidak lagi terbuang; pratinjau memakai data revisi.
-2. **Tampilan baru, halaman, dan jenis konten:** migrasi, admin, arah visual (§5.4), animasi (§5.6), beranda lengkap, halaman baru, tambahan halaman jenjang, berita (T-028). Didahului contoh tampilan.
+2. **Tampilan baru, halaman, dan jenis konten:** migrasi, admin, arah visual (§5.4), animasi (§5.6), beranda lengkap, halaman baru, tambahan halaman jenjang, berita (T-028), PWA (§5.9), uji ukuran layar dan kelancaran (§5.7, §5.8). Didahului contoh tampilan.
 3. **Pemindahan konten:** impor, seeder konten lama, redirect.
 
 ## 11. Dokumen yang ikut diubah
 
-PRD §5.1 (lingkup bertambah: galeri, guru, prestasi, agenda, unduhan, halaman), SRS (FR baru), 03 §4 dan ADR-007, CLAUDE.md §2 (baris animasi), 04-DATABASE, 05-ROUTES-ADMIN, 06 §5 (menu), 07 §3 dan §6, 08 §6, TASKS.md, Implementasi_Plan §6.
+PRD §5.1 (lingkup bertambah: galeri, guru, prestasi, agenda, unduhan, halaman), SRS (FR baru), 03 §4, ADR-007 dan ADR-008, CLAUDE.md §2 (baris animasi), 04-DATABASE, 05-ROUTES-ADMIN, 06 §5 (menu), 07 §3 dan §6, 08 §6, TASKS.md, Implementasi_Plan §6.
 
 ## 12. Diserahkan ke pembangun
 
