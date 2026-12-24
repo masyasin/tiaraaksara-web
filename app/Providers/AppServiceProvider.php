@@ -5,14 +5,17 @@ namespace App\Providers;
 use App\Domain\Access\Support\LoginLockout;
 use App\Domain\Audit\Listeners\AuthEventSubscriber;
 use App\Domain\Content\Models\ContentRevision;
+use App\Domain\Content\Services\WebAppIdentity;
 use App\Models\User;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login as LoginEvent;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Contracts\View\View as ViewContract;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -66,5 +69,12 @@ class AppServiceProvider extends ServiceProvider
         // SEC-013: event autentikasi, password, dan MFA masuk audit log.
         Event::subscribe(AuthEventSubscriber::class);
         User::updated(fn (User $user) => app(AuthEventSubscriber::class)->handleUserUpdated($user));
+
+        // PWA (ADR-008): tag pemasangan di <head> mengikuti host yang dirender.
+        View::composer('site', function (ViewContract $view): void {
+            $unit = request()->route('unit');
+
+            $view->with('webApp', app(WebAppIdentity::class)->for(is_string($unit) ? $unit : null));
+        });
     }
 }

@@ -9,7 +9,9 @@ export default [
         ignores: [
             'vendor/**',
             'node_modules/**',
-            'public/**',
+            // `/**/*`, bukan `/**`: hanya bentuk ini yang bisa dikecualikan.
+            'public/**/*',
+            '!public/sw.js',
             'storage/**',
             'prototype/**',
             'Konsep/**',
@@ -24,6 +26,15 @@ export default [
             ecmaVersion: 2022,
             sourceType: 'module',
             globals: { ...globals.node },
+        },
+    },
+    {
+        // Ditulis tangan dan disajikan apa adanya, jadi ikut dilint (ADR-008).
+        files: ['public/sw.js'],
+        languageOptions: {
+            ecmaVersion: 2022,
+            sourceType: 'script',
+            globals: { ...globals.serviceworker },
         },
     },
     {

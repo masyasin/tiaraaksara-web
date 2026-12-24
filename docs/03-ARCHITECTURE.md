@@ -169,6 +169,12 @@ Aturan: Resource/Controller tipis → Action/Service → Model. Logika persetuju
 - **Tetap CSS:** hero (harus terlihat tanpa menunggu pustaka), pita, bilah progres.
 - **Konsekuensi:** bila berkas fitur gagal dimuat, `<html>` diberi kelas `motion-off` yang memaksa isi terlihat. Anggaran JavaScript tetap ≤ 160 KB gzip (NFR-003).
 
+### ADR-008 — Situs bisa dipasang (PWA), service worker tulisan tangan
+- **Konteks:** engineer meminta situs responsif dan berfitur PWA (25 Des 2026). Hosting cPanel: tanpa Node di server, tanpa paket di luar §4.
+- **Keputusan:** `public/sw.js` ditulis tangan. Manifest dan halaman luring dilayani Laravel per host, jadi tiap jenjang dipasang dengan nama dan warnanya sendiri; host admin tidak bisa dipasang. Halaman: jaringan dulu (maks. 20 salinan), lalu `/luring`. Aset `/build/assets/`: cache dulu (80). Foto `/storage/`: cache lalu perbarui di latar (60). Tidak disentuh: `/daftar`, `/pratinjau/*`, `/csp-report`, selain GET, origin lain, respons `no-store`. Tanpa notifikasi dorong.
+- **Konsekuensi:** pengunjung luring bisa melihat harga atau status SPMB lama pada salinan halaman; begitu tersambung, jaringan selalu menang. Aturan cache berubah → naikkan `VERSION` di `sw.js`. Service worker hanya berjalan di HTTPS.
+- **Mematikan:** rilis `sw.js` yang memanggil `self.registration.unregister()` dan menghapus cache `tiara-*`. Jangan sekadar menghapus berkasnya.
+
 ## 8. Deployment di Shared Hosting cPanel
 
 ### 8.1 Prasyarat Hosting (diverifikasi di T-001)

@@ -7,6 +7,7 @@ import { unitById, units } from '@/data/units';
 import { domainFor, hrefFor, scrollToId, type View } from '@/lib/routing';
 import { combinedSpmb, periodYear, spmbAnnouncement } from '@/lib/spmb';
 import { isDarkFor, readStoredMode, setMode, watchSystemPreference, type ThemeMode } from '@/lib/theme';
+import { InstallApp } from './InstallApp';
 import { Star, rgb } from './ornaments';
 import { Logo, Photo } from './Photo';
 import { RegisterButton } from './RegisterButton';
@@ -196,7 +197,8 @@ export function Navbar({ theme, links, title, sub, view, onDark, current }: { th
                     ) : (
                         <RegisterButton unit={unitId} src="nav" className="menu-item btn btn-primary mt-8 self-start" />
                     )}
-                    <div className="menu-item mt-6 flex items-center gap-3 text-[15px] text-ink/70 min-[420px]:hidden" style={{ '--i': links.length + 2 } as CSSProperties}>
+                    <InstallApp className="menu-item mt-4 self-start" style={{ '--i': links.length + 2 } as CSSProperties} />
+                    <div className="menu-item mt-6 flex items-center gap-3 text-[15px] text-ink/70 min-[420px]:hidden" style={{ '--i': links.length + 3 } as CSSProperties}>
                         <ThemeToggle mode={mode} onCycle={cycleTheme} />
                         Tampilan {THEME_LABEL[mode].toLowerCase()}
                     </div>

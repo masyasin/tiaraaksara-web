@@ -37,6 +37,15 @@ async function openLight(page: Page, url: string) {
 }
 
 /**
+ * Gulir sampai header padat. React bisa belum menggambar saat `load`
+ * (WebKit), sehingga halaman belum cukup tinggi dan `scrollTo` diam saja.
+ */
+async function scrollPastHero(page: Page) {
+    await page.locator('footer').waitFor();
+    await page.evaluate(() => window.scrollTo(0, 600));
+}
+
+/**
  * Label tombol mengikuti status SPMB; diseragamkan agar uji tidak bergantung pada
  * isi database mesin yang menjalankannya. Lewat setter, bukan `page.route`:
  * dokumen yang diganti membuat Chromium memblokir aset lokalnya.
@@ -195,7 +204,7 @@ test.describe('T-024 — tombol utama teal, bukan emas', () => {
         await page.emulateMedia({ colorScheme: 'light' });
         await page.goto('http://tiara.test/', { waitUntil: 'load' });
         // Di puncak halaman header tembus di atas hero malam; tombol utama berlaku setelah padat.
-        await page.evaluate(() => window.scrollTo(0, 600));
+        await scrollPastHero(page);
 
         const button = page.locator('header nav + div').getByRole('link', { name: /Informasi SPMB/ });
         await expect(button).toHaveCSS('background-image', /rgb\(14, 124, 132\).*rgb\(13, 76, 96\)/);
@@ -213,7 +222,7 @@ test.describe('T-024 — warna menu navbar', () => {
             await page.emulateMedia({ colorScheme: 'light' });
             await page.goto(url, { waitUntil: 'load' });
             // Header portal baru terang setelah digulir; header pesantren gelap di kedua keadaan.
-            if (name === 'header terang') await page.evaluate(() => window.scrollTo(0, 600));
+            if (name === 'header terang') await scrollPastHero(page);
             await expect(page.locator('header nav button').first()).toHaveCSS('color', color);
         });
     }

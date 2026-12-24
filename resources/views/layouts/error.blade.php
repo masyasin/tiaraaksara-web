@@ -44,7 +44,7 @@
             .error-shell h1 { font-size: 1.5rem; font-weight: 600; margin: 0 0 1rem; }
             .error-shell p { color: rgb(var(--muted)); line-height: 1.6; margin: 0 0 1.5rem; }
             .error-links { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem 1rem; font-size: .875rem; padding: 0; margin: 0; list-style: none; }
-            .error-links a, .error-article a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+            .error-shell a, .error-article a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
             .error-article { max-width: 42rem; text-align: left; }
             .error-article header { text-align: center; margin-bottom: 1.5rem; }
             .error-article img { height: 3rem; margin: 0 auto .5rem; display: block; }

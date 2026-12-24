@@ -3,6 +3,11 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        {{-- Pemasangan sebagai aplikasi (ADR-008); nilai dari WebAppIdentity. --}}
+        <link rel="manifest" href="/manifest.webmanifest">
+        <link rel="apple-touch-icon" href="/images/pwa/apple-touch-180.png">
+        <meta name="theme-color" content="{{ $webApp['color'] }}">
+        <meta name="apple-mobile-web-app-title" content="{{ $webApp['shortName'] }}">
         @isset($meta)
             {{-- Meta SEO dirender server (FR-005, T-026) — lihat MetaBuilder. --}}
             <title>{{ $meta['title'] }}</title>

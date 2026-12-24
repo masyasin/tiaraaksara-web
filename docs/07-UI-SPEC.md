@@ -121,6 +121,12 @@ Hero bertema unit (Pesantren: langit malam, bulan sabit, bintang berkedip) → f
 
 Tautan unit memakai URL absolut subdomain (`https://sdit.tiaraaksara.sch.id`), diturunkan dari `TIARA_DOMAIN`. Menu mobile: panel geser dari kanan, fokus terkunci, `Esc` menutup.
 
+### 3.5 Aplikasi Terpasang (ADR-008)
+
+- Tombol "Pasang aplikasi" ada di menu ponsel, hanya bila peramban bisa memasang dan situs belum terpasang. Di iOS tombol menampilkan petunjuk "Di Safari, ketuk Bagikan, lalu Tambah ke Layar Utama."
+- Ikon di `public/images/pwa/` (192, 512, maskable 512, iOS 180), dibuat dari logo yayasan.
+- Halaman `/luring` memakai tata letak halaman galat: tanpa aset build, terang dan gelap.
+
 ## 4. Tombol Daftar & Panel SPMB
 
 Dialog 4 langkah di prototipe (`Registration.tsx`) **dihapus**. Komponen `RegisterButton` menjadi tautan biasa `<a href="/daftar?unit={slug}&src={posisi}">` (bukan `target="_blank"`, agar tombol Kembali berfungsi).

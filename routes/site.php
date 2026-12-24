@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\CspReportController;
+use App\Http\Controllers\Site\ManifestController;
+use App\Http\Controllers\Site\OfflineController;
 use App\Http\Controllers\Site\PortalController;
 use App\Http\Controllers\Site\PreviewController;
 use App\Http\Controllers\Site\PrivacyController;
@@ -24,6 +26,13 @@ use Illuminate\Support\Facades\Route;
 
 $domain = (string) config('tiara.domain');
 $units = array_keys((array) config('tiara.units'));
+$unitPattern = implode('|', array_map(static fn (int|string $slug): string => preg_quote((string) $slug, '/'), $units));
+
+// PWA (ADR-008): tiap host situs dipasang sendiri; host admin tidak.
+Route::domain($domain)->get('/manifest.webmanifest', ManifestController::class)->name('site.manifest');
+Route::domain($domain)->get('/luring', OfflineController::class)->name('site.offline');
+Route::domain('{unit}.'.$domain)->get('/manifest.webmanifest', ManifestController::class)->where('unit', $unitPattern)->name('unit.manifest');
+Route::domain('{unit}.'.$domain)->get('/luring', OfflineController::class)->where('unit', $unitPattern)->name('unit.offline');
 
 // Laporan pelanggaran CSP dari semua host; tanpa CSRF, dibatasi 30/menit.
 Route::post('/csp-report', CspReportController::class)

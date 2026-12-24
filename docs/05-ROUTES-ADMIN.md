@@ -26,6 +26,8 @@
 | GET | `/pratinjau/{token}` | `site.preview` | sesuai entitas | snapshot revisi; `X-Robots-Tag: noindex`, tanpa cache | FR-023 |
 | GET | `/sitemap.xml` | `site.sitemap` | XML | — | FR-006 |
 | GET | `/robots.txt` | `site.robots` | teks | — | FR-006 |
+| GET | `/manifest.webmanifest` | `site.manifest` · `unit.manifest` | JSON (`application/manifest+json`) | nama dan warna sesuai host | ADR-008 |
+| GET | `/luring` | `site.offline` · `unit.offline` | Blade berdiri sendiri, `noindex` | alamat, telepon, WhatsApp dari pengaturan | ADR-008 |
 | GET | `/up` | — | teks | Health check bawaan + cek DB | FR-034 |
 | POST | `/csp-report` | `site.csp-report` | — | Laporan CSP (204) | SEC-023 |
 

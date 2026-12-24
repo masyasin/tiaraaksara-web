@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { site } from '@/data/site';
 import { units } from '@/data/units';
 import { Footer, Navbar } from './layout';
@@ -44,6 +44,15 @@ describe('Navbar', () => {
 
         expect(first!.getAttribute('aria-label')).not.toBe(before);
         expect(first!.getAttribute('aria-label')).toBe(second!.getAttribute('aria-label'));
+    });
+
+    it('menu ponsel menawarkan pemasangan aplikasi di perangkat yang mendukung', () => {
+        vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)');
+
+        render(<Navbar theme={theme} links={links} view="portal" />);
+
+        expect(within(menu()).getByRole('button', { name: 'Pasang aplikasi', hidden: true })).toBeInTheDocument();
+        vi.restoreAllMocks();
     });
 
     it('halaman SPMB tanpa menu: satu pengalih tema di header', () => {

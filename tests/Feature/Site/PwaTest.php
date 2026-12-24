@@ -1,0 +1,98 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Domain\Content\Models\SiteSetting as Setting;
+use App\Models\Unit;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+uses(RefreshDatabase::class);
+
+beforeEach(function (): void {
+    /** @var TestCase $this */
+    $this->disableVite();
+});
+
+it('menyajikan manifest portal dengan warna malam dan ikon yang benar-benar ada', function (): void {
+    /** @var TestCase $this */
+    $response = $this->get('http://'.(string) config('tiara.domain').'/manifest.webmanifest');
+
+    $response->assertOk();
+    expect((string) $response->headers->get('Content-Type'))->toStartWith('application/manifest+json');
+
+    $manifest = $response->json();
+    expect($manifest)->toMatchArray([
+        'name' => 'Tiara Aksara',
+        'short_name' => 'Tiara Aksara',
+        'start_url' => '/',
+        'scope' => '/',
+        'display' => 'standalone',
+        'lang' => 'id',
+        'theme_color' => '#07303A',
+    ]);
+
+    expect(array_column($manifest['icons'], 'purpose'))->toContain('maskable');
+    foreach ($manifest['icons'] as $icon) {
+        $size = getimagesize(public_path($icon['src']));
+        expect($size)->not->toBeFalse()
+            ->and($size[0].'x'.$size[1])->toBe($icon['sizes']);
+    }
+});
+
+it('manifest situs jenjang memakai nama dan warna jenjangnya', function (): void {
+    /** @var TestCase $this */
+    Unit::factory()->create([
+        'slug' => 'sdit', 'name' => 'SDIT Tiara Aksara', 'is_active' => true, 'sort_order' => 0,
+        'theme' => ['brand' => '#1D5FA8', 'deep' => '#0E2D56'],
+    ]);
+
+    $manifest = $this->get('http://sdit.'.(string) config('tiara.domain').'/manifest.webmanifest')->assertOk()->json();
+
+    expect($manifest)->toMatchArray([
+        'name' => 'SDIT Tiara Aksara',
+        'short_name' => 'SDIT',
+        'theme_color' => '#0E2D56',
+        'background_color' => '#0E2D56',
+    ]);
+});
+
+it('halaman luring memuat alamat dan WhatsApp tanpa bergantung pada aset build, dan tidak diindeks', function (): void {
+    /** @var TestCase $this */
+    Setting::set(Setting::CONTACT_ADDRESS, 'Jalan Uji Luring 7, Tangerang');
+    Setting::set(Setting::CONTACT_PHONE, '021 555 0101');
+    Setting::set(Setting::CONTACT_WHATSAPP, '6281200011122');
+
+    $html = (string) $this->get('http://'.(string) config('tiara.domain').'/luring')->assertOk()->getContent();
+
+    expect($html)->toContain('Jalan Uji Luring 7, Tangerang')
+        ->and($html)->toContain('021 555 0101')
+        ->and($html)->toContain('https://wa.me/6281200011122')
+        ->and($html)->toContain('<meta name="robots" content="noindex">')
+        ->and($html)->not->toContain('/build/assets/');
+});
+
+it('halaman situs menautkan manifest, ikon iOS, dan warna sesuai host', function (): void {
+    /** @var TestCase $this */
+    $domain = (string) config('tiara.domain');
+    Unit::factory()->create([
+        'slug' => 'sdit', 'name' => 'SDIT Tiara Aksara', 'is_active' => true, 'sort_order' => 0,
+        'theme' => ['brand' => '#1D5FA8', 'deep' => '#0E2D56'],
+    ]);
+
+    foreach (['http://'.$domain.'/' => '#07303A', 'http://sdit.'.$domain.'/' => '#0E2D56'] as $url => $color) {
+        $html = (string) $this->get($url)->assertOk()->getContent();
+
+        expect($html)->toContain('<link rel="manifest" href="/manifest.webmanifest">')
+            ->and($html)->toContain('<link rel="apple-touch-icon" href="/images/pwa/apple-touch-180.png">')
+            ->and($html)->toContain('<meta name="theme-color" content="'.$color.'">');
+    }
+});
+
+it('host admin tidak bisa dipasang: tanpa manifest dan halaman luring', function (): void {
+    /** @var TestCase $this */
+    $admin = 'http://admin.'.(string) config('tiara.domain');
+
+    $this->get($admin.'/manifest.webmanifest')->assertNotFound();
+    $this->get($admin.'/luring')->assertNotFound();
+});

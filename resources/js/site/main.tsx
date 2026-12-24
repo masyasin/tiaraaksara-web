@@ -10,6 +10,11 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import App from './App';
+import { captureInstallPrompt, registerServiceWorker } from './lib/pwa';
+
+// ADR-008. Service worker hanya untuk build: di dev ia akan menahan berkas lama.
+captureInstallPrompt();
+if (import.meta.env.PROD) registerServiceWorker();
 
 // 07 §6: `.js` di <html> mengaktifkan state awal `.reveal` (tersembunyi lalu
 // muncul). Tanpa kelas ini (JS gagal dimuat), `.reveal` tidak pernah
