@@ -88,6 +88,11 @@
         "optimize-autoloader": true,
         "preferred-install": "dist",
         "sort-packages": true,
+        "audit": {
+            "ignore": {
+                "PKSA-fzw3-cjhk-3239": "openspout (GHSA-84qc-g7hh-cwgg): DoS pada pembaca XLSX/ODS. Aplikasi tidak membaca XLSX/ODS dan belum ada rilis perbaikan 4.x (Filament meminta ^4.23). Disetujui engineer 2026-12-24; cabut begitu ada perbaikan atau sebelum menambah impor XLSX/ODS."
+            }
+        },
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": true
