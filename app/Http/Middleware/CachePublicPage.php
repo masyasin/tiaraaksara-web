@@ -67,7 +67,12 @@ final class CachePublicPage
 
         Vite::useCspNonce(self::NONCE_PLACEHOLDER);
 
-        $response = $next($request);
+        try {
+            $response = $next($request);
+        } finally {
+            // Apa pun yang merender sesudah middleware ini harus memakai nonce asli.
+            Vite::useCspNonce($nonce);
+        }
 
         if ($response->getStatusCode() === 200 && $response instanceof HttpResponse) {
             $content = (string) $response->getContent();

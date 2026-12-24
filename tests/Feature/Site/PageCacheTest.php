@@ -6,6 +6,8 @@ use App\Domain\Content\Models\ContentBlock;
 use App\Domain\Content\Services\PageCache;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Vite;
+use Livewire\Features\SupportAutoInjectedAssets\SupportAutoInjectedAssets;
 use Tests\TestCase;
 
 uses(RefreshDatabase::class);
@@ -85,6 +87,17 @@ it('nonce CSP pada HTML tersaji selalu cocok dengan header CSP, baik MISS maupun
         expect($response->getContent())->toContain('nonce="'.$headerNonce.'"')
             ->and($response->getContent())->not->toContain('__TIARA_CSP_NONCE__');
     }
+});
+
+it('mengembalikan nonce asli setelah render, sehingga aset yang disisipkan belakangan tidak membawa placeholder', function (): void {
+    /** @var TestCase $this */
+    // Livewire menyisipkan asetnya pada event RequestHandled, sesudah middleware selesai.
+    SupportAutoInjectedAssets::$hasRenderedAComponentThisRequest = true;
+
+    $response = $this->get('http://'.(string) config('tiara.domain').'/');
+
+    expect($response->getContent())->not->toContain('__TIARA_CSP_NONCE__')
+        ->and(Vite::cspNonce())->not->toBe('__TIARA_CSP_NONCE__');
 });
 
 it('menyajikan isi baru segera setelah content_version naik (BR-010)', function (): void {
