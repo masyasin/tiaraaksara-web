@@ -3,12 +3,17 @@
 declare(strict_types=1);
 
 use App\Domain\Content\SiteContext;
+use Database\Seeders\UnitSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Tests\TestCase;
+
+uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
     /** @var TestCase $this */
     $this->disableVite();
+    $this->seed(UnitSeeder::class);
 });
 
 function hostFor(string $subdomain = ''): string

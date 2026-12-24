@@ -55,8 +55,11 @@ return [
     */
 
     'cache' => [
-        'store' => env('TIARA_PAGE_CACHE_STORE', 'file'),
-        'ttl' => (int) env('TIARA_PAGE_CACHE_TTL', 120),
+        // Store 'page' terpisah dari store cache aplikasi default ('file',
+        // lihat .env.example) — lihat config/cache.php.
+        'store' => env('TIARA_PAGE_CACHE_STORE', 'page'),
+        // 24 jam (08 §5 "TTL cache halaman").
+        'ttl' => (int) env('TIARA_PAGE_CACHE_TTL', 1440),
         'prefix' => env('TIARA_PAGE_CACHE_PREFIX', 'page'),
     ],
 

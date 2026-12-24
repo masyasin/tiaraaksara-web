@@ -24,6 +24,20 @@
                 if (dark) document.documentElement.classList.add('dark');
             })();
         </script>
+        @isset($pageData)
+            {{--
+                Data halaman (ADR-002, 05 §2.1, T-025): React membacanya
+                lewat `window.__PAGE_DATA__` (resources/js/site/types/
+                page-data.ts). JSON mentah (bukan `Js::from`, yang
+                menghasilkan pernyataan `JSON.parse('...')`, bukan dokumen
+                JSON murni) dengan flag HEX agar aman di dalam <script>
+                (T-026 menambah SEO meta/JSON-LD/noscript; bukan task ini).
+            --}}
+            <script type="application/json" id="page-data" nonce="{{ Illuminate\Support\Facades\Vite::cspNonce() }}">{!! json_encode($pageData, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) !!}</script>
+            <script nonce="{{ Illuminate\Support\Facades\Vite::cspNonce() }}">
+                window.__PAGE_DATA__ = JSON.parse(document.getElementById('page-data').textContent);
+            </script>
+        @endisset
         @vite('resources/js/site/main.tsx')
     </head>
     <body>

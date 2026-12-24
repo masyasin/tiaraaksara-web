@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Content\Models;
 
+use App\Domain\Content\Concerns\BumpsPageCacheOnSave;
 use App\Domain\Content\Services\RedirectDestinationValidator;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
@@ -27,6 +28,8 @@ use Illuminate\Validation\ValidationException;
 ])]
 final class Redirect extends Model
 {
+    use BumpsPageCacheOnSave;
+
     /**
      * BR-008: huruf kecil, diawali dan diakhiri `/`, tanpa query & fragmen.
      */

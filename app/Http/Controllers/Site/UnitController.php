@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Site;
+
+use App\Domain\Content\Services\PageDataService;
+use App\Domain\Content\SiteContext;
+use App\Models\Unit;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+/**
+ * Halaman unit (subdomain `{unit}.`, 03 §5). BR-007: unit nonaktif
+ * (`is_active = 0`) dialihkan 301 ke portal dengan path & query tetap,
+ * bukan 404 — datanya tetap ada, hanya disembunyikan dari situs publik.
+ */
+final class UnitController
+{
+    public function __invoke(Request $request, SiteContext $context, PageDataService $pageData): View|RedirectResponse
+    {
+        $unit = Unit::query()->where('slug', $context->unit)->first();
+
+        if (! $unit instanceof Unit || ! $unit->is_active) {
+            $domain = (string) config('tiara.domain');
+
+            return redirect()->to($request->getScheme().'://'.$domain.$request->getRequestUri(), 301);
+        }
+
+        return view('site', ['pageData' => $pageData->build()]);
+    }
+}

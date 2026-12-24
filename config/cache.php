@@ -53,6 +53,26 @@ return [
             'lock_path' => storage_path('framework/cache/locks'),
         ],
 
+        // Terpisah dari 'file' (store cache aplikasi default) agar
+        // `tiara:clear-page-cache` (T-025) tidak ikut membuang data cache
+        // lain yang kebetulan memakai store yang sama, mis. agregasi
+        // rate-limit per jam T-009 (`security.rate_limited`).
+        //
+        // Lewat `php artisan test --parallel`, tiap pekerja ParaTest adalah
+        // proses PHP terpisah (static Livewire/Vite state antar pekerja
+        // otomatis terisolasi) TAPI berbagi satu disk fisik yang sama —
+        // tanpa suffix TEST_TOKEN, dua pekerja yang kebetulan menguji host
+        // & path publik yang sama (mis. PageCacheTest dan HostResolutionTest
+        // sama-sama memanggil `http://tiara.test/`) akan baca/tulis berkas
+        // cache yang SAMA secara konkuren dan saling timpa. SQLite `:memory:`
+        // (lihat phpunit.xml) sudah otomatis terisolasi per proses tanpa ini
+        // karena bukan berkas fisik bersama.
+        'page' => [
+            'driver' => 'file',
+            'path' => storage_path('framework/cache/page'.(getenv('TEST_TOKEN') !== false ? '-test-'.getenv('TEST_TOKEN') : '')),
+            'lock_path' => storage_path('framework/cache/locks'),
+        ],
+
         'storage' => [
             'driver' => 'storage',
             'disk' => env('CACHE_STORAGE_DISK'),

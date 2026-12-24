@@ -6,6 +6,7 @@ namespace App\Domain\Content\Models;
 
 use App\Domain\Access\Concerns\HasMultiUnitScope;
 use App\Domain\Access\Contracts\MultiUnitContent;
+use App\Domain\Content\Concerns\BumpsPageCacheOnPublish;
 use App\Domain\Content\Concerns\Revisionable;
 use App\Domain\Content\Contracts\RevisionableModel;
 use App\Domain\Content\Enums\PublishStatus;
@@ -39,6 +40,7 @@ use Spatie\MediaLibrary\HasMedia;
 ])]
 final class Testimonial extends Model implements HasMedia, MultiUnitContent, RevisionableModel
 {
+    use BumpsPageCacheOnPublish;
     use HasMultiUnitScope;
     use Revisionable;
     use UsesPhotoCollections;

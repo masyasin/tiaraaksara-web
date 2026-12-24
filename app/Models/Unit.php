@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\Content\Concerns\BumpsPageCacheOnSave;
 use App\Domain\Content\Concerns\Revisionable;
 use App\Domain\Content\Contracts\RevisionableModel;
 use App\Domain\Content\Media\MediaCollection;
 use App\Domain\Content\Media\UsesPhotoCollections;
+use App\Domain\Content\Models\Facility;
+use App\Domain\Content\Models\Faq;
 use App\Domain\Content\Models\UnitProgram;
 use Database\Factories\UnitFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -47,9 +50,10 @@ use Spatie\MediaLibrary\HasMedia;
 ])]
 class Unit extends Model implements HasMedia, RevisionableModel
 {
+    use BumpsPageCacheOnSave;
+
     /** @use HasFactory<UnitFactory> */
     use HasFactory;
-
     use Revisionable;
     use UsesPhotoCollections;
 
@@ -107,6 +111,25 @@ class Unit extends Model implements HasMedia, RevisionableModel
     {
         return $this->belongsToMany(User::class, 'user_units')
             ->withPivot('created_by');
+    }
+
+    /**
+     * @return BelongsToMany<Facility, $this>
+     */
+    public function facilities(): BelongsToMany
+    {
+        return $this->belongsToMany(Facility::class, 'unit_facilities')
+            ->published()
+            ->withPivot('sort_order')
+            ->orderBy('facilities.sort_order');
+    }
+
+    /**
+     * @return HasMany<Faq, $this>
+     */
+    public function faqs(): HasMany
+    {
+        return $this->hasMany(Faq::class)->published()->orderBy('sort_order');
     }
 
     /**

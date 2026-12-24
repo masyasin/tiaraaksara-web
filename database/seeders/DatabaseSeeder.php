@@ -8,6 +8,7 @@ use App\Domain\Access\Enums\Role;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
@@ -33,16 +34,21 @@ class DatabaseSeeder extends Seeder
             return;
         }
 
-        $user = User::query()->firstOrCreate(
-            ['email' => 'admin@tiara.test'],
-            [
-                'name' => 'Super Admin Lokal',
-                'password' => 'TiaraAksara2026!',
-                'all_units' => true,
-                'must_change_password' => false,
-                'email_verified_at' => now(),
-            ],
-        );
+        // WithoutModelEvents menonaktifkan User::creating() — public_id
+        // perlu diisi manual di sini.
+        $user = User::query()->firstOrNew(['email' => 'admin@tiara.test']);
+
+        if (! $user->exists) {
+            $user->public_id = (string) Str::ulid();
+        }
+
+        $user->fill([
+            'name' => 'Super Admin Lokal',
+            'password' => 'TiaraAksara2026!',
+            'all_units' => true,
+            'must_change_password' => false,
+            'email_verified_at' => now(),
+        ])->save();
 
         $user->syncRoles([Role::SuperAdmin->value]);
     }

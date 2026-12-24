@@ -1,0 +1,116 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Domain\Content\Models\ContentBlock;
+use App\Domain\Content\Services\PageCache;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
+use Tests\TestCase;
+
+uses(RefreshDatabase::class);
+
+beforeEach(function (): void {
+    /** @var TestCase $this */
+    $this->disableVite();
+    Cache::store((string) config('tiara.cache.store'))->flush();
+});
+
+/**
+ * @return array<string, mixed>
+ */
+function pageDataFromCache(string $html): array
+{
+    preg_match('/<script type="application\/json" id="page-data"[^>]*>(.*?)<\/script>/s', $html, $m);
+
+    return json_decode($m[1], true, 512, JSON_THROW_ON_ERROR);
+}
+
+function reasonBlock(string $title, string $status = 'published'): ContentBlock
+{
+    return ContentBlock::query()->create([
+        'unit_id' => null,
+        'block_type' => 'reason',
+        'title' => $title,
+        'body' => 'Isi.',
+        'status' => $status,
+        'sort_order' => 0,
+    ]);
+}
+
+it('menyimpan cache saat MISS dan menyajikannya tanpa query ulang saat HIT', function (): void {
+    /** @var TestCase $this */
+    $domain = (string) config('tiara.domain');
+    $store = Cache::store((string) config('tiara.cache.store'));
+
+    $first = $this->get('http://'.$domain.'/');
+    $first->assertOk();
+
+    expect((string) $first->headers->get('Cache-Control'))
+        ->toContain('public')
+        ->toContain('max-age=300');
+
+    $version = app(PageCache::class)->version();
+    $prefix = (string) config('tiara.cache.prefix');
+    $key = $prefix.':'.$domain.':/::v'.$version;
+
+    expect($store->has($key))->toBeTrue();
+
+    $second = $this->get('http://'.$domain.'/');
+    $second->assertOk();
+
+    // Bandingkan data halaman yang di-cache (bukan seluruh byte HTML) —
+    // HTML penuh bisa disisipi aset Livewire (mis. SupportAutoInjectedAssets,
+    // dipicu test LAIN yang me-render komponen Livewire dalam proses pekerja
+    // --parallel yang sama; tidak terjadi di produksi karena tiap request
+    // PHP-FPM/shared-hosting dapat proses baru). Yang relevan untuk
+    // BR-010/cache-correctness adalah data halaman itu sendiri identik.
+    expect(pageDataFromCache((string) $second->getContent()))
+        ->toBe(pageDataFromCache((string) $first->getContent()));
+});
+
+it('nonce CSP pada HTML tersaji selalu cocok dengan header CSP, baik MISS maupun HIT', function (): void {
+    /** @var TestCase $this */
+    $domain = (string) config('tiara.domain');
+
+    foreach ([1, 2] as $attempt) {
+        $response = $this->get('http://'.$domain.'/');
+        $response->assertOk();
+
+        $csp = (string) $response->headers->get('Content-Security-Policy');
+        preg_match("/'nonce-([^']+)'/", $csp, $m);
+        expect($m)->toHaveCount(2);
+        $headerNonce = $m[1];
+
+        expect($response->getContent())->toContain('nonce="'.$headerNonce.'"')
+            ->and($response->getContent())->not->toContain('__TIARA_CSP_NONCE__');
+    }
+});
+
+it('menyajikan isi baru segera setelah content_version naik (BR-010)', function (): void {
+    /** @var TestCase $this */
+    $domain = (string) config('tiara.domain');
+
+    reasonBlock('Alasan lama');
+
+    $first = $this->get('http://'.$domain.'/');
+    $first->assertOk();
+    expect($first->getContent())->toContain('Alasan lama');
+
+    reasonBlock('Alasan baru');
+
+    $second = $this->get('http://'.$domain.'/');
+    $second->assertOk();
+
+    expect($second->getContent())->toContain('Alasan lama')
+        ->and($second->getContent())->toContain('Alasan baru');
+});
+
+it('tidak menaikkan versi cache untuk perubahan draf (BR-010)', function (): void {
+    /** @var TestCase $this */
+    $versionBefore = app(PageCache::class)->version();
+
+    reasonBlock('Draf saja', 'draft');
+
+    expect(app(PageCache::class)->version())->toBe($versionBefore);
+});

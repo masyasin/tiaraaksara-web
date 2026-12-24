@@ -34,11 +34,14 @@ final class SettingsSeeder extends Seeder
         }
 
         $settings = [
+            'contact.yayasan' => (string) ($contact['yayasan'] ?? ''),
             'contact.phone' => (string) ($contact['phone'] ?? ''),
             'contact.whatsapp' => (string) ($contact['whatsapp'] ?? ''),
             'contact.email' => (string) ($contact['email'] ?? ''),
             'contact.address' => (string) ($contact['address'] ?? ''),
             'contact.maps_url' => (string) ($contact['maps'] ?? ''),
+            'contact.hours' => (string) ($contact['hours'] ?? ''),
+            'contact.brochure' => (string) ($contact['brochure'] ?? ''),
             'contact.socials' => $socials,
             'seo.default_title' => 'Tiara Aksara — Sekolah Islam di Tangerang',
             'seo.default_description' => 'Enam jenjang pendidikan Islam di Periuk, Kota Tangerang: TKQ, TKIT, SDIT, SMPIT, SMKIT, dan Pesantren Tiara Aksara.',

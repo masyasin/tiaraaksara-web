@@ -54,12 +54,12 @@ it('mengisi konten prototipe, media, dan testimoni draft secara idempoten', func
     expect(seederCounts())->toBe([
         'units' => 6,
         'programs' => 24,
-        'faqs' => 18,
+        'faqs' => 32,
         'facilities' => 13,
         'testimonials' => 6,
         'posts' => 3,
         'blocks' => 29,
-        'settings' => 20,
+        'settings' => 23,
         'media' => 39,
     ]);
 
@@ -68,17 +68,17 @@ it('mengisi konten prototipe, media, dan testimoni draft secara idempoten', func
     expect(seederCounts())->toBe([
         'units' => 6,
         'programs' => 24,
-        'faqs' => 18,
+        'faqs' => 32,
         'facilities' => 13,
         'testimonials' => 6,
         'posts' => 3,
         'blocks' => 29,
-        'settings' => 20,
+        'settings' => 23,
         'media' => 39,
     ]);
 
     expect(Testimonial::query()->where('status', 'published')->count())->toBe(0)
-        ->and(Faq::query()->where('status', 'published')->count())->toBe(18)
+        ->and(Faq::query()->where('status', 'published')->count())->toBe(32)
         ->and(Post::query()->where('status', 'published')->count())->toBe(3)
         ->and(Facility::query()->where('status', 'published')->count())->toBe(13);
 

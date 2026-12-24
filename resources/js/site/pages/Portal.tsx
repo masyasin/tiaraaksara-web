@@ -96,30 +96,6 @@ const VIDEOS = [
     { id: '5QpVhVxYpB8', thumb: 'video-9', title: 'Bersholawat bersama Alma Esbeye di Maulid Nabi Muhammad SAW' },
 ] as const;
 
-// Sumber pertanyaan: tiaraaksara.sch.id/faq (halaman resmi yayasan). Jawaban
-// disesuaikan dengan mekanisme situs baru ini — live menjawab "daftar lewat
-// Aplikasi Tiara Aksara Mobile", tapi proyek ini pendaftarannya lewat
-// aplikasi SPMB terpisah via tombol "Daftar" (CLAUDE §7, BR-001) — Aplikasi
-// Tiara Aksara Mobile juga akan diganti (dikonfirmasi ke engineer). Jenjang
-// di jawaban asli juga diperbaiki — live hanya menyebut 5 jenjang, tak
-// menyebut Pesantren.
-const FAQ_UMUM = [
-    { q: 'Mengapa memilih sekolah di Tiara Aksara?', a: 'Tiara Aksara memadukan kurikulum nasional, nilai-nilai Islam, dan pembinaan karakter secara seimbang — siswa unggul akademik sekaligus berakhlak mulia.' },
-    { q: 'Kapan pendaftaran siswa baru dibuka?', a: 'Pendaftaran dibuka setiap tahun ajaran baru, biasanya mulai bulan Oktober hingga kuota terpenuhi.' },
-    { q: 'Bagaimana cara mendaftar?', a: 'Klik tombol "Daftar" di situs ini untuk menuju aplikasi SPMB resmi, atau datang langsung ke sekolah.' },
-    { q: 'Apa saja persyaratan pendaftaran?', a: 'Fotokopi akta kelahiran, kartu keluarga, pas foto terbaru, dan dokumen pendukung lain sesuai jenjang.' },
-    { q: 'Berapa biaya pendaftaran dan pendidikan?', a: 'Informasi biaya dapat diperoleh langsung ke sekolah atau lewat brosur resmi.' },
-    { q: 'Apakah menerima siswa pindahan?', a: 'Ya, sesuai kuota yang tersedia.' },
-    { q: 'Jenjang pendidikan apa saja yang tersedia?', a: 'TKQ, TKIT, SDIT, SMPIT, SMKIT, dan Pesantren — dengan kurikulum terpadu berbasis nilai Islam.' },
-    { q: 'Bagaimana cara mendapat informasi lebih lanjut?', a: 'Hubungi kami lewat telepon/WhatsApp, media sosial, atau kunjungi sekolah langsung.' },
-    { q: 'Apakah ada kegiatan ekstrakurikuler?', a: 'Ya, beragam ekstrakurikuler olahraga, seni, sains, dan keagamaan.' },
-    { q: 'Apakah siswa mendapat seragam dari sekolah?', a: 'Ya, seragam disediakan setelah pendaftaran dan administrasi selesai.' },
-    { q: 'Apakah ada daftar tunggu bila kuota penuh?', a: 'Ya, calon siswa dimasukkan daftar tunggu dan dihubungi bila ada kursi kosong.' },
-    { q: 'Apakah pendaftaran dibatasi kuota per kelas?', a: 'Ya, tiap kelas punya kuota tertentu, sehingga pendaftaran ditutup bila kuota telah terpenuhi.' },
-    { q: 'Apakah ada program pengenalan sekolah untuk siswa baru?', a: 'Ya, sekolah menerapkan masa adaptasi (MPLS) di awal masuk.' },
-    { q: 'Apakah di Tiara Aksara ada Wisuda Tahfidz?', a: 'Ada, dilaksanakan bersamaan dengan wisuda akademik sebagai penghargaan bagi siswa yang telah menghafal Al-Qur’an.' },
-] as const;
-
 type HeroPhoto = { k: string; alt: string; position?: string };
 
 function HeroSlide({ photos, index, shape, frame }: { photos: readonly HeroPhoto[]; index: number; shape: 'arch' | 'soft'; frame?: boolean }) {
@@ -505,7 +481,7 @@ function FaqUmum() {
             <div className="wrap">
                 <SectionHead title="Yang sering ditanyakan" lead="Pertanyaan umum seputar Tiara Aksara dan SPMB." />
                 <Accordion type="single" collapsible className="reveal grid gap-3">
-                    {FAQ_UMUM.map((f, i) => (
+                    {site.faqs.map((f, i) => (
                         <AccordionItem key={f.q} value={`q${i}`} className="rounded-3xl border-0 bg-soft px-6">
                             <AccordionTrigger className="min-h-[68px] text-left font-display text-[18px] font-normal text-head hover:no-underline">{f.q}</AccordionTrigger>
                             <AccordionContent className="max-w-[62ch] pb-6 text-[15px] text-ink/70">{f.a}</AccordionContent>

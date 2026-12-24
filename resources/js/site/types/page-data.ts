@@ -90,6 +90,8 @@ export type SiteData = {
     programs: { t: string; items: string[] }[];
     testimonials: Testimonial[];
     news: NewsTeaser[];
+    /** FAQ umum portal (unit_id NULL pada tabel `faqs`, 04 §5.4) — 05 §2.1. */
+    faqs: UnitFaq[];
 };
 
 /** Payload lengkap satu kunjungan halaman — apa yang disuntik lewat `window.__PAGE_DATA__` di T-025. */

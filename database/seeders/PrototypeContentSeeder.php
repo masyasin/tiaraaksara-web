@@ -38,9 +38,47 @@ final class PrototypeContentSeeder extends Seeder
         }
 
         $this->seedPortalBlocks();
+        $this->seedPortalFaqs();
         $this->seedFacilities($units);
         $this->seedTestimonials($units);
         $this->seedPosts($units);
+    }
+
+    /**
+     * FAQ umum portal (`unit_id` NULL, 04 §5.4) — sumber: halaman resmi
+     * tiaraaksara.sch.id/faq, disesuaikan dengan mekanisme SPMB situs baru
+     * (CLAUDE §7, BR-001). Tidak berasal dari `prototype.json` karena
+     * prototipe v5.1 tidak punya bagian ini.
+     */
+    private function seedPortalFaqs(): void
+    {
+        $faqs = [
+            ['q' => 'Mengapa memilih sekolah di Tiara Aksara?', 'a' => 'Tiara Aksara memadukan kurikulum nasional, nilai-nilai Islam, dan pembinaan karakter secara seimbang — siswa unggul akademik sekaligus berakhlak mulia.'],
+            ['q' => 'Kapan pendaftaran siswa baru dibuka?', 'a' => 'Pendaftaran dibuka setiap tahun ajaran baru, biasanya mulai bulan Oktober hingga kuota terpenuhi.'],
+            ['q' => 'Bagaimana cara mendaftar?', 'a' => 'Klik tombol "Daftar" di situs ini untuk menuju aplikasi SPMB resmi, atau datang langsung ke sekolah.'],
+            ['q' => 'Apa saja persyaratan pendaftaran?', 'a' => 'Fotokopi akta kelahiran, kartu keluarga, pas foto terbaru, dan dokumen pendukung lain sesuai jenjang.'],
+            ['q' => 'Berapa biaya pendaftaran dan pendidikan?', 'a' => 'Informasi biaya dapat diperoleh langsung ke sekolah atau lewat brosur resmi.'],
+            ['q' => 'Apakah menerima siswa pindahan?', 'a' => 'Ya, sesuai kuota yang tersedia.'],
+            ['q' => 'Jenjang pendidikan apa saja yang tersedia?', 'a' => 'TKQ, TKIT, SDIT, SMPIT, SMKIT, dan Pesantren — dengan kurikulum terpadu berbasis nilai Islam.'],
+            ['q' => 'Bagaimana cara mendapat informasi lebih lanjut?', 'a' => 'Hubungi kami lewat telepon/WhatsApp, media sosial, atau kunjungi sekolah langsung.'],
+            ['q' => 'Apakah ada kegiatan ekstrakurikuler?', 'a' => 'Ya, beragam ekstrakurikuler olahraga, seni, sains, dan keagamaan.'],
+            ['q' => 'Apakah siswa mendapat seragam dari sekolah?', 'a' => 'Ya, seragam disediakan setelah pendaftaran dan administrasi selesai.'],
+            ['q' => 'Apakah ada daftar tunggu bila kuota penuh?', 'a' => 'Ya, calon siswa dimasukkan daftar tunggu dan dihubungi bila ada kursi kosong.'],
+            ['q' => 'Apakah pendaftaran dibatasi kuota per kelas?', 'a' => 'Ya, tiap kelas punya kuota tertentu, sehingga pendaftaran ditutup bila kuota telah terpenuhi.'],
+            ['q' => 'Apakah ada program pengenalan sekolah untuk siswa baru?', 'a' => 'Ya, sekolah menerapkan masa adaptasi (MPLS) di awal masuk.'],
+            ['q' => 'Apakah di Tiara Aksara ada Wisuda Tahfidz?', 'a' => 'Ada, dilaksanakan bersamaan dengan wisuda akademik sebagai penghargaan bagi siswa yang telah menghafal Al-Qur’an.'],
+        ];
+
+        foreach ($faqs as $index => $faq) {
+            Faq::query()->updateOrCreate(
+                ['unit_id' => null, 'question' => Str::limit($faq['q'], 200, '')],
+                [
+                    'answer' => $faq['a'],
+                    'status' => 'published',
+                    'sort_order' => $index,
+                ],
+            );
+        }
     }
 
     /**

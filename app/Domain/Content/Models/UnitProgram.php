@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Content\Models;
 
 use App\Domain\Access\Concerns\HasUnitScope;
+use App\Domain\Content\Concerns\BumpsPageCacheOnSave;
 use App\Domain\Content\Concerns\Revisionable;
 use App\Domain\Content\Contracts\RevisionableModel;
 use App\Domain\Content\Media\MediaCollection;
@@ -31,6 +32,7 @@ use Spatie\MediaLibrary\HasMedia;
 ])]
 final class UnitProgram extends Model implements HasMedia, RevisionableModel
 {
+    use BumpsPageCacheOnSave;
     use HasUnitScope;
     use Revisionable;
     use UsesPhotoCollections;

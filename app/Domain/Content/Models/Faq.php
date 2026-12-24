@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Content\Models;
 
 use App\Domain\Access\Concerns\HasUnitScope;
+use App\Domain\Content\Concerns\BumpsPageCacheOnPublish;
 use App\Domain\Content\Concerns\Revisionable;
 use App\Domain\Content\Contracts\RevisionableModel;
 use App\Domain\Content\Enums\PublishStatus;
@@ -34,9 +35,10 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 ])]
 final class Faq extends Model implements RevisionableModel
 {
+    use BumpsPageCacheOnPublish;
+
     /** @use HasFactory<FaqFactory> */
     use HasFactory;
-
     use HasUnitScope;
     use Revisionable;
 

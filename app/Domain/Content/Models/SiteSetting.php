@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Content\Models;
 
+use App\Domain\Content\Concerns\BumpsPageCacheOnSave;
 use App\Models\Unit;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
@@ -24,6 +25,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 ])]
 final class SiteSetting extends Model
 {
+    use BumpsPageCacheOnSave;
+
     /**
      * Tabel hanya punya `updated_at` (04 §5.2).
      */
@@ -34,6 +37,8 @@ final class SiteSetting extends Model
      */
     public const FOUR_EYES = 'content.four_eyes';
 
+    public const CONTACT_YAYASAN = 'contact.yayasan';
+
     public const CONTACT_PHONE = 'contact.phone';
 
     public const CONTACT_WHATSAPP = 'contact.whatsapp';
@@ -43,6 +48,10 @@ final class SiteSetting extends Model
     public const CONTACT_ADDRESS = 'contact.address';
 
     public const CONTACT_MAPS_URL = 'contact.maps_url';
+
+    public const CONTACT_HOURS = 'contact.hours';
+
+    public const CONTACT_BROCHURE = 'contact.brochure';
 
     public const CONTACT_SOCIALS = 'contact.socials';
 

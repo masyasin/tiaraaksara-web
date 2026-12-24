@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Content\Models;
 
 use App\Domain\Access\Concerns\HasUnitScope;
+use App\Domain\Content\Concerns\BumpsPageCacheOnPublish;
 use App\Domain\Content\Concerns\Revisionable;
 use App\Domain\Content\Contracts\RevisionableModel;
 use App\Domain\Content\Enums\PublishStatus;
@@ -37,6 +38,7 @@ use Spatie\MediaLibrary\HasMedia;
 ])]
 final class ContentBlock extends Model implements HasMedia, RevisionableModel
 {
+    use BumpsPageCacheOnPublish;
     use HasUnitScope;
     use Revisionable;
     use UsesPhotoCollections;

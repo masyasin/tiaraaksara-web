@@ -45,7 +45,7 @@ final class PublishScheduled extends Command
                             return;
                         }
 
-                        $locked->status = PostStatus::Published->value;
+                        $locked->status = PostStatus::Published;
                         $locked->lock_version = $locked->lock_version + 1;
                         $locked->save();
 

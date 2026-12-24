@@ -13,3 +13,11 @@ parameters:
         - ./bootstrap/cache
         - ./storage
     treatPhpDocTypesAsCertain: false
+
+    # Larastan membuat instans model lewat newInstanceWithoutConstructor()
+    # untuk analisis statis, sehingga penggabungan runtime method `casts()`
+    # ke $this->casts (di initializeTraits(), dipicu konstruktor) tak pernah
+    # berjalan. Tanpa opsi ini, Larastan buta terhadap cast yang dideklarasi
+    # lewat `protected function casts(): array` saja (tanpa properti $casts) —
+    # konvensi yang dipakai semua model di app/ (13 model, bukan baru T-025).
+    parseModelCastsMethod: true

@@ -16,6 +16,7 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use RuntimeException;
 
 /**
@@ -48,17 +49,22 @@ final class DemoSeeder extends Seeder
         ];
 
         foreach ($accounts as [$email, $name, $role, $unit]) {
-            $user = User::query()->updateOrCreate(
-                ['email' => $email],
-                [
-                    'name' => $name,
-                    'password' => Hash::make(self::PASSWORD),
-                    'status' => 'active',
-                    'all_units' => $role->isYayasanWide(),
-                    'must_change_password' => false,
-                    'email_verified_at' => now(),
-                ],
-            );
+            // DatabaseSeeder memakai WithoutModelEvents — public_id (dibuat
+            // via User::creating()) perlu diisi manual di sini.
+            $user = User::query()->firstOrNew(['email' => $email]);
+
+            if (! $user->exists) {
+                $user->public_id = (string) Str::ulid();
+            }
+
+            $user->fill([
+                'name' => $name,
+                'password' => Hash::make(self::PASSWORD),
+                'status' => 'active',
+                'all_units' => $role->isYayasanWide(),
+                'must_change_password' => false,
+                'email_verified_at' => now(),
+            ])->save();
 
             if (! $user->hasRole($role->value)) {
                 $user->syncRoles([$role->value]);
@@ -131,6 +137,9 @@ final class DemoSeeder extends Seeder
             }
 
             $post = Post::query()->create([
+                // DatabaseSeeder memakai WithoutModelEvents — public_id
+                // (dibuat via Post::creating()) perlu diisi manual di sini.
+                'public_id' => (string) Str::ulid(),
                 'title' => $row['title'],
                 'excerpt' => 'Berita contoh dari DemoSeeder untuk menguji tampilan daftar & widget dashboard.',
                 'body_html' => '<p>Ini adalah berita contoh yang dibuat otomatis oleh <strong>DemoSeeder</strong> untuk kebutuhan pengujian tampilan di local/staging.</p>',

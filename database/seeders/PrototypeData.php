@@ -202,6 +202,7 @@ final class PrototypeData
             'gold' => self::hex($theme['gold'] ?? '180 138 60'),
             'brand_dark' => self::dark($slug, 'brand'),
             'soft_dark' => self::dark($slug, 'soft'),
+            'accent_text' => self::accentText($slug),
             'night' => (bool) ($theme['night'] ?? false),
         ];
     }
@@ -236,5 +237,14 @@ final class PrototypeData
         ];
 
         return $map[$slug][$kind] ?? ($kind === 'brand' ? '#738D85' : '#17241F');
+    }
+
+    /**
+     * Teks kecil/tombol TKIT memakai warna ini, bukan `brand` (kontras brand
+     * di putih hanya 4,0:1 — 07 §2.3 catatan TKIT).
+     */
+    private static function accentText(string $slug): ?string
+    {
+        return $slug === 'tkit' ? '#C54F35' : null;
     }
 }

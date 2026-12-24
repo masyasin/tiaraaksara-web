@@ -79,7 +79,7 @@ Klik dicatat sebagai agregat harian (`spmb_clicks`) per unit, posisi tombol, dan
 
 | Kunci | Lingkup | Nilai |
 |---|---|---|
-| `contact.phone`, `contact.whatsapp`, `contact.email`, `contact.address`, `contact.maps_url` | global / unit | string |
+| `contact.yayasan`, `contact.phone`, `contact.whatsapp`, `contact.email`, `contact.address`, `contact.maps_url`, `contact.hours`, `contact.brochure` | global / unit | string |
 | `contact.socials` | global | `{instagram, facebook, youtube, tiktok}` |
 | `seo.default_title`, `seo.default_description` | global | string (gambar OG: media pada pengaturan) |
 | `ambulance.enabled`, `ambulance.phone`, `ambulance.text` | global | bool / string |
