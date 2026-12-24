@@ -6,11 +6,7 @@ import { cn } from '@/lib/utils';
 
 const Accordion = AccordionPrimitive.Root;
 
-const AccordionItem = React.forwardRef<
-    React.ElementRef<typeof AccordionPrimitive.Item>,
-    React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Item>
->(({ className, ...props }, ref) => <AccordionPrimitive.Item ref={ref} className={cn('border-b', className)} {...props} />);
-AccordionItem.displayName = 'AccordionItem';
+const AccordionItem = AccordionPrimitive.Item;
 
 const AccordionTrigger = React.forwardRef<
     React.ElementRef<typeof AccordionPrimitive.Trigger>,
@@ -20,7 +16,8 @@ const AccordionTrigger = React.forwardRef<
         <AccordionPrimitive.Trigger
             ref={ref}
             className={cn(
-                'flex flex-1 items-center justify-between py-4 text-left text-sm font-medium transition-all hover:underline [&[data-state=open]>svg]:rotate-180',
+                // Tanpa ukuran/bobot bawaan: `cn` hanya menggabung, dan `text-sm` mengalahkan `text-[18px]` pemanggil.
+                'flex flex-1 items-center justify-between py-4 text-left transition-all hover:underline [&[data-state=open]>svg]:rotate-180',
                 className,
             )}
             {...props}

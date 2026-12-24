@@ -17,15 +17,15 @@ Acuan visual: **prototipe v5.1 "Galeri terang"** (`prototype/`, read-only). Situ
 
 | Peran | Font | Ukuran (mobile → desktop) | Catatan |
 |---|---|---|---|
-| Display (H1 hero) | Lora 600 | 40 → 76 px, line-height 1.05 | Per kata muncul berurutan (RevealWords) |
-| H2 seksi | Lora 600 | 30 → 48 px, 1.1 | — |
-| H3 kartu | Lora 600 | 18 → 24 px | — |
-| Angka, kutipan, nama di navbar | Lora 400 | sesuai komponen | Utilitas `font-display` di luar heading |
-| Body | Nunito 400 | 16 → 17 px, 1.65 | Maks 68 karakter per baris |
-| Kecil/label | Nunito 500–600 | 13 → 14 px | Sentence case, tanpa huruf kapital semua |
+| Display (H1 hero) | Plus Jakarta Sans 700 | 40 → 76 px, line-height 1.08, `-0.025em` | Per kata muncul berurutan (RevealWords) |
+| H2 seksi | Plus Jakarta Sans 700 | 30 → 48 px, 1.14 | Di tengah dengan bintang delapan; kiri bila berbagi baris dengan kendali |
+| H3 kartu | Plus Jakarta Sans 700 | 18 → 24 px | — |
+| Angka statistik | Plus Jakarta Sans 700 | 38 → 68 px | Di tengah kolom |
+| Body | Plus Jakarta Sans 400 | 16 → 17 px, 1.65 | Maks 68 karakter per baris |
+| Kecil/label | Plus Jakarta Sans 500–600 | 13 → 14 px | Sentence case, tanpa huruf kapital semua |
 | Arab | Amiri | 22 → 30 px | `lang="ar" dir="rtl"` |
 
-Font situs di-self-host via `@fontsource`, `font-display: swap`. Pasangan Lora + Nunito menggantikan Marcellus + Plus Jakarta Sans atas pilihan engineer (25 Des 2026); panel admin tetap Plus Jakarta Sans.
+Font situs di-self-host via `@fontsource`, `font-display: swap`. Satu keluarga untuk situs dan admin, atas keputusan engineer (25 Des 2026; menggantikan Lora + Nunito).
 
 ### 2.2 Variabel CSS
 
@@ -72,7 +72,7 @@ Tema unit disimpan di `units.theme` (JSON hex) dan dikonversi ke triplet RGB di 
 | Token | Nilai |
 |---|---|
 | Radius | `soft` 28 px (foto), `arch` 999px 999px 28px 28px (foto lengkung), tombol 999 px |
-| Spasi seksi | 96 px desktop, 64 px mobile; grid 12 kolom, gutter 24 px, lebar konten 1200 px |
+| Spasi seksi | 80 px desktop, 48 px mobile (atas dan bawah); grid 12 kolom, gutter 24 px, lebar konten 1240 px |
 | Bayangan | Hanya pada dialog & menu mengambang: `0 24px 60px -20px rgb(var(--deep) / .35)` |
 | Fokus | `outline: 3px solid rgb(var(--brand)); outline-offset: 3px` di semua elemen interaktif; di footer dan bidang gelap memakai `--glow` |
 
@@ -82,28 +82,29 @@ Tema unit disimpan di `units.theme` (JSON hex) dan dikonversi ke triplet RGB di 
 
 ```text
 ┌───────────────────────── Navbar (transparan → solid saat gulir) ──── [Tema ☾] [Informasi SPMB ↗] ┐
-│ HERO SLIDER: 3 slide (judul per kata · foto arch · tombol Daftar + tombol per slide) (§3.1.1)│
-├── Pita keunggulan (bergulir pelan) ──────────────────────────────────────────────────────┤
-│ JENJANG: 6 kartu foto cutout model + nama + usia (tilt halus di desktop)                 │
-│ TENTANG: sejarah singkat + 4 angka (counter) + foto kampus                               │
-│ KEHIDUPAN: mozaik 4 foto kegiatan                                                        │
-│ 10 ALASAN: daftar dua kolom, ikon lucide                                                  │
-│ FASILITAS: galeri geser horizontal (snap)                                                │
-│ TESTIMONI: satu kutipan bergilir 6,5 dtk, jeda saat hover/fokus; tanpa data: disembunyikan │
-│ FAQ umum (Accordion) · BERITA 3 terbaru · AMBULANS gratis · PANEL SPMB (§4)                   │
+│ HERO "gerbang lengkung" di bidang malam: 3 slide (§3.1.1)                                 │
+├── Pita keunggulan (bergulir pelan; diam menjadi kisi 4/2 kolom) ─────────────────────────┤
+│ ANGKA: 4 angka berhitung (tanpa data: disembunyikan)                                     │
+│ JENJANG "Enam pintu": 6 lengkung tinggi bergradasi warna unit; di HP digeser              │
+│ PIMPINAN · TENTANG (foto kampus + kutipan ketua) · 10 ALASAN · KURIKULUM                  │
+│ FASILITAS: rel geser (snap, bisa diseret tetikus) · KEHIDUPAN: mozaik · VIDEO             │
+│ TESTIMONI (tanpa data: disembunyikan) · BERITA: 1 utama + 2 ringkas                       │
+│ LOGO PTN & mitra · FAQ umum · AMBULANS gratis · PANEL SPMB berbentuk kubah (§4)           │
 └── Footer: kontak, peta, 6 unit, media sosial, privasi ───────────────────────────────────┘
 ```
+
+**Tanya jawab** (portal, SPMB, unit; komponen `FaqList`): kartu sewarna footer halamannya (`night` di portal dan SPMB, `deep` di unit), teks putih, pertanyaan 18 px (20 px mulai 640 px), jawaban 17 px. Portal dan SPMB: dua kolom berdiri sendiri mulai 1024 px, satu kolom di bawahnya. Unit: judul di kiri, satu kolom daftar di kanan.
 
 #### 3.1.1 Hero slider dan navbar portal
 
 Menggantikan kolase tiga foto prototipe (keputusan engineer, 25 Des 2026).
 
 - **Isi slide** mengikuti blok konten `hero` (04 §5.2): judul, kalimat, foto. Selama T-025 belum menyambungkan database, isinya di `resources/js/site/data/hero.ts`.
-- "Daftar sekarang" tetap di tempat; tombol kedua berganti per slide dan menggulir ke seksi terkait.
+- "Informasi SPMB" (tab baru, §4) tetap di tempat; tombol kedua berganti per slide dan menggulir ke seksi terkait.
 - **Putaran** 6 dtk, digerakkan selesainya bilah progres. Tertahan saat teks disorot atau fokus papan ketik ada di dalamnya. Ada panah, penanda slide, jeda/putar, dan geser jari (≥ 48 px).
 - **Gerak dikurangi:** tidak berputar sendiri; pengunjung bisa menyalakannya, pergantian hanya fade.
 - **Ukuran:** judul terpanjang maksimal 3 baris; di 1366×700 kontrol slider terlihat tanpa menggulir. Di bawah 1024 px foto berada di atas teks.
-- **Navbar:** setelah digulir mengecil 12 px (lewat `transform`); di menu desktop satu garis warna utama meluncur ke item yang disorot atau difokus.
+- **Navbar:** tembus di atas hero, menjadi padat setelah digulir ≥ 24 px (tinggi tetap 80 px, tanpa blur). Menu portal: Profil, Jenjang, Fasilitas, Kegiatan, Berita; satu garis meluncur ke item yang disorot atau difokus.
 
 ### 3.2 Unit
 
@@ -149,7 +150,7 @@ Dialog 4 langkah di prototipe (`Registration.tsx`) **dihapus**. Komponen `Regist
 |---|---|---|---|
 | Hero masuk | Judul per kata, foto | 700–900 ms, `cubic-bezier(.2,.7,.2,1)`, stagger 70 ms | Fade 300 ms tanpa geser |
 | Hero slider | Ganti slide: tirai foto, judul naik per kata | 900 ms tirai, 700 ms kata; putaran 6 dtk | Tidak berputar sendiri; fade saja |
-| Navbar | Mengecil saat digulir, garis menu meluncur | 300 ms | Tanpa transisi gerak |
+| Navbar | Latar memadat saat digulir, garis menu meluncur | 300 ms | Tanpa transisi gerak |
 | Reveal seksi | `.reveal`, `.reveal-img` (tirai clip-path) saat masuk layar | 600–800 ms | Fade saja |
 | Counter | Angka statistik | 1,4 s ease-out | Tetap berjalan (bukan gerak spasial) |
 | Testimoni | Autoplay 6,5 dtk + bar progres | 500 ms slide | Fade; autoplay tetap, jeda saat fokus |
@@ -160,7 +161,7 @@ Dialog 4 langkah di prototipe (`Registration.tsx`) **dihapus**. Komponen `Regist
 | Menu mobile | Masuk/keluar | 220 ms | Fade 120 ms |
 | Ikon toggle tema | Swap matahari/bulan | 250 ms | Instan |
 
-Aturan: hanya `transform` dan `opacity` (dan `clip-path` untuk tirai); admin memakai animasi bawaan Filament saja; konten tidak boleh tersembunyi bila JS gagal (kelas `js` pada `<html>` mengaktifkan state awal reveal).
+Aturan: hanya `transform` dan `opacity` (dan `clip-path` untuk tirai), tanpa `filter: blur`; admin memakai animasi bawaan Filament saja; konten tidak boleh tersembunyi bila JS gagal (kelas `js` pada `<html>` mengaktifkan state awal reveal).
 
 ## 7. Teks Situs
 

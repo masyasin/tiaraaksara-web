@@ -18,6 +18,24 @@ it('tidak menyisakan warna emas di stylesheet, konfigurasi Tailwind, dan Blade s
     'resources/views/layouts/error.blade.php',
 ]);
 
+// `filter: blur` dihitung ulang tiap bingkai dan membuat gulir tersendat di ponsel (CLAUDE §5).
+it('tidak menganimasikan filter di stylesheet situs', function (): void {
+    $css = (string) file_get_contents(base_path('resources/css/site.css'));
+
+    expect($css)->not->toBe('')
+        ->and(preg_match('/blur\(|\bfilter\s+\d+m?s/i', $css))->toBe(0);
+});
+
+it('memakai satu keluarga huruf, Plus Jakarta Sans, di situs publik', function (string $file): void {
+    $source = (string) file_get_contents(base_path($file));
+
+    expect($source)->toContain('Plus Jakarta Sans')
+        ->and(preg_match('/\bLora\b|\bNunito\b/', $source))->toBe(0);
+})->with([
+    'resources/css/site.css',
+    'tailwind.config.js',
+]);
+
 it('mengirim palet teal portal ke halaman, tanpa warna emas', function (): void {
     /** @var TestCase $this */
     $this->disableVite();

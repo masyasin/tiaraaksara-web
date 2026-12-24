@@ -1,6 +1,7 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { site } from '@/data/site';
+import { units } from '@/data/units';
 import { responsiveImage, restoreData, setSpmb } from '@/test/data';
 import { Portal } from './Portal';
 
@@ -134,8 +135,115 @@ describe('Portal — ambulans dari data', () => {
     });
 });
 
+describe('Portal — susunan beranda (rancangan §5.1)', () => {
+    it('urutan seksi tetap', () => {
+        render(<Portal />);
+
+        const ids = ['angka', 'jenjang', 'pimpinan', 'tentang', 'alasan', 'kurikulum', 'fasilitas', 'kehidupan', 'video', 'testimoni', 'berita', 'logo', 'faq', 'spmb'];
+        const found = Array.from(document.querySelectorAll('main section[id]'), (s) => s.id).filter((id) => ids.includes(id));
+        expect(found).toEqual(ids);
+    });
+
+    it('menu: Profil, Jenjang, Fasilitas, Kegiatan, Berita', () => {
+        render(<Portal />);
+
+        const items = Array.from(document.querySelectorAll('header nav button'), (b) => b.textContent);
+        expect(items).toEqual(['Profil', 'Jenjang', 'Fasilitas', 'Kegiatan', 'Berita']);
+    });
+
+    it('angka dari data; tanpa angka, seksinya hilang', () => {
+        site.stats = [{ value: 12, suffix: '+', label: 'Angka uji' }];
+        const { unmount } = render(<Portal />);
+        expect(within(section('angka')!).getByText('Angka uji')).toBeInTheDocument();
+        unmount();
+
+        site.stats = [];
+        render(<Portal />);
+        expect(section('angka')).toBeNull();
+    });
+
+    it('enam pintu: satu tautan per jenjang ke situsnya sendiri', () => {
+        render(<Portal />);
+
+        const links = within(section('jenjang')!).getAllByRole('link');
+        expect(links).toHaveLength(units.length);
+        units.forEach((u, i) => expect(links[i]).toHaveTextContent(u.name));
+    });
+
+    // Sebagian nama muat satu baris dan sebagian tidak; dipatahkan sama agar sejajar.
+    it('nama jenjang selalu dua baris: singkatan lalu nama yayasan', () => {
+        render(<Portal />);
+
+        const headings = within(section('jenjang')!).getAllByRole('heading', { level: 3 });
+        headings.forEach((h, i) => {
+            expect(Array.from(h.querySelectorAll('span'), (s) => s.textContent)).toEqual([units[i]!.short, 'Tiara Aksara']);
+            expect(h).toHaveTextContent(units[i]!.name);
+        });
+    });
+
+    it('jenjang tanpa foto potong memakai foto kegiatannya, bukan pintu kosong', () => {
+        const last = units.length - 1;
+        units[last]!.images = { model: null, hero2: responsiveImage('kegiatan'), hero3: null };
+        render(<Portal />);
+
+        const door = within(section('jenjang')!).getAllByRole('link')[last]!;
+        expect(within(door).getByRole('img', { name: 'Alt kegiatan' })).toHaveClass('object-cover');
+    });
+
+    it('lencana "SPMB dibuka" hanya pada jenjang yang open (07 §4)', () => {
+        setSpmb('closed');
+        units[2]!.spmb = { status: 'open', periodLabel: 'SPMB 2030/2031' };
+        render(<Portal />);
+
+        const links = within(section('jenjang')!).getAllByRole('link');
+        expect(links.filter((a) => a.textContent?.includes('SPMB dibuka'))).toEqual([links[2]]);
+    });
+});
+
+describe('Portal — tanya jawab', () => {
+    const column = (element: Element) => Array.from(element.querySelectorAll('button'), (b) => b.textContent);
+    const columns = () => Array.from(section('faq')!.querySelectorAll('[data-faq-column]'), column);
+    const faqs = Array.from({ length: 5 }, (_, i) => ({ q: `Pertanyaan ${i + 1}?`, a: `Jawaban ${i + 1}.` }));
+
+    it('dibagi dua kolom dengan urutan baca tetap', () => {
+        site.faqs = faqs;
+        render(<Portal />);
+
+        expect(columns()).toEqual([
+            ['Pertanyaan 1?', 'Pertanyaan 2?', 'Pertanyaan 3?'],
+            ['Pertanyaan 4?', 'Pertanyaan 5?'],
+        ]);
+    });
+
+    it('satu pertanyaan saja: tidak menyisakan kolom kosong', () => {
+        site.faqs = faqs.slice(0, 1);
+        render(<Portal />);
+
+        expect(columns()).toEqual([['Pertanyaan 1?']]);
+    });
+
+    it('membuka jawaban di satu kolom menutup yang di kolom lain', () => {
+        site.faqs = faqs;
+        render(<Portal />);
+        const faq = within(section('faq')!);
+
+        fireEvent.click(faq.getByRole('button', { name: 'Pertanyaan 1?' }));
+        fireEvent.click(faq.getByRole('button', { name: 'Pertanyaan 4?' }));
+
+        expect(faq.getByRole('button', { name: 'Pertanyaan 4?' })).toHaveAttribute('aria-expanded', 'true');
+        expect(faq.getByRole('button', { name: 'Pertanyaan 1?' })).toHaveAttribute('aria-expanded', 'false');
+    });
+});
+
 describe('Portal — panel SPMB', () => {
     const panel = () => within(section('spmb')!);
+
+    it('pintu pendaftaran: halaman Informasi SPMB di tab baru', () => {
+        render(<Portal />);
+
+        expect(panel().getByRole('link', { name: /Informasi SPMB/ })).toHaveAttribute('href', '/spmb');
+        expect(panel().queryByRole('link', { name: /aplikasi pendaftaran/i })).toBeNull();
+    });
 
     it('alur pendaftaran dari data', () => {
         site.spmbSteps = ['Langkah satu', 'Langkah dua'];

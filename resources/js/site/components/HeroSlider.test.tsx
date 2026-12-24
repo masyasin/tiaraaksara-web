@@ -159,12 +159,22 @@ describe('HeroSlider — isi dari data', () => {
         expect(document.querySelector('[aria-roledescription]')).toBeNull();
     });
 
-    it('tanpa slide: hero tanpa carousel, tetap berjudul dan bisa mendaftar', () => {
+    // Satu pintu pendaftaran di portal (07 §4): halaman Informasi SPMB, bukan tombol Daftar.
+    it('tombol utama hero menuju Informasi SPMB di tab baru', () => {
+        render(<HeroSlider />);
+
+        const link = screen.getByRole('link', { name: /Informasi SPMB/ });
+        expect(link).toHaveAttribute('href', '/spmb');
+        expect(link).toHaveAttribute('target', '_blank');
+        expect(screen.queryByRole('link', { name: /aplikasi pendaftaran/i })).toBeNull();
+    });
+
+    it('tanpa slide: hero tanpa carousel, tetap berjudul dan bisa membuka Informasi SPMB', () => {
         site.heroSlides = [];
         render(<HeroSlider />);
 
         expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(site.contact.yayasan);
-        expect(screen.getByRole('link', { name: /aplikasi pendaftaran/i })).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: /Informasi SPMB/ })).toBeInTheDocument();
         expect(screen.queryByRole('button', { name: /slide/i })).toBeNull();
         expect(document.querySelector('[aria-roledescription]')).toBeNull();
         expect(screen.queryByRole('img')).toBeNull();

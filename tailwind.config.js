@@ -17,14 +17,18 @@ export default {
                 glow: 'rgb(var(--glow) / <alpha-value>)',
                 soft: 'rgb(var(--soft) / <alpha-value>)',
                 surface: 'rgb(var(--surface) / <alpha-value>)',
+                night: 'rgb(var(--night) / <alpha-value>)',
+                // Sorotan di bidang malam portal (teal muda), sama di kedua tema.
+                'glow-night': 'rgb(var(--brand-dark) / <alpha-value>)',
                 // `ThemeScope` (T-024) menurunkan ini dari theme unit yang
                 // sedang tampil: head = deep (judul), tint = brand (aksen).
                 head: 'rgb(var(--head) / <alpha-value>)',
                 tint: 'rgb(var(--tint) / <alpha-value>)',
             },
             fontFamily: {
-                sans: ['Nunito', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-                display: ['Lora', 'ui-serif', 'Georgia', 'serif'],
+                // Satu keluarga untuk judul dan isi (07 §3); pembedanya bobot.
+                sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+                display: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
                 arabic: ['Amiri', 'ui-serif', 'serif'],
             },
             keyframes: {

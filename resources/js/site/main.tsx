@@ -1,10 +1,9 @@
 import '../../css/site.css';
 
-import '@fontsource/lora/400.css';
-import '@fontsource/lora/600.css';
-import '@fontsource/nunito/400.css';
-import '@fontsource/nunito/500.css';
-import '@fontsource/nunito/600.css';
+import '@fontsource/plus-jakarta-sans/400.css';
+import '@fontsource/plus-jakarta-sans/500.css';
+import '@fontsource/plus-jakarta-sans/600.css';
+import '@fontsource/plus-jakarta-sans/700.css';
 import '@fontsource/amiri/400.css';
 
 import { StrictMode } from 'react';

@@ -70,7 +70,7 @@ test.describe('T-024 — hero slider', () => {
         const { carousel } = await open(page, 'reduce', 390, 844);
         const photo = (await carousel.getByRole('img', { name: 'Siswi Tiara Aksara dalam upacara bendera' }).boundingBox())!;
         const title = (await carousel.getByRole('heading', { level: 1 }).boundingBox())!;
-        const register = (await carousel.getByRole('link', { name: /aplikasi pendaftaran/i }).boundingBox())!;
+        const register = (await carousel.getByRole('link', { name: /Informasi SPMB/ }).boundingBox())!;
 
         expect(photo.y).toBeLessThan(title.y);
         expect(register.y + register.height).toBeLessThanOrEqual(844);
@@ -94,15 +94,20 @@ test.describe('T-024 — hero slider', () => {
 });
 
 test.describe('T-024 — navbar portal', () => {
-    test('mengecil 12 px setelah digulir', async ({ page }) => {
+    test('tembus di atas hero, padat setelah digulir, tingginya tetap', async ({ page }) => {
         await open(page, 'reduce', 1280);
         const header = page.locator('header').first();
         const bottom = () => header.evaluate((el) => el.getBoundingClientRect().bottom);
 
+        await expect(header).toHaveAttribute('data-solid', 'false');
+        await expect(header).toHaveCSS('background-color', /rgba\(.*, 0\)/);
         expect(await bottom()).toBe(80);
+
         await page.evaluate(() => window.scrollTo(0, 600));
 
-        await expect.poll(bottom).toBe(68);
+        await expect(header).toHaveAttribute('data-solid', 'true');
+        await expect(header).not.toHaveCSS('background-color', /rgba\(.*, 0\)/);
+        expect(await bottom()).toBe(80);
     });
 
     test('garis bawah meluncur ke menu yang disorot', async ({ page }) => {
@@ -111,7 +116,7 @@ test.describe('T-024 — navbar portal', () => {
         const mark = nav.locator('[data-testid="nav-indicator"]');
         await expect(mark).toHaveCSS('opacity', '0');
 
-        for (const label of ['Tentang', 'Fasilitas']) {
+        for (const label of ['Profil', 'Fasilitas']) {
             const item = nav.getByRole('button', { name: label });
             await item.hover();
             await expect(mark).toHaveCSS('opacity', '1');

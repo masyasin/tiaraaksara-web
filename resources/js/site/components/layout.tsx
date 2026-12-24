@@ -32,22 +32,30 @@ export function ThemeScope({ theme, children }: { theme: Theme; children: ReactN
     return <div style={style} className="theme-scope min-h-screen bg-paper text-ink">{children}</div>;
 }
 
-export function SectionHead({ title, lead, id, className = '' }: { title: string; lead?: string; id?: string; className?: string }) {
+/** Judul seksi: di tengah dengan bintang delapan; `align="left"` bila berbagi baris dengan kendali. */
+export function SectionHead({ title, lead, id, className = '', align = 'center' }: { title: string; lead?: string; id?: string; className?: string; align?: 'center' | 'left' }) {
+    const center = align === 'center';
+
     return (
-        <div className={`mb-12 max-w-[720px] md:mb-16 ${className}`}>
+        <div className={`mb-9 max-w-[720px] md:mb-11 ${center ? 'mx-auto text-center' : ''} ${className}`}>
             <h2 id={id} className="reveal-words h-section text-head"><RevealWords text={title} /></h2>
-            {lead && <p className="reveal lead mt-5 max-w-[58ch] text-ink/65" style={{ '--d': 260 } as CSSProperties}>{lead}</p>}
+            <span aria-hidden className={`reveal mt-3 flex items-center gap-3 text-tint ${center ? 'justify-center' : ''}`}>
+                {center && <i className="h-px w-10 bg-current opacity-30" />}
+                <Star size={12} />
+                <i className="h-px w-10 bg-current opacity-30" />
+            </span>
+            {lead && <p className={`reveal lead mt-3 max-w-[58ch] text-ink/65 ${center ? 'mx-auto' : ''}`} style={{ '--d': 260 } as CSSProperties}>{lead}</p>}
         </div>
     );
 }
 
 function Brand({ theme, title = 'Tiara Aksara', sub = 'Sekolah Islam di Kota Tangerang', light, subClassName = 'max-w-[220px] truncate' }: { theme: Theme; title?: string; sub?: string; light?: boolean; subClassName?: string }) {
     return (
-        <span className="flex items-center gap-3">
+        <span className="flex items-center min-h-[44px] gap-2 min-[420px]:gap-3 max-[419px]:[&>img]:!h-9 max-[419px]:[&>img]:!w-9">
             <Logo size={44} theme={theme} />
             <span className="leading-tight">
-                <span className={`block font-display text-[18px] xl:text-[21px] ${light ? 'text-white' : 'text-head'}`}>{title}</span>
-                <span className={`block text-[13px] ${subClassName} ${light ? 'text-white/60' : 'text-ink/55'}`}>{sub}</span>
+                <span className={`block font-display text-[16px] font-bold tracking-tight min-[420px]:text-[18px] xl:text-[20px] ${light ? 'text-white' : 'text-head'}`}>{title}</span>
+                <span className={`hidden text-[13px] sm:block ${subClassName} ${light ? 'text-white/70' : 'text-ink/55'}`}>{sub}</span>
             </span>
         </span>
     );
@@ -56,8 +64,8 @@ function Brand({ theme, title = 'Tiara Aksara', sub = 'Sekolah Islam di Kota Tan
 const THEME_SEQUENCE: ThemeMode[] = ['light', 'dark', 'system'];
 const THEME_LABEL: Record<ThemeMode, string> = { light: 'Terang', dark: 'Gelap', system: 'Ikuti perangkat' };
 
-/** Toggle tema 3-keadaan (FR-008, 07 §5): Terang → Gelap → Ikuti perangkat. */
-function ThemeToggle({ light }: { light: boolean }) {
+/** Mode tema dipegang Navbar, agar pengalih di header dan di menu selalu sama. */
+function useThemeMode(): [ThemeMode, () => void] {
     const [mode, setLocalMode] = useState<ThemeMode>(readStoredMode);
 
     useEffect(() => watchSystemPreference(() => setLocalMode((m) => m)), []);
@@ -68,14 +76,19 @@ function ThemeToggle({ light }: { light: boolean }) {
         setLocalMode(next);
     };
 
+    return [mode, cycle];
+}
+
+/** Toggle tema 3-keadaan (FR-008, 07 §5): Terang → Gelap → Ikuti perangkat. */
+function ThemeToggle({ mode, onCycle, light = false, className = '' }: { mode: ThemeMode; onCycle: () => void; light?: boolean; className?: string }) {
     const Icon = mode === 'system' ? Monitor : isDarkFor(mode) ? Moon : Sun;
 
     return (
         <button
             type="button"
-            onClick={cycle}
+            onClick={onCycle}
             aria-label={`Tema: ${THEME_LABEL[mode]}. Tekan untuk ganti.`}
-            className={`grid h-11 w-11 flex-none place-items-center rounded-full transition-colors ${light ? 'bg-white/10 text-white' : 'bg-soft text-head'}`}
+            className={`h-11 w-11 flex-none place-items-center rounded-full transition-colors ${light ? 'bg-white/10 text-white' : 'bg-soft text-head'} ${className || 'grid'}`}
         >
             <Icon size={18} className="transition-transform duration-200" aria-hidden />
         </button>
@@ -89,16 +102,16 @@ export function Navbar({ theme, links, title, sub, view, onDark, current }: { th
     const [scrolled, setScrolled] = useState(false);
     const unitId = view === 'portal' ? undefined : (view as UnitId);
     const go = (id: string) => { setOpen(false); scrollToId(id); };
-    const light = !!onDark && !scrolled && !open;
-    // Mengecil lewat `transform`, bukan tinggi (CLAUDE §5 motion): header naik 12 px,
-    // isinya turun 6 px agar tetap di tengah. Menu ponsel terbuka = ukuran penuh.
-    const compact = scrolled && !open;
+    const solid = scrolled || open;
+    // Di atas hero gelap header transparan bertulisan putih sampai digulir.
+    const light = !!onDark && !solid;
+    const [mode, cycleTheme] = useThemeMode();
     const [mark, setMark] = useState({ x: 0, width: 0, on: false });
     const pointAt = (item: HTMLElement) => setMark({ x: item.offsetLeft + 8, width: item.offsetWidth - 16, on: true });
     const unpoint = () => setMark((m) => ({ ...m, on: false }));
 
     useEffect(() => {
-        const on = () => setScrolled(window.scrollY > 12);
+        const on = () => setScrolled(window.scrollY > 24);
         on();
         window.addEventListener('scroll', on, { passive: true });
         return () => window.removeEventListener('scroll', on);
@@ -119,8 +132,8 @@ export function Navbar({ theme, links, title, sub, view, onDark, current }: { th
     }, [open]);
 
     return (
-        <header className={`sticky top-0 z-40 transition-[background-color,box-shadow,transform] duration-300 motion-reduce:transition-[background-color,box-shadow] ${compact ? '-translate-y-3' : ''} ${scrolled || open ? 'bg-paper/90 shadow-[0_10px_30px_-20px_rgba(9,40,52,.35)] backdrop-blur-xl' : 'bg-paper/0'}`}>
-            <div className={`wrap flex h-[80px] items-center justify-between gap-4 transition-transform duration-300 motion-reduce:transition-none ${compact ? 'translate-y-1.5' : ''}`}>
+        <header data-solid={solid} className={`sticky top-0 z-40 transition-[background-color,box-shadow] duration-300 ${solid ? 'bg-paper shadow-[0_10px_30px_-20px_rgba(9,40,52,.35)]' : 'bg-paper/0'}`}>
+            <div className="wrap flex h-[80px] items-center justify-between gap-2 min-[420px]:gap-4">
                 <a href={hrefFor('portal')} aria-label="Ke beranda">
                     <Brand theme={theme} title={title} sub={sub} light={light} />
                 </a>
@@ -143,11 +156,11 @@ export function Navbar({ theme, links, title, sub, view, onDark, current }: { th
                     {view !== 'portal' && (
                         <a href={hrefFor('portal')} className={`hidden min-h-[44px] items-center whitespace-nowrap px-3 text-[14px] font-medium 2xl:flex ${light ? 'text-white/70 hover:text-white' : 'text-ink/60 hover:text-head'}`}>Semua jenjang</a>
                     )}
-                    <ThemeToggle light={light} />
+                    <ThemeToggle mode={mode} onCycle={cycleTheme} light={light} className={standalone ? '' : 'hidden min-[420px]:grid'} />
                     {standalone ? (
                         <a href={hrefFor('portal')} className="btn btn-line">Beranda</a>
                     ) : view === 'portal' ? (
-                        <SpmbInfoLink className="btn btn-primary !hidden sm:!inline-flex" />
+                        <SpmbInfoLink className={`btn !min-h-[44px] !px-3 text-[13px] sm:!px-5 sm:text-[15px] ${light ? 'btn-glow' : 'btn-primary'}`} />
                     ) : (
                         // Status "soon" berisi dua tombol: di ponsel semuanya disembunyikan (ada di
                         // menu); di 1024–1279 px hanya label nonaktifnya, agar header muat.
@@ -183,6 +196,10 @@ export function Navbar({ theme, links, title, sub, view, onDark, current }: { th
                     ) : (
                         <RegisterButton unit={unitId} src="nav" className="menu-item btn btn-primary mt-8 self-start" />
                     )}
+                    <div className="menu-item mt-6 flex items-center gap-3 text-[15px] text-ink/70 min-[420px]:hidden" style={{ '--i': links.length + 2 } as CSSProperties}>
+                        <ThemeToggle mode={mode} onCycle={cycleTheme} />
+                        Tampilan {THEME_LABEL[mode].toLowerCase()}
+                    </div>
                 </div>
             </div>}
         </header>
@@ -236,6 +253,45 @@ export function EnrollPanel({ theme, unitName, unit, photo, image }: { theme: Th
     const year = periodYear(spmb.periodLabel).slice(0, 4);
     const msg = `Assalamu'alaikum, saya ingin informasi ${['SPMB', year, unitName ?? 'Tiara Aksara'].filter(Boolean).join(' ')}.`;
     const seats = unitName ? `Kursi ${unitName} terbatas. ` : 'Kursi setiap jenjang terbatas. ';
+    const brosur = <a className="underline underline-offset-4 hover:text-white" href={site.contact.brochure} target="_blank" rel="noreferrer">tiaraaksara.sch.id/ppdb</a>;
+
+    // Portal: kubah malam berlengkung, satu pintu ke halaman Informasi SPMB (07 §4).
+    if (!unit) {
+        return (
+            <section id="spmb" className="pb-[clamp(48px,6vw,80px)] pt-2">
+                <div className="wrap">
+                    <div className="dome night-field on-deep reveal relative overflow-hidden px-[7%] pb-16 text-center text-white sm:pb-20">
+                        <svg className="pointer-events-none absolute inset-0 h-full w-full text-glow-night opacity-20" viewBox="0 0 1200 620" preserveAspectRatio="xMidYMax slice" fill="none" stroke="currentColor" aria-hidden>
+                            <path d="M250 620V350C250 170 420 40 600 40S950 170 950 350V620" />
+                            <path d="M180 620V350C180 130 380 -20 600 -20s420 150 420 370V620" />
+                            <path d="M320 620V350C320 210 450 100 600 100s280 110 280 250V620" />
+                        </svg>
+                        <div className="relative">
+                            <h2 className="h-section mx-auto max-w-[18ch]">{spmbAnnouncement('Pendaftaran', spmb)}</h2>
+                            <p className="lead mx-auto mt-5 max-w-[50ch] text-white/75">{spmb.status !== 'closed' && seats}Tim kami siap membantu dari konsultasi sampai kunjungan sekolah.</p>
+                            {site.spmbSteps.length > 0 && (
+                                // `auto-fit`: 3 atau 4 langkah sama-sama mengisi lebar tanpa kolom kosong.
+                                <ol className="mt-12 grid grid-cols-[repeat(auto-fit,minmax(130px,1fr))] gap-5">
+                                    {site.spmbSteps.map((s, k) => (
+                                        <li key={k} className="border-t border-white/20 pt-4 text-[15px] font-semibold">
+                                            <span className="mb-2 block font-display text-[30px] font-bold leading-none text-glow-night">{k + 1}</span>
+                                            {s}
+                                        </li>
+                                    ))}
+                                </ol>
+                            )}
+                            <div className="mt-11 flex flex-wrap justify-center gap-3">
+                                <SpmbInfoLink className="btn btn-glow" />
+                                <a href={waLink(msg)} target="_blank" rel="noreferrer" className="btn btn-ghost">Tanya lewat WhatsApp</a>
+                            </div>
+                            <p className="mt-6 text-[14px] text-white/60">Brosur dan biaya: {brosur}</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        );
+    }
+
     return (
         <section id="spmb" className="band">
             <div className="wrap">
@@ -257,7 +313,7 @@ export function EnrollPanel({ theme, unitName, unit, photo, image }: { theme: Th
                             <RegisterButton unit={unit} src="panel" className="btn btn-light">Isi formulir pendaftaran</RegisterButton>
                             <a href={waLink(msg)} target="_blank" rel="noreferrer" className="btn border border-white/30 text-white hover:bg-white/10">Tanya lewat WhatsApp</a>
                         </div>
-                        <p className="mt-6 text-[14px] text-white/55">Brosur dan biaya: <a className="underline underline-offset-4 hover:text-white" href={site.contact.brochure} target="_blank" rel="noreferrer">tiaraaksara.sch.id/ppdb</a></p>
+                        <p className="mt-6 text-[14px] text-white/55">Brosur dan biaya: {brosur}</p>
                     </div>
                     <div className="relative hidden min-h-[420px] p-8 lg:block">
                         <Photo k={photo} image={image} sizes="460px" alt="Suasana sekolah Tiara Aksara" theme={theme} shape="arch" className="absolute inset-y-10 right-10 left-6" />
@@ -286,7 +342,7 @@ const CONTACT_ROWS = [
 
 export function Footer({ theme, view }: { theme: Theme; view: View }) {
     return (
-        <footer id="kontak" className="text-white" style={{ background: rgb(theme.deep) }}>
+        <footer id="kontak" className="text-white" style={{ background: view === 'portal' ? 'rgb(var(--night))' : rgb(theme.deep) }}>
             <div className="wrap grid gap-x-10 gap-y-14 py-20 md:grid-cols-2 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.85fr)_minmax(0,1fr)_minmax(0,1.15fr)]">
                 <div>
                     <Brand theme={theme} sub={site.contact.yayasan} subClassName="max-w-[260px]" light />

@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { FaqList } from '@/components/FaqList';
 import { site, waLink } from '@/data/site';
 import { units } from '@/data/units';
 import { domainFor, hrefFor } from '@/lib/routing';
@@ -26,6 +26,9 @@ function Hero({ u }: { u: Unit }) {
     const taglineColor = night ? rgb(t.soft) : rgb(t.accentText ?? t.brand);
     // Ornamen: warna unit di latar terang, tint mudanya di hero malam.
     const ornament = night ? 'text-glow' : 'text-tint';
+    const { model, hero2 } = u.images;
+    // Tanpa foto potong (Pesantren), foto kegiatan naik ke lengkung utama; sisipannya ditiadakan agar tidak kembar.
+    const promoted = !model && !!hero2;
     return (
         <section className={`relative overflow-hidden ${night ? 'on-deep -mt-20 pt-20 text-white' : ''}`} style={night ? { background: `radial-gradient(110% 90% at 80% 10%, ${rgb(t.brand)}, ${rgb(t.deep)} 65%)` } : undefined}>
             {night ? <GeoPattern color={rgb(t.soft)} opacity={0.1} size={84} /> : (
@@ -55,10 +58,12 @@ function Hero({ u }: { u: Unit }) {
                 </div>
 
                 <div className="enter relative mx-auto h-[460px] w-full max-w-[560px] sm:h-[580px]" style={at(H.title + 100)}>
-                    <Photo image={u.images.model} sizes="(min-width: 640px) 370px, 66vw" alt={`Siswa ${u.name}`} theme={t} shape="arch" frame eager kenburns={u.id === 'pesantren'} cutout={u.id !== 'pesantren'} position="center 30%" className="group absolute right-0 top-0 h-[94%] w-[66%]" />
-                    <div data-speed="0.05" className="absolute bottom-0 left-0 h-[42%] w-[52%]">
-                        <Photo image={u.images.hero2} sizes="(min-width: 640px) 290px, 52vw" alt={`Kegiatan belajar ${u.name}`} theme={t} shape="soft" eager kenburns className="h-full w-full" />
-                    </div>
+                    <Photo image={model ?? hero2} sizes={promoted ? '(min-width: 640px) 500px, 88vw' : '(min-width: 640px) 370px, 66vw'} alt={`Siswa ${u.name}`} theme={t} shape="arch" frame eager kenburns={u.id === 'pesantren'} cutout={u.id !== 'pesantren' && !!model} position="center 30%" className={`group absolute right-0 top-0 h-[94%] ${promoted ? 'w-[88%]' : 'w-[66%]'}`} />
+                    {!promoted && (
+                        <div data-speed="0.05" className="absolute bottom-0 left-0 h-[42%] w-[52%]">
+                            <Photo image={hero2} sizes="(min-width: 640px) 290px, 52vw" alt={`Kegiatan belajar ${u.name}`} theme={t} shape="soft" eager kenburns className="h-full w-full" />
+                        </div>
+                    )}
                     <span className="absolute left-[14%] top-[12%] block"><Star size={28} className={`spin-slow ${ornament}`} /></span>
                     <span className="twinkle absolute left-[4%] top-[48%] block" style={{ '--t': 700 } as CSSProperties}><Star size={12} className={ornament} /></span>
                 </div>
@@ -151,14 +156,8 @@ function Faq({ u }: { u: Unit }) {
                     <p className="lead mt-5 text-ink/65">Belum menemukan jawabannya? Tim SPMB siap membantu, {site.contact.hours}.</p>
                     <a href={waLink(`Assalamu'alaikum, saya punya pertanyaan tentang ${u.name}.`)} target="_blank" rel="noreferrer" className="btn btn-line mt-7">Tanya lewat WhatsApp</a>
                 </div>
-                <Accordion type="single" collapsible defaultValue="q0" className="reveal grid gap-3">
-                    {u.faq.map((f, i) => (
-                        <AccordionItem key={f.q} value={`q${i}`} className="rounded-3xl border-0 bg-soft px-6">
-                            <AccordionTrigger className="min-h-[68px] text-left font-display text-[20px] font-normal text-head hover:no-underline">{f.q}</AccordionTrigger>
-                            <AccordionContent className="max-w-[62ch] pb-6 text-[16px] text-ink/70">{f.a}</AccordionContent>
-                        </AccordionItem>
-                    ))}
-                </Accordion>
+                {/* Tanpa `split`: judulnya sudah mengisi kolom kiri. */}
+                <FaqList faqs={u.faq} tone="deep" defaultOpen className="content-start" />
             </div>
         </section>
     );
@@ -169,7 +168,7 @@ function MiniCard({ x, i }: { x: Unit; i: number }) {
     return (
         <a href={hrefFor(x.id)} className="reveal group block" style={{ '--d': i * 60 } as CSSProperties}>
             <div className="tilt" onPointerMove={tilt.onPointerMove} onPointerLeave={tilt.onPointerLeave}>
-                <Photo image={x.images.model} sizes="(min-width: 1024px) 220px, (min-width: 640px) 30vw, 45vw" alt={`Siswa ${x.name}`} theme={x.theme} shape="arch" cutout={x.id !== 'pesantren'} position="center 30%" className="aspect-[4/5] w-full" />
+                <Photo image={x.images.model ?? x.images.hero2} sizes="(min-width: 1024px) 220px, (min-width: 640px) 30vw, 45vw" alt={`Siswa ${x.name}`} theme={x.theme} shape="arch" cutout={x.id !== 'pesantren' && !!x.images.model} position="center 30%" className="aspect-[4/5] w-full" />
             </div>
             <span className="mt-3 block font-display text-[19px] text-head">{x.name}</span>
             <span className="block text-[13px] text-ink/55">{x.age}</span>

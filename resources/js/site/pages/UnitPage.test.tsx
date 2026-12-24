@@ -33,6 +33,26 @@ describe('Halaman unit — foto dari data', () => {
     });
 });
 
+describe('Halaman unit — jenjang tanpa foto potong', () => {
+    const pesantren = () => units.find((u) => u.id === 'pesantren')!;
+
+    it('lengkung hero diisi foto kegiatannya, tidak dibiarkan kosong dan tidak digandakan', () => {
+        pesantren().images = { model: null, hero2: responsiveImage('asrama'), hero3: null };
+        render(<UnitPage u={pesantren()} />);
+
+        expect(screen.getAllByRole('img', { name: 'Alt asrama' })).toHaveLength(1);
+        expect(screen.queryByRole('img', { name: 'Siswa Pesantren Tiara Aksara (foto menyusul)' })).toBeNull();
+        expect(screen.queryByRole('img', { name: 'Kegiatan belajar Pesantren Tiara Aksara (foto menyusul)' })).toBeNull();
+    });
+
+    it('kartu "jenjang lain" juga memakai foto kegiatannya', () => {
+        pesantren().images = { model: null, hero2: responsiveImage('asrama'), hero3: null };
+        render(<UnitPage u={sdit()} />);
+
+        expect(screen.getByRole('img', { name: 'Alt asrama' })).toBeInTheDocument();
+    });
+});
+
 describe('Halaman unit — panel SPMB mengikuti status jenjangnya', () => {
     it('jenjang tutup walau jenjang lain buka: "sedang ditutup"', () => {
         setSpmb('open');

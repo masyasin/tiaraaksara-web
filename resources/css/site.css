@@ -23,6 +23,8 @@ memutuskan `--brand`/`--soft` aktif dari keduanya, murni lewat stylesheet.
         --muted: 84 107 114;
         --line: 221 235 238;
         --surface: 242 249 250;
+        /* Bidang malam portal (hero, panel SPMB, footer): sama di tema terang dan gelap. */
+        --night: 7 48 58;
         --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
     }
 
@@ -99,11 +101,11 @@ memutuskan `--brand`/`--soft` aktif dari keduanya, murni lewat stylesheet.
 /* ---------- Komponen (07 §2.4, kelas util dipakai lintas halaman) ---------- */
 @layer components {
     .wrap { width: 100%; max-width: 1240px; margin-inline: auto; padding-inline: max(5vw, 20px); }
-    .band { padding-block: clamp(72px, 10vw, 136px); }
-    .h-display { font-family: Lora, Georgia, serif; font-weight: 600; line-height: 1.06; letter-spacing: -0.01em; }
-    .h-section { font-family: Lora, Georgia, serif; font-weight: 600; font-size: clamp(32px, 4.2vw, 52px); line-height: 1.1; letter-spacing: -0.005em; }
-    /* Judul tebal; angka, kutipan, dan label `font-display` lain tetap 400. */
-    :where(h1, h2, h3).font-display { font-weight: 600; }
+    .band { padding-block: clamp(48px, 6vw, 80px); }
+    .h-display { font-family: "Plus Jakarta Sans", system-ui, sans-serif; font-weight: 700; line-height: 1.08; letter-spacing: -0.025em; }
+    .h-section { font-family: "Plus Jakarta Sans", system-ui, sans-serif; font-weight: 700; font-size: clamp(30px, 3.9vw, 48px); line-height: 1.14; letter-spacing: -0.02em; }
+    /* Judul tebal; kutipan dan label `font-display` lain tetap 400. */
+    :where(h1, h2, h3).font-display { font-weight: 700; letter-spacing: -0.01em; }
     .lead { font-size: clamp(17px, 1.4vw, 19px); line-height: 1.7; }
     .sheen { background: linear-gradient(120deg, rgb(var(--brand) / .55), rgb(var(--brand))); }
     .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 26px; font-weight: 600; font-size: 15px; border-radius: 999px; white-space: nowrap; transition: transform .25s var(--ease-out), box-shadow .25s var(--ease-out), background-color .25s; }
@@ -117,6 +119,10 @@ memutuskan `--brand`/`--soft` aktif dari keduanya, murni lewat stylesheet.
     .btn-light { color: rgb(var(--deep)); background: #fff; box-shadow: 0 10px 30px -14px rgb(0 0 0 / .6); }
     .btn-line { border: 1px solid rgb(var(--brand) / .25); color: rgb(var(--brand)); background: rgb(var(--paper)); }
     .btn-line:hover { border-color: rgb(var(--brand) / .7); }
+    /* Di atas bidang malam: isian teal muda, atau garis putih. */
+    .btn-glow { color: rgb(var(--night)); background: rgb(var(--brand-dark)); }
+    .btn-ghost { border: 1px solid rgb(255 255 255 / .45); color: #fff; }
+    .btn-ghost:hover { background: rgb(255 255 255 / .1); }
     .chip { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 16px; border-radius: 999px; font-size: 14px; background: rgb(var(--soft)); color: rgb(var(--ink)); }
     .photo img { transition: transform 1.2s var(--ease-out); }
     .group:hover .photo img, .photo:hover img { transform: scale(1.045); }
@@ -130,23 +136,23 @@ memutuskan `--brand`/`--soft` aktif dari keduanya, murni lewat stylesheet.
 Load: satu urutan hero bertahap. Scroll: tiap blok tampil sekali. Interaktif:
 transisi saja, tanpa overshoot. Hanya `transform`/`opacity`/`clip-path`.
 */
-@keyframes enter { from { opacity: 0; transform: translateY(12px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes enter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 .enter { animation: enter 500ms var(--ease-out) backwards; animation-delay: calc(var(--d, 0) * 1ms); }
 .word { display: inline-block; }
 
-.js .reveal { opacity: 0; transform: translateY(16px); filter: blur(4px); transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out), filter 700ms var(--ease-out); transition-delay: calc(var(--d, 0) * 1ms); }
-.js .reveal.is-in { opacity: 1; transform: none; filter: none; }
+.js .reveal { opacity: 0; transform: translateY(16px); transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out); transition-delay: calc(var(--d, 0) * 1ms); }
+.js .reveal.is-in { opacity: 1; transform: none; }
 
-.menu-panel { opacity: 0; transform: translateY(-12px); filter: blur(4px); visibility: hidden; transition: opacity 150ms ease-in, transform 150ms ease-in, filter 150ms ease-in, visibility 0s linear 150ms; }
-.menu-panel.is-open { opacity: 1; transform: none; filter: none; visibility: visible; transition: opacity 300ms var(--ease-out), transform 300ms var(--ease-out), filter 300ms var(--ease-out), visibility 0s; }
+.menu-panel { opacity: 0; transform: translateY(-12px); visibility: hidden; transition: opacity 150ms ease-in, transform 150ms ease-in, visibility 0s linear 150ms; }
+.menu-panel.is-open { opacity: 1; transform: none; visibility: visible; transition: opacity 300ms var(--ease-out), transform 300ms var(--ease-out), visibility 0s; }
 .menu-item { opacity: 0; transform: translateY(12px); transition: opacity 150ms ease-in, transform 150ms ease-in; }
 .menu-panel.is-open .menu-item { opacity: 1; transform: none; transition: opacity 300ms var(--ease-out), transform 300ms var(--ease-out); transition-delay: calc(60ms + var(--i, 0) * 50ms); }
 
-.swap-icon { transition: opacity 300ms var(--ease-out), transform 300ms var(--ease-out), filter 300ms var(--ease-out); }
-.swap-icon[data-on="false"] { opacity: 0; transform: scale(0.25); filter: blur(4px); }
+.swap-icon { transition: opacity 300ms var(--ease-out), transform 300ms var(--ease-out); }
+.swap-icon[data-on="false"] { opacity: 0; transform: scale(0.25); }
 
-.quote-slide { grid-area: 1 / 1; transition: opacity 450ms var(--ease-out), transform 450ms var(--ease-out), filter 450ms var(--ease-out); }
-.quote-slide[data-on="false"] { opacity: 0; transform: translateY(12px); filter: blur(4px); pointer-events: none; }
+.quote-slide { grid-area: 1 / 1; transition: opacity 450ms var(--ease-out), transform 450ms var(--ease-out); }
+.quote-slide[data-on="false"] { opacity: 0; transform: translateY(12px); pointer-events: none; }
 
 /*
 Hero slider: teks slide aktif naik per kata (animasi diputar ulang tiap kali
@@ -157,10 +163,36 @@ Hero slider: teks slide aktif naik per kata (animasi diputar ulang tiap kali
 .hero-slide[data-on="false"] { opacity: 0; visibility: hidden; transition: opacity 200ms ease-in, visibility 0s linear 200ms; }
 .hero-slide[data-on="true"] .hero-rise { animation: hero-rise 700ms var(--ease-out) backwards; animation-delay: calc(var(--d, 0) * 1ms); }
 
-@keyframes hero-wipe { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
+/* Gerbang: foto baru naik dari bawah seperti tirai. */
+@keyframes hero-wipe { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
 .hero-shot { opacity: 0; }
 .hero-shot[data-state="previous"] { opacity: 1; z-index: 1; }
-.hero-shot[data-state="active"] { opacity: 1; z-index: 2; animation: hero-wipe 900ms var(--ease-out); }
+.hero-shot[data-state="active"] { opacity: 1; z-index: 2; animation: hero-wipe 1100ms var(--ease-out); }
+
+/* Bidang malam: hero dan panel SPMB portal. */
+.night-field { background: radial-gradient(90% 90% at 76% 45%, rgb(var(--deep)) 0%, rgb(var(--night)) 70%); }
+
+/* Kubah panel SPMB portal. */
+.dome { border-radius: 999px 999px 28px 28px / 140px 140px 28px 28px; padding-top: 104px; }
+@media (min-width: 1024px) { .dome { border-radius: 999px 999px 28px 28px / 260px 260px 28px 28px; padding-top: 140px; } }
+
+/* Rel yang bisa digeser dengan tetikus (`useDragScroll`). */
+.drag-row { cursor: grab; }
+.drag-row:active { cursor: grabbing; }
+.drag-row img { -webkit-user-drag: none; user-select: none; }
+
+/* Lengkung sepusat mengembang dari dasar, bintang berputar masuk; sekali saat dimuat. */
+@keyframes gate-ring { from { opacity: 0; transform: scale(.93); } }
+.gate-ring { transform-origin: 50% 100%; animation: gate-ring 1600ms var(--ease-out) backwards; animation-delay: calc(var(--d, 0) * 1ms); }
+@keyframes gate-star { from { transform: rotate(-135deg) scale(0); } }
+.gate-star { animation: gate-star 2400ms var(--ease-out) backwards; }
+
+/* HP direbahkan: judul dan gerbang bersebelahan agar judul terlihat tanpa menggulir. */
+@media (orientation: landscape) and (max-height: 500px) {
+    .hero-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 24px; }
+    .hero-grid .hero-gate { order: 2; height: calc(100svh - 120px); max-width: 230px; margin-top: 40px; }
+    .hero-grid .hero-title { font-size: 30px; }
+}
 
 /* Curtain reveal for photos + settle-in zoom */
 .js .reveal-img { clip-path: inset(100% 0 0 0); transition: clip-path 1100ms var(--ease-out); }
@@ -177,8 +209,8 @@ Hero slider: teks slide aktif naik per kata (animasi diputar ulang tiap kali
 .group:hover .cutout-img { transform: translateY(-8px) scale(1.04); }
 
 /* Section titles: word by word */
-.js .reveal-words .rw { display: inline-block; opacity: 0; transform: translateY(0.45em); filter: blur(4px); transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out), filter 700ms var(--ease-out); transition-delay: calc(var(--w) * 70ms); }
-.js .reveal-words.is-in .rw { opacity: 1; transform: none; filter: none; }
+.js .reveal-words .rw { display: inline-block; opacity: 0; transform: translateY(0.45em); transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out); transition-delay: calc(var(--w) * 70ms); }
+.js .reveal-words.is-in .rw { opacity: 1; transform: none; }
 
 /* Floating details */
 @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
@@ -221,24 +253,33 @@ mengambang, berputar, bergeser, dan pita berjalan.
     html { scroll-behavior: auto; }
     .enter { animation-name: fade-only; }
     .hero-slide[data-on="true"] .hero-rise, .hero-shot[data-state="active"] { animation-name: fade-only; }
-    .js .reveal { transform: none; filter: none; transition: opacity 700ms var(--ease-out); transition-delay: calc(var(--d, 0) * 1ms); }
-    .js .reveal-words .rw { transform: none; filter: none; transition: opacity 700ms var(--ease-out); transition-delay: calc(var(--w) * 70ms); }
+    .js .reveal { transform: none; transition: opacity 700ms var(--ease-out); transition-delay: calc(var(--d, 0) * 1ms); }
+    .js .reveal-words .rw { transform: none; transition: opacity 700ms var(--ease-out); transition-delay: calc(var(--w) * 70ms); }
     .js .reveal-img, .js .reveal-img.is-in { clip-path: none; transition: opacity 900ms var(--ease-out); }
     .js .reveal-img:not(.is-in) { opacity: 0; }
     .js .reveal-img:not(.is-in) img { transform: none; }
     .js .draw-line { transform: none; opacity: 0; transition: opacity 900ms var(--ease-out); }
     .js .draw-line.is-in { opacity: 1; }
-    .kenburns img, .bob, .spin-slow { animation: none; }
+    .kenburns img, .bob, .spin-slow, .gate-ring, .gate-star { animation: none; }
     .twinkle { animation-name: fade-pulse; }
-    .ribbon { animation: none; flex-wrap: wrap; width: auto; justify-content: center; }
-    /* Baris di dalamnya juga harus membungkus, kalau tidak butirnya terpotong `overflow-hidden`. */
-    .ribbon > div { flex: 1 1 100%; flex-wrap: wrap; justify-content: center; row-gap: 8px; }
-    .ribbon [aria-hidden="true"] { display: none; }
+    /* Pita diam menjadi kisi sejajar (2 kolom di HP, 4 di layar lebar), bukan baris yang membungkus acak. */
+    .ribbon { animation: none; width: auto; }
+    .ribbon > div { display: grid; flex: 1 1 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); justify-content: center; gap: 10px 8px; }
+    .ribbon > div > span { justify-content: center; white-space: normal; text-align: center; }
+    .ribbon > div > span > span { padding-inline: 8px; font-size: clamp(15px, 1.4vw, 18px); }
+    /* Bintang pemisah pindah ke depan butirnya, jadi penanda kecil. */
+    .ribbon > div > span > svg { order: -1; flex: none; }
+    .ribbon > div[aria-hidden="true"] { display: none; }
     .tilt { transform: none !important; }
     .cutout-img, .group:hover .cutout-img, .photo img, .group:hover .photo img, .photo:hover img { transform: none; }
     .btn:hover { transform: none; }
-    .quote-slide, .quote-slide[data-on="false"] { transform: none; filter: none; }
-    .menu-panel, .menu-panel.is-open { transform: none; filter: none; }
+    .quote-slide, .quote-slide[data-on="false"] { transform: none; }
+    .menu-panel, .menu-panel.is-open { transform: none; }
     .menu-item, .menu-panel.is-open .menu-item { transform: none; }
-    .swap-icon, .swap-icon[data-on="false"] { transform: none; filter: none; }
+    .swap-icon, .swap-icon[data-on="false"] { transform: none; }
+}
+
+/* Sesudah blok di atas, supaya menimpa kisi 2 kolom. */
+@media (prefers-reduced-motion: reduce) and (min-width: 900px) {
+    .ribbon > div { grid-template-columns: repeat(4, auto); column-gap: 48px; }
 }

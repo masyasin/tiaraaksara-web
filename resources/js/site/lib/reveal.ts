@@ -11,13 +11,13 @@ export const useReveal = (key: string) => {
             return;
         }
         // A clipped element (curtain photos) never reports as visible, so watch its parent instead.
-        const targetOf = new Map<Element, HTMLElement>();
+        // Satu target bisa mewakili dua elemen: bingkai `.reveal` dan tirai di dalamnya.
+        const targetsOf = new Map<Element, HTMLElement[]>();
         const io = new IntersectionObserver(
             (entries) => {
                 for (const en of entries) {
                     if (en.isIntersecting) {
-                        const el = targetOf.get(en.target) ?? (en.target as HTMLElement);
-                        el.classList.add('is-in');
+                        targetsOf.get(en.target)?.forEach((el) => el.classList.add('is-in'));
                         io.unobserve(en.target);
                     }
                 }
@@ -26,7 +26,7 @@ export const useReveal = (key: string) => {
         );
         els.forEach((e) => {
             const watch = e.classList.contains('reveal-img') && e.parentElement ? e.parentElement : e;
-            targetOf.set(watch, e);
+            targetsOf.set(watch, [...(targetsOf.get(watch) ?? []), e]);
             io.observe(watch);
         });
         return () => io.disconnect();

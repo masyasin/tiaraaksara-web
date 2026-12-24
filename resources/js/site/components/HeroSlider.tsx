@@ -8,16 +8,44 @@ import { scrollToId } from '@/lib/routing';
 import { combinedSpmb, spmbAnnouncement } from '@/lib/spmb';
 import { yayasanAge } from '@/lib/yayasan';
 import { Counter, at } from './motion';
-import { Star, rgb } from './ornaments';
 import { Photo } from './Photo';
-import { RegisterButton } from './RegisterButton';
+import { SpmbInfoLink } from './SpmbInfoLink';
 
 const T = site.portalTheme;
 const HERO_SLIDE_MS = 6000;
 /** Jarak geser jari minimum agar dihitung sebagai ganti slide, bukan ketukan. */
 const SWIPE_PX = 48;
 
-const control = 'grid h-11 w-11 flex-none place-items-center rounded-full bg-soft text-head transition-transform hover:-translate-y-0.5';
+const control = 'grid h-11 w-11 flex-none place-items-center rounded-full bg-white/10 text-white transition-transform hover:-translate-y-0.5';
+
+/** Lebar kolom hero: di ponsel gerbang di atas teks, di layar lebar bersebelahan. */
+const gateSize = 'h-[clamp(230px,36svh,330px)] max-w-[270px] sm:h-[clamp(300px,46svh,600px)] sm:max-w-[440px] lg:h-[clamp(500px,74svh,660px)] lg:max-w-[480px]';
+
+/** Bintang khatam bergaris di puncak gerbang: dua persegi bertumpuk 45°. */
+function GateStar() {
+    return (
+        <svg className="gate-star absolute left-1/2 top-[-11%] z-10 -ml-6 -mt-6 h-12 w-12 text-glow-night" viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
+            <rect x="8" y="8" width="24" height="24" />
+            <rect x="8" y="8" width="24" height="24" transform="rotate(45 20 20)" />
+            <circle cx="20" cy="20" r="4" fill="currentColor" stroke="none" />
+        </svg>
+    );
+}
+
+/** Tiga lengkung sepusat di belakang foto. */
+function GateRings() {
+    return (
+        <svg className="pointer-events-none absolute -left-[13%] -top-[11%] h-[111%] w-[126%] overflow-visible text-glow-night" viewBox="0 0 504 777" preserveAspectRatio="none" fill="none" stroke="currentColor" aria-hidden>
+            {[
+                'M38 777 V300 C38 175 135 77 252 77 S466 175 466 300 V777',
+                'M19 777 V300 C19 160 122 48 252 48 S485 160 485 300 V777',
+                'M1 777 V300 C1 145 112 19 252 19 S503 145 503 300 V777',
+            ].map((d, i) => (
+                <path key={d} d={d} className="gate-ring" style={{ opacity: [0.55, 0.3, 0.16][i], ...at(200 + i * 250) }} />
+            ))}
+        </svg>
+    );
+}
 
 /** Judul yang naik per kata setiap kali slide-nya aktif. */
 function RisingWords({ text }: { text: string }) {
@@ -46,22 +74,19 @@ const isKeyboardFocus = (element: Element) => {
 
 /** Chip status SPMB gabungan di atas judul. */
 function StatusChip() {
-    return <span className="enter chip" style={at(40)}><span className="h-2 w-2 rounded-full sheen" />{spmbAnnouncement('SPMB', combinedSpmb(units))}</span>;
+    return <span className="enter chip !bg-white/10 !text-white" style={at(40)}><span className="h-2 w-2 rounded-full bg-glow-night" />{spmbAnnouncement('SPMB', combinedSpmb(units))}</span>;
 }
-
-const glow = <div aria-hidden className="pointer-events-none absolute -right-40 -top-40 h-[720px] w-[720px] rounded-full" style={{ background: `radial-gradient(closest-side, ${rgb(T.brand, 0.12)}, transparent)` }} />;
 
 /** Belum ada slide terbit: judul yayasan dan tombol saja, tanpa carousel. */
 function PlainHero() {
     return (
-        <section className="relative overflow-hidden">
-            {glow}
-            <div className="wrap relative pb-20 pt-6 md:pt-10 lg:pb-24">
+        <section className="night-field on-deep relative -mt-20 overflow-hidden pt-20 text-white">
+            <div className="wrap relative pb-20 pt-10 lg:pb-28 lg:pt-16">
                 <StatusChip />
-                <h1 className="h-display mt-6 max-w-[18ch] text-[clamp(40px,4.4vw,62px)] text-head">{site.contact.yayasan}</h1>
-                <div className="enter mt-7 flex flex-wrap gap-3" style={at(200)}>
-                    <RegisterButton src="hero">Daftar sekarang</RegisterButton>
-                    <button type="button" onClick={() => scrollToId(HERO_CTAS[0].target)} className="btn btn-line">{HERO_CTAS[0].label}</button>
+                <h1 className="h-display mt-6 max-w-[18ch] text-[clamp(38px,5.2vw,74px)]">{site.contact.yayasan}</h1>
+                <div className="enter mt-9 flex flex-wrap gap-3" style={at(200)}>
+                    <SpmbInfoLink className="btn btn-glow" />
+                    <button type="button" onClick={() => scrollToId(HERO_CTAS[0].target)} className="btn btn-ghost">{HERO_CTAS[0].label}</button>
                 </div>
             </div>
         </section>
@@ -107,15 +132,14 @@ export function HeroSlider() {
         <section
             aria-roledescription={rotates ? 'carousel' : undefined}
             aria-label="Sorotan Tiara Aksara"
-            className="relative touch-pan-y overflow-hidden"
+            className="night-field on-deep relative -mt-20 touch-pan-y overflow-hidden pt-20 text-white"
             onPointerDown={onPointerDown}
             onPointerUp={onPointerUp}
             onFocus={(event) => { if (isKeyboardFocus(event.target)) setFocused(true); }}
             onBlur={onBlur}
         >
-            {glow}
-            <div className="wrap relative grid items-center gap-10 pb-20 pt-6 md:pt-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:pb-24">
-                <div>
+            <div className="hero-grid wrap relative grid items-end gap-2 pt-4 lg:min-h-[calc(100svh-80px)] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-12 lg:pt-8">
+                <div className="self-center pb-14 pt-6 lg:pb-20">
                     <StatusChip />
 
                     <div onPointerEnter={() => setHovered(true)} onPointerLeave={() => setHovered(false)}>
@@ -128,15 +152,15 @@ export function HeroSlider() {
                                 return (
                                     <div key={i} role={rotates ? 'group' : undefined} aria-roledescription={rotates ? 'slide' : undefined} aria-label={rotates ? `${i + 1} dari ${count}` : undefined} className="hero-slide [grid-area:1/1]" data-on={on} aria-hidden={!on || undefined} inert={!on}>
                                         {/* Ukuran dijaga agar judul terpanjang tetap 3 baris: kontrol muat di layar laptop. */}
-                                        <Title className="h-display mt-6 text-[clamp(40px,4.4vw,62px)] text-head"><RisingWords text={s.title} /></Title>
-                                        <p className="lead hero-rise mt-5 max-w-[46ch] text-ink/65" style={at(afterTitle)}>{s.body}</p>
+                                        <Title className="hero-title h-display mt-6 text-[clamp(38px,5.2vw,74px)]"><RisingWords text={s.title} /></Title>
+                                        <p className="lead hero-rise mt-5 max-w-[46ch] text-white/75" style={at(afterTitle)}>{s.body}</p>
                                     </div>
                                 );
                             })}
                         </div>
                         <div className="enter mt-7 flex flex-wrap gap-3" style={at(700)}>
-                            <RegisterButton src="hero">Daftar sekarang</RegisterButton>
-                            <button type="button" onClick={() => scrollToId(cta.target)} className="btn btn-line">{cta.label}</button>
+                            <SpmbInfoLink className="btn btn-glow" />
+                            <button type="button" onClick={() => scrollToId(cta.target)} className="btn btn-ghost">{cta.label}</button>
                         </div>
                     </div>
 
@@ -146,11 +170,11 @@ export function HeroSlider() {
                             <div className="flex items-center">
                                 {slides.map((_, i) => (
                                     <button key={i} type="button" aria-label={`Tampilkan slide ${i + 1}`} aria-current={i === index || undefined} onClick={() => show(() => i)} className="grid h-11 w-12 place-items-center px-1">
-                                        <span className="block h-1 w-full overflow-hidden rounded-full bg-brand/20">
+                                        <span className="block h-[3px] w-full overflow-hidden rounded-full bg-white/20">
                                             {i === index && (
                                                 <span
                                                     data-testid="hero-progress"
-                                                    className={`block h-full w-full sheen ${playing ? 'autoplay-bar' : ''} ${held ? 'paused' : ''}`}
+                                                    className={`block h-full w-full bg-glow-night ${playing ? 'autoplay-bar' : ''} ${held ? 'paused' : ''}`}
                                                     style={{ '--dur': `${HERO_SLIDE_MS}ms` } as CSSProperties}
                                                     onAnimationEnd={() => { if (playing && !held) step(1); }}
                                                 />
@@ -173,24 +197,21 @@ export function HeroSlider() {
                     )}
                 </div>
 
-                {/* Di ponsel foto naik ke atas agar pergantiannya terlihat bersama judulnya. */}
-                <div className="enter relative order-first mx-auto h-[260px] w-full max-w-[560px] sm:h-[460px] lg:order-last lg:h-[clamp(440px,calc(100vh_-_200px),560px)]" style={at(200)}>
-                    <div aria-hidden className="pointer-events-none absolute -inset-3 rounded-b-[28px] rounded-t-[999px] border" style={{ borderColor: rgb(T.brand, 0.35) }} />
-                    {slides.map((s, i) => (
-                        <div key={i} className="hero-shot absolute inset-0" data-state={i === index ? 'active' : i === previous ? 'previous' : 'idle'} aria-hidden={i !== index || undefined}>
-                            {/* Foto pertama dipotong agak ke atas agar wajah tidak terpangkas. */}
-                            <Photo image={s.image} alt={s.title} sizes="(min-width: 640px) 560px, 90vw" theme={T} shape="arch" eager kenburns position={i === 0 ? '50% 30%' : undefined} className="h-full w-full" />
-                        </div>
-                    ))}
-                    <span className="absolute -right-2 top-[8%] z-10 block"><Star size={30} className="spin-slow text-tint" /></span>
-                    {[[-3, 30, 0], [101, 58, 900], [88, 101, 1800]].map(([x, y, t]) => (
-                        <span key={t} className="twinkle absolute z-10 block" style={{ left: `${x}%`, top: `${y}%`, '--t': t } as CSSProperties}><Star size={12} className="text-tint" /></span>
-                    ))}
-                    <div data-speed="-0.04" className="absolute -bottom-7 left-3 z-10 sm:-bottom-6 sm:-left-6">
-                        <div className="bob flex items-center gap-3 rounded-2xl bg-white/95 px-4 py-2.5 shadow-[0_20px_50px_-20px_rgba(9,40,52,.45)] backdrop-blur sm:px-5 sm:py-4">
-                            <Counter to={yayasanAge()} className="font-display text-[30px] leading-none text-deep" />
-                            <span className="text-[14px] leading-snug text-deep/70">tahun mendidik,<br />berawal dari sebuah TPA</span>
-                        </div>
+                {/* Gerbang lengkung. Di ponsel naik ke atas agar pergantian foto terlihat bersama judulnya. */}
+                <div className={`hero-gate relative order-first mx-auto mt-7 w-full lg:order-last lg:mt-12 ${gateSize}`}>
+                    <GateRings />
+                    <GateStar />
+                    <div className="absolute inset-0 overflow-hidden rounded-t-[999px] bg-deep">
+                        {slides.map((s, i) => (
+                            <div key={i} className="hero-shot absolute inset-0" data-state={i === index ? 'active' : i === previous ? 'previous' : 'idle'} aria-hidden={i !== index || undefined}>
+                                {/* Foto pertama dipotong agak ke atas agar wajah tidak terpangkas. */}
+                                <Photo image={s.image} alt={s.title} sizes="(min-width: 1024px) 480px, (min-width: 600px) 440px, 270px" theme={T} shape="door" eager kenburns position={i === 0 ? '50% 30%' : undefined} className="h-full w-full" />
+                            </div>
+                        ))}
+                    </div>
+                    <div className="absolute bottom-3 left-0 z-10 flex items-center gap-2 rounded-2xl bg-white/95 px-3 py-2 sm:-left-8 sm:bottom-6 sm:gap-3 sm:px-5 sm:py-4">
+                        <Counter to={yayasanAge()} className="font-display text-[24px] leading-none text-deep sm:text-[30px]" />
+                        <span className="text-[12px] leading-snug text-deep/70 sm:text-[14px]">tahun mendidik,<br />berawal dari sebuah TPA</span>
                     </div>
                 </div>
             </div>

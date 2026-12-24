@@ -1,6 +1,6 @@
 import { Footer, Navbar, ThemeScope } from '@/components/layout';
 import { RegisterButton } from '@/components/RegisterButton';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { FaqList } from '@/components/FaqList';
 import { site, waLink } from '@/data/site';
 import { units } from '@/data/units';
 import type { Unit } from '@/types/page-data';
@@ -72,16 +72,9 @@ export function SpmbPage() {
                     </section>
                 )}
 
-                <section className="wrap pb-24" aria-labelledby="tanya-jawab">
+                <section id="faq" className="wrap pb-24" aria-labelledby="tanya-jawab">
                     <h2 id="tanya-jawab" className="font-display text-[28px] text-head">Pertanyaan yang sering diajukan</h2>
-                    <Accordion type="single" collapsible className="mt-6 grid max-w-[820px] gap-3">
-                        {site.faqs.map((f, i) => (
-                            <AccordionItem key={f.q} value={`q${i}`} className="rounded-3xl border-0 bg-soft px-6">
-                                <AccordionTrigger className="min-h-[68px] text-left font-display text-[18px] font-normal text-head hover:no-underline">{f.q}</AccordionTrigger>
-                                <AccordionContent className="max-w-[62ch] pb-6 text-[15px] text-ink/70">{f.a}</AccordionContent>
-                            </AccordionItem>
-                        ))}
-                    </Accordion>
+                    <FaqList faqs={site.faqs} tone="night" split className="mt-6" />
                 </section>
             </main>
             <Footer theme={T} view="portal" />

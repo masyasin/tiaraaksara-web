@@ -3,9 +3,11 @@ import { media } from '@/data/media';
 import type { ResponsiveImage, Theme } from '@/types/page-data';
 import { CrownMark, GeoPattern, rgb } from './ornaments';
 
-type Shape = 'arch' | 'soft' | 'round';
+type Shape = 'arch' | 'soft' | 'round' | 'door';
 const shapes: Record<Shape, string> = {
     arch: 'rounded-t-[999px] rounded-b-[28px]',
+    /* Gerbang: lengkung di atas, rata di bawah karena menempel ke tepi hero. */
+    door: 'rounded-t-[999px]',
     soft: 'rounded-[28px]',
     round: 'rounded-full',
 };

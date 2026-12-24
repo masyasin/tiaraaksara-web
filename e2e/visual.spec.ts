@@ -68,13 +68,13 @@ test.describe('T-024 — visual hero 7 host (tema terang)', () => {
 });
 
 test.describe('T-024 — font situs', () => {
-    test('judul memakai Lora dan isi memakai Nunito, dimuat dari server sendiri', async ({ page }) => {
+    test('judul dan isi memakai Plus Jakarta Sans, dimuat dari server sendiri', async ({ page }) => {
         await page.goto('http://tiara.test/', { waitUntil: 'load' });
 
         const heading = page.locator('h1').first();
-        await expect(heading).toHaveCSS('font-family', /^"?Lora/);
-        await expect(heading).toHaveCSS('font-weight', '600');
-        await expect(page.locator('body')).toHaveCSS('font-family', /^"?Nunito/);
+        await expect(heading).toHaveCSS('font-family', /^"?Plus Jakarta Sans/);
+        await expect(heading).toHaveCSS('font-weight', '700');
+        await expect(page.locator('body')).toHaveCSS('font-family', /^"?Plus Jakarta Sans/);
         // `font-family` saja lulus walau berkasnya gagal dimuat.
         const loaded = await page.evaluate(async () => {
             await document.fonts.ready;
@@ -84,8 +84,7 @@ test.describe('T-024 — font situs', () => {
             });
             return families;
         });
-        expect(loaded).toContain('Lora');
-        expect(loaded).toContain('Nunito');
+        expect(loaded).toContain('Plus Jakarta Sans');
     });
 });
 
@@ -95,7 +94,7 @@ test.describe('T-024 — angka statistik tidak berdempetan', () => {
             await page.setViewportSize({ width, height: 900 });
             await page.goto('http://tiara.test/', { waitUntil: 'load' });
             await page.evaluate(() => document.fonts.ready);
-            const list = page.locator('#tentang dl');
+            const list = page.locator('#angka dl');
             await list.scrollIntoViewIfNeeded();
             await page.waitForTimeout(2200); // hitungan naik 1,6 dtk
 
@@ -122,6 +121,8 @@ test.describe('T-024 — judul navbar tidak menabrak tombol dan menu', () => {
     const cases = [360, 390, 1024, 1280].flatMap((width) => (['open', 'soon', 'closed'] as const).map((status) => ({ width, status })));
     for (const { width, status } of cases) {
         test(`${width}px, SPMB ${status}: tujuh situs`, async ({ page }) => {
+            // Satu uji memuat tujuh situs; 30 detik tidak cukup bila banyak uji berjalan bersamaan.
+            test.slow();
             await page.setViewportSize({ width, height: 800 });
             await forceSpmbStatus(page, status);
             for (const { url, name } of HOSTS) {
@@ -193,6 +194,8 @@ test.describe('T-024 — tombol utama teal, bukan emas', () => {
         await page.setViewportSize({ width: 1280, height: 800 });
         await page.emulateMedia({ colorScheme: 'light' });
         await page.goto('http://tiara.test/', { waitUntil: 'load' });
+        // Di puncak halaman header tembus di atas hero malam; tombol utama berlaku setelah padat.
+        await page.evaluate(() => window.scrollTo(0, 600));
 
         const button = page.locator('header nav + div').getByRole('link', { name: /Informasi SPMB/ });
         await expect(button).toHaveCSS('background-image', /rgb\(14, 124, 132\).*rgb\(13, 76, 96\)/);
@@ -209,6 +212,8 @@ test.describe('T-024 — warna menu navbar', () => {
             await page.setViewportSize({ width: 1280, height: 800 });
             await page.emulateMedia({ colorScheme: 'light' });
             await page.goto(url, { waitUntil: 'load' });
+            // Header portal baru terang setelah digulir; header pesantren gelap di kedua keadaan.
+            if (name === 'header terang') await page.evaluate(() => window.scrollTo(0, 600));
             await expect(page.locator('header nav button').first()).toHaveCSS('color', color);
         });
     }
@@ -304,6 +309,119 @@ test.describe('T-024 — marquee galeri video', () => {
         await expect(gallery.locator('a')).toHaveCount(9);
         await page.waitForTimeout(600);
         expect(await gallery.evaluate((el) => el.scrollLeft)).toBe(0);
+    });
+});
+
+test.describe('T-024 — susunan rapat dan sejajar', () => {
+    test('dari kartu jenjang ke judul pimpinan paling jauh 180 px', async ({ page }) => {
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await page.goto('http://tiara.test/', { waitUntil: 'load' });
+
+        const bottom = await page.locator('#jenjang ul').evaluate((el) => el.getBoundingClientRect().bottom);
+        const top = await page.locator('#pimpinan h2').evaluate((el) => el.getBoundingClientRect().top);
+
+        expect(top - bottom).toBeLessThanOrEqual(180);
+    });
+
+    test('pita keunggulan diam tersusun dua baris di layar lebar', async ({ page }) => {
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await page.goto('http://tiara.test/', { waitUntil: 'load' });
+
+        const items = page.locator('.ribbon > :not([aria-hidden]) > span');
+        await expect(items).toHaveCount(8);
+        const tops = await items.evaluateAll((spans) => spans.map((s) => Math.round(s.getBoundingClientRect().top)));
+
+        expect(new Set(tops).size, tops.join(', ')).toBe(2);
+    });
+});
+
+test.describe('T-024 — enam pintu jenjang sama besar', () => {
+    for (const { width, perRow } of [
+        { width: 768, perRow: 3 },
+        { width: 1024, perRow: 6 },
+        { width: 1440, perRow: 6 },
+    ]) {
+        test(`${width}px: ${perRow} pintu per baris, selebar kontainer`, async ({ page }) => {
+            await page.setViewportSize({ width, height: 900 });
+            await page.emulateMedia({ reducedMotion: 'reduce' });
+            await page.goto('http://tiara.test/', { waitUntil: 'load' });
+
+            const list = page.locator('#jenjang ul');
+            const { doors, right } = await list.evaluate((ul) => ({
+                doors: Array.from(ul.children, (li) => {
+                    const box = li.getBoundingClientRect();
+                    return { top: Math.round(box.top), width: Math.round(box.width), right: box.right };
+                }),
+                right: ul.getBoundingClientRect().right,
+            }));
+
+            expect(doors).toHaveLength(6);
+            expect(new Set(doors.map((door) => door.width)).size).toBe(1);
+            expect(new Set(doors.map((door) => door.top)).size).toBe(6 / perRow);
+            expect(Math.abs(right - doors[perRow - 1]!.right)).toBeLessThanOrEqual(2);
+        });
+    }
+});
+
+test.describe('T-024 — tanya jawab', () => {
+    async function measure(page: Page, url: string, width: number) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await page.goto(url, { waitUntil: 'load' });
+        await page.evaluate(() => document.fonts.ready);
+        const cards = await page.locator('#faq h3').evaluateAll((headers) =>
+            headers.map((header) => {
+                const card = header.parentElement!;
+                const box = card.getBoundingClientRect();
+                const button = header.querySelector('button')!;
+                return {
+                    left: Math.round(box.left),
+                    top: Math.round(box.top),
+                    height: Math.round(box.height),
+                    open: button.getAttribute('aria-expanded') === 'true',
+                    color: getComputedStyle(card).backgroundColor,
+                    border: getComputedStyle(card).borderBottomWidth,
+                    size: parseFloat(getComputedStyle(button).fontSize),
+                };
+            }),
+        );
+        const footer = await page.locator('footer#kontak').evaluate((el) => getComputedStyle(el).backgroundColor);
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        expect(cards.length).toBeGreaterThan(1);
+        expect(new Set(cards.map((card) => card.color))).toEqual(new Set([footer]));
+        // Garis bawaan shadcn tampak sebagai garis terang di bawah kartu pada tema gelap.
+        expect(new Set(cards.map((card) => card.border))).toEqual(new Set(['0px']));
+        expect(overflow).toBe(0);
+        return cards;
+    }
+
+    for (const url of ['http://tiara.test/', 'http://tiara.test/spmb']) {
+        test(`${url} 1440px: dua kolom rata, kartu sewarna footer, teks besar`, async ({ page }) => {
+            const cards = await measure(page, url, 1440);
+            const lefts = [...new Set(cards.map((card) => card.left))];
+
+            expect(lefts).toHaveLength(2);
+            const [first, second] = lefts.map((left) => cards.filter((card) => card.left === left));
+            expect(first![0]!.top).toBe(second![0]!.top);
+            expect(Math.abs(first!.length - second!.length)).toBeLessThanOrEqual(1);
+            expect(new Set(cards.filter((card) => !card.open).map((card) => card.height)).size).toBe(1);
+            expect(Math.min(...cards.map((card) => card.size))).toBeGreaterThanOrEqual(20);
+        });
+    }
+
+    test('beranda 390px: satu kolom', async ({ page }) => {
+        const cards = await measure(page, 'http://tiara.test/', 390);
+
+        expect(new Set(cards.map((card) => card.left)).size).toBe(1);
+        expect(Math.min(...cards.map((card) => card.size))).toBeGreaterThanOrEqual(18);
+    });
+
+    test('situs jenjang: kartu sewarna footernya, teks besar', async ({ page }) => {
+        const cards = await measure(page, 'http://sdit.tiara.test/', 1440);
+
+        expect(Math.min(...cards.map((card) => card.size))).toBeGreaterThanOrEqual(20);
     });
 });
 
