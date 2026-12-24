@@ -459,9 +459,11 @@ export function Portal() {
                 <Kurikulum />
                 <Fasilitas />
                 <JejakDigital />
-                <section className="band bg-soft">
-                    <div className="wrap"><Testimonials items={site.testimonials} /></div>
-                </section>
+                {site.testimonials.length > 0 && (
+                    <section className="band bg-soft">
+                        <div className="wrap"><Testimonials items={site.testimonials} /></div>
+                    </section>
+                )}
                 <Berita />
                 <FaqUmum />
                 <div className="wrap">
