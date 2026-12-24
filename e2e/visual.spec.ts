@@ -31,6 +31,22 @@ async function openLight(page: Page, url: string) {
     // perilaku reduced-motion itu sendiri, lihat describe terpisah di bawah)
     // agar potret tak kebetulan kejepret di tengah pergantian slide.
     await page.emulateMedia({ reducedMotion: 'reduce' });
+    // Label tombol hero mengikuti status SPMB; diseragamkan `open` agar potret tidak
+    // bergantung pada isi database mesin yang menjalankan uji. Lewat setter, bukan
+    // `page.route`: dokumen yang diganti membuat Chromium memblokir aset lokalnya.
+    await page.addInitScript(() => {
+        let data: { units?: { spmb: { status: string } }[] } | undefined;
+        Object.defineProperty(window, '__PAGE_DATA__', {
+            configurable: true,
+            get: () => data,
+            set: (value: typeof data) => {
+                value?.units?.forEach((unit) => {
+                    unit.spmb.status = 'open';
+                });
+                data = value;
+            },
+        });
+    });
     await page.goto(url, { waitUntil: 'load' });
     await page.waitForTimeout(1800);
 }
