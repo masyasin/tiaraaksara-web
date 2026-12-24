@@ -57,6 +57,28 @@ final class MetaBuilder
     /**
      * @return array<string, mixed>
      */
+    public function forSpmb(): array
+    {
+        $yayasan = $this->yayasanName();
+        $title = sprintf('Informasi SPMB — %s', $yayasan);
+        $description = 'Status penerimaan murid baru TKQ, TKIT, SDIT, SMPIT, SMKIT, dan Pesantren Tiara Aksara, alur pendaftaran, dan kontak panitia.';
+        $canonical = route('site.spmb');
+
+        $breadcrumb = [
+            '@context' => 'https://schema.org',
+            '@type' => 'BreadcrumbList',
+            'itemListElement' => [
+                ['@type' => 'ListItem', 'position' => 1, 'name' => 'Beranda', 'item' => route('site.home')],
+                ['@type' => 'ListItem', 'position' => 2, 'name' => 'Informasi SPMB', 'item' => $canonical],
+            ],
+        ];
+
+        return $this->assemble($title, $description, $canonical, $yayasan, [$breadcrumb]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
     public function forUnit(Unit $unit): array
     {
         $yayasan = $this->yayasanName();

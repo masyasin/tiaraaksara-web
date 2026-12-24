@@ -75,7 +75,7 @@ Tema unit disimpan di `units.theme` (JSON hex) dan dikonversi ke triplet RGB di 
 ### 3.1 Portal (`site/Portal`)
 
 ```text
-┌───────────────────────── Navbar (transparan → solid saat gulir) ──── [Tema ☾] [Daftar] ┐
+┌───────────────────────── Navbar (transparan → solid saat gulir) ──── [Tema ☾] [Informasi SPMB ↗] ┐
 │ HERO SLIDER: 3 slide (judul per kata · foto arch · tombol Daftar + tombol per slide) (§3.1.1)│
 ├── Pita keunggulan (bergulir pelan) ──────────────────────────────────────────────────────┤
 │ JENJANG: 6 kartu foto cutout model + nama + usia (tilt halus di desktop)                 │
@@ -124,7 +124,8 @@ Dialog 4 langkah di prototipe (`Registration.tsx`) **dihapus**. Komponen `Regist
 | `soon` | "Segera dibuka" (nonaktif) + tautan "Tanya panitia" (WhatsApp) | Label periode + "Pendaftaran dibuka {tanggal}" |
 | `closed` | "Tanya panitia" (WhatsApp) | "Pendaftaran sedang ditutup" + kontak |
 
-- Portal: tombol header "Daftar" membuka **pemilih jenjang** (menu kecil 6 unit, keyboard-accessible), tiap item ke `/daftar?unit=…&src=nav`.
+- Portal: header dan menu ponsel berisi **satu** tautan "Informasi SPMB" yang membuka `/spmb` di tab baru (keputusan engineer, 25 Des 2026; menggantikan pemilih enam jenjang, yang saat SPMB ditutup menjadi enam tombol "Tanya panitia" yang sama). Halaman unit tetap punya satu tombol unitnya.
+- **Halaman `/spmb`:** ringkasan status ("Pendaftaran dibuka untuk N jenjang" / "segera dibuka" / "sedang ditutup"), satu tombol WhatsApp, brosur, status enam jenjang (tombol daftar hanya pada yang `open`), alur, dan pertanyaan umum. Header berisi tautan "Beranda" saja.
 - Badge kecil "SPMB dibuka" di kartu jenjang portal bila `open`.
 - Teks tautan menjelaskan tujuan: "Daftar di SDIT Tiara Aksara"; ikon `arrow-up-right` kecil + `aria-label` "membuka aplikasi pendaftaran".
 

@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { RevealWords } from './motion';
 import { useScrollProgress } from '@/lib/reveal';
-import { ChevronDown, ChevronLeft, ChevronRight, Clock, Mail, MapPin, Menu, MessageCircle, Monitor, Moon, Phone, Sun, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Clock, Mail, MapPin, Menu, MessageCircle, Monitor, Moon, Phone, Sun, X } from 'lucide-react';
 import { site, waLink } from '@/data/site';
+import { SPMB_STEPS } from '@/data/spmb';
 import { units } from '@/data/units';
 import { domainFor, hrefFor, scrollToId, type View } from '@/lib/routing';
 import { isDarkFor, readStoredMode, setMode, watchSystemPreference, type ThemeMode } from '@/lib/theme';
@@ -10,6 +11,7 @@ import { Star, rgb } from './ornaments';
 import { Logo, Photo } from './Photo';
 import { RegisterButton } from './RegisterButton';
 import { SocialIcon } from './SocialIcon';
+import { SpmbInfoLink } from './SpmbInfoLink';
 import type { Testimonial, Theme, UnitId } from '@/types/page-data';
 
 export function ThemeScope({ theme, children }: { theme: Theme; children: ReactNode }) {
@@ -50,53 +52,6 @@ function Brand({ theme, title = 'Tiara Aksara', sub = 'Sekolah Islam di Kota Tan
     );
 }
 
-/** Pemilih jenjang (07 §4): menu kecil 6 unit, tiap item ke `/daftar?unit=…&src=nav`. */
-function JenjangPicker() {
-    const [open, setOpen] = useState(false);
-    const ref = useRef<HTMLDivElement>(null);
-
-    useEffect(() => {
-        if (!open) return;
-        const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
-        const onClick = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
-        window.addEventListener('keydown', onKey);
-        window.addEventListener('click', onClick);
-        return () => {
-            window.removeEventListener('keydown', onKey);
-            window.removeEventListener('click', onClick);
-        };
-    }, [open]);
-
-    return (
-        <div ref={ref} className="relative hidden sm:block">
-            <button
-                type="button"
-                aria-haspopup="menu"
-                aria-expanded={open}
-                onClick={() => setOpen((o) => !o)}
-                className="btn btn-gold inline-flex items-center gap-1.5"
-            >
-                Daftar
-                <ChevronDown size={16} aria-hidden className={`transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
-            </button>
-            {open && (
-                <div role="menu" aria-label="Pilih jenjang untuk mendaftar" className="absolute right-0 top-[calc(100%+8px)] z-50 grid w-[260px] gap-1 rounded-2xl bg-paper p-2 shadow-[0_24px_60px_-20px_rgba(7,37,25,.35)]">
-                    {units.map((u) => (
-                        <RegisterButton
-                            key={u.id}
-                            unit={u.id}
-                            src="nav"
-                            className="min-h-[44px] justify-between rounded-xl px-3 text-[15px] font-medium text-head hover:bg-soft"
-                        >
-                            {u.name}
-                        </RegisterButton>
-                    ))}
-                </div>
-            )}
-        </div>
-    );
-}
-
 const THEME_SEQUENCE: ThemeMode[] = ['light', 'dark', 'system'];
 const THEME_LABEL: Record<ThemeMode, string> = { light: 'Terang', dark: 'Gelap', system: 'Ikuti perangkat' };
 
@@ -126,7 +81,9 @@ function ThemeToggle({ light }: { light: boolean }) {
     );
 }
 
-export function Navbar({ theme, links, title, sub, view, onDark }: { theme: Theme; links: { id: string; label: string }[]; title?: string; sub?: string; view: View; onDark?: boolean }) {
+export function Navbar({ theme, links, title, sub, view, onDark, current }: { theme: Theme; links: { id: string; label: string }[]; title?: string; sub?: string; view: View; onDark?: boolean; current?: 'spmb' }) {
+    // Halaman SPMB tak punya jangkar beranda maupun tautan ke dirinya sendiri: cukup jalan pulang.
+    const standalone = current === 'spmb';
     const [open, setOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
     const unitId = view === 'portal' ? undefined : (view as UnitId);
@@ -186,8 +143,10 @@ export function Navbar({ theme, links, title, sub, view, onDark }: { theme: Them
                         <a href={hrefFor('portal')} className={`hidden min-h-[44px] items-center whitespace-nowrap px-3 text-[14px] font-medium 2xl:flex ${light ? 'text-white/70 hover:text-white' : 'text-ink/60 hover:text-head'}`}>Semua jenjang</a>
                     )}
                     <ThemeToggle light={light} />
-                    {view === 'portal' ? (
-                        <JenjangPicker />
+                    {standalone ? (
+                        <a href={hrefFor('portal')} className="btn btn-line">Beranda</a>
+                    ) : view === 'portal' ? (
+                        <SpmbInfoLink className="btn btn-gold !hidden sm:!inline-flex" />
                     ) : (
                         // Status "soon" berisi dua tombol: di ponsel semuanya disembunyikan (ada di
                         // menu); di 1024–1279 px hanya label nonaktifnya, agar header muat.
@@ -195,20 +154,22 @@ export function Navbar({ theme, links, title, sub, view, onDark }: { theme: Them
                             <RegisterButton unit={unitId} src="nav" className="btn btn-gold" />
                         </div>
                     )}
-                    <button
-                        aria-label={open ? 'Tutup menu' : 'Buka menu'}
-                        aria-expanded={open}
-                        aria-controls="menu-ponsel"
-                        onClick={() => setOpen((o) => !o)}
-                        className={`relative grid h-11 w-11 place-items-center rounded-full lg:hidden ${light ? 'bg-white/10 text-white' : 'bg-soft text-head'}`}
-                    >
-                        <span className="swap-icon absolute inset-0 grid place-items-center" data-on={open}><X size={20} /></span>
-                        <span className="swap-icon grid place-items-center" data-on={!open}><Menu size={20} /></span>
-                    </button>
+                    {!standalone && (
+                        <button
+                            aria-label={open ? 'Tutup menu' : 'Buka menu'}
+                            aria-expanded={open}
+                            aria-controls="menu-ponsel"
+                            onClick={() => setOpen((o) => !o)}
+                            className={`relative grid h-11 w-11 place-items-center rounded-full lg:hidden ${light ? 'bg-white/10 text-white' : 'bg-soft text-head'}`}
+                        >
+                            <span className="swap-icon absolute inset-0 grid place-items-center" data-on={open}><X size={20} /></span>
+                            <span className="swap-icon grid place-items-center" data-on={!open}><Menu size={20} /></span>
+                        </button>
+                    )}
                 </div>
             </div>
 
-            <div id="menu-ponsel" className={`menu-panel absolute inset-x-0 top-full h-[calc(100dvh-80px)] overflow-y-auto bg-paper lg:hidden ${open ? 'is-open' : ''}`} inert={!open}>
+            {!standalone && <div id="menu-ponsel" className={`menu-panel absolute inset-x-0 top-full h-[calc(100dvh-80px)] overflow-y-auto bg-paper lg:hidden ${open ? 'is-open' : ''}`} inert={!open}>
                 <div className="wrap flex flex-col pb-12 pt-2">
                     {links.map((l, i) => (
                         <button key={l.id} onClick={() => go(l.id)} style={{ '--i': i } as CSSProperties} className="menu-item py-3.5 text-left font-display text-[30px] text-head">{l.label}</button>
@@ -217,18 +178,12 @@ export function Navbar({ theme, links, title, sub, view, onDark }: { theme: Them
                         <a href={hrefFor('portal')} onClick={() => setOpen(false)} style={{ '--i': links.length } as CSSProperties} className="menu-item py-3.5 font-display text-[30px] text-gold">Semua jenjang</a>
                     )}
                     {view === 'portal' ? (
-                        units.map((u, i) => (
-                            <span key={u.id} style={{ '--i': links.length + 1 + i } as CSSProperties} className="contents">
-                                <RegisterButton unit={u.id} src="nav" className="menu-item btn btn-gold mt-3 self-start">
-                                    {`Daftar di ${u.short}`}
-                                </RegisterButton>
-                            </span>
-                        ))
+                        <SpmbInfoLink className="menu-item btn btn-gold mt-8 self-start" style={{ '--i': links.length + 1 } as CSSProperties} />
                     ) : (
                         <RegisterButton unit={unitId} src="nav" className="menu-item btn btn-gold mt-8 self-start" />
                     )}
                 </div>
-            </div>
+            </div>}
         </header>
     );
 }
@@ -275,7 +230,6 @@ export function Testimonials({ items }: { items: Testimonial[] }) {
 
 export function EnrollPanel({ theme, unitName, unit, photo }: { theme: Theme; unitName?: string; unit?: UnitId; photo: string }) {
     const msg = `Assalamu'alaikum, saya ingin informasi SPMB 2027 ${unitName ?? 'Tiara Aksara'}.`;
-    const steps = ['Isi formulir pendaftaran', 'Tim SPMB menghubungi Anda', 'Kunjungi sekolah', 'Selesaikan administrasi'];
     return (
         <section id="spmb" className="band">
             <div className="wrap">
@@ -284,7 +238,7 @@ export function EnrollPanel({ theme, unitName, unit, photo }: { theme: Theme; un
                         <h2 className="h-section">Pendaftaran 2027/2028 sudah dibuka</h2>
                         <p className="lead mt-5 max-w-[46ch] text-white/75">{unitName ? `Kursi ${unitName} terbatas.` : 'Kursi setiap jenjang terbatas.'} Tim kami siap membantu dari konsultasi sampai kunjungan sekolah.</p>
                         <ol className="mt-9 grid gap-3 sm:grid-cols-2">
-                            {steps.map((s, k) => (
+                            {SPMB_STEPS.map((s, k) => (
                                 <li key={s} className="flex items-center gap-3 text-[15px] text-white/85">
                                     <span className="grid h-8 w-8 flex-none place-items-center rounded-full font-display text-[15px] text-[#2b1f08] gilt">{k + 1}</span>
                                     {s}

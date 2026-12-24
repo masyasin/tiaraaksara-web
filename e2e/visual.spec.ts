@@ -160,6 +160,34 @@ test.describe('T-024 — judul navbar tidak menabrak tombol dan menu', () => {
     }
 });
 
+test.describe('Informasi SPMB — satu tautan, halaman di tab baru', () => {
+    for (const { width, height, mobile } of [
+        { width: 390, height: 844, mobile: true },
+        { width: 1280, height: 800, mobile: false },
+    ]) {
+        test(`${width}px: tautan membuka /spmb di tab baru`, async ({ page }) => {
+            await page.setViewportSize({ width, height });
+            await page.goto('http://tiara.test/', { waitUntil: 'load' });
+            if (mobile) await page.getByRole('button', { name: 'Buka menu' }).click();
+
+            const scope = mobile ? page.locator('#menu-ponsel') : page.locator('header nav + div');
+            const link = scope.getByRole('link', { name: /Informasi SPMB/ });
+            await expect(link).toHaveCount(1);
+            await expect(link).toBeInViewport({ ratio: 1 });
+            if (mobile) await expect(scope.locator('a')).toHaveCount(1);
+
+            const [tab] = await Promise.all([page.context().waitForEvent('page'), link.click()]);
+            await tab.waitForLoadState('load');
+            expect(tab.url()).toBe('http://tiara.test/spmb');
+            await expect(tab.getByRole('heading', { level: 1 })).toHaveText('Informasi SPMB');
+            await expect(tab.getByRole('list', { name: 'Status per jenjang' }).getByRole('listitem')).toHaveCount(6);
+            expect(await tab.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+            // Halaman asal tetap di tempatnya.
+            expect(page.url()).toBe('http://tiara.test/');
+        });
+    }
+});
+
 test.describe('T-024 — warna menu navbar', () => {
     for (const { url, name, color } of [
         { url: 'http://tiara.test/', name: 'header terang', color: 'rgba(28, 38, 33, 0.7)' },

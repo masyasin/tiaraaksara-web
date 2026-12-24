@@ -1,7 +1,8 @@
 import { unitById } from '@/data/units';
-import { resolveView } from '@/lib/routing';
+import { isSpmbPage, resolveView } from '@/lib/routing';
 import { useParallax, useReveal } from '@/lib/reveal';
 import { Portal } from '@/pages/Portal';
+import { SpmbPage } from '@/pages/SpmbPage';
 import { UnitPage } from '@/pages/UnitPage';
 import { ScrollProgress } from '@/components/layout';
 
@@ -22,7 +23,7 @@ export default function App() {
     return (
         <>
             <ScrollProgress />
-            {view === 'portal' ? <Portal /> : <UnitPage u={unitById[view]} />}
+            {view !== 'portal' ? <UnitPage u={unitById[view]} /> : isSpmbPage() ? <SpmbPage /> : <Portal />}
         </>
     );
 }

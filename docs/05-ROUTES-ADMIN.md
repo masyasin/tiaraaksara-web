@@ -21,7 +21,8 @@
 | GET | `/berita` | `site.news.index` | `NewsIndex` | `posts[]`, `meta`, `filter.unit` | FR-004 |
 | GET | `/berita/{slug}` | `site.news.show` | `NewsShow` | `post` (HTML tersanitasi), `related[3]` | FR-004 |
 | GET | `/privasi` | `site.privacy` | `Privacy` | `body` (dari pengaturan), `updatedAt` | FR-009 |
-| GET | `/daftar` | `site.spmb` | — (302) | — | FR-011 |
+| GET | `/spmb` (apex saja) | `site.spmb` | `SpmbPage` (dipilih dari alamat) | data halaman yang sama dengan beranda portal; hanya informasi, tanpa formulir | FR-011 |
+| GET | `/daftar` | `site.daftar` | — (302) | — | FR-011 |
 | GET | `/pratinjau/{token}` | `site.preview` | sesuai entitas | snapshot revisi; `X-Robots-Tag: noindex`, tanpa cache | FR-023 |
 | GET | `/sitemap.xml` | `site.sitemap` | XML | — | FR-006 |
 | GET | `/robots.txt` | `site.robots` | teks | — | FR-006 |

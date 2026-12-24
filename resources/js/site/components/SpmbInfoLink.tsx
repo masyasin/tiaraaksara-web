@@ -1,0 +1,14 @@
+import type { CSSProperties } from 'react';
+import { ArrowUpRight } from 'lucide-react';
+import { SPMB_PATH } from '@/data/spmb';
+
+/** Satu pintu pendaftaran di navbar portal (07 §4): halaman Informasi SPMB, di tab baru. */
+export function SpmbInfoLink({ className, style }: { className: string; style?: CSSProperties }) {
+    return (
+        <a href={SPMB_PATH} target="_blank" rel="noopener noreferrer" className={`${className} gap-1.5`} style={style}>
+            Informasi SPMB
+            <ArrowUpRight size={16} aria-hidden />
+            <span className="sr-only">(membuka tab baru)</span>
+        </a>
+    );
+}

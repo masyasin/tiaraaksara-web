@@ -7,6 +7,7 @@ use App\Http\Controllers\Site\PortalController;
 use App\Http\Controllers\Site\PreviewController;
 use App\Http\Controllers\Site\PrivacyController;
 use App\Http\Controllers\Site\SitemapController;
+use App\Http\Controllers\Site\SpmbPageController;
 use App\Http\Controllers\Site\UnitController;
 use App\Http\Middleware\CachePublicPage;
 use Illuminate\Support\Facades\Route;
@@ -32,6 +33,11 @@ Route::domain($domain)
     ->get('/', PortalController::class)
     ->middleware(CachePublicPage::class)
     ->name('site.home');
+
+Route::domain($domain)
+    ->get('/spmb', SpmbPageController::class)
+    ->middleware(CachePublicPage::class)
+    ->name('site.spmb');
 
 Route::domain($domain)
     ->get('/pratinjau/{token}', PreviewController::class)

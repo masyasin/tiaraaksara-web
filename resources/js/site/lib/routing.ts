@@ -1,3 +1,4 @@
+import { SPMB_PATH } from '@/data/spmb';
 import { isUnitId, units } from '@/data/units';
 import type { UnitId } from '@/types/page-data';
 
@@ -28,7 +29,10 @@ export const resolveView = (): View => {
     return isUnitId(sub) ? sub : 'portal';
 };
 
-export const domainFor = (v: View): string => (v === 'portal' ? rootDomain() : `${v}.${rootDomain()}`);
+/** Satu-satunya halaman portal yang dipilih dari alamat, bukan dari host. */
+export const isSpmbPage = (): boolean => window.location.pathname.replace(/\/+$/, '') === SPMB_PATH;
+
+export const domainFor =(v: View): string => (v === 'portal' ? rootDomain() : `${v}.${rootDomain()}`);
 
 export const hrefFor = (v: View): string => `${window.location.protocol}//${domainFor(v)}/`;
 

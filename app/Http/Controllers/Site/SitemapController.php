@@ -24,8 +24,10 @@ final class SitemapController
     public function sitemap(Request $request): Response
     {
         $base = $request->getSchemeAndHttpHost();
+        // `/spmb` hanya ada di host apex.
+        $apexOnly = $request->getHost() === config('tiara.domain') ? ['/spmb'] : [];
 
-        $urls = collect(self::PATHS)
+        $urls = collect([...self::PATHS, ...$apexOnly])
             ->map(static fn (string $path): string => '<url><loc>'.e($base.$path).'</loc></url>')
             ->implode('');
 
