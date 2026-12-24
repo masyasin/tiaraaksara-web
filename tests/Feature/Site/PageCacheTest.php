@@ -54,7 +54,7 @@ it('menyimpan cache saat MISS dan menyajikannya tanpa query ulang saat HIT', fun
 
     $version = app(PageCache::class)->version();
     $prefix = (string) config('tiara.cache.prefix');
-    $key = $prefix.':'.$domain.':/:v'.$version;
+    $key = $prefix.':http://'.$domain.':/:v'.$version;
 
     expect($store->has($key))->toBeTrue();
 
@@ -111,6 +111,16 @@ it('tidak menukar teks konten yang menyerupai placeholder menjadi nonce asli', f
     }
 });
 
+it('tidak meracuni cache dengan port atau skema dari permintaan lain', function (string $poison): void {
+    /** @var TestCase $this */
+    $domain = (string) config('tiara.domain');
+
+    $this->get(sprintf($poison, $domain))->assertOk();
+    $html = (string) $this->get('http://'.$domain.'/')->getContent();
+
+    expect($html)->toContain('rel="canonical" href="http://'.$domain.'"');
+})->with(['http://%s:6666/', 'https://%s/']);
+
 it('menyajikan isi baru segera setelah content_version naik (BR-010)', function (): void {
     /** @var TestCase $this */
     $domain = (string) config('tiara.domain');
@@ -141,7 +151,7 @@ it('mengabaikan query string pada kunci cache (cegah DoS kuota disk)', function 
 
     $version = app(PageCache::class)->version();
     $prefix = (string) config('tiara.cache.prefix');
-    $key = $prefix.':'.$domain.':/:v'.$version;
+    $key = $prefix.':http://'.$domain.':/:v'.$version;
 
     expect($store->has($key))->toBeTrue()
         ->and(pageDataFromCache((string) $withQuery->getContent()))

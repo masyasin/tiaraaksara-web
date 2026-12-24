@@ -58,7 +58,7 @@ Proses: catat klik (upsert `spmb_clicks`, di-skip untuk user agent bot umum) →
 
 ### 2.3 Cache Halaman
 
-Middleware `CachePublicPage` untuk GET publik (kecuali `/daftar`, `/pratinjau/*`, `/up`, `/csp-report`): kunci = `host + path + content_version` (tanpa query string — keluaran halaman tidak bergantung padanya; menyertakannya membuka celah DoS kuota disk via variasi query tak terbatas); TTL 24 jam; header `Cache-Control: private, max-age=300` (bukan `public` — rute ini tetap melalui grup middleware `web` sehingga `Set-Cookie` sesi terpasang di setiap respons; `public` akan mengizinkan shared cache/CDN menyajikan ulang cookie sesi satu pengunjung ke pengunjung lain). `content_version` dinaikkan saat konten/pengaturan terbit (BR-010). Respons cache tetap menyisipkan nonce CSP baru (nonce diganti pada setiap penyajian).
+Middleware `CachePublicPage` untuk GET publik (kecuali `/daftar`, `/pratinjau/*`, `/up`, `/csp-report`): kunci = `skema + host + path + content_version`; permintaan dengan port tak lazim di header `Host` tidak di-cache, karena URL absolut di HTML mengikuti header itu (peracunan cache) (tanpa query string — keluaran halaman tidak bergantung padanya; menyertakannya membuka celah DoS kuota disk via variasi query tak terbatas); TTL 24 jam; header `Cache-Control: private, max-age=300` (bukan `public` — rute ini tetap melalui grup middleware `web` sehingga `Set-Cookie` sesi terpasang di setiap respons; `public` akan mengizinkan shared cache/CDN menyajikan ulang cookie sesi satu pengunjung ke pengunjung lain). `content_version` dinaikkan saat konten/pengaturan terbit (BR-010). Respons cache tetap menyisipkan nonce CSP baru (nonce diganti pada setiap penyajian).
 
 ## 3. Panel Admin Filament (`admin.`)
 

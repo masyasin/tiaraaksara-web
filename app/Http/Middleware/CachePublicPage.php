@@ -14,7 +14,7 @@ use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Cache halaman publik penuh (05 §2.3, BR-010). Kunci = host + path +
+ * Cache halaman publik penuh (05 §2.3, BR-010). Kunci = skema + host + path +
  * `content_version` (T-025, tinjauan keamanan pasca-commit — lihat di
  * bawah); TTL & store dari `config('tiara.cache')`.
  *
@@ -48,7 +48,9 @@ final class CachePublicPage
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if (! $request->isMethod('GET')) {
+        // URL absolut di HTML (canonical, OG, aset) mengikuti header Host; port tak
+        // lazim tidak boleh masuk cache (peracunan cache).
+        if (! $request->isMethod('GET') || $request->getHttpHost() !== $request->getHost()) {
             return $next($request);
         }
 
@@ -108,7 +110,7 @@ final class CachePublicPage
     {
         return implode(':', [
             (string) config('tiara.cache.prefix'),
-            $request->getHost(),
+            $request->getSchemeAndHttpHost(),
             $request->getPathInfo(),
             'v'.$version,
         ]);
