@@ -3,16 +3,16 @@ import { RevealWords } from './motion';
 import { useScrollProgress } from '@/lib/reveal';
 import { ChevronLeft, ChevronRight, Clock, Mail, MapPin, Menu, MessageCircle, Monitor, Moon, Phone, Sun, X } from 'lucide-react';
 import { site, waLink } from '@/data/site';
-import { SPMB_STEPS } from '@/data/spmb';
-import { units } from '@/data/units';
+import { unitById, units } from '@/data/units';
 import { domainFor, hrefFor, scrollToId, type View } from '@/lib/routing';
+import { combinedSpmb, periodYear, spmbAnnouncement } from '@/lib/spmb';
 import { isDarkFor, readStoredMode, setMode, watchSystemPreference, type ThemeMode } from '@/lib/theme';
 import { Star, rgb } from './ornaments';
 import { Logo, Photo } from './Photo';
 import { RegisterButton } from './RegisterButton';
 import { SocialIcon } from './SocialIcon';
 import { SpmbInfoLink } from './SpmbInfoLink';
-import type { Testimonial, Theme, UnitId } from '@/types/page-data';
+import type { ResponsiveImage, Testimonial, Theme, UnitId } from '@/types/page-data';
 
 export function ThemeScope({ theme, children }: { theme: Theme; children: ReactNode }) {
     // `--paper`/`--ink` SENGAJA tidak diisi di sini — keduanya global per
@@ -229,23 +229,30 @@ export function Testimonials({ items }: { items: Testimonial[] }) {
     );
 }
 
-export function EnrollPanel({ theme, unitName, unit, photo }: { theme: Theme; unitName?: string; unit?: UnitId; photo: string }) {
-    const msg = `Assalamu'alaikum, saya ingin informasi SPMB 2027 ${unitName ?? 'Tiara Aksara'}.`;
+/** `photo` = foto bawaan situs (portal); `image` = foto media library (unit). */
+export function EnrollPanel({ theme, unitName, unit, photo, image }: { theme: Theme; unitName?: string; unit?: UnitId; photo?: string; image?: ResponsiveImage | null }) {
+    // Halaman unit mengikuti statusnya sendiri; portal memakai status gabungan (BR-002).
+    const spmb = unit ? unitById[unit].spmb : combinedSpmb(units);
+    const year = periodYear(spmb.periodLabel).slice(0, 4);
+    const msg = `Assalamu'alaikum, saya ingin informasi ${['SPMB', year, unitName ?? 'Tiara Aksara'].filter(Boolean).join(' ')}.`;
+    const seats = unitName ? `Kursi ${unitName} terbatas. ` : 'Kursi setiap jenjang terbatas. ';
     return (
         <section id="spmb" className="band">
             <div className="wrap">
                 <div className="on-deep reveal relative grid overflow-hidden rounded-[36px] text-white lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]" style={{ background: `radial-gradient(120% 120% at 0% 0%, ${rgb(theme.brand)}, ${rgb(theme.deep)} 70%)` }}>
                     <div className="p-8 sm:p-12 lg:p-16">
-                        <h2 className="h-section">Pendaftaran 2027/2028 sudah dibuka</h2>
-                        <p className="lead mt-5 max-w-[46ch] text-white/75">{unitName ? `Kursi ${unitName} terbatas.` : 'Kursi setiap jenjang terbatas.'} Tim kami siap membantu dari konsultasi sampai kunjungan sekolah.</p>
-                        <ol className="mt-9 grid gap-3 sm:grid-cols-2">
-                            {SPMB_STEPS.map((s, k) => (
-                                <li key={s} className="flex items-center gap-3 text-[15px] text-white/85">
-                                    <span className="grid h-8 w-8 flex-none place-items-center rounded-full bg-white font-display text-[15px] text-deep">{k + 1}</span>
-                                    {s}
-                                </li>
-                            ))}
-                        </ol>
+                        <h2 className="h-section">{spmbAnnouncement('Pendaftaran', spmb)}</h2>
+                        <p className="lead mt-5 max-w-[46ch] text-white/75">{spmb.status !== 'closed' && seats}Tim kami siap membantu dari konsultasi sampai kunjungan sekolah.</p>
+                        {site.spmbSteps.length > 0 && (
+                            <ol className="mt-9 grid gap-3 sm:grid-cols-2">
+                                {site.spmbSteps.map((s, k) => (
+                                    <li key={k} className="flex items-center gap-3 text-[15px] text-white/85">
+                                        <span className="grid h-8 w-8 flex-none place-items-center rounded-full bg-white font-display text-[15px] text-deep">{k + 1}</span>
+                                        {s}
+                                    </li>
+                                ))}
+                            </ol>
+                        )}
                         <div className="mt-10 flex flex-wrap gap-3">
                             <RegisterButton unit={unit} src="panel" className="btn btn-light">Isi formulir pendaftaran</RegisterButton>
                             <a href={waLink(msg)} target="_blank" rel="noreferrer" className="btn border border-white/30 text-white hover:bg-white/10">Tanya lewat WhatsApp</a>
@@ -253,7 +260,7 @@ export function EnrollPanel({ theme, unitName, unit, photo }: { theme: Theme; un
                         <p className="mt-6 text-[14px] text-white/55">Brosur dan biaya: <a className="underline underline-offset-4 hover:text-white" href={site.contact.brochure} target="_blank" rel="noreferrer">tiaraaksara.sch.id/ppdb</a></p>
                     </div>
                     <div className="relative hidden min-h-[420px] p-8 lg:block">
-                        <Photo k={photo} alt="Suasana sekolah Tiara Aksara" theme={theme} shape="arch" className="absolute inset-y-10 right-10 left-6" />
+                        <Photo k={photo} image={image} sizes="460px" alt="Suasana sekolah Tiara Aksara" theme={theme} shape="arch" className="absolute inset-y-10 right-10 left-6" />
                     </div>
                 </div>
             </div>

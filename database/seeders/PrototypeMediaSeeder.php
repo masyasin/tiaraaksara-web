@@ -17,7 +17,7 @@ use Illuminate\Http\UploadedFile;
 use Spatie\MediaLibrary\HasMedia;
 
 /**
- * 39 foto prototipe ke koleksi media 05 §3.3 (04 §8, T-014).
+ * 39 foto prototipe + 2 foto fasilitas situs ke koleksi media 05 §3.3 (04 §8, T-014).
  *
  * Menggunakan jalur yang sama dengan unggahan panel (`MediaValidator` +
  * `storeValidatedPhoto`) sehingga konversi WebP, LQIP, dan alt ikut dibuat.
@@ -37,6 +37,8 @@ final class PrototypeMediaSeeder extends Seeder
         'Mushola' => 'fac-mushola',
         'Perpustakaan' => 'fac-perpus',
         'Taman bermain' => 'fac-taman',
+        'Unit kesehatan sekolah' => 'fac-uks',
+        'Gazebo' => 'fac-gazebo',
     ];
 
     public function run(): void

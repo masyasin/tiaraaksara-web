@@ -62,10 +62,11 @@ function pageDataWithStatus(status: 'soon' | 'closed'): PageData {
             rootDomain: 'tiara.test',
             contact: {
                 yayasan: 'Yayasan Uji', address: '-', phone: '-', whatsapp: '6280000000000',
-                whatsappLabel: '-', email: '-', hours: '-', brochure: '-', maps: '-', socials: [],
+                whatsappLabel: '-', email: '-', hours: '-', brochure: '-', maps: '-', socials: [], appUrl: '',
             },
             portalTheme: { paper: '255 255 255', ink: '0 0 0', brand: '0 0 0', deep: '0 0 0', accent: '0 0 0', soft: '0 0 0', brandDark: '0 0 0', softDark: '0 0 0' },
             stats: [], reasons: [], programs: [], testimonials: [], news: [], faqs: [],
+            heroSlides: [], facilities: [], spmbSteps: [], ambulance: { enabled: false, phone: '', phoneLabel: '', text: '' },
         },
         units: [
             {
@@ -73,6 +74,7 @@ function pageDataWithStatus(status: 'soon' | 'closed'): PageData {
                 facts: [], pillars: [], programTitle: '-', programs: [], dayTitle: '-', day: [], facilities: [], faq: [],
                 theme: { paper: '255 255 255', ink: '0 0 0', brand: '0 0 0', deep: '0 0 0', accent: '0 0 0', soft: '0 0 0', brandDark: '0 0 0', softDark: '0 0 0' },
                 spmb: { status, periodLabel: 'SPMB uji' },
+                images: { model: null, hero2: null, hero3: null },
             },
         ],
     };

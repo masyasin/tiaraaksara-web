@@ -6,6 +6,8 @@ import type { Unit, UnitId } from '@/types/page-data';
 // `spmb` memakai status "open" seragam untuk fixture; nilai sungguhan
 // berasal dari `units.spmb_status`/`spmb_period_label` (04 §5.1) di T-025.
 const SPMB_OPEN = { status: 'open', periodLabel: 'SPMB 2027/2028' } as const;
+// Foto unit datang dari media library; fixture tidak punya.
+const NO_IMAGES = { model: null, hero2: null, hero3: null };
 
 const fixtureUnits: Unit[] = [
     {
@@ -53,6 +55,7 @@ const fixtureUnits: Unit[] = [
         ],
         theme: { paper: '255 255 255', ink: '20 45 53',brand: '14 107 99', deep: '7 62 58', accent: '242 184 75', soft: '236 245 242', brandDark: '81 148 143', softDark: '20 39 37' },
         spmb: SPMB_OPEN,
+        images: NO_IMAGES,
     },
     {
         id: 'tkit',
@@ -101,6 +104,7 @@ const fixtureUnits: Unit[] = [
         // accentText #C54F35 (197 79 53) → 4,6:1 (07 §2.3).
         theme: { paper: '255 255 255', ink: '20 45 53',brand: '214 86 58', deep: '122 42 27', accent: '246 196 69', soft: '252 238 230', brandDark: '217 100 74', softDark: '42 26 21', accentText: '197 79 53' },
         spmb: SPMB_OPEN,
+        images: NO_IMAGES,
     },
     {
         id: 'sdit',
@@ -147,6 +151,7 @@ const fixtureUnits: Unit[] = [
         ],
         theme: { paper: '255 255 255', ink: '20 45 53',brand: '29 95 168', deep: '14 45 86', accent: '62 174 106', soft: '234 241 250', brandDark: '92 140 192', softDark: '20 30 43' },
         spmb: SPMB_OPEN,
+        images: NO_IMAGES,
     },
     {
         id: 'smpit',
@@ -193,6 +198,7 @@ const fixtureUnits: Unit[] = [
         ],
         theme: { paper: '255 255 255', ink: '20 45 53',brand: '123 30 51', deep: '62 12 25', accent: '205 168 86', soft: '248 236 238', brandDark: '176 120 133', softDark: '36 22 26' },
         spmb: SPMB_OPEN,
+        images: NO_IMAGES,
     },
     {
         id: 'smkit',
@@ -239,6 +245,7 @@ const fixtureUnits: Unit[] = [
         ],
         theme: { paper: '255 255 255', ink: '20 45 53',brand: '26 74 96', deep: '13 32 44', accent: '38 190 178', soft: '233 241 244', brandDark: '113 143 156', softDark: '20 33 42' },
         spmb: SPMB_OPEN,
+        images: NO_IMAGES,
     },
     {
         id: 'pesantren',
@@ -285,6 +292,7 @@ const fixtureUnits: Unit[] = [
         ],
         theme: { paper: '255 255 255', ink: '20 45 53',brand: '22 72 57', deep: '7 30 24', accent: '212 175 95', soft: '236 242 238', brandDark: '111 142 132', softDark: '20 34 29', night: true },
         spmb: SPMB_OPEN,
+        images: NO_IMAGES,
     },
 ];
 

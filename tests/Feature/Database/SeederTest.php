@@ -10,6 +10,7 @@ use App\Domain\Content\Models\Post;
 use App\Domain\Content\Models\SiteSetting;
 use App\Domain\Content\Models\Testimonial;
 use App\Domain\Content\Models\UnitProgram;
+use App\Domain\Content\Services\PageDataService;
 use App\Models\Unit;
 use App\Models\User;
 use Database\Seeders\AccessSeeder;
@@ -60,7 +61,7 @@ it('mengisi konten prototipe, media, dan testimoni draft secara idempoten', func
         'posts' => 3,
         'blocks' => 29,
         'settings' => 23,
-        'media' => 39,
+        'media' => 41,
     ]);
 
     $this->seed();
@@ -74,7 +75,7 @@ it('mengisi konten prototipe, media, dan testimoni draft secara idempoten', func
         'posts' => 3,
         'blocks' => 29,
         'settings' => 23,
-        'media' => 39,
+        'media' => 41,
     ]);
 
     expect(Testimonial::query()->where('status', 'published')->count())->toBe(0)
@@ -91,7 +92,7 @@ it('mengisi konten prototipe, media, dan testimoni draft secara idempoten', func
     expect($byCollection['model'] ?? 0)->toBe(5)
         ->and($byCollection['hero2'] ?? 0)->toBe(6)
         ->and($byCollection['hero3'] ?? 0)->toBe(6)
-        ->and($byCollection['photo'] ?? 0)->toBe(8)
+        ->and($byCollection['photo'] ?? 0)->toBe(10)
         ->and($byCollection['image'] ?? 0)->toBe(11)
         ->and($byCollection['cover'] ?? 0)->toBe(3);
 
@@ -168,4 +169,59 @@ it('tidak menduplikasi berita demo bila PrototypeContentSeeder sudah mengisi ber
     (new DemoSeeder)->run();
 
     expect(Post::query()->count())->toBe($before);
+});
+
+it('menyamakan data seed dengan yang tampil di situs', function (): void {
+    /** @var TestCase $this */
+    $this->seed();
+
+    $site = app(PageDataService::class)->build()['site'];
+
+    expect($site['heroSlides'])->toHaveCount(3)
+        ->and($site['heroSlides'][0]['title'])->toBe('Mahkota ilmu untuk generasi berakhlak mulia.')
+        ->and($site['heroSlides'][0]['body'])->toBe('Sekolah Islam ramah anak di Kota Tangerang. Dari TKQ hingga pesantren, dalam satu yayasan sejak 1997.')
+        ->and($site['heroSlides'][0]['image']['alt'] ?? null)->toBe('Siswi Tiara Aksara dalam upacara bendera')
+        ->and($site['spmbSteps'])->toBe(['Isi formulir pendaftaran', 'Tim SPMB menghubungi Anda', 'Kunjungi sekolah', 'Selesaikan administrasi'])
+        ->and($site['ambulance']['enabled'])->toBeTrue()
+        ->and(array_column($site['facilities'], 'name'))->toEqualCanonicalizing([
+            'Kolam renang', 'Perpustakaan', 'Laboratorium', 'Taman bermain', 'Mushola',
+            'Lapangan', 'Bank Mini & Tiara Mart', 'Unit kesehatan sekolah', 'Gazebo',
+        ])
+        ->and(array_filter(array_column($site['facilities'], 'image')))->toHaveCount(9);
+});
+
+it('tidak menggandakan slide pertama pada database yang di-seed versi lama', function (): void {
+    /** @var TestCase $this */
+    ContentBlock::query()->create([
+        'unit_id' => null,
+        'block_type' => 'hero',
+        'title' => 'Selamat datang di Tiara Aksara',
+        'body' => 'Enam jenjang pendidikan Islam dalam satu keluarga besar di Periuk, Kota Tangerang.',
+        'status' => 'published',
+        'sort_order' => 0,
+    ]);
+
+    $this->seed();
+
+    expect(ContentBlock::query()->where('block_type', 'hero')->orderBy('sort_order')->pluck('title')->all())->toBe([
+        'Mahkota ilmu untuk generasi berakhlak mulia.',
+        'Belajar dengan adab dan prestasi',
+        'Satu keluarga, enam jenjang',
+    ]);
+});
+
+it('tidak menimpa slide pertama yang sudah disunting admin', function (): void {
+    /** @var TestCase $this */
+    ContentBlock::query()->create([
+        'unit_id' => null,
+        'block_type' => 'hero',
+        'title' => 'Selamat datang di Tiara Aksara',
+        'body' => 'Kalimat buatan admin.',
+        'status' => 'published',
+        'sort_order' => 0,
+    ]);
+
+    $this->seed();
+
+    expect(ContentBlock::query()->where('title', 'Selamat datang di Tiara Aksara')->value('body'))->toBe('Kalimat buatan admin.');
 });

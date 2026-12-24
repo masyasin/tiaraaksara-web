@@ -21,6 +21,8 @@ use Illuminate\Support\Facades\DB;
  */
 trait BumpsPageCacheOnSave
 {
+    use BumpsPageCacheOnMediaChange;
+
     protected static function bootBumpsPageCacheOnSave(): void
     {
         $bump = static function (): void {

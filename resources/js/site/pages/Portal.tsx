@@ -97,7 +97,7 @@ function JenjangCard({ u, i }: { u: Unit; i: number }) {
     return (
         <a href={hrefFor(u.id)} className="reveal group block" style={{ '--d': (i % 3) * 90 } as CSSProperties}>
             <div className="tilt" onPointerMove={tilt.onPointerMove} onPointerLeave={tilt.onPointerLeave}>
-                <Photo k={u.id} alt={`Siswa ${u.name}`} theme={u.theme} shape="arch" cutout={u.id !== 'pesantren'} position="center 30%" className="aspect-[4/5] w-full" />
+                <Photo image={u.images.model} sizes="(min-width: 1024px) 380px, (min-width: 640px) 45vw, 90vw" alt={`Siswa ${u.name}`} theme={u.theme} shape="arch" cutout={u.id !== 'pesantren'} position="center 30%" className="aspect-[4/5] w-full" />
             </div>
             <div className="mt-6 flex items-start justify-between gap-4">
                 <div>
@@ -201,31 +201,32 @@ function Tentang() {
     );
 }
 
-const EMPTY_PROGRAM = { t: '', items: [] as string[] };
-const programAt = (i: number) => site.programs[i] ?? EMPTY_PROGRAM;
-
-const ACTS = [
-    { k: 'act-ibadah', p: programAt(0), cls: 'lg:col-span-5 lg:row-span-2', shape: 'arch' as const, alt: 'Siswa membaca Al-Qur\'an saat munaqosyah' },
-    { k: 'act-seni', p: programAt(1), cls: 'lg:col-span-7', shape: 'soft' as const, alt: 'Penampilan tari siswa' },
-    { k: 'act-ekskul', p: programAt(2), cls: 'lg:col-span-4', shape: 'soft' as const, alt: 'Pramuka Tiara Aksara' },
-    { k: 'act-outing', p: programAt(3), cls: 'lg:col-span-3', shape: 'soft' as const, alt: 'Siswa saat outing class' },
-];
+/** Susunan mozaik per empat kegiatan; kegiatan berikutnya mengulang pola yang sama. */
+const ACT_LAYOUT = [
+    { cls: 'lg:col-span-5 lg:row-span-2', shape: 'arch' },
+    { cls: 'lg:col-span-7', shape: 'soft' },
+    { cls: 'lg:col-span-4', shape: 'soft' },
+    { cls: 'lg:col-span-3', shape: 'soft' },
+] as const;
 
 function Kehidupan() {
     return (
         <section id="kehidupan" className="band bg-soft">
             <div className="wrap">
                 <SectionHead title="Hari-hari yang penuh makna" lead="Ibadah, seni, organisasi, dan belajar di luar kelas berjalan di semua jenjang, disesuaikan dengan usia." />
-                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-12 lg:grid-rows-[300px_300px]">
-                    {ACTS.map((a, i) => (
-                        <figure key={a.k} className={`reveal group relative min-h-[320px] lg:min-h-0 ${a.cls}`} style={at(i * 90)}>
-                            <Photo k={a.k} alt={a.alt} theme={T} shape={a.shape} className="absolute inset-0" />
-                            <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 rounded-b-[28px] p-6 text-white" style={{ background: 'linear-gradient(to top, rgba(6,32,42,.82), rgba(6,32,42,0))' }}>
-                                <span className="block font-display text-[26px]">{a.p.t}</span>
-                                <span className="mt-1 block text-[14px] text-white/80">{a.p.items.join(', ')}</span>
-                            </figcaption>
-                        </figure>
-                    ))}
+                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-12 lg:auto-rows-[300px]">
+                    {site.programs.map((p, i) => {
+                        const slot = ACT_LAYOUT[i % ACT_LAYOUT.length]!;
+                        return (
+                            <figure key={i} className={`reveal group relative min-h-[320px] lg:min-h-0 ${slot.cls}`} style={at(i * 90)}>
+                                <Photo image={p.image} sizes="(min-width: 640px) 50vw, 90vw" alt={p.t} theme={T} shape={slot.shape} className="absolute inset-0" />
+                                <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 rounded-b-[28px] p-6 text-white" style={{ background: 'linear-gradient(to top, rgba(6,32,42,.82), rgba(6,32,42,0))' }}>
+                                    <span className="block font-display text-[26px]">{p.t}</span>
+                                    <span className="mt-1 block text-[14px] text-white/80">{p.items.join(', ')}</span>
+                                </figcaption>
+                            </figure>
+                        );
+                    })}
                 </div>
             </div>
         </section>
@@ -287,18 +288,6 @@ function Kurikulum() {
     );
 }
 
-const FACS = [
-    { k: 'fac-kolam', t: 'Kolam renang' },
-    { k: 'fac-perpus', t: 'Perpustakaan' },
-    { k: 'fac-lab', t: 'Laboratorium komputer' },
-    { k: 'fac-taman', t: 'Taman bermain' },
-    { k: 'fac-mushola', t: 'Mushola' },
-    { k: 'fac-lapangan', t: 'Lapangan olahraga' },
-    { k: 'fac-bankmini', t: 'Bank Mini & Tiara Mart' },
-    { k: 'fac-uks', t: 'UKS' },
-    { k: 'fac-gazebo', t: 'Gazebo' },
-];
-
 const EDGE = 'max(calc((100vw - 1240px) / 2 + max(5vw, 20px)), max(5vw, 20px))';
 
 const FASILITAS_AUTOPLAY_MS = 3500;
@@ -335,10 +324,10 @@ function Fasilitas() {
                 onKeyDown={(e) => { if (e.key === 'ArrowRight') move(1); if (e.key === 'ArrowLeft') move(-1); }}
                 onPointerEnter={() => setPaused(true)} onPointerLeave={() => setPaused(false)}
                 onFocusCapture={() => setPaused(true)} onBlurCapture={() => setPaused(false)}>
-                {FACS.map((f, i) => (
-                    <figure key={f.k} className="group w-[78vw] flex-none sm:w-[380px]">
-                        <Photo k={f.k} alt={f.t} theme={T} shape={i % 2 ? 'soft' : 'arch'} className="h-[420px] w-full" />
-                        <figcaption className="mt-4 font-display text-[21px] text-head">{f.t}</figcaption>
+                {site.facilities.map((f, i) => (
+                    <figure key={i} className="group w-[78vw] flex-none sm:w-[380px]">
+                        <Photo image={f.image} sizes="(min-width: 640px) 380px, 78vw" alt={f.name} theme={T} shape={i % 2 ? 'soft' : 'arch'} className="h-[420px] w-full" />
+                        <figcaption className="mt-4 font-display text-[21px] text-head">{f.name}</figcaption>
                     </figure>
                 ))}
             </div>
@@ -398,6 +387,44 @@ function JejakDigital() {
     );
 }
 
+/** Nomor dari admin boleh ditulis lokal ("0812-…") atau internasional. */
+const waNumber = (phone: string) => phone.replace(/\D/g, '').replace(/^0/, '62');
+
+function Ambulans() {
+    const { enabled, phone, phoneLabel, text } = site.ambulance;
+    const number = waNumber(phone);
+    if (!enabled || !number) return null;
+
+    return (
+        <div className="wrap">
+            <div className="reveal rounded-3xl bg-soft p-7">
+                <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-8">
+                    <span className="grid h-14 w-14 flex-none place-items-center rounded-full bg-white text-deep"><Ambulance size={26} /></span>
+                    <div className="flex-1">
+                        <h2 className="font-display text-[24px] text-head">Ambulans gratis untuk keluarga dan warga sekitar</h2>
+                        <p className="mt-1 max-w-[52ch] text-[15px] text-ink/65">Tiara Aksara selalu berkomitmen menebar kebaikan dan kepedulian. Melalui program ambulans gratis, kami siap melayani murid, wali murid, dewan guru, serta masyarakat sekitar — wujud nyata nilai Islami yang mengajarkan berbagi, tolong-menolong, dan membantu sesama.</p>
+                    </div>
+                    {hasMedia('ambulans') && <img src={media.ambulans} alt="Armada ambulans gratis Tiara Aksara" className="hidden h-[84px] w-auto flex-none object-contain sm:block" />}
+                    <div className="flex flex-none flex-col items-center gap-2 sm:max-w-[240px]">
+                        <a href={waLink("Assalamu'alaikum, saya membutuhkan layanan ambulans gratis Tiara Aksara.", number)} target="_blank" rel="noreferrer" className="btn btn-line !whitespace-normal py-2 text-center">{text || `Hubungi ${phoneLabel}`}</a>
+                        {text && <span className="text-[13px] text-ink/60">{phoneLabel}</span>}
+                    </div>
+                </div>
+                <Accordion type="single" collapsible className="mt-5 border-t border-ink/10 pt-1">
+                    <AccordionItem value="syarat" className="border-0">
+                        <AccordionTrigger className="min-h-[52px] text-left text-[15px] font-semibold text-head hover:no-underline">Syarat dan ketentuan peminjaman</AccordionTrigger>
+                        <AccordionContent className="pb-4">
+                            <ul className="grid gap-2 text-[15px] text-ink/70">
+                                {AMBULANCE_TERMS.map((t) => <li key={t} className="flex gap-2"><span className="mt-[9px] h-1 w-1 flex-none rounded-full bg-brand" aria-hidden />{t}</li>)}
+                            </ul>
+                        </AccordionContent>
+                    </AccordionItem>
+                </Accordion>
+            </div>
+        </div>
+    );
+}
+
 function Berita() {
     return (
         <section id="berita" className="band">
@@ -405,13 +432,14 @@ function Berita() {
                 <SectionHead title="Kabar terbaru dari kelas" />
                 <div className="grid gap-x-8 gap-y-12 md:grid-cols-3">
                     {site.news.map((n, i) => {
-                        const u = unitById[n.unit];
+                        const u = n.unit ? unitById[n.unit] : undefined;
                         // TKIT: teks kecil memakai accentText (bukan brand) — 07 §2.3, kontras ≥ 4,5:1.
-                        const textColor = rgb(u.theme.accentText ?? u.theme.brand);
+                        // Berita yayasan memakai warna portal yang ikut tema gelap.
+                        const textColor = u ? rgb(u.theme.accentText ?? u.theme.brand) : 'rgb(var(--brand))';
                         return (
-                            <a key={n.t} href="https://tiaraaksara.sch.id/blog-grid/" target="_blank" rel="noreferrer" className="reveal group block" style={at(i * 90)}>
-                                <Photo k={`news-${i + 1}`} alt={n.t} theme={u.theme} shape="soft" className="aspect-[4/3] w-full" />
-                                <span className="mt-5 inline-flex items-center gap-2 text-[14px] font-semibold" style={{ color: textColor }}><span className="h-2 w-2 rounded-full" style={{ background: textColor }} />{u.name}</span>
+                            <a key={i} href="https://tiaraaksara.sch.id/blog-grid/" target="_blank" rel="noreferrer" className="reveal group block" style={at(i * 90)}>
+                                <Photo image={n.image} sizes="(min-width: 768px) 380px, 90vw" alt={n.t} theme={u?.theme ?? T} shape="soft" className="aspect-[4/3] w-full" />
+                                <span className="mt-5 inline-flex items-center gap-2 text-[14px] font-semibold" style={{ color: textColor }}><span className="h-2 w-2 rounded-full" style={{ background: textColor }} />{u?.name ?? 'Yayasan'}</span>
                                 <h3 className="mt-2 font-display text-[23px] leading-snug text-head decoration-brand underline-offset-4 group-hover:underline">{n.t}</h3>
                                 <p className="mt-2 text-[15px] text-ink/65">{n.d}</p>
                             </a>
@@ -442,9 +470,16 @@ function FaqUmum() {
 }
 
 export function Portal() {
+    // Seksi tanpa isi tidak dirender, begitu juga menu yang menuju ke sana.
+    const empty: Record<string, boolean> = {
+        kehidupan: site.programs.length === 0,
+        fasilitas: site.facilities.length === 0,
+        berita: site.news.length === 0,
+    };
+
     return (
         <ThemeScope theme={T}>
-            <Navbar theme={T} links={links} view="portal" />
+            <Navbar theme={T} links={links.filter((l) => !empty[l.id])} view="portal" />
             <main>
                 <HeroSlider />
                 <Ribbon />
@@ -454,41 +489,19 @@ export function Portal() {
                 <LogoStrip title="Kerja sama industri SMKIT" lead="Mitra perusahaan untuk kunjungan industri, praktik kerja, dan penyaluran lulusan SMKIT." logos={INDUSTRI_LOGOS} alt="Logo mitra industri" />
                 <LogoStrip title="Kemitraan strategis Tiara Aksara" lead="Perusahaan dan institusi yang mendukung program pendidikan Tiara Aksara." logos={STRATEGIS_LOGOS} alt="Logo mitra kemitraan strategis" soft />
                 <Tentang />
-                <Kehidupan />
+                {!empty.kehidupan && <Kehidupan />}
                 <Alasan />
                 <Kurikulum />
-                <Fasilitas />
+                {!empty.fasilitas && <Fasilitas />}
                 <JejakDigital />
                 {site.testimonials.length > 0 && (
                     <section className="band bg-soft">
                         <div className="wrap"><Testimonials items={site.testimonials} /></div>
                     </section>
                 )}
-                <Berita />
+                {!empty.berita && <Berita />}
                 <FaqUmum />
-                <div className="wrap">
-                    <div className="reveal rounded-3xl bg-soft p-7">
-                        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-8">
-                            <span className="grid h-14 w-14 flex-none place-items-center rounded-full bg-white text-deep"><Ambulance size={26} /></span>
-                            <div className="flex-1">
-                                <h2 className="font-display text-[24px] text-head">Ambulans gratis untuk keluarga dan warga sekitar</h2>
-                                <p className="mt-1 max-w-[52ch] text-[15px] text-ink/65">Tiara Aksara selalu berkomitmen menebar kebaikan dan kepedulian. Melalui program ambulans gratis, kami siap melayani murid, wali murid, dewan guru, serta masyarakat sekitar — wujud nyata nilai Islami yang mengajarkan berbagi, tolong-menolong, dan membantu sesama.</p>
-                            </div>
-                            {hasMedia('ambulans') && <img src={media.ambulans} alt="Armada ambulans gratis Tiara Aksara" className="hidden h-[84px] w-auto flex-none object-contain sm:block" />}
-                            <a href={waLink("Assalamu'alaikum, saya membutuhkan layanan ambulans gratis Tiara Aksara.")} target="_blank" rel="noreferrer" className="btn btn-line flex-none">Hubungi {site.contact.whatsappLabel}</a>
-                        </div>
-                        <Accordion type="single" collapsible className="mt-5 border-t border-ink/10 pt-1">
-                            <AccordionItem value="syarat" className="border-0">
-                                <AccordionTrigger className="min-h-[52px] text-left text-[15px] font-semibold text-head hover:no-underline">Syarat dan ketentuan peminjaman</AccordionTrigger>
-                                <AccordionContent className="pb-4">
-                                    <ul className="grid gap-2 text-[15px] text-ink/70">
-                                        {AMBULANCE_TERMS.map((t) => <li key={t} className="flex gap-2"><span className="mt-[9px] h-1 w-1 flex-none rounded-full bg-brand" aria-hidden />{t}</li>)}
-                                    </ul>
-                                </AccordionContent>
-                            </AccordionItem>
-                        </Accordion>
-                    </div>
-                </div>
+                <Ambulans />
                 <EnrollPanel theme={T} photo="spmb" />
             </main>
             <Footer theme={T} view="portal" />

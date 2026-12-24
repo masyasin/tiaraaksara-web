@@ -17,6 +17,24 @@ use RuntimeException;
 final class PrototypeData
 {
     /**
+     * Judul dan kalimat slide pertama portal (`resources/js/site/data/hero.ts`).
+     */
+    public const HERO_TITLE = 'Mahkota ilmu untuk generasi berakhlak mulia.';
+
+    public const HERO_BODY = 'Sekolah Islam ramah anak di Kota Tangerang. Dari TKQ hingga pesantren, dalam satu yayasan sejak 1997.';
+
+    /**
+     * Foto yang tampil di situs tetapi tidak ada di prototipe v5.1, sehingga
+     * tidak ikut `prototype.json` (berkas hasil ekstraksi).
+     *
+     * @var array<string, string>
+     */
+    private const EXTRA_PHOTOS = [
+        'fac-uks' => 'photos/fac-uks.webp',
+        'fac-gazebo' => 'photos/fac-gazebo.webp',
+    ];
+
+    /**
      * @var array<string, mixed>|null
      */
     private static ?array $data = null;
@@ -73,15 +91,15 @@ final class PrototypeData
         /** @var list<array{key: string, file: string}> $photos */
         $photos = self::all()['photos'] ?? [];
 
-        foreach ($photos as $photo) {
-            if ($photo['key'] === $key) {
-                $path = __DIR__.'/data/'.$photo['file'];
+        $file = array_column($photos, 'file', 'key')[$key] ?? self::EXTRA_PHOTOS[$key] ?? null;
 
-                return is_file($path) ? $path : null;
-            }
+        if ($file === null) {
+            return null;
         }
 
-        return null;
+        $path = __DIR__.'/data/'.$file;
+
+        return is_file($path) ? $path : null;
     }
 
     /**
@@ -97,7 +115,7 @@ final class PrototypeData
         $order = 0;
 
         $heroes = [
-            ['Selamat datang di Tiara Aksara', 'Enam jenjang pendidikan Islam dalam satu keluarga besar di Periuk, Kota Tangerang.', 'hero-1', 'Siswi Tiara Aksara dalam upacara bendera'],
+            [self::HERO_TITLE, self::HERO_BODY, 'hero-1', 'Siswi Tiara Aksara dalam upacara bendera'],
             ['Belajar dengan adab dan prestasi', 'Kurikulum nasional terbaru yang terpadu dengan nilai Islam dan tahfidz.', 'hero-2', 'Siswa TKIT bermain bersama guru'],
             ['Satu keluarga, enam jenjang', 'TKQ, TKIT, SDIT, SMPIT, SMKIT, dan Pesantren Tiara Aksara.', 'hero-3', 'Siswa SDIT membaca bersama'],
         ];

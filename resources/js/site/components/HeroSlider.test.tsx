@@ -1,5 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { site } from '@/data/site';
+import { units } from '@/data/units';
+import { responsiveImage, restoreData, setSpmb } from '@/test/data';
 import { HeroSlider } from './HeroSlider';
 
 /** Slide tersembunyi memakai `aria-hidden`, jadi hanya slide aktif yang terbaca. */
@@ -106,4 +109,123 @@ describe('HeroSlider', () => {
         swipe(300, 180);
         expect(activeSlide()).toHaveAccessibleName('2 dari 3');
     });
+});
+
+const slides = (count: number) =>
+    Array.from({ length: count }, (_, i) => ({ title: `Judul ${i + 1}`, body: `Isi ${i + 1}`, image: responsiveImage(`hero-${i + 1}`) }));
+
+describe('HeroSlider — isi dari data', () => {
+    afterEach(restoreData);
+
+    it('merender slide dari data; tombol kedua tetap per urutan', () => {
+        site.heroSlides = slides(4);
+        render(<HeroSlider />);
+
+        expect(screen.getByRole('heading', { level: 1 })).toHaveAccessibleName('Judul 1');
+        expect(screen.getByText('Isi 1')).toBeInTheDocument();
+        expect(screen.getAllByRole('button', { name: /^Tampilkan slide/ })).toHaveLength(4);
+        for (const [n, label] of [[1, 'Lihat enam jenjang'], [2, 'Lihat kegiatan siswa'], [3, 'Tentang yayasan'], [4, 'Lihat enam jenjang']] as const) {
+            press(`Tampilkan slide ${n}`);
+            expect(screen.getByRole('button', { name: label })).toBeInTheDocument();
+        }
+    });
+
+    it('foto slide memakai data media library', () => {
+        site.heroSlides = slides(1);
+        render(<HeroSlider />);
+
+        const img = screen.getByRole('img', { name: 'Alt hero-1' });
+        expect(img).toHaveAttribute('src', '/storage/1/conversions/hero-1-1600.webp');
+        expect(img).toHaveAttribute('srcset', site.heroSlides[0]!.image!.srcset);
+        expect(img.getAttribute('sizes')).toBeTruthy();
+        expect(img).toHaveAttribute('width', '1600');
+        expect(img).toHaveAttribute('height', '1200');
+    });
+
+    it('slide tanpa foto: placeholder bernama judulnya', () => {
+        site.heroSlides = [{ title: 'Tanpa foto', body: 'Isi', image: null }];
+        render(<HeroSlider />);
+
+        expect(screen.getByRole('img', { name: 'Tanpa foto (foto menyusul)' })).toBeInTheDocument();
+    });
+
+    it('satu slide: tanpa carousel dan tanpa kontrol ganti', () => {
+        site.heroSlides = slides(1);
+        render(<HeroSlider />);
+
+        expect(screen.getByRole('heading', { level: 1 })).toHaveAccessibleName('Judul 1');
+        expect(screen.queryByRole('button', { name: /slide/i })).toBeNull();
+        expect(screen.queryByTestId('hero-progress')).toBeNull();
+        expect(document.querySelector('[aria-roledescription]')).toBeNull();
+    });
+
+    it('tanpa slide: hero tanpa carousel, tetap berjudul dan bisa mendaftar', () => {
+        site.heroSlides = [];
+        render(<HeroSlider />);
+
+        expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(site.contact.yayasan);
+        expect(screen.getByRole('link', { name: /aplikasi pendaftaran/i })).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: /slide/i })).toBeNull();
+        expect(document.querySelector('[aria-roledescription]')).toBeNull();
+        expect(screen.queryByRole('img')).toBeNull();
+    });
+});
+
+describe('HeroSlider — chip status SPMB gabungan (BR-002)', () => {
+    afterEach(restoreData);
+
+    it('ada jenjang buka: "sudah dibuka" dengan tahun dari label periode', () => {
+        setSpmb('closed');
+        const open = units[3]!;
+        open.spmb = { status: 'open', periodLabel: 'SPMB 2031/2032' };
+        render(<HeroSlider />);
+
+        expect(screen.getByText('SPMB 2031/2032 sudah dibuka')).toBeInTheDocument();
+    });
+
+    it('belum ada yang buka tetapi ada yang segera: "segera dibuka"', () => {
+        setSpmb('closed');
+        units[1]!.spmb = { status: 'soon', periodLabel: 'SPMB 2030/2031' };
+        render(<HeroSlider />);
+
+        expect(screen.getByText('SPMB 2030/2031 segera dibuka')).toBeInTheDocument();
+        expect(screen.queryByText(/sudah dibuka/)).toBeNull();
+    });
+
+    it('semua ditutup: "Pendaftaran sedang ditutup"', () => {
+        setSpmb('closed');
+        render(<HeroSlider />);
+
+        expect(screen.getByText('Pendaftaran sedang ditutup')).toBeInTheDocument();
+        expect(screen.queryByText(/sudah dibuka/)).toBeNull();
+    });
+
+    it('label periode kosong: tanpa tahun karangan', () => {
+        setSpmb('open', '');
+        render(<HeroSlider />);
+
+        expect(screen.getByText('SPMB sudah dibuka')).toBeInTheDocument();
+    });
+});
+
+describe('HeroSlider — usia yayasan dari 25 April 1997', () => {
+    const observer = window.IntersectionObserver;
+
+    afterEach(() => {
+        vi.useRealTimers();
+        window.IntersectionObserver = observer;
+    });
+
+    for (const [date, age] of [['2026-12-25', '29'], ['2027-04-24', '29'], ['2027-04-25', '30']] as const) {
+        it(`pada ${date} berusia ${age} tahun`, () => {
+            vi.useFakeTimers({ toFake: ['Date'] });
+            vi.setSystemTime(new Date(`${date}T12:00:00`));
+            // Tanpa IntersectionObserver, Counter langsung menampilkan angka akhir.
+            Reflect.deleteProperty(window, 'IntersectionObserver');
+
+            render(<HeroSlider />);
+
+            expect(screen.getByText(/tahun mendidik/).previousElementSibling).toHaveTextContent(age);
+        });
+    }
 });

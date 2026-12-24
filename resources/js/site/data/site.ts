@@ -21,6 +21,7 @@ const fixtureSite: SiteData = {
             { label: 'TikTok', href: 'https://www.tiktok.com/@sekolahislam_tiaraaksara' },
             { label: 'Facebook', href: 'https://www.facebook.com/share/1CNPTzfxZx/' },
         ],
+        appUrl: '',
     },
     portalTheme: {
         paper: '255 255 255',
@@ -51,11 +52,29 @@ const fixtureSite: SiteData = {
         { t: 'Kurikulum terbaru', d: 'Kurikulum nasional terkini yang dipadukan nilai Islam.' },
     ],
     programs: [
-        { t: 'Keagamaan', items: ['Pembiasaan ibadah harian', 'Tahsin & tahfidz Al-Qur\'an', 'Menulis Al-Qur\'an'] },
-        { t: 'Kreativitas seni', items: ['Cooking class', 'Tari & menggambar', 'Melukis', 'Market Day'] },
-        { t: 'Ekstrakurikuler', items: ['Pramuka & Paskibra', 'Pencak silat', 'Hadroh & Rohis', 'Olahraga & PMR'] },
-        { t: 'Kegiatan luar ruang', items: ['Study tour & field trip', 'Outbound', 'Kunjungan industri'] },
+        { t: 'Keagamaan', items: ['Pembiasaan ibadah harian', 'Tahsin & tahfidz Al-Qur\'an', 'Menulis Al-Qur\'an'], image: null },
+        { t: 'Kreativitas seni', items: ['Cooking class', 'Tari & menggambar', 'Melukis', 'Market Day'], image: null },
+        { t: 'Ekstrakurikuler', items: ['Pramuka & Paskibra', 'Pencak silat', 'Hadroh & Rohis', 'Olahraga & PMR'], image: null },
+        { t: 'Kegiatan luar ruang', items: ['Study tour & field trip', 'Outbound', 'Kunjungan industri'], image: null },
     ],
+    heroSlides: [
+        { title: 'Mahkota ilmu untuk generasi berakhlak mulia.', body: 'Sekolah Islam ramah anak di Kota Tangerang. Dari TKQ hingga pesantren, dalam satu yayasan sejak 1997.', image: null },
+        { title: 'Belajar dengan adab dan prestasi', body: 'Kurikulum nasional terbaru yang terpadu dengan nilai Islam dan tahfidz.', image: null },
+        { title: 'Satu keluarga, enam jenjang', body: 'TKQ, TKIT, SDIT, SMPIT, SMKIT, dan Pesantren Tiara Aksara.', image: null },
+    ],
+    facilities: [
+        { name: 'Kolam renang', image: null },
+        { name: 'Perpustakaan', image: null },
+        { name: 'Laboratorium komputer', image: null },
+        { name: 'Taman bermain', image: null },
+        { name: 'Mushola', image: null },
+        { name: 'Lapangan olahraga', image: null },
+        { name: 'Bank Mini & Tiara Mart', image: null },
+        { name: 'UKS', image: null },
+        { name: 'Gazebo', image: null },
+    ],
+    spmbSteps: ['Isi formulir pendaftaran', 'Tim SPMB menghubungi Anda', 'Kunjungi sekolah', 'Selesaikan administrasi'],
+    ambulance: { enabled: true, phone: '6281287814227', phoneLabel: '0812 8781 4227', text: '' },
     testimonials: [
         { name: 'Ibu Ayugumay', role: 'Wali murid SDIT & TKIT', units: ['sdit', 'tkit'], summary: 'Melihat nilai, rasa percaya diri, dan tanggung jawab kedua anaknya terus tumbuh sejak bersekolah di Tiara Aksara.' },
         { name: 'Siti Saadah, S.Pd', role: 'Guru Kelas 1 SDIT', units: ['sdit'], summary: 'Mendampingi siswa yang cerdas, berkarakter, dan penuh potensi untuk tumbuh setiap hari.' },
@@ -65,9 +84,9 @@ const fixtureSite: SiteData = {
         { name: 'Afiqah Adelia Wijaya', role: 'Siswi kelas 8 SMPIT', units: ['smpit'], summary: 'Bisa menambah hafalan Al-Qur\'an sambil tetap fokus pada pelajaran akademik.' },
     ],
     news: [
-        { unit: 'tkit', t: 'Kamis Ceria, belajar aktif lewat gerak dan bermain', d: 'Siswa TKIT belajar konsep baru melalui permainan gerak setiap Kamis.' },
-        { unit: 'sdit', t: 'Sehat itu penting! Siswa SDIT ikuti BIAS', d: 'Bulan Imunisasi Anak Sekolah bersama Puskesmas Sangiang Jaya.' },
-        { unit: 'smpit', t: 'Tiga paslon, satu pilihan: debat & pemilu OSIS SMPIT', d: 'Siswa belajar berdemokrasi lewat debat terbuka dan pemungutan suara.' },
+        { unit: 'tkit', t: 'Kamis Ceria, belajar aktif lewat gerak dan bermain', d: 'Siswa TKIT belajar konsep baru melalui permainan gerak setiap Kamis.', image: null },
+        { unit: 'sdit', t: 'Sehat itu penting! Siswa SDIT ikuti BIAS', d: 'Bulan Imunisasi Anak Sekolah bersama Puskesmas Sangiang Jaya.', image: null },
+        { unit: 'smpit', t: 'Tiga paslon, satu pilihan: debat & pemilu OSIS SMPIT', d: 'Siswa belajar berdemokrasi lewat debat terbuka dan pemungutan suara.', image: null },
     ],
     // Sumber pertanyaan: tiaraaksara.sch.id/faq (halaman resmi yayasan). Jawaban
     // disesuaikan dengan mekanisme situs baru ini — live menjawab "daftar lewat
@@ -96,4 +115,4 @@ const fixtureSite: SiteData = {
 
 export const site: SiteData = (typeof window !== 'undefined' && window.__PAGE_DATA__?.site) || fixtureSite;
 
-export const waLink = (text: string) => `https://wa.me/${site.contact.whatsapp}?text=${encodeURIComponent(text)}`;
+export const waLink = (text: string, number: string = site.contact.whatsapp) => `https://wa.me/${number}?text=${encodeURIComponent(text)}`;

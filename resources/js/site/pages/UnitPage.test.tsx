@@ -1,0 +1,55 @@
+import { render, screen, within } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
+import { site } from '@/data/site';
+import { units } from '@/data/units';
+import { responsiveImage, restoreData, setSpmb } from '@/test/data';
+import { UnitPage } from './UnitPage';
+
+afterEach(restoreData);
+
+const sdit = () => units.find((u) => u.id === 'sdit')!;
+const panel = () => within(document.getElementById('spmb')!);
+
+describe('Halaman unit — foto dari data', () => {
+    it('hero, program, panel SPMB, dan kartu jenjang lain memakai foto unit', () => {
+        units.forEach((u) => {
+            u.images = { model: responsiveImage(`${u.id}-model`), hero2: responsiveImage(`${u.id}-dua`), hero3: responsiveImage(`${u.id}-tiga`) };
+        });
+        render(<UnitPage u={sdit()} />);
+
+        expect(screen.getByRole('img', { name: 'Alt sdit-model' })).toHaveAttribute('srcset', sdit().images.model!.srcset);
+        expect(screen.getByRole('img', { name: 'Alt sdit-dua' })).toHaveAttribute('src', '/storage/1/conversions/sdit-dua-1600.webp');
+        // Dua di seksi program (desktop & ponsel) dan satu di panel SPMB.
+        expect(screen.getAllByRole('img', { name: 'Alt sdit-tiga' })).toHaveLength(3);
+        expect(screen.getByRole('img', { name: 'Alt tkq-model' })).toBeInTheDocument();
+    });
+
+    it('tanpa foto: placeholder bernama', () => {
+        units.forEach((u) => { u.images = { model: null, hero2: null, hero3: null }; });
+        render(<UnitPage u={sdit()} />);
+
+        expect(screen.getByRole('img', { name: 'Siswa SDIT Tiara Aksara (foto menyusul)' })).toBeInTheDocument();
+        expect(screen.getByRole('img', { name: 'Kegiatan belajar SDIT Tiara Aksara (foto menyusul)' })).toBeInTheDocument();
+    });
+});
+
+describe('Halaman unit — panel SPMB mengikuti status jenjangnya', () => {
+    it('jenjang tutup walau jenjang lain buka: "sedang ditutup"', () => {
+        setSpmb('open');
+        sdit().spmb = { status: 'closed', periodLabel: 'SPMB 2030/2031' };
+        render(<UnitPage u={sdit()} />);
+
+        expect(panel().getByRole('heading', { level: 2 })).toHaveTextContent('Pendaftaran sedang ditutup');
+    });
+
+    it('jenjang buka: "sudah dibuka" dengan tahun periodenya, alur dari data', () => {
+        setSpmb('closed');
+        sdit().spmb = { status: 'open', periodLabel: 'SPMB 2032/2033' };
+        site.spmbSteps = ['Langkah tunggal'];
+        render(<UnitPage u={sdit()} />);
+
+        expect(panel().getByRole('heading', { level: 2 })).toHaveTextContent('Pendaftaran 2032/2033 sudah dibuka');
+        expect(panel().getAllByRole('listitem')).toHaveLength(1);
+        expect(panel().getByText('Langkah tunggal')).toBeInTheDocument();
+    });
+});

@@ -76,4 +76,18 @@ describe('Halaman Informasi SPMB', () => {
         // Menu jangkar beranda tidak ada di halaman ini.
         expect(screen.queryByRole('button', { name: 'Buka menu' })).toBeNull();
     });
+
+    it('alur dari data; tanpa langkah, seksinya hilang', () => {
+        const steps = site.spmbSteps;
+        site.spmbSteps = ['Langkah satu', 'Langkah dua'];
+        const { unmount } = render(<SpmbPage />);
+
+        expect(within(main()).getByRole('list', { name: 'Alur pendaftaran' }).children).toHaveLength(2);
+        unmount();
+
+        site.spmbSteps = [];
+        render(<SpmbPage />);
+        expect(within(main()).queryByRole('heading', { name: 'Alur pendaftaran' })).toBeNull();
+        site.spmbSteps = steps;
+    });
 });

@@ -22,6 +22,22 @@ use Illuminate\Support\Str;
  */
 final class PrototypeContentSeeder extends Seeder
 {
+    /**
+     * Sembilan fasilitas galeri portal (`FACS` di `pages/Portal.tsx`), ditulis
+     * dengan nama fasilitas di database.
+     */
+    private const FEATURED_FACILITIES = [
+        'Kolam renang',
+        'Perpustakaan',
+        'Laboratorium',
+        'Taman bermain',
+        'Mushola',
+        'Lapangan',
+        'Bank Mini & Tiara Mart',
+        'Unit kesehatan sekolah',
+        'Gazebo',
+    ];
+
     public function run(): void
     {
         $units = Unit::query()->get()->keyBy('slug');
@@ -126,8 +142,28 @@ final class PrototypeContentSeeder extends Seeder
         }
     }
 
+    /**
+     * Slide pertama versi seed lama dipindah ke judul baru; tanpa ini seed ulang
+     * menambah slide keempat karena judul bagian dari kunci alami. Hanya baris
+     * yang kalimatnya belum pernah disunting admin yang disentuh.
+     */
+    private function renameLegacyHeroBlock(): void
+    {
+        $hero = ContentBlock::query()->whereNull('unit_id')->where('block_type', 'hero');
+
+        if ((clone $hero)->where('title', PrototypeData::HERO_TITLE)->exists()) {
+            return;
+        }
+
+        $hero->where('title', 'Selamat datang di Tiara Aksara')
+            ->where('body', 'Enam jenjang pendidikan Islam dalam satu keluarga besar di Periuk, Kota Tangerang.')
+            ->update(['title' => PrototypeData::HERO_TITLE]);
+    }
+
     private function seedPortalBlocks(): void
     {
+        $this->renameLegacyHeroBlock();
+
         foreach (PrototypeData::portalBlocks() as $block) {
             ContentBlock::query()->updateOrCreate(
                 [
@@ -163,7 +199,7 @@ final class PrototypeContentSeeder extends Seeder
                 ['name' => Str::limit($name, 80, '')],
                 [
                     'description' => null,
-                    'is_featured' => $index < 3,
+                    'is_featured' => in_array($name, self::FEATURED_FACILITIES, true),
                     'status' => 'published',
                     'sort_order' => (int) $index,
                 ],

@@ -21,6 +21,8 @@ use Illuminate\Support\Facades\DB;
  */
 trait BumpsPageCacheOnPublish
 {
+    use BumpsPageCacheOnMediaChange;
+
     protected static function bootBumpsPageCacheOnPublish(): void
     {
         static::created(static function (self $model): void {

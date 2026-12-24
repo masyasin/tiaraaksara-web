@@ -61,11 +61,26 @@ export type Unit = {
     faq: UnitFaq[];
     theme: Theme;
     spmb: SpmbInfo;
+    images: UnitImages;
 };
 
 export type Testimonial = { name: string; role: string; units: UnitId[]; summary: string };
 
-export type NewsTeaser = { unit: UnitId; t: string; d: string };
+/** Foto dari media library (05 §2.1); `src` relatif akar, `srcset` semua lebar konversi. */
+export type ResponsiveImage = { src: string; srcset: string; width: number; height: number; alt: string; lqip: string | null };
+
+export type HeroSlide = { title: string; body: string; image: ResponsiveImage | null };
+
+export type PortalProgram = { t: string; items: string[]; image: ResponsiveImage | null };
+
+export type PortalFacility = { name: string; image: ResponsiveImage | null };
+
+/** `unit: null` = berita yayasan. */
+export type NewsTeaser = { unit: UnitId | null; t: string; d: string; image: ResponsiveImage | null };
+
+export type Ambulance = { enabled: boolean; phone: string; phoneLabel: string; text: string };
+
+export type UnitImages = { model: ResponsiveImage | null; hero2: ResponsiveImage | null; hero3: ResponsiveImage | null };
 
 export type Contact = {
     yayasan: string;
@@ -78,6 +93,8 @@ export type Contact = {
     brochure: string;
     maps: string;
     socials: { label: string; href: string }[];
+    /** Alamat aplikasi Tiara Aksara Mobile; belum ditampilkan di situs. */
+    appUrl: string;
 };
 
 export type SiteData = {
@@ -86,7 +103,12 @@ export type SiteData = {
     portalTheme: Theme;
     stats: { value: number; suffix: string; label: string }[];
     reasons: { t: string; d: string }[];
-    programs: { t: string; items: string[] }[];
+    programs: PortalProgram[];
+    heroSlides: HeroSlide[];
+    /** Fasilitas terbit yang diunggulkan. */
+    facilities: PortalFacility[];
+    spmbSteps: string[];
+    ambulance: Ambulance;
     testimonials: Testimonial[];
     news: NewsTeaser[];
     /** FAQ umum portal (unit_id NULL pada tabel `faqs`, 04 §5.4) — 05 §2.1. */

@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { media } from '@/data/media';
-import type { Theme } from '@/types/page-data';
+import type { ResponsiveImage, Theme } from '@/types/page-data';
 import { CrownMark, GeoPattern, rgb } from './ornaments';
 
 type Shape = 'arch' | 'soft' | 'round';
@@ -11,11 +11,14 @@ const shapes: Record<Shape, string> = {
 };
 
 /**
- * A framed photograph. Uses `assets/photos/<k>.*` when present, otherwise a
- * tinted placeholder that names the photo still needed.
+ * A framed photograph. When `image` is given it comes from the media library
+ * (`null` = not uploaded yet); otherwise `assets/photos/<k>.*` is used. Without
+ * either, a tinted placeholder names the photo still needed.
  */
 export function Photo({
     k,
+    image,
+    sizes = '100vw',
     alt,
     theme,
     shape = 'soft',
@@ -27,7 +30,11 @@ export function Photo({
     eager = false,
     kenburns = false,
 }: {
-    k: string;
+    k?: string;
+    image?: ResponsiveImage | null;
+    /** Lebar tampil foto, agar peramban memilih berkas `srcset` yang pas. */
+    sizes?: string;
+    /** Nama placeholder; foto dari `image` memakai alt-nya sendiri. */
     alt: string;
     theme: Theme;
     shape?: Shape;
@@ -40,7 +47,10 @@ export function Photo({
     eager?: boolean;
     kenburns?: boolean;
 }) {
-    const src = media[k];
+    const src = image === undefined ? media[k ?? ''] : image?.src;
+    const attrs = image ? { srcSet: image.srcset || undefined, sizes, width: image.width, height: image.height, alt: image.alt } : { alt };
+    // LQIP mengisi latar selama berkas dimuat; foto potong tembus pandang, jadi tanpa latar.
+    const lqip = image?.lqip ? { backgroundImage: `url("${image.lqip}")`, backgroundSize: 'cover', backgroundPosition: position } : undefined;
     return (
         <div className={`${/\babsolute\b/.test(className) ? '' : 'relative'} ${className}`} style={style}>
             {frame && (
@@ -50,10 +60,10 @@ export function Photo({
                 {src && cutout ? (
                     <div className="relative h-full w-full" style={{ background: `radial-gradient(90% 70% at 50% 30%, ${rgb(theme.soft)}, ${rgb(theme.brand, 0.35)} 70%, ${rgb(theme.brand, 0.6)})` }}>
                         <GeoPattern color={rgb(theme.brand)} opacity={0.3} size={56} />
-                        <img src={src} alt={alt} loading="eager" decoding="async" className="cutout-img absolute inset-x-0 bottom-0 mx-auto h-[92%] w-auto max-w-[94%] object-contain object-bottom drop-shadow-[0_18px_24px_rgba(0,0,0,.25)]" />
+                        <img src={src} {...attrs} loading="eager" decoding="async" className="cutout-img absolute inset-x-0 bottom-0 mx-auto h-[92%] w-auto max-w-[94%] object-contain object-bottom drop-shadow-[0_18px_24px_rgba(0,0,0,.25)]" />
                     </div>
                 ) : src ? (
-                    <img src={src} alt={alt} loading="eager" decoding="async" className="h-full w-full object-cover" style={{ objectPosition: position }} />
+                    <img src={src} {...attrs} loading="eager" decoding="async" className="h-full w-full object-cover" style={{ objectPosition: position, ...lqip }} />
                 ) : (
                     <div role="img" aria-label={`${alt} (foto menyusul)`} className="relative h-full w-full" style={{ background: `linear-gradient(160deg, ${rgb(theme.brand)}, ${rgb(theme.deep)})` }}>
                         <GeoPattern color={rgb(theme.soft)} opacity={0.22} size={64} />

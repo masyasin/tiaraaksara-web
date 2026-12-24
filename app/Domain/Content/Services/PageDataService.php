@@ -4,12 +4,17 @@ declare(strict_types=1);
 
 namespace App\Domain\Content\Services;
 
+use App\Domain\Content\Media\MediaCollection;
+use App\Domain\Content\Media\ResponsiveImageData;
 use App\Domain\Content\Models\ContentBlock;
+use App\Domain\Content\Models\Facility;
 use App\Domain\Content\Models\Faq;
 use App\Domain\Content\Models\Post;
 use App\Domain\Content\Models\SiteSetting as Setting;
 use App\Domain\Content\Models\Testimonial;
 use App\Models\Unit;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Data halaman situs publik (05 §2.1 `PageData`) dari konten terbit saja
@@ -68,10 +73,14 @@ final class PageDataService
             'portalTheme' => $this->theme(self::PORTAL_THEME),
             'stats' => $this->stats(),
             'reasons' => $this->reasons(),
+            'heroSlides' => $this->heroSlides(),
             'programs' => $this->portalPrograms(),
+            'facilities' => $this->portalFacilities(),
             'testimonials' => $this->testimonials(),
             'news' => $this->news(),
             'faqs' => $this->portalFaqs(),
+            'spmbSteps' => $this->spmbSteps(),
+            'ambulance' => $this->ambulance(),
         ];
     }
 
@@ -93,6 +102,7 @@ final class PageDataService
             'hours' => (string) Setting::get(Setting::CONTACT_HOURS, ''),
             'brochure' => (string) Setting::get(Setting::CONTACT_BROCHURE, ''),
             'maps' => (string) Setting::get(Setting::CONTACT_MAPS_URL, ''),
+            'appUrl' => (string) Setting::get(Setting::CONTACT_APP_URL, ''),
             'socials' => collect($socials)
                 ->filter(static fn (mixed $href): bool => (string) $href !== '')
                 // Ejaan label = kunci ikon di `SocialIcon.tsx`.
@@ -107,12 +117,7 @@ final class PageDataService
      */
     private function stats(): array
     {
-        return ContentBlock::query()
-            ->published()
-            ->whereNull('unit_id')
-            ->where('block_type', 'stat')
-            ->orderBy('sort_order')
-            ->get()
+        return $this->portalBlocks('stat')
             ->map(static fn (ContentBlock $block): array => [
                 'value' => (int) $block->value_num,
                 'suffix' => (string) $block->value_suffix,
@@ -126,16 +131,43 @@ final class PageDataService
      */
     private function reasons(): array
     {
-        return ContentBlock::query()
-            ->published()
-            ->whereNull('unit_id')
-            ->where('block_type', 'reason')
-            ->orderBy('sort_order')
-            ->get()
+        return $this->portalBlocks('reason')
             ->map(static fn (ContentBlock $block): array => [
                 't' => (string) $block->title,
                 'd' => (string) $block->body,
             ])
+            ->all();
+    }
+
+    /**
+     * Blok portal terbit satu jenis, urut tampil.
+     *
+     * @return Collection<int, ContentBlock>
+     */
+    private function portalBlocks(string $type): Collection
+    {
+        return ContentBlock::query()
+            ->published()
+            ->whereNull('unit_id')
+            ->where('block_type', $type)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+    }
+
+    /**
+     * @return list<array{title: string, body: string, image: array<string, mixed>|null}>
+     */
+    private function heroSlides(): array
+    {
+        return $this->portalBlocks('hero')
+            ->load('media')
+            ->map(fn (ContentBlock $block): array => [
+                'title' => (string) $block->title,
+                'body' => (string) $block->body,
+                'image' => $this->blockImage($block),
+            ])
+            ->values()
             ->all();
     }
 
@@ -145,21 +177,80 @@ final class PageDataService
      * `body` yang digabung seeder dengan ` • ` (lihat
      * `PrototypeContentSeeder::seedPortalBlocks` turunan `PrototypeData`).
      *
-     * @return list<array{t: string, items: list<string>}>
+     * @return list<array{t: string, items: list<string>, image: array<string, mixed>|null}>
      */
     private function portalPrograms(): array
     {
-        return ContentBlock::query()
-            ->published()
-            ->whereNull('unit_id')
-            ->where('block_type', 'activity')
-            ->orderBy('sort_order')
-            ->get()
-            ->map(static fn (ContentBlock $block): array => [
+        return $this->portalBlocks('activity')
+            ->load('media')
+            ->map(fn (ContentBlock $block): array => [
                 't' => (string) $block->title,
                 'items' => array_values(array_filter(explode(' • ', (string) $block->body), static fn (string $s): bool => $s !== '')),
+                'image' => $this->blockImage($block),
             ])
+            ->values()
             ->all();
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function blockImage(ContentBlock $block): ?array
+    {
+        return ResponsiveImageData::from(
+            $block->getFirstMedia(MediaCollection::BLOCK_IMAGE),
+            $block->widthsFor(MediaCollection::BLOCK_IMAGE),
+        );
+    }
+
+    /**
+     * Galeri portal: fasilitas terbit yang diunggulkan.
+     *
+     * @return list<array{name: string, image: array<string, mixed>|null}>
+     */
+    private function portalFacilities(): array
+    {
+        return Facility::query()
+            ->published()
+            ->where('is_featured', true)
+            ->with('media')
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get()
+            ->map(static fn (Facility $facility): array => [
+                'name' => (string) $facility->name,
+                'image' => ResponsiveImageData::from(
+                    $facility->getFirstMedia(MediaCollection::FACILITY_PHOTO),
+                    $facility->widthsFor(MediaCollection::FACILITY_PHOTO),
+                ),
+            ])
+            ->values()
+            ->all();
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function spmbSteps(): array
+    {
+        $steps = (array) Setting::get(Setting::SPMB_STEPS, Setting::DEFAULT_SPMB_STEPS);
+
+        return array_values(array_map(static fn (mixed $step): string => (string) $step, $steps));
+    }
+
+    /**
+     * @return array{enabled: bool, phone: string, phoneLabel: string, text: string}
+     */
+    private function ambulance(): array
+    {
+        $phone = (string) Setting::get(Setting::AMBULANCE_PHONE, '');
+
+        return [
+            'enabled' => (bool) Setting::get(Setting::AMBULANCE_ENABLED, false),
+            'phone' => $phone,
+            'phoneLabel' => self::localPhoneLabel($phone),
+            'text' => (string) Setting::get(Setting::AMBULANCE_TEXT, ''),
+        ];
     }
 
     /**
@@ -182,30 +273,35 @@ final class PageDataService
     }
 
     /**
-     * @return list<array{unit: string, t: string, d: string}>
+     * Tiga berita tayang terbaru (08 §4). Penyaringan dilakukan di query agar
+     * `take(3)` menghitung baris yang benar-benar tampil. `unit` null = berita
+     * yayasan; berita yang seluruh unitnya nonaktif disembunyikan (BR-007).
+     *
+     * @return list<array{unit: string|null, t: string, d: string, image: array<string, mixed>|null}>
      */
     private function news(): array
     {
         return Post::query()
             ->published()
-            ->with('units')
+            ->where('published_at', '<=', now())
+            ->where(static function (Builder $query): void {
+                $query->whereDoesntHave('units')
+                    ->orWhereHas('units', static fn (Builder $units): Builder => $units->where('is_active', true));
+            })
+            ->with(['media', 'units' => static fn ($units) => $units->where('is_active', true)->orderBy('sort_order')])
             ->orderByDesc('published_at')
+            ->orderByDesc('id')
             ->take(3)
             ->get()
-            ->map(function (Post $post): ?array {
-                $slug = $post->units->first()?->slug;
-
-                if (! is_string($slug) || $slug === '') {
-                    return null;
-                }
-
-                return [
-                    'unit' => $slug,
-                    't' => (string) $post->title,
-                    'd' => (string) $post->excerpt,
-                ];
-            })
-            ->filter()
+            ->map(static fn (Post $post): array => [
+                'unit' => $post->units->first()?->slug,
+                't' => (string) $post->title,
+                'd' => (string) $post->excerpt,
+                'image' => ResponsiveImageData::from(
+                    $post->getFirstMedia(MediaCollection::POST_COVER),
+                    $post->widthsFor(MediaCollection::POST_COVER),
+                ),
+            ])
             ->values()
             ->all();
     }
@@ -234,7 +330,7 @@ final class PageDataService
         return Unit::query()
             ->where('is_active', true)
             ->orderBy('sort_order')
-            ->with(['programs', 'facilities', 'faqs'])
+            ->with(['programs', 'facilities', 'faqs', 'media'])
             ->get()
             ->map(fn (Unit $unit): array => $this->unit($unit))
             ->all();
@@ -276,12 +372,25 @@ final class PageDataService
             'faq' => $unit->faqs
                 ->map(static fn (Faq $faq): array => ['q' => (string) $faq->question, 'a' => (string) $faq->answer])
                 ->all(),
+            'images' => [
+                'model' => $this->unitImage($unit, MediaCollection::UNIT_MODEL),
+                'hero2' => $this->unitImage($unit, MediaCollection::UNIT_HERO2),
+                'hero3' => $this->unitImage($unit, MediaCollection::UNIT_HERO3),
+            ],
             'theme' => $this->theme((array) $unit->theme),
             'spmb' => [
                 'status' => (string) $unit->spmb_status,
                 'periodLabel' => (string) $unit->spmb_period_label,
             ],
         ];
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function unitImage(Unit $unit, string $collection): ?array
+    {
+        return ResponsiveImageData::from($unit->getFirstMedia($collection), $unit->widthsFor($collection));
     }
 
     /**

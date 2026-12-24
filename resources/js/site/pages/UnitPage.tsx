@@ -55,9 +55,9 @@ function Hero({ u }: { u: Unit }) {
                 </div>
 
                 <div className="enter relative mx-auto h-[460px] w-full max-w-[560px] sm:h-[580px]" style={at(H.title + 100)}>
-                    <Photo k={u.id} alt={`Siswa ${u.name}`} theme={t} shape="arch" frame eager kenburns={u.id === 'pesantren'} cutout={u.id !== 'pesantren'} position="center 30%" className="group absolute right-0 top-0 h-[94%] w-[66%]" />
+                    <Photo image={u.images.model} sizes="(min-width: 640px) 370px, 66vw" alt={`Siswa ${u.name}`} theme={t} shape="arch" frame eager kenburns={u.id === 'pesantren'} cutout={u.id !== 'pesantren'} position="center 30%" className="group absolute right-0 top-0 h-[94%] w-[66%]" />
                     <div data-speed="0.05" className="absolute bottom-0 left-0 h-[42%] w-[52%]">
-                        <Photo k={`${u.id}-2`} alt={`Kegiatan belajar ${u.name}`} theme={t} shape="soft" eager kenburns className="h-full w-full" />
+                        <Photo image={u.images.hero2} sizes="(min-width: 640px) 290px, 52vw" alt={`Kegiatan belajar ${u.name}`} theme={t} shape="soft" eager kenburns className="h-full w-full" />
                     </div>
                     <span className="absolute left-[14%] top-[12%] block"><Star size={28} className={`spin-slow ${ornament}`} /></span>
                     <span className="twinkle absolute left-[4%] top-[48%] block" style={{ '--t': 700 } as CSSProperties}><Star size={12} className={ornament} /></span>
@@ -94,7 +94,7 @@ function Programs({ u }: { u: Unit }) {
                 <div className="reveal lg:sticky lg:top-28 lg:self-start">
                     <h2 className="h-section text-head">{smk ? 'Empat kompetensi keahlian' : `Belajar di ${u.short}`}</h2>
                     <p className="lead mt-5 max-w-[40ch] text-ink/65">{smk ? 'Didukung 15 perusahaan mitra untuk kunjungan industri dan praktik kerja.' : 'Program utama yang dijalani siswa setiap pekan.'}</p>
-                    <Photo k={`${u.id}-3`} alt={`Kegiatan ${u.name}`} theme={u.theme} shape="arch" frame className="mt-10 hidden aspect-[4/5] w-full max-w-[380px] lg:block" />
+                    <Photo image={u.images.hero3} sizes="380px" alt={`Kegiatan ${u.name}`} theme={u.theme} shape="arch" frame className="mt-10 hidden aspect-[4/5] w-full max-w-[380px] lg:block" />
                 </div>
                 <div className="grid gap-5">
                     {u.programs.map((p, i) => (
@@ -108,7 +108,7 @@ function Programs({ u }: { u: Unit }) {
                             </div>
                         </article>
                     ))}
-                    <Photo k={`${u.id}-3`} alt={`Kegiatan ${u.name}`} theme={u.theme} shape="soft" className="reveal aspect-[16/10] w-full lg:hidden" />
+                    <Photo image={u.images.hero3} sizes="90vw" alt={`Kegiatan ${u.name}`} theme={u.theme} shape="soft" className="reveal aspect-[16/10] w-full lg:hidden" />
                 </div>
             </div>
         </section>
@@ -169,7 +169,7 @@ function MiniCard({ x, i }: { x: Unit; i: number }) {
     return (
         <a href={hrefFor(x.id)} className="reveal group block" style={{ '--d': i * 60 } as CSSProperties}>
             <div className="tilt" onPointerMove={tilt.onPointerMove} onPointerLeave={tilt.onPointerLeave}>
-                <Photo k={x.id} alt={`Siswa ${x.name}`} theme={x.theme} shape="arch" cutout={x.id !== 'pesantren'} position="center 30%" className="aspect-[4/5] w-full" />
+                <Photo image={x.images.model} sizes="(min-width: 1024px) 220px, (min-width: 640px) 30vw, 45vw" alt={`Siswa ${x.name}`} theme={x.theme} shape="arch" cutout={x.id !== 'pesantren'} position="center 30%" className="aspect-[4/5] w-full" />
             </div>
             <span className="mt-3 block font-display text-[19px] text-head">{x.name}</span>
             <span className="block text-[13px] text-ink/55">{x.age}</span>
@@ -207,7 +207,7 @@ export function UnitPage({ u }: { u: Unit }) {
                     </section>
                 )}
                 <Faq u={u} />
-                <EnrollPanel theme={u.theme} unitName={u.name} unit={u.id} photo={`${u.id}-3`} />
+                <EnrollPanel theme={u.theme} unitName={u.name} unit={u.id} image={u.images.hero3} />
                 <OtherUnits u={u} />
             </main>
             <Footer theme={u.theme} view={u.id} />
