@@ -23,23 +23,25 @@ function Hero({ u }: { u: Unit }) {
     const night = !!t.night;
     const H = heroTiming(u.name.split(' ').length, 140);
     // TKIT: teks kecil (tagline) memakai accentText (bukan brand) — 07 §2.3, kontras ≥ 4,5:1.
-    const taglineColor = night ? '#e3c98a' : rgb(t.accentText ?? t.brand);
+    const taglineColor = night ? rgb(t.soft) : rgb(t.accentText ?? t.brand);
+    // Ornamen: warna unit di latar terang, tint mudanya di hero malam.
+    const ornament = night ? 'text-glow' : 'text-tint';
     return (
-        <section className={`relative overflow-hidden ${night ? '-mt-20 pt-20 text-white' : ''}`} style={night ? { background: `radial-gradient(110% 90% at 80% 10%, ${rgb(t.brand)}, ${rgb(t.deep)} 65%)` } : undefined}>
-            {night ? <GeoPattern color={rgb(t.gold)} opacity={0.1} size={84} /> : (
+        <section className={`relative overflow-hidden ${night ? 'on-deep -mt-20 pt-20 text-white' : ''}`} style={night ? { background: `radial-gradient(110% 90% at 80% 10%, ${rgb(t.brand)}, ${rgb(t.deep)} 65%)` } : undefined}>
+            {night ? <GeoPattern color={rgb(t.soft)} opacity={0.1} size={84} /> : (
                 <div aria-hidden className="pointer-events-none absolute -right-48 -top-24 h-[760px] w-[760px] rounded-full" style={{ background: `radial-gradient(closest-side, ${rgb(t.brand, 0.12)}, transparent)` }} />
             )}
             <div className="wrap relative grid items-center gap-14 pb-20 pt-8 md:pt-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-12 lg:pb-28">
                 <div>
                     <a href={hrefFor('portal')} className={`enter inline-flex min-h-[40px] items-center text-[14px] ${night ? 'text-white/60 hover:text-white' : 'text-ink/50 hover:text-head'}`} style={at(40)}>
-                        {domainFor('portal')}<span className="px-1.5 opacity-50">/</span><span style={{ color: night ? '#e3c98a' : rgb(t.brand) }}>{u.id}</span>
+                        {domainFor('portal')}<span className="px-1.5 opacity-50">/</span><span style={{ color: night ? rgb(t.soft) : rgb(t.brand) }}>{u.id}</span>
                     </a>
-                    <p className="enter mt-3 font-arabic text-[clamp(26px,3vw,34px)] text-gold" dir="rtl" lang="ar" style={at(90)}>{u.arabic}</p>
+                    <p className={`enter mt-3 font-arabic text-[clamp(26px,3vw,34px)] ${ornament}`} dir="rtl" lang="ar" style={at(90)}>{u.arabic}</p>
                     <h1 className={`h-display mt-2 text-[clamp(44px,6vw,76px)] ${night ? '' : 'text-head'}`}><Words text={u.name} start={H.title} /></h1>
                     <p className="enter mt-4 font-display text-[clamp(21px,2.2vw,28px)]" style={{ ...at(H.body), color: taglineColor }}>{u.tagline}</p>
                     <p className={`lead enter mt-6 max-w-[50ch] ${night ? 'text-white/75' : 'text-ink/65'}`} style={at(H.body + 60)}>{u.intro}</p>
                     <div className="enter mt-9 flex flex-wrap gap-3" style={at(H.actions)}>
-                        <RegisterButton unit={u.id} src="hero">Daftar ke {u.short}</RegisterButton>
+                        <RegisterButton unit={u.id} src="hero" className={`btn ${night ? 'btn-light' : 'btn-primary'}`}>Daftar ke {u.short}</RegisterButton>
                         <a href={waLink(`Assalamu'alaikum, saya ingin informasi ${u.name}.`)} target="_blank" rel="noreferrer" className={night ? 'btn border border-white/30 text-white hover:bg-white/10' : 'btn btn-line'}>Konsultasi lewat WhatsApp</a>
                     </div>
                     <dl className="enter mt-10 flex flex-wrap gap-2.5" style={at(H.extra)}>
@@ -57,8 +59,8 @@ function Hero({ u }: { u: Unit }) {
                     <div data-speed="0.05" className="absolute bottom-0 left-0 h-[42%] w-[52%]">
                         <Photo k={`${u.id}-2`} alt={`Kegiatan belajar ${u.name}`} theme={t} shape="soft" eager kenburns className="h-full w-full" />
                     </div>
-                    <span className="absolute left-[14%] top-[12%] block"><Star size={28} className="spin-slow text-gold" /></span>
-                    <span className="twinkle absolute left-[4%] top-[48%] block" style={{ '--t': 700 } as CSSProperties}><Star size={12} className="text-gold" /></span>
+                    <span className="absolute left-[14%] top-[12%] block"><Star size={28} className={`spin-slow ${ornament}`} /></span>
+                    <span className="twinkle absolute left-[4%] top-[48%] block" style={{ '--t': 700 } as CSSProperties}><Star size={12} className={ornament} /></span>
                 </div>
             </div>
         </section>
@@ -73,7 +75,7 @@ function Pillars({ u }: { u: Unit }) {
                 <div className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
                     {u.pillars.map((p, i) => (
                         <div key={p.t} className="reveal" style={at(i * 90)}>
-                            <span className="grid h-14 w-14 place-items-center rounded-t-full rounded-b-2xl bg-soft"><Star size={18} className="text-gold" /></span>
+                            <span className="grid h-14 w-14 place-items-center rounded-t-full rounded-b-2xl bg-soft"><Star size={18} className="text-tint" /></span>
                             <h3 className="mt-6 font-display text-[23px] leading-snug text-head">{p.t}</h3>
                             <p className="mt-2 text-[16px] text-ink/65">{p.d}</p>
                         </div>
@@ -96,9 +98,9 @@ function Programs({ u }: { u: Unit }) {
                 </div>
                 <div className="grid gap-5">
                     {u.programs.map((p, i) => (
-                        <article key={p.t} className="reveal flex gap-6 rounded-[28px] bg-paper p-7 shadow-[0_20px_50px_-35px_rgba(7,37,25,.5)] transition-[transform,box-shadow] duration-500 hover:-translate-y-1 hover:shadow-[0_30px_60px_-30px_rgba(7,37,25,.55)] sm:p-8" style={at(i * 80)}>
+                        <article key={p.t} className="reveal flex gap-6 rounded-[28px] bg-paper p-7 shadow-[0_20px_50px_-35px_rgba(9,40,52,.5)] transition-[transform,box-shadow] duration-500 hover:-translate-y-1 hover:shadow-[0_30px_60px_-30px_rgba(9,40,52,.55)] sm:p-8" style={at(i * 80)}>
                             <span className={`grid flex-none place-items-center rounded-t-full rounded-b-xl font-display text-white ${smk ? 'h-16 w-16 text-[20px]' : 'h-14 w-14'}`} style={{ background: `linear-gradient(160deg, ${rgb(u.theme.brand)}, ${rgb(u.theme.deep)})` }}>
-                                {smk ? p.tags?.[0] : <Star size={18} className="text-[#e9d29a]" />}
+                                {smk ? p.tags?.[0] : <Star size={18} className="text-glow" />}
                             </span>
                             <div>
                                 <h3 className="font-display text-[24px] leading-snug text-head">{p.t}</h3>
@@ -126,11 +128,11 @@ function Day({ u }: { u: Unit }) {
                     </div>
                 </div>
                 <ol className="relative">
-                    <span aria-hidden className="draw-line absolute bottom-6 left-[7px] top-6 w-px" style={{ background: `linear-gradient(${rgb(u.theme.gold)}, ${rgb(u.theme.gold, 0.1)})` }} />
+                    <span aria-hidden className="draw-line absolute bottom-6 left-[7px] top-6 w-px" style={{ background: 'linear-gradient(rgb(var(--brand)), rgb(var(--brand) / 0.1))' }} />
                     {u.day.map((d, i) => (
                         <li key={d.time} className="reveal relative grid grid-cols-[16px_92px_minmax(0,1fr)] items-baseline gap-4 py-4 sm:grid-cols-[16px_120px_minmax(0,1fr)]" style={at(i * 60)}>
-                            <span className="relative top-[2px] h-[15px] w-[15px] rounded-full border-2 bg-white" style={{ borderColor: rgb(u.theme.gold) }} />
-                            <time className="whitespace-nowrap font-display text-[clamp(26px,3vw,34px)] leading-none text-gold">{d.time}</time>
+                            <span className="relative top-[2px] h-[15px] w-[15px] rounded-full border-2 bg-white" style={{ borderColor: 'rgb(var(--brand))' }} />
+                            <time className="whitespace-nowrap font-display text-[clamp(26px,3vw,34px)] leading-none text-tint">{d.time}</time>
                             <span className="text-[17px] text-ink/80">{d.t}</span>
                         </li>
                     ))}

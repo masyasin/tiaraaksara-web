@@ -15,8 +15,8 @@ import { SpmbInfoLink } from './SpmbInfoLink';
 import type { Testimonial, Theme, UnitId } from '@/types/page-data';
 
 export function ThemeScope({ theme, children }: { theme: Theme; children: ReactNode }) {
-    // `--paper`/`--ink`/`--gold` SENGAJA tidak diisi di sini — ketiganya
-    // global per tema (terang/gelap), diatur `:root`/`.dark` di site.css.
+    // `--paper`/`--ink` SENGAJA tidak diisi di sini — keduanya global per
+    // tema (terang/gelap), diatur `:root`/`.dark` di site.css.
     // `--brand`/`--soft` TIDAK diisi langsung (inline style menang mutlak
     // atas aturan stylesheet apa pun, termasuk `.dark`, sehingga akan
     // membungkam tema gelap) — hanya varian `-light`/`-dark`-nya yang diisi
@@ -26,7 +26,8 @@ export function ThemeScope({ theme, children }: { theme: Theme; children: ReactN
     const style = {
         '--brand-light': theme.brand, '--soft-light': theme.soft,
         '--brand-dark': theme.brandDark, '--soft-dark': theme.softDark,
-        '--deep': theme.deep, '--accent': theme.accent,
+        // `--cta` = ujung terang tombol utama; TKIT memakai `accentText` demi kontras tulisan putih.
+        '--deep': theme.deep, '--cta': theme.accentText ?? theme.brand,
     } as CSSProperties;
     return <div style={style} className="theme-scope min-h-screen bg-paper text-ink">{children}</div>;
 }
@@ -118,7 +119,7 @@ export function Navbar({ theme, links, title, sub, view, onDark, current }: { th
     }, [open]);
 
     return (
-        <header className={`sticky top-0 z-40 transition-[background-color,box-shadow,transform] duration-300 motion-reduce:transition-[background-color,box-shadow] ${compact ? '-translate-y-3' : ''} ${scrolled || open ? 'bg-paper/90 shadow-[0_10px_30px_-20px_rgba(7,37,25,.35)] backdrop-blur-xl' : 'bg-paper/0'}`}>
+        <header className={`sticky top-0 z-40 transition-[background-color,box-shadow,transform] duration-300 motion-reduce:transition-[background-color,box-shadow] ${compact ? '-translate-y-3' : ''} ${scrolled || open ? 'bg-paper/90 shadow-[0_10px_30px_-20px_rgba(9,40,52,.35)] backdrop-blur-xl' : 'bg-paper/0'}`}>
             <div className={`wrap flex h-[80px] items-center justify-between gap-4 transition-transform duration-300 motion-reduce:transition-none ${compact ? 'translate-y-1.5' : ''}`}>
                 <a href={hrefFor('portal')} aria-label="Ke beranda">
                     <Brand theme={theme} title={title} sub={sub} light={light} />
@@ -134,7 +135,7 @@ export function Navbar({ theme, links, title, sub, view, onDark, current }: { th
                     <span
                         aria-hidden
                         data-testid="nav-indicator"
-                        className={`pointer-events-none absolute bottom-1 left-0 h-[2px] w-[100px] origin-left gilt transition-[transform,opacity] duration-300 motion-reduce:transition-opacity ${mark.on ? 'opacity-100' : 'opacity-0'}`}
+                        className={`pointer-events-none absolute bottom-1 left-0 h-[2px] w-[100px] origin-left ${light ? 'bg-white' : 'sheen'} transition-[transform,opacity] duration-300 motion-reduce:transition-opacity ${mark.on ? 'opacity-100' : 'opacity-0'}`}
                         style={{ transform: `translateX(${mark.x}px) scaleX(${mark.width / 100})` }}
                     />
                 </nav>
@@ -146,12 +147,12 @@ export function Navbar({ theme, links, title, sub, view, onDark, current }: { th
                     {standalone ? (
                         <a href={hrefFor('portal')} className="btn btn-line">Beranda</a>
                     ) : view === 'portal' ? (
-                        <SpmbInfoLink className="btn btn-gold !hidden sm:!inline-flex" />
+                        <SpmbInfoLink className="btn btn-primary !hidden sm:!inline-flex" />
                     ) : (
                         // Status "soon" berisi dua tombol: di ponsel semuanya disembunyikan (ada di
                         // menu); di 1024–1279 px hanya label nonaktifnya, agar header muat.
                         <div className="hidden sm:flex lg:max-xl:[&_[aria-disabled]]:hidden">
-                            <RegisterButton unit={unitId} src="nav" className="btn btn-gold" />
+                            <RegisterButton unit={unitId} src="nav" className={`btn ${light ? 'btn-light' : 'btn-primary'}`} />
                         </div>
                     )}
                     {!standalone && (
@@ -175,12 +176,12 @@ export function Navbar({ theme, links, title, sub, view, onDark, current }: { th
                         <button key={l.id} onClick={() => go(l.id)} style={{ '--i': i } as CSSProperties} className="menu-item py-3.5 text-left font-display text-[30px] text-head">{l.label}</button>
                     ))}
                     {view !== 'portal' && (
-                        <a href={hrefFor('portal')} onClick={() => setOpen(false)} style={{ '--i': links.length } as CSSProperties} className="menu-item py-3.5 font-display text-[30px] text-gold">Semua jenjang</a>
+                        <a href={hrefFor('portal')} onClick={() => setOpen(false)} style={{ '--i': links.length } as CSSProperties} className="menu-item py-3.5 font-display text-[30px] text-tint">Semua jenjang</a>
                     )}
                     {view === 'portal' ? (
-                        <SpmbInfoLink className="menu-item btn btn-gold mt-8 self-start" style={{ '--i': links.length + 1 } as CSSProperties} />
+                        <SpmbInfoLink className="menu-item btn btn-primary mt-8 self-start" style={{ '--i': links.length + 1 } as CSSProperties} />
                     ) : (
-                        <RegisterButton unit={unitId} src="nav" className="menu-item btn btn-gold mt-8 self-start" />
+                        <RegisterButton unit={unitId} src="nav" className="menu-item btn btn-primary mt-8 self-start" />
                     )}
                 </div>
             </div>}
@@ -207,7 +208,7 @@ export function Testimonials({ items }: { items: Testimonial[] }) {
             <div className="grid" aria-live="polite">
                 {items.map((t, k) => (
                     <figure key={t.name} className="quote-slide" data-on={k === i} aria-hidden={k !== i}>
-                        <Star size={22} className="text-gold" />
+                        <Star size={22} className="text-tint" />
                         <blockquote className="mt-6 max-w-[30ch] font-display text-[clamp(26px,3.2vw,40px)] leading-[1.25] text-head">{t.summary}</blockquote>
                         <figcaption className="mt-8">
                             <span className="block font-semibold text-head">{t.name}</span>
@@ -217,12 +218,12 @@ export function Testimonials({ items }: { items: Testimonial[] }) {
                 ))}
             </div>
             <div className="flex items-center gap-4">
-                <span className="relative block h-[2px] w-20 overflow-hidden rounded-full bg-gold/20" aria-hidden>
-                    <span key={i} className={`autoplay-bar absolute inset-0 gilt ${paused ? 'paused' : ''}`} style={{ '--dur': `${AUTOPLAY_MS}ms` } as CSSProperties} />
+                <span className="relative block h-[2px] w-20 overflow-hidden rounded-full bg-brand/20" aria-hidden>
+                    <span key={i} className={`autoplay-bar absolute inset-0 sheen ${paused ? 'paused' : ''}`} style={{ '--dur': `${AUTOPLAY_MS}ms` } as CSSProperties} />
                 </span>
                 <span className="text-[14px] tabular-nums text-ink/50">{i + 1} / {n}</span>
-                <button aria-label="Testimoni sebelumnya" onClick={() => go(-1)} className="grid h-12 w-12 place-items-center rounded-full bg-white text-deep shadow-[0_8px_24px_-12px_rgba(7,37,25,.4)] transition-transform hover:-translate-y-0.5"><ChevronLeft size={20} /></button>
-                <button aria-label="Testimoni berikutnya" onClick={() => go(1)} className="grid h-12 w-12 place-items-center rounded-full bg-white text-deep shadow-[0_8px_24px_-12px_rgba(7,37,25,.4)] transition-transform hover:-translate-y-0.5"><ChevronRight size={20} /></button>
+                <button aria-label="Testimoni sebelumnya" onClick={() => go(-1)} className="grid h-12 w-12 place-items-center rounded-full bg-white text-deep shadow-[0_8px_24px_-12px_rgba(9,40,52,.4)] transition-transform hover:-translate-y-0.5"><ChevronLeft size={20} /></button>
+                <button aria-label="Testimoni berikutnya" onClick={() => go(1)} className="grid h-12 w-12 place-items-center rounded-full bg-white text-deep shadow-[0_8px_24px_-12px_rgba(9,40,52,.4)] transition-transform hover:-translate-y-0.5"><ChevronRight size={20} /></button>
             </div>
         </div>
     );
@@ -233,20 +234,20 @@ export function EnrollPanel({ theme, unitName, unit, photo }: { theme: Theme; un
     return (
         <section id="spmb" className="band">
             <div className="wrap">
-                <div className="reveal relative grid overflow-hidden rounded-[36px] text-white lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]" style={{ background: `radial-gradient(120% 120% at 0% 0%, ${rgb(theme.brand)}, ${rgb(theme.deep)} 70%)` }}>
+                <div className="on-deep reveal relative grid overflow-hidden rounded-[36px] text-white lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]" style={{ background: `radial-gradient(120% 120% at 0% 0%, ${rgb(theme.brand)}, ${rgb(theme.deep)} 70%)` }}>
                     <div className="p-8 sm:p-12 lg:p-16">
                         <h2 className="h-section">Pendaftaran 2027/2028 sudah dibuka</h2>
                         <p className="lead mt-5 max-w-[46ch] text-white/75">{unitName ? `Kursi ${unitName} terbatas.` : 'Kursi setiap jenjang terbatas.'} Tim kami siap membantu dari konsultasi sampai kunjungan sekolah.</p>
                         <ol className="mt-9 grid gap-3 sm:grid-cols-2">
                             {SPMB_STEPS.map((s, k) => (
                                 <li key={s} className="flex items-center gap-3 text-[15px] text-white/85">
-                                    <span className="grid h-8 w-8 flex-none place-items-center rounded-full font-display text-[15px] text-[#2b1f08] gilt">{k + 1}</span>
+                                    <span className="grid h-8 w-8 flex-none place-items-center rounded-full bg-white font-display text-[15px] text-deep">{k + 1}</span>
                                     {s}
                                 </li>
                             ))}
                         </ol>
                         <div className="mt-10 flex flex-wrap gap-3">
-                            <RegisterButton unit={unit} src="panel" className="btn btn-gold">Isi formulir pendaftaran</RegisterButton>
+                            <RegisterButton unit={unit} src="panel" className="btn btn-light">Isi formulir pendaftaran</RegisterButton>
                             <a href={waLink(msg)} target="_blank" rel="noreferrer" className="btn border border-white/30 text-white hover:bg-white/10">Tanya lewat WhatsApp</a>
                         </div>
                         <p className="mt-6 text-[14px] text-white/55">Brosur dan biaya: <a className="underline underline-offset-4 hover:text-white" href={site.contact.brochure} target="_blank" rel="noreferrer">tiaraaksara.sch.id/ppdb</a></p>
@@ -262,9 +263,9 @@ export function EnrollPanel({ theme, unitName, unit, photo }: { theme: Theme; un
 
 function FooterHeading({ children }: { children: ReactNode }) {
     return (
-        <h3 className="font-display text-[19px] text-[#e3c98a]">
+        <h3 className="font-display text-[19px] text-glow">
             {children}
-            <span className="mt-3 block h-px w-8 bg-[#e3c98a]/40" aria-hidden />
+            <span className="mt-3 block h-px w-8 bg-glow/40" aria-hidden />
         </h3>
     );
 }
@@ -285,7 +286,7 @@ export function Footer({ theme, view }: { theme: Theme; view: View }) {
                     <p className="mt-6 max-w-[40ch] text-[15px] leading-relaxed text-white/65">Sekolah Islam ramah anak berbasis Multiple Intelligence di Kota Tangerang, sejak 1997.</p>
                     <div className="mt-7 flex flex-wrap gap-2.5">
                         {site.contact.socials.map((s) => (
-                            <a key={s.label} href={s.href} target="_blank" rel="noreferrer" aria-label={s.label} title={s.label} className="grid h-11 w-11 place-items-center rounded-full border border-white/15 text-white/75 transition-colors duration-300 hover:border-[#e3c98a]/70 hover:text-[#e3c98a]">
+                            <a key={s.label} href={s.href} target="_blank" rel="noreferrer" aria-label={s.label} title={s.label} className="grid h-11 w-11 place-items-center rounded-full border border-white/15 text-white/75 transition-colors duration-300 hover:border-glow/70 hover:text-glow">
                                 <SocialIcon label={s.label} />
                             </a>
                         ))}
@@ -295,21 +296,21 @@ export function Footer({ theme, view }: { theme: Theme; view: View }) {
                     <FooterHeading>Jenjang</FooterHeading>
                     <ul className="mt-5 grid gap-1 text-[15px]">
                         {units.map((u) => (
-                            <li key={u.id}><a href={hrefFor(u.id)} aria-current={view === u.id ? 'page' : undefined} className="inline-flex min-h-[34px] items-center whitespace-nowrap text-white/75 transition-colors hover:text-white aria-[current=page]:text-[#e3c98a]">{u.short}</a></li>
+                            <li key={u.id}><a href={hrefFor(u.id)} aria-current={view === u.id ? 'page' : undefined} className="inline-flex min-h-[34px] items-center whitespace-nowrap text-white/75 transition-colors hover:text-white aria-[current=page]:text-glow">{u.short}</a></li>
                         ))}
                     </ul>
                 </div>
                 <div className="lg:border-l lg:border-white/10 lg:pl-10">
                     <FooterHeading>Alamat</FooterHeading>
-                    <p className="mt-5 flex gap-2.5 text-[15px] leading-relaxed text-white/75"><MapPin size={17} className="mt-0.5 flex-none text-[#e3c98a]/70" aria-hidden />{site.contact.address}</p>
-                    <a href={site.contact.maps} target="_blank" rel="noreferrer" className="mt-3 inline-flex min-h-[44px] items-center text-[14px] font-medium text-[#e3c98a] underline-offset-4 hover:underline">Buka di Google Maps</a>
+                    <p className="mt-5 flex gap-2.5 text-[15px] leading-relaxed text-white/75"><MapPin size={17} className="mt-0.5 flex-none text-glow/70" aria-hidden />{site.contact.address}</p>
+                    <a href={site.contact.maps} target="_blank" rel="noreferrer" className="mt-3 inline-flex min-h-[44px] items-center text-[14px] font-medium text-glow underline-offset-4 hover:underline">Buka di Google Maps</a>
                 </div>
                 <div className="lg:border-l lg:border-white/10 lg:pl-10">
                     <FooterHeading>Hubungi kami</FooterHeading>
                     <dl className="mt-5 grid gap-4 text-[15px]">
                         {CONTACT_ROWS.map(({ k, v, Icon }) => (
                             <div key={k} className="flex items-start gap-2.5">
-                                <Icon size={17} className="mt-0.5 flex-none text-[#e3c98a]/70" aria-hidden />
+                                <Icon size={17} className="mt-0.5 flex-none text-glow/70" aria-hidden />
                                 <div>
                                     <dt className="text-[12px] uppercase tracking-wider text-white/45">{k}</dt>
                                     <dd className="text-balance break-words text-white/90">{k === 'Email' ? <>{v.split('@')[0]}@<wbr />{v.split('@')[1]}</> : v}</dd>
@@ -329,7 +330,8 @@ export function Footer({ theme, view }: { theme: Theme; view: View }) {
     );
 }
 
-export function ScrollProgress() {
+/** Di luar `ThemeScope`, jadi warnanya diberikan langsung; `brandDark` terbaca di tema terang maupun gelap. */
+export function ScrollProgress({ theme }: { theme: Theme }) {
     const ref = useScrollProgress();
-    return <div ref={ref} aria-hidden className="scroll-progress gilt" style={{ '--gold': '180 138 60' } as CSSProperties} />;
+    return <div ref={ref} aria-hidden className="scroll-progress sheen" style={{ '--brand': theme.brandDark } as CSSProperties} />;
 }

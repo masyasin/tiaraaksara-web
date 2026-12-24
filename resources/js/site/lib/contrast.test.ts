@@ -4,7 +4,7 @@ import { units } from '@/data/units';
 import { site } from '@/data/site';
 
 const PAPER_LIGHT = '255 255 255';
-const PAPER_DARK = '16 24 21';
+const PAPER_DARK = '11 23 28';
 
 describe('contrastRatio', () => {
     it('putih di atas hitam adalah kontras maksimum (21:1)', () => {
@@ -41,5 +41,22 @@ describe('kontras token unit vs NFR-007 (≥ 4,5:1 teks normal)', () => {
 
     it('portal: brandDark di atas paper gelap memenuhi 5:1', () => {
         expect(contrastRatio(site.portalTheme.brandDark, PAPER_DARK)).toBeGreaterThanOrEqual(5);
+    });
+});
+
+describe('tombol utama dan bidang gelap (07 §2.3)', () => {
+    const themes = [['Portal', site.portalTheme] as const, ...units.map((u) => [u.short, u.theme] as const)];
+
+    it.each(themes)('%s: tulisan putih di kedua ujung gradasi tombol ≥ 4,5:1', (_name, theme) => {
+        expect(contrastRatio('255 255 255', theme.accentText ?? theme.brand)).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio('255 255 255', theme.deep)).toBeGreaterThanOrEqual(4.5);
+    });
+
+    it.each(themes)('%s: teks sorot (soft) di atas deep ≥ 4,5:1', (_name, theme) => {
+        expect(contrastRatio(theme.soft, theme.deep)).toBeGreaterThanOrEqual(4.5);
+    });
+
+    it('portal memakai teal', () => {
+        expect(site.portalTheme).toMatchObject({ brand: '14 124 132', deep: '13 76 96', soft: '230 247 249' });
     });
 });

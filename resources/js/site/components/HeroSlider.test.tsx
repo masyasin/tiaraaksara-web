@@ -61,6 +61,15 @@ describe('HeroSlider', () => {
         expect(activeSlide()).toHaveAccessibleName('2 dari 3');
     });
 
+    // Tanpa kelas ini CSS tidak menganimasikan bilah, `animationend` tidak pernah terjadi, dan slider diam.
+    it('bilah progres memakai kelas animasi selama berputar, dan tidak saat dijeda', () => {
+        render(<HeroSlider />);
+        expect(screen.getByTestId('hero-progress')).toHaveClass('autoplay-bar');
+
+        press('Jeda slide');
+        expect(screen.getByTestId('hero-progress')).not.toHaveClass('autoplay-bar');
+    });
+
     it('tombol jeda menghentikan pergantian', () => {
         render(<HeroSlider />);
 

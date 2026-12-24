@@ -1,3 +1,4 @@
+import { site } from '@/data/site';
 import { unitById } from '@/data/units';
 import { isSpmbPage, resolveView } from '@/lib/routing';
 import { useParallax, useReveal } from '@/lib/reveal';
@@ -22,7 +23,7 @@ export default function App() {
     useParallax(view);
     return (
         <>
-            <ScrollProgress />
+            <ScrollProgress theme={view === 'portal' ? site.portalTheme : unitById[view].theme} />
             {view !== 'portal' ? <UnitPage u={unitById[view]} /> : isSpmbPage() ? <SpmbPage /> : <Portal />}
         </>
     );

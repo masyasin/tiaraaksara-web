@@ -3,7 +3,7 @@
  * trace logo resmi) — lucide-react tidak menyediakan ikon merek (diverifikasi
  * via daftar ekspornya), dan menambah paket ikon baru (mis. simple-icons)
  * di luar 03 §4 perlu persetujuan engineer (CLAUDE §7). `currentColor`
- * supaya ikut warna teks tautan (termasuk hover emas).
+ * supaya ikut warna teks tautan (termasuk warna sorot saat hover).
  */
 
 import type { ReactNode } from 'react';

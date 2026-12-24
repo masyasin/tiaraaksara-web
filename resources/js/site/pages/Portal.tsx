@@ -80,13 +80,13 @@ function Ribbon() {
             {RIBBON.map((r) => (
                 <span key={r} className="flex items-center whitespace-nowrap">
                     <span className="px-7 font-display text-[clamp(22px,2.6vw,34px)] text-deep">{r}</span>
-                    <Star size={14} className="text-gold" />
+                    <Star size={14} className="text-tint" />
                 </span>
             ))}
         </div>
     );
     return (
-        <div className="ribbon-wrap overflow-hidden border-y border-gold/20 bg-white py-6" aria-label="Keunggulan Tiara Aksara">
+        <div className="ribbon-wrap overflow-hidden border-y border-brand/20 bg-white py-6" aria-label="Keunggulan Tiara Aksara">
             <div className="ribbon">{row(false)}{row(true)}</div>
         </div>
     );
@@ -107,7 +107,7 @@ function JenjangCard({ u, i }: { u: Unit; i: number }) {
                 <span className="mt-2 h-3 w-3 flex-none rounded-full transition-transform duration-500 group-hover:scale-150" style={{ background: rgb(u.theme.brand) }} aria-hidden />
             </div>
             <p className="mt-3 text-[16px] text-ink/75">{u.tagline}</p>
-            <span className="mt-4 inline-block text-[14px] font-semibold text-tint underline decoration-gold/50 underline-offset-[6px] transition-colors group-hover:decoration-gold">{domainFor(u.id)}</span>
+            <span className="mt-4 inline-block text-[14px] font-semibold text-tint underline decoration-brand/40 underline-offset-[6px] transition-colors group-hover:decoration-brand">{domainFor(u.id)}</span>
         </a>
     );
 }
@@ -133,7 +133,7 @@ function Pimpinan() {
                 <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4">
                     {LEADERS.map((l) => (
                         <figure key={l.name} className="reveal text-center">
-                            <img src={media[l.photo]} alt={l.name} className="mx-auto h-[140px] w-[140px] rounded-full object-cover object-top shadow-[0_20px_40px_-20px_rgba(7,37,25,.4)] sm:h-[160px] sm:w-[160px]" />
+                            <img src={media[l.photo]} alt={l.name} className="mx-auto h-[140px] w-[140px] rounded-full object-cover object-top shadow-[0_20px_40px_-20px_rgba(9,40,52,.4)] sm:h-[160px] sm:w-[160px]" />
                             <figcaption className="mt-4">
                                 <span className="block font-display text-[17px] leading-snug text-head">{l.name}</span>
                                 <span className="mt-1 block text-[13px] text-ink/60">{l.role}</span>
@@ -191,7 +191,7 @@ function Tentang() {
                         {site.stats.map((x) => (
                             <div key={x.label} className="flex min-w-min flex-col-reverse justify-end">
                                 <dt className="mt-1 text-[14px] leading-snug text-ink/60">{x.label}</dt>
-                                <dd><Counter to={x.value} suffix={x.suffix} className="font-display text-[clamp(34px,3.4vw,44px)] leading-none text-gold" /></dd>
+                                <dd><Counter to={x.value} suffix={x.suffix} className="font-display text-[clamp(34px,3.4vw,44px)] leading-none text-tint" /></dd>
                             </div>
                         ))}
                     </dl>
@@ -220,7 +220,7 @@ function Kehidupan() {
                     {ACTS.map((a, i) => (
                         <figure key={a.k} className={`reveal group relative min-h-[320px] lg:min-h-0 ${a.cls}`} style={at(i * 90)}>
                             <Photo k={a.k} alt={a.alt} theme={T} shape={a.shape} className="absolute inset-0" />
-                            <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 rounded-b-[28px] p-6 text-white" style={{ background: 'linear-gradient(to top, rgba(4,24,16,.82), rgba(4,24,16,0))' }}>
+                            <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 rounded-b-[28px] p-6 text-white" style={{ background: 'linear-gradient(to top, rgba(6,32,42,.82), rgba(6,32,42,0))' }}>
                                 <span className="block font-display text-[26px]">{a.p.t}</span>
                                 <span className="mt-1 block text-[14px] text-white/80">{a.p.items.join(', ')}</span>
                             </figcaption>
@@ -243,7 +243,7 @@ function Alasan() {
                 <ul className="grid gap-x-10 gap-y-7 sm:grid-cols-2">
                     {site.reasons.map((r, i) => (
                         <li key={r.t} className="reveal flex gap-4" style={at((i % 2) * 80)}>
-                            <span className="mt-1 grid h-9 w-9 flex-none place-items-center rounded-full bg-soft"><Star size={14} className="text-gold" /></span>
+                            <span className="mt-1 grid h-9 w-9 flex-none place-items-center rounded-full bg-soft"><Star size={14} className="text-tint" /></span>
                             <span>
                                 <span className="block font-display text-[21px] leading-snug text-head">{r.t}</span>
                                 <span className="mt-1 block text-[15px] text-ink/60">{r.d}</span>
@@ -274,7 +274,7 @@ function Kurikulum() {
                 <ul className="grid gap-x-10 gap-y-7 sm:grid-cols-2">
                     {KURIKULUM_PROGRAM.map((r, i) => (
                         <li key={r.t} className="reveal flex gap-4" style={at((i % 2) * 80)}>
-                            <span className="mt-1 grid h-9 w-9 flex-none place-items-center rounded-full bg-soft"><BookOpen size={14} className="text-gold" /></span>
+                            <span className="mt-1 grid h-9 w-9 flex-none place-items-center rounded-full bg-soft"><BookOpen size={14} className="text-tint" /></span>
                             <span>
                                 <span className="block font-display text-[21px] leading-snug text-head">{r.t}</span>
                                 <span className="mt-1 block text-[15px] text-ink/60">{r.d}</span>
@@ -326,8 +326,8 @@ function Fasilitas() {
                 <div className="flex flex-wrap items-end justify-between gap-6">
                     <SectionHead title="Fasilitas yang membuat anak betah" lead="Juga tersedia ruang kelas ber-AC dan ruang bimbingan konseling." className="!mb-0" />
                     <div className="reveal flex gap-2">
-                        <button aria-label="Fasilitas sebelumnya" onClick={() => move(-1)} className="grid h-12 w-12 place-items-center rounded-full bg-white text-deep shadow-[0_8px_24px_-12px_rgba(7,37,25,.4)]"><ChevronLeft size={20} /></button>
-                        <button aria-label="Fasilitas berikutnya" onClick={() => move(1)} className="grid h-12 w-12 place-items-center rounded-full bg-white text-deep shadow-[0_8px_24px_-12px_rgba(7,37,25,.4)]"><ChevronRight size={20} /></button>
+                        <button aria-label="Fasilitas sebelumnya" onClick={() => move(-1)} className="grid h-12 w-12 place-items-center rounded-full bg-white text-deep shadow-[0_8px_24px_-12px_rgba(9,40,52,.4)]"><ChevronLeft size={20} /></button>
+                        <button aria-label="Fasilitas berikutnya" onClick={() => move(1)} className="grid h-12 w-12 place-items-center rounded-full bg-white text-deep shadow-[0_8px_24px_-12px_rgba(9,40,52,.4)]"><ChevronRight size={20} /></button>
                     </div>
                 </div>
             </div>
@@ -383,7 +383,7 @@ function JejakDigital() {
                     const copy = i >= VIDEOS.length;
                     return (
                         <a key={`${v.id}-${copy}`} href={`https://www.youtube.com/watch?v=${v.id}`} target="_blank" rel="noreferrer" aria-hidden={copy || undefined} tabIndex={copy ? -1 : undefined} className="group block w-[78vw] flex-none sm:w-[320px]">
-                            <div className="photo relative aspect-video w-full overflow-hidden rounded-[20px] shadow-[0_30px_60px_-30px_rgba(7,37,25,.45)]">
+                            <div className="photo relative aspect-video w-full overflow-hidden rounded-[20px] shadow-[0_30px_60px_-30px_rgba(9,40,52,.45)]">
                                 <img src={media[v.thumb]} alt={v.title} loading="lazy" className="h-full w-full object-cover" />
                                 <span className="absolute inset-0 grid place-items-center bg-black/15 transition-colors group-hover:bg-black/25">
                                     <span className="grid h-14 w-14 place-items-center rounded-full bg-white/90 text-deep shadow-lg transition-transform group-hover:scale-110"><Play size={22} className="ml-1" fill="currentColor" /></span>
@@ -412,7 +412,7 @@ function Berita() {
                             <a key={n.t} href="https://tiaraaksara.sch.id/blog-grid/" target="_blank" rel="noreferrer" className="reveal group block" style={at(i * 90)}>
                                 <Photo k={`news-${i + 1}`} alt={n.t} theme={u.theme} shape="soft" className="aspect-[4/3] w-full" />
                                 <span className="mt-5 inline-flex items-center gap-2 text-[14px] font-semibold" style={{ color: textColor }}><span className="h-2 w-2 rounded-full" style={{ background: textColor }} />{u.name}</span>
-                                <h3 className="mt-2 font-display text-[23px] leading-snug text-head decoration-gold underline-offset-4 group-hover:underline">{n.t}</h3>
+                                <h3 className="mt-2 font-display text-[23px] leading-snug text-head decoration-brand underline-offset-4 group-hover:underline">{n.t}</h3>
                                 <p className="mt-2 text-[15px] text-ink/65">{n.d}</p>
                             </a>
                         );
@@ -469,7 +469,7 @@ export function Portal() {
                 <div className="wrap">
                     <div className="reveal rounded-3xl bg-soft p-7">
                         <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-8">
-                            <span className="grid h-14 w-14 flex-none place-items-center rounded-full bg-white text-gold"><Ambulance size={26} /></span>
+                            <span className="grid h-14 w-14 flex-none place-items-center rounded-full bg-white text-deep"><Ambulance size={26} /></span>
                             <div className="flex-1">
                                 <h2 className="font-display text-[24px] text-head">Ambulans gratis untuk keluarga dan warga sekitar</h2>
                                 <p className="mt-1 max-w-[52ch] text-[15px] text-ink/65">Tiara Aksara selalu berkomitmen menebar kebaikan dan kepedulian. Melalui program ambulans gratis, kami siap melayani murid, wali murid, dewan guru, serta masyarakat sekitar — wujud nyata nilai Islami yang mengajarkan berbagi, tolong-menolong, dan membantu sesama.</p>
@@ -482,7 +482,7 @@ export function Portal() {
                                 <AccordionTrigger className="min-h-[52px] text-left text-[15px] font-semibold text-head hover:no-underline">Syarat dan ketentuan peminjaman</AccordionTrigger>
                                 <AccordionContent className="pb-4">
                                     <ul className="grid gap-2 text-[15px] text-ink/70">
-                                        {AMBULANCE_TERMS.map((t) => <li key={t} className="flex gap-2"><span className="mt-[9px] h-1 w-1 flex-none rounded-full bg-gold" aria-hidden />{t}</li>)}
+                                        {AMBULANCE_TERMS.map((t) => <li key={t} className="flex gap-2"><span className="mt-[9px] h-1 w-1 flex-none rounded-full bg-brand" aria-hidden />{t}</li>)}
                                     </ul>
                                 </AccordionContent>
                             </AccordionItem>

@@ -64,14 +64,14 @@ function pageDataWithStatus(status: 'soon' | 'closed'): PageData {
                 yayasan: 'Yayasan Uji', address: '-', phone: '-', whatsapp: '6280000000000',
                 whatsappLabel: '-', email: '-', hours: '-', brochure: '-', maps: '-', socials: [],
             },
-            portalTheme: { paper: '255 255 255', ink: '0 0 0', brand: '0 0 0', deep: '0 0 0', gold: '0 0 0', accent: '0 0 0', soft: '0 0 0', brandDark: '0 0 0', softDark: '0 0 0' },
+            portalTheme: { paper: '255 255 255', ink: '0 0 0', brand: '0 0 0', deep: '0 0 0', accent: '0 0 0', soft: '0 0 0', brandDark: '0 0 0', softDark: '0 0 0' },
             stats: [], reasons: [], programs: [], testimonials: [], news: [], faqs: [],
         },
         units: [
             {
                 id: 'sdit', short: 'SDIT', name: 'SDIT Uji', full: '-', arabic: '-', age: '-', tagline: '-', intro: '-',
                 facts: [], pillars: [], programTitle: '-', programs: [], dayTitle: '-', day: [], facilities: [], faq: [],
-                theme: { paper: '255 255 255', ink: '0 0 0', brand: '0 0 0', deep: '0 0 0', gold: '0 0 0', accent: '0 0 0', soft: '0 0 0', brandDark: '0 0 0', softDark: '0 0 0' },
+                theme: { paper: '255 255 255', ink: '0 0 0', brand: '0 0 0', deep: '0 0 0', accent: '0 0 0', soft: '0 0 0', brandDark: '0 0 0', softDark: '0 0 0' },
                 spmb: { status, periodLabel: 'SPMB uji' },
             },
         ],

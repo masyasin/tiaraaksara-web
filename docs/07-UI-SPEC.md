@@ -33,23 +33,27 @@ Semua warna diekspos sebagai triplet RGB agar bisa dipakai Tailwind `rgb(var(--b
 
 ```css
 :root {                      /* tema terang (default) */
-  --paper: 255 255 255;  --ink: 28 38 33;  --muted: 92 106 99;  --line: 228 232 229;
-  --brand: …; --deep: …; --gold: 180 138 60; --accent: …; --soft: …;   /* per unit, §2.3 */
+  --paper: 255 255 255;  --ink: 20 45 53;  --muted: 84 107 114;  --line: 221 235 238;
+  --surface: 242 249 250;  /* kartu/panel */
 }
 .dark {
-  --paper: 16 24 21;     --ink: 231 236 233; --muted: 163 176 170; --line: 42 54 48;
-  --surface: 24 35 30;   /* kartu/panel */
-  --brand: var(--brand-dark); --soft: var(--soft-dark); --gold: 210 169 85;
+  --paper: 11 23 28;     --ink: 230 240 242; --muted: 158 180 186; --line: 34 55 62;
+  --surface: 18 34 40;
 }
+.theme-scope {               /* per unit, §2.3 */
+  --brand: var(--brand-light); --soft: var(--soft-light);
+  --glow: var(--soft-light);   /* sorotan & fokus di bidang gelap */
+}
+.dark .theme-scope { --brand: var(--brand-dark); --soft: var(--soft-dark); }
 ```
 
-`ThemeScope` (prototipe) menulis variabel unit ke elemen pembungkus; versi produksi menambah `--brand-dark` dan `--soft-dark`. Token ini hanya untuk bundle situs; admin memakai tema Filament (§8).
+`ThemeScope` menulis `--brand-light/-dark`, `--soft-light/-dark`, `--deep`, dan `--cta` (ujung terang tombol utama: `accentText` bila ada, selain itu `brand`) ke elemen pembungkus. Netralnya bernada teal. Token ini hanya untuk bundle situs; admin memakai tema Filament (§8).
 
 ### 2.3 Tema Unit
 
 | Unit | brand | deep | accent | soft | brand-dark* | soft-dark* | Catatan |
 |---|---|---|---|---|---|---|---|
-| Portal | `#0D3A2D` | `#072519` | `#2F8F86` | `#F5F6F2` | `#738D85` | `#17241F` | — |
+| Portal | `#0E7C84` | `#0D4C60` | `#0F848C` | `#E6F7F9` | `#4FC4C7` | `#11282E` | Palet teal pilihan engineer |
 | TKQ | `#0E6B63` | `#073E3A` | `#F2B84B` | `#ECF5F2` | `#51948F` | `#142725` | — |
 | TKIT | `#D6563A` | `#7A2A1B` | `#F6C445` | `#FCEEE6` | `#D9644A` | `#2A1A15` | Kontras brand di putih 4,0:1 → teks kecil & tombol pakai `#C54F35` (4,6:1) |
 | SDIT | `#1D5FA8` | `#0E2D56` | `#3EAE6A` | `#EAF1FA` | `#5C8CC0` | `#141E2B` | — |
@@ -57,7 +61,9 @@ Semua warna diekspos sebagai triplet RGB agar bisa dipakai Tailwind `rgb(var(--b
 | SMKIT | `#1A4A60` | `#0D202C` | `#26BEB2` | `#E9F1F4` | `#718F9C` | `#14212A` | — |
 | Pesantren | `#164839` | `#071E18` | `#D4AF5F` | `#ECF2EE` | `#6F8E84` | `#14221D` | Hero malam (`night: true`) di kedua tema |
 
-\* Nilai tema gelap dihitung agar kontras teks brand terhadap `--paper` gelap ≥ 5:1; diverifikasi ulang di T-024 dengan uji kontras otomatis. Emas `#B48A3C` di latar putih hanya 3,2:1 → dipakai untuk dekorasi, ikon, dan teks ≥ 24 px; tombol emas memakai teks `--deep`.
+\* Nilai tema gelap dihitung agar kontras teks brand terhadap `--paper` gelap ≥ 5:1; diverifikasi ulang di T-024 dengan uji kontras otomatis.
+
+**Warna emas tidak dipakai lagi** di situs publik (keputusan engineer, 25 Des 2026; menyimpang dari prototipe). Tombol utama: gradien `--cta` → `--deep` bertulisan putih; di bidang gelap (hero malam, panel SPMB, footer) tombolnya putih bertulisan `--deep`. Kolom `accent` di tabel ini tetap ada di data tema, tetapi tidak dipakai CSS situs.
 
 Tema unit disimpan di `units.theme` (JSON hex) dan dikonversi ke triplet RGB di server.
 
@@ -68,7 +74,7 @@ Tema unit disimpan di `units.theme` (JSON hex) dan dikonversi ke triplet RGB di 
 | Radius | `soft` 28 px (foto), `arch` 999px 999px 28px 28px (foto lengkung), tombol 999 px |
 | Spasi seksi | 96 px desktop, 64 px mobile; grid 12 kolom, gutter 24 px, lebar konten 1200 px |
 | Bayangan | Hanya pada dialog & menu mengambang: `0 24px 60px -20px rgb(var(--deep) / .35)` |
-| Fokus | `outline: 3px solid rgb(var(--accent)); outline-offset: 3px` di semua elemen interaktif |
+| Fokus | `outline: 3px solid rgb(var(--brand)); outline-offset: 3px` di semua elemen interaktif; di footer dan bidang gelap memakai `--glow` |
 
 ## 3. Halaman Publik
 
@@ -83,7 +89,7 @@ Tema unit disimpan di `units.theme` (JSON hex) dan dikonversi ke triplet RGB di 
 │ KEHIDUPAN: mozaik 4 foto kegiatan                                                        │
 │ 10 ALASAN: daftar dua kolom, ikon lucide                                                  │
 │ FASILITAS: galeri geser horizontal (snap)                                                │
-│ TESTIMONI: satu kutipan bergilir otomatis 6,5 dtk, jeda saat hover/fokus                 │
+│ TESTIMONI: satu kutipan bergilir 6,5 dtk, jeda saat hover/fokus; tanpa data: disembunyikan │
 │ FAQ umum (Accordion) · BERITA 3 terbaru · AMBULANS gratis · PANEL SPMB (§4)                   │
 └── Footer: kontak, peta, 6 unit, media sosial, privasi ───────────────────────────────────┘
 ```
@@ -97,7 +103,7 @@ Menggantikan kolase tiga foto prototipe (keputusan engineer, 25 Des 2026).
 - **Putaran** 6 dtk, digerakkan selesainya bilah progres. Tertahan saat teks disorot atau fokus papan ketik ada di dalamnya. Ada panah, penanda slide, jeda/putar, dan geser jari (≥ 48 px).
 - **Gerak dikurangi:** tidak berputar sendiri; pengunjung bisa menyalakannya, pergantian hanya fade.
 - **Ukuran:** judul terpanjang maksimal 3 baris; di 1366×700 kontrol slider terlihat tanpa menggulir. Di bawah 1024 px foto berada di atas teks.
-- **Navbar:** setelah digulir mengecil 12 px (lewat `transform`); di menu desktop satu garis emas meluncur ke item yang disorot atau difokus.
+- **Navbar:** setelah digulir mengecil 12 px (lewat `transform`); di menu desktop satu garis warna utama meluncur ke item yang disorot atau difokus.
 
 ### 3.2 Unit
 
@@ -120,7 +126,7 @@ Dialog 4 langkah di prototipe (`Registration.tsx`) **dihapus**. Komponen `Regist
 
 | Status unit (`spmb_status`) | Tombol | Panel SPMB |
 |---|---|---|
-| `open` | "Daftar di {unit}" (emas) | Label periode + 3 langkah singkat dari pengaturan + tombol |
+| `open` | "Daftar di {unit}" (tombol utama, §2.3) | Label periode + 3 langkah singkat dari pengaturan + tombol |
 | `soon` | "Segera dibuka" (nonaktif) + tautan "Tanya panitia" (WhatsApp) | Label periode + "Pendaftaran dibuka {tanggal}" |
 | `closed` | "Tanya panitia" (WhatsApp) | "Pendaftaran sedang ditutup" + kontak |
 

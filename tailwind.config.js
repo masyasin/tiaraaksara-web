@@ -14,8 +14,7 @@ export default {
                 line: 'rgb(var(--line) / <alpha-value>)',
                 brand: 'rgb(var(--brand) / <alpha-value>)',
                 deep: 'rgb(var(--deep) / <alpha-value>)',
-                gold: 'rgb(var(--gold) / <alpha-value>)',
-                accent: 'rgb(var(--accent) / <alpha-value>)',
+                glow: 'rgb(var(--glow) / <alpha-value>)',
                 soft: 'rgb(var(--soft) / <alpha-value>)',
                 surface: 'rgb(var(--surface) / <alpha-value>)',
                 // `ThemeScope` (T-024) menurunkan ini dari theme unit yang

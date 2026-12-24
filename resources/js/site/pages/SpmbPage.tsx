@@ -33,7 +33,7 @@ export function SpmbPage() {
                     <p className="chip mt-6 font-semibold">{headline()}</p>
                     <p className="lead mt-5 max-w-[58ch] text-ink/65">Penerimaan murid baru Tiara Aksara untuk TKQ, TKIT, SDIT, SMPIT, SMKIT, dan Pesantren. Panitia siap membantu dari konsultasi sampai kunjungan sekolah.</p>
                     <div className="mt-8 flex flex-wrap gap-3">
-                        <a href={waLink("Assalamu'alaikum, saya ingin informasi SPMB Tiara Aksara.")} target="_blank" rel="noreferrer" className="btn btn-gold">Tanya panitia lewat WhatsApp</a>
+                        <a href={waLink("Assalamu'alaikum, saya ingin informasi SPMB Tiara Aksara.")} target="_blank" rel="noreferrer" className="btn btn-primary">Tanya panitia lewat WhatsApp</a>
                         <a href={site.contact.brochure} target="_blank" rel="noreferrer" className="btn btn-line">Brosur dan biaya</a>
                     </div>
                 </section>

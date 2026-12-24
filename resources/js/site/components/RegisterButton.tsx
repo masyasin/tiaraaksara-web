@@ -19,7 +19,7 @@ type Props = {
 const registerHref = (unit: UnitId | undefined, src: string): string =>
     `/daftar?${new URLSearchParams({ unit: unit ?? '', src }).toString()}`;
 
-export function RegisterButton({ unit, src, className = 'btn btn-gold', children }: Props) {
+export function RegisterButton({ unit, src, className = 'btn btn-primary', children }: Props) {
     const u = unit ? unitById[unit] : undefined;
 
     if (u && u.spmb.status !== 'open') {

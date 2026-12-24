@@ -60,7 +60,7 @@ export const useParallax = (key: string) => {
 };
 
 /**
- * Gold scroll-progress bar at the top of the page. Membuat & mengembalikan
+ * Scroll-progress bar at the top of the page. Membuat & mengembalikan
  * ref sendiri (bukan menerimanya sebagai argumen) — aturan ESLint
  * `react-hooks/immutability` menolak mutasi `.current.style` lewat ref yang
  * dimiliki pemanggil.

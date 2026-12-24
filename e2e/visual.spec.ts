@@ -188,9 +188,21 @@ test.describe('Informasi SPMB — satu tautan, halaman di tab baru', () => {
     }
 });
 
+test.describe('T-024 — tombol utama teal, bukan emas', () => {
+    test('tombol header portal bergradasi teal dengan tulisan putih', async ({ page }) => {
+        await page.setViewportSize({ width: 1280, height: 800 });
+        await page.emulateMedia({ colorScheme: 'light' });
+        await page.goto('http://tiara.test/', { waitUntil: 'load' });
+
+        const button = page.locator('header nav + div').getByRole('link', { name: /Informasi SPMB/ });
+        await expect(button).toHaveCSS('background-image', /rgb\(14, 124, 132\).*rgb\(13, 76, 96\)/);
+        await expect(button).toHaveCSS('color', 'rgb(255, 255, 255)');
+    });
+});
+
 test.describe('T-024 — warna menu navbar', () => {
     for (const { url, name, color } of [
-        { url: 'http://tiara.test/', name: 'header terang', color: 'rgba(28, 38, 33, 0.7)' },
+        { url: 'http://tiara.test/', name: 'header terang', color: 'rgba(20, 45, 53, 0.7)' },
         { url: 'http://pesantren.tiara.test/', name: 'header gelap', color: 'rgba(255, 255, 255, 0.8)' },
     ]) {
         test(`${name}: tautan menu memakai warnanya`, async ({ page }) => {

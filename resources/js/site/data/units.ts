@@ -51,7 +51,7 @@ const fixtureUnits: Unit[] = [
             { q: 'Apa beda TKQ dengan TKIT?', a: "Keduanya taman kanak-kanak Islam. TKQ memberi porsi lebih besar pada pengenalan Al-Qur'an, sedangkan TKIT memadukan kurikulum nasional dengan Multiple Intelligence." },
             { q: 'Bagaimana cara mendaftar?', a: 'Daftar online melalui portal SPMB atau aplikasi Tiara Aksara Mobile, atau hubungi tim SPMB lewat WhatsApp untuk dibantu.' },
         ],
-        theme: { paper: '255 255 255', ink: '28 38 33', brand: '14 107 99', deep: '7 62 58', gold: '180 138 60', accent: '242 184 75', soft: '236 245 242', brandDark: '81 148 143', softDark: '20 39 37' },
+        theme: { paper: '255 255 255', ink: '20 45 53',brand: '14 107 99', deep: '7 62 58', accent: '242 184 75', soft: '236 245 242', brandDark: '81 148 143', softDark: '20 39 37' },
         spmb: SPMB_OPEN,
     },
     {
@@ -99,7 +99,7 @@ const fixtureUnits: Unit[] = [
         ],
         // TKIT: brand #D6563A hanya 4,0:1 di putih; teks kecil & tombol memakai
         // accentText #C54F35 (197 79 53) → 4,6:1 (07 §2.3).
-        theme: { paper: '255 255 255', ink: '28 38 33', brand: '214 86 58', deep: '122 42 27', gold: '180 138 60', accent: '246 196 69', soft: '252 238 230', brandDark: '217 100 74', softDark: '42 26 21', accentText: '197 79 53' },
+        theme: { paper: '255 255 255', ink: '20 45 53',brand: '214 86 58', deep: '122 42 27', accent: '246 196 69', soft: '252 238 230', brandDark: '217 100 74', softDark: '42 26 21', accentText: '197 79 53' },
         spmb: SPMB_OPEN,
     },
     {
@@ -145,7 +145,7 @@ const fixtureUnits: Unit[] = [
             { q: 'Apakah ada tes masuk?', a: 'Informasi tahapan seleksi, termasuk observasi calon siswa, tersedia di brosur SPMB dan dapat ditanyakan lewat WhatsApp.' },
             { q: 'Apakah lulusan TK lain bisa mendaftar?', a: 'Bisa. SDIT menerima calon siswa dari TK mana pun.' },
         ],
-        theme: { paper: '255 255 255', ink: '28 38 33', brand: '29 95 168', deep: '14 45 86', gold: '180 138 60', accent: '62 174 106', soft: '234 241 250', brandDark: '92 140 192', softDark: '20 30 43' },
+        theme: { paper: '255 255 255', ink: '20 45 53',brand: '29 95 168', deep: '14 45 86', accent: '62 174 106', soft: '234 241 250', brandDark: '92 140 192', softDark: '20 30 43' },
         spmb: SPMB_OPEN,
     },
     {
@@ -191,7 +191,7 @@ const fixtureUnits: Unit[] = [
             { q: 'Apakah ada program tahfidz?', a: 'Ada. Tahfidz menjadi bagian dari program keagamaan sekaligus ekstrakurikuler, dievaluasi melalui munaqosyah.' },
             { q: 'Bisakah melanjutkan ke SMK Tiara Aksara?', a: 'Bisa. Lulusan SMPIT dapat melanjutkan ke SMK Tiara Aksara atau sekolah lain pilihan keluarga.' },
         ],
-        theme: { paper: '255 255 255', ink: '28 38 33', brand: '123 30 51', deep: '62 12 25', gold: '180 138 60', accent: '205 168 86', soft: '248 236 238', brandDark: '176 120 133', softDark: '36 22 26' },
+        theme: { paper: '255 255 255', ink: '20 45 53',brand: '123 30 51', deep: '62 12 25', accent: '205 168 86', soft: '248 236 238', brandDark: '176 120 133', softDark: '36 22 26' },
         spmb: SPMB_OPEN,
     },
     {
@@ -237,7 +237,7 @@ const fixtureUnits: Unit[] = [
             { q: 'Apakah ada praktik kerja di perusahaan?', a: 'Ya. Sekolah memiliki 15 MoU dengan perusahaan mitra untuk kunjungan industri dan praktik kerja.' },
             { q: 'Apakah lulusan bisa kuliah?', a: 'Bisa. Sekolah mendampingi siswa yang ingin melanjutkan ke perguruan tinggi, termasuk informasi beasiswa.' },
         ],
-        theme: { paper: '255 255 255', ink: '28 38 33', brand: '26 74 96', deep: '13 32 44', gold: '180 138 60', accent: '38 190 178', soft: '233 241 244', brandDark: '113 143 156', softDark: '20 33 42' },
+        theme: { paper: '255 255 255', ink: '20 45 53',brand: '26 74 96', deep: '13 32 44', accent: '38 190 178', soft: '233 241 244', brandDark: '113 143 156', softDark: '20 33 42' },
         spmb: SPMB_OPEN,
     },
     {
@@ -283,7 +283,7 @@ const fixtureUnits: Unit[] = [
             { q: 'Kapan orang tua dapat menjenguk?', a: 'Jadwal kunjungan dan perpulangan akan diumumkan dalam brosur pesantren. Silakan hubungi tim SPMB untuk informasi terbaru.' },
             { q: 'Bagaimana pendaftarannya?', a: 'Hubungi tim SPMB melalui WhatsApp untuk informasi kuota, biaya, dan jadwal seleksi santri.' },
         ],
-        theme: { paper: '255 255 255', ink: '28 38 33', brand: '22 72 57', deep: '7 30 24', gold: '180 138 60', accent: '212 175 95', soft: '236 242 238', brandDark: '111 142 132', softDark: '20 34 29', night: true },
+        theme: { paper: '255 255 255', ink: '20 45 53',brand: '22 72 57', deep: '7 30 24', accent: '212 175 95', soft: '236 242 238', brandDark: '111 142 132', softDark: '20 34 29', night: true },
         spmb: SPMB_OPEN,
     },
 ];

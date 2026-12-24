@@ -310,6 +310,10 @@ Diperbarui agent setiap task selesai (`CLAUDE.md` §4). Format: `- [x] T-xxx —
 - **T-024 (permintaan engineer)** Enam tombol "Tanya panitia" di menu ponsel portal (dan pemilih "Daftar" di desktop) diganti **satu** tautan "Informasi SPMB" ke halaman baru `/spmb` di tab baru (05 §2, 07 §4). Halaman hanya berisi informasi; pendaftaran tetap di aplikasi SPMB.
   - **Terbuka (T-027):** rute `/daftar` belum ada, jadi semua tombol "Daftar" (status `open`, dan "Daftar sekarang" di hero) masih menuju 404.
   - **Terbuka:** chip hero "SPMB 2027/2028 sudah dibuka" dan judul panel SPMB masih teks tetap, sehingga bertentangan dengan status `closed` di database.
+- **T-024 (permintaan engineer, menyimpang dari prototipe dan 07 §2)** Warna emas dihapus dari ketujuh situs publik. Portal memakai palet teal dari referensi engineer; warna utama tiap unit tidak berubah; netral (teks, garis, bidang) bernada teal. Tombol utama memakai gradien warna unit ke `--deep`, putih di bidang gelap. Token `gold` dan `accent` dilepas dari Tailwind; `gold` tidak lagi dikirim dalam data halaman. Tanpa migrasi; panel admin dan logo tidak berubah. 14 potret hero dibuat ulang setelah selisihnya diperiksa (hanya elemen berwarna).
+  - **Salah sendiri, sudah diperbaiki:** saat mengganti kelas, spasi hilang (`sheenautoplay-bar`) sehingga slider hero berhenti berputar. Tertangkap Playwright; ditambah uji Vitest karena Playwright tidak berjalan di CI.
+  - **Cacat lama ikut diperbaiki:** ikon YouTube dan TikTok di footer kosong (label "Youtube"/"Tiktok" tidak cocok dengan kunci ikon), dan tautan sosial yang kosong ikut dikirim.
+  - **Cacat lama ikut diperbaiki:** tanpa testimoni terbit, portal menampilkan slider kosong bertulisan "1 / 0". Keenam testimoni di database lokal masih draft tanpa izin publikasi (BR-004), jadi seksinya kini disembunyikan.
 
 ## 7. Komunikasi
 

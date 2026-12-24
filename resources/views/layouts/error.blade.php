@@ -25,8 +25,8 @@
             sendiri tanpa bergantung pada stylesheet manapun.
         --}}
         <style nonce="{{ Illuminate\Support\Facades\Vite::cspNonce() }}">
-            :root { --paper: 255 255 255; --ink: 28 38 33; --muted: 92 106 99; }
-            .dark { --paper: 16 24 21; --ink: 231 236 233; --muted: 163 176 170; }
+            :root { --paper: 255 255 255; --ink: 20 45 53; --muted: 84 107 114; }
+            .dark { --paper: 11 23 28; --ink: 230 240 242; --muted: 158 180 186; }
             * { box-sizing: border-box; }
             body {
                 margin: 0;

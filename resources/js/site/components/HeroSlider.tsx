@@ -82,10 +82,10 @@ export function HeroSlider() {
             onFocus={(event) => { if (isKeyboardFocus(event.target)) setFocused(true); }}
             onBlur={onBlur}
         >
-            <div aria-hidden className="pointer-events-none absolute -right-40 -top-40 h-[720px] w-[720px] rounded-full" style={{ background: `radial-gradient(closest-side, ${rgb(T.gold, 0.16)}, transparent)` }} />
+            <div aria-hidden className="pointer-events-none absolute -right-40 -top-40 h-[720px] w-[720px] rounded-full" style={{ background: `radial-gradient(closest-side, ${rgb(T.brand, 0.12)}, transparent)` }} />
             <div className="wrap relative grid items-center gap-10 pb-20 pt-6 md:pt-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:pb-24">
                 <div>
-                    <span className="enter chip" style={at(40)}><span className="h-2 w-2 rounded-full gilt" />SPMB 2027/2028 sudah dibuka</span>
+                    <span className="enter chip" style={at(40)}><span className="h-2 w-2 rounded-full sheen" />SPMB 2027/2028 sudah dibuka</span>
 
                     <div onPointerEnter={() => setHovered(true)} onPointerLeave={() => setHovered(false)}>
                         {/* Semua slide menempati sel yang sama: tinggi mengikuti yang terpanjang, halaman tidak melompat. */}
@@ -114,11 +114,11 @@ export function HeroSlider() {
                         <div className="flex items-center">
                             {heroSlides.map((s, i) => (
                                 <button key={s.title} type="button" aria-label={`Tampilkan slide ${i + 1}`} aria-current={i === index || undefined} onClick={() => show(() => i)} className="grid h-11 w-12 place-items-center px-1">
-                                    <span className="block h-1 w-full overflow-hidden rounded-full bg-gold/25">
+                                    <span className="block h-1 w-full overflow-hidden rounded-full bg-brand/20">
                                         {i === index && (
                                             <span
                                                 data-testid="hero-progress"
-                                                className={`block h-full w-full gilt ${playing ? 'autoplay-bar' : ''} ${held ? 'paused' : ''}`}
+                                                className={`block h-full w-full sheen ${playing ? 'autoplay-bar' : ''} ${held ? 'paused' : ''}`}
                                                 style={{ '--dur': `${HERO_SLIDE_MS}ms` } as CSSProperties}
                                                 onAnimationEnd={() => { if (playing && !held) step(1); }}
                                             />
@@ -142,19 +142,19 @@ export function HeroSlider() {
 
                 {/* Di ponsel foto naik ke atas agar pergantiannya terlihat bersama judulnya. */}
                 <div className="enter relative order-first mx-auto h-[260px] w-full max-w-[560px] sm:h-[460px] lg:order-last lg:h-[clamp(440px,calc(100vh_-_200px),560px)]" style={at(200)}>
-                    <div aria-hidden className="pointer-events-none absolute -inset-3 rounded-b-[28px] rounded-t-[999px] border" style={{ borderColor: rgb(T.gold, 0.55) }} />
+                    <div aria-hidden className="pointer-events-none absolute -inset-3 rounded-b-[28px] rounded-t-[999px] border" style={{ borderColor: rgb(T.brand, 0.35) }} />
                     {heroSlides.map((s, i) => (
                         <div key={s.photo} className="hero-shot absolute inset-0" data-state={i === index ? 'active' : i === previous ? 'previous' : 'idle'} aria-hidden={i !== index || undefined}>
                             <Photo k={s.photo} alt={s.alt} theme={T} shape="arch" eager kenburns position={s.position} className="h-full w-full" />
                         </div>
                     ))}
-                    <span className="absolute -right-2 top-[8%] z-10 block"><Star size={30} className="spin-slow text-gold" /></span>
+                    <span className="absolute -right-2 top-[8%] z-10 block"><Star size={30} className="spin-slow text-tint" /></span>
                     {[[-3, 30, 0], [101, 58, 900], [88, 101, 1800]].map(([x, y, t]) => (
-                        <span key={t} className="twinkle absolute z-10 block" style={{ left: `${x}%`, top: `${y}%`, '--t': t } as CSSProperties}><Star size={12} className="text-gold" /></span>
+                        <span key={t} className="twinkle absolute z-10 block" style={{ left: `${x}%`, top: `${y}%`, '--t': t } as CSSProperties}><Star size={12} className="text-tint" /></span>
                     ))}
                     <div data-speed="-0.04" className="absolute -bottom-7 left-3 z-10 sm:-bottom-6 sm:-left-6">
-                        <div className="bob flex items-center gap-3 rounded-2xl bg-white/95 px-4 py-2.5 shadow-[0_20px_50px_-20px_rgba(7,37,25,.45)] backdrop-blur sm:px-5 sm:py-4">
-                            <Counter to={29} className="font-display text-[30px] leading-none text-gold" />
+                        <div className="bob flex items-center gap-3 rounded-2xl bg-white/95 px-4 py-2.5 shadow-[0_20px_50px_-20px_rgba(9,40,52,.45)] backdrop-blur sm:px-5 sm:py-4">
+                            <Counter to={29} className="font-display text-[30px] leading-none text-deep" />
                             <span className="text-[14px] leading-snug text-deep/70">tahun mendidik,<br />berawal dari sebuah TPA</span>
                         </div>
                     </div>

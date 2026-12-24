@@ -18,15 +18,15 @@ export function Star({ size = 14, className = '', fill = 'currentColor' }: { siz
     );
 }
 
-export function CrownMark({ size = 40, gold, deep }: { size?: number; gold: string; deep: string }) {
+export function CrownMark({ size = 40, crown, deep }: { size?: number; crown: string; deep: string }) {
     return (
         <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden>
             <polygon points={starPoints(24, 24, 23)} fill={deep} />
-            <path d="M11 32 13.5 17 19.5 24.5 24 12 28.5 24.5 34.5 17 37 32Z" fill={gold} />
-            <rect x="11" y="32.5" width="26" height="4" rx="1" fill={gold} />
-            <circle cx="13.5" cy="16" r="1.8" fill={gold} />
-            <circle cx="24" cy="11" r="2" fill={gold} />
-            <circle cx="34.5" cy="16" r="1.8" fill={gold} />
+            <path d="M11 32 13.5 17 19.5 24.5 24 12 28.5 24.5 34.5 17 37 32Z" fill={crown} />
+            <rect x="11" y="32.5" width="26" height="4" rx="1" fill={crown} />
+            <circle cx="13.5" cy="16" r="1.8" fill={crown} />
+            <circle cx="24" cy="11" r="2" fill={crown} />
+            <circle cx="34.5" cy="16" r="1.8" fill={crown} />
             <polygon points={starPoints(24, 26, 3.2)} fill={deep} />
         </svg>
     );

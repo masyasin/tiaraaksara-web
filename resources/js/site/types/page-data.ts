@@ -22,7 +22,6 @@ export type Theme = {
     ink: string;
     brand: string;
     deep: string;
-    gold: string;
     accent: string;
     soft: string;
     /** Varian tema gelap (07 §2.3) — dibaca lewat `.dark { --brand: var(--brand-dark) }` di site.css. */

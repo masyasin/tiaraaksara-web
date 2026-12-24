@@ -27,16 +27,16 @@ final class PageDataService
 {
     /**
      * Tema portal (07 §2.3, baris "Portal") — tidak disimpan di `units`
-     * karena portal bukan baris unit. `paper`/`ink`/`gold` global (07 §2.2),
+     * karena portal bukan baris unit. `paper`/`ink` global (07 §2.2),
      * sama untuk portal maupun tiap unit.
      */
     private const PORTAL_THEME = [
-        'brand' => '#0D3A2D',
-        'deep' => '#072519',
-        'accent' => '#2F8F86',
-        'soft' => '#F5F6F2',
-        'brand_dark' => '#738D85',
-        'soft_dark' => '#17241F',
+        'brand' => '#0E7C84',
+        'deep' => '#0D4C60',
+        'accent' => '#0F848C',
+        'soft' => '#E6F7F9',
+        'brand_dark' => '#4FC4C7',
+        'soft_dark' => '#11282E',
         'night' => false,
     ];
 
@@ -44,7 +44,7 @@ final class PageDataService
 
     private const GLOBAL_PAPER = '255 255 255';
 
-    private const GLOBAL_INK = '28 38 33';
+    private const GLOBAL_INK = '20 45 53';
 
     /**
      * @return array{site: array<string, mixed>, units: list<array<string, mixed>>}
@@ -299,7 +299,6 @@ final class PageDataService
             'ink' => self::GLOBAL_INK,
             'brand' => self::hexToRgb((string) ($hex['brand'] ?? '')),
             'deep' => self::hexToRgb((string) ($hex['deep'] ?? '')),
-            'gold' => self::hexToRgb((string) ($hex['gold'] ?? '#B48A3C')),
             'accent' => self::hexToRgb((string) ($hex['accent'] ?? '')),
             'soft' => self::hexToRgb((string) ($hex['soft'] ?? '')),
             'brandDark' => self::hexToRgb((string) ($hex['brand_dark'] ?? '')),
