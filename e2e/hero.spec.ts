@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Locator, type Page } from '@playwright/test';
 
 /** T-024 — hero slider & navbar portal. Butuh situs yang sudah di-build di `tiara.test`. */
 
@@ -42,37 +42,53 @@ const open = async (page: Page, motion: 'reduce' | 'no-preference', width = 1440
     return { carousel, slide: (n: number) => carousel.getByRole('group', { name: `${n} dari 3` }) };
 };
 
-/** Lebih lama dari satu putaran (6 dtk) — bila masih di slide 1, memang tertahan. */
+/** Lebih lama dari satu putaran (6 dtk) — bila slide belum berganti, memang tertahan. */
 const LONGER_THAN_ONE_SLIDE = 7500;
 
+/**
+ * Nama slide yang tampil sekarang. Putaran mulai saat slider terpasang, jadi di mesin
+ * lambat halaman baru selesai dimuat setelah slide 1 lewat.
+ */
+const shownSlide = async (carousel: Locator) => {
+    const shown = carousel.getByRole('group');
+    await expect(shown).toHaveCount(1);
+    return (await shown.getAttribute('aria-label'))!;
+};
+const nextSlide = (label: string) => `${(Number(label.split(' ')[0]) % 3) + 1} dari 3`;
+
 test.describe('T-024 — hero slider', () => {
+    // Sebagian uji menunggu satu sampai dua putaran penuh di luar waktu muat halaman.
+    test.describe.configure({ timeout: 60_000 });
+
     test('berputar sendiri saat gerak diizinkan', async ({ page }) => {
-        const { slide } = await open(page, 'no-preference');
+        const { carousel } = await open(page, 'no-preference');
         await page.mouse.move(0, 0);
 
-        await expect(slide(1)).toBeVisible();
-        await expect(slide(2)).toBeVisible({ timeout: 10_000 });
+        const first = await shownSlide(carousel);
+        await expect(carousel.getByRole('group', { name: nextSlide(first) })).toBeVisible({ timeout: 10_000 });
     });
 
     test('ditahan selama teksnya disorot, lanjut setelah ditinggalkan', async ({ page }) => {
-        const { carousel, slide } = await open(page, 'no-preference');
+        const { carousel } = await open(page, 'no-preference');
 
-        await carousel.getByRole('heading', { level: 1 }).hover();
+        await carousel.getByRole('group').hover();
+        const held = await shownSlide(carousel);
         await page.waitForTimeout(LONGER_THAN_ONE_SLIDE);
-        await expect(slide(1)).toBeVisible();
+        expect(await shownSlide(carousel)).toBe(held);
 
         await page.mouse.move(0, 0);
-        await expect(slide(2)).toBeVisible({ timeout: 10_000 });
+        await expect(carousel.getByRole('group', { name: nextSlide(held) })).toBeVisible({ timeout: 10_000 });
     });
 
     test('ditahan selama fokus papan ketik ada di dalamnya', async ({ page }) => {
-        const { carousel, slide } = await open(page, 'no-preference');
+        const { carousel } = await open(page, 'no-preference');
         await page.mouse.move(0, 0);
 
         await carousel.getByRole('button', { name: 'Slide berikutnya' }).focus();
+        const held = await shownSlide(carousel);
         await page.waitForTimeout(LONGER_THAN_ONE_SLIDE);
 
-        await expect(slide(1)).toBeVisible();
+        expect(await shownSlide(carousel)).toBe(held);
     });
 
     test('gerak dikurangi: diam, panah dan tombol putar tetap bekerja', async ({ page }) => {
