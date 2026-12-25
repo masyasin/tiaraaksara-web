@@ -272,6 +272,17 @@ final class PageDataService
     }
 
     /**
+     * Sampul fasilitas; bila belum dipilih, foto galeri pertama.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function facilityCover(Facility $facility): ?array
+    {
+        return $this->imageOf($facility, MediaCollection::FACILITY_PHOTO)
+            ?? $this->imageOf($facility, MediaCollection::FACILITY_GALLERY);
+    }
+
+    /**
      * Seluruh foto satu koleksi, urut tampil; yang tidak layak tampil dibuang.
      *
      * @return list<array<string, mixed>>
@@ -766,12 +777,9 @@ final class PageDataService
             ->orderBy('sort_order')
             ->orderBy('id')
             ->get()
-            ->map(static fn (Facility $facility): array => [
+            ->map(fn (Facility $facility): array => [
                 'name' => (string) $facility->name,
-                'image' => ResponsiveImageData::from(
-                    $facility->getFirstMedia(MediaCollection::FACILITY_PHOTO),
-                    $facility->widthsFor(MediaCollection::FACILITY_PHOTO),
-                ),
+                'image' => $this->facilityCover($facility),
             ])
             ->values()
             ->all();

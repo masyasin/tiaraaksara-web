@@ -391,7 +391,7 @@ final class SubPageDataService
             'name' => (string) $facility->name,
             'description' => (string) $facility->description,
             'units' => $facility->units->pluck('slug')->map(static fn (mixed $s): string => (string) $s)->values()->all(),
-            'image' => $this->pageData->imageOf($facility, MediaCollection::FACILITY_PHOTO),
+            'image' => $this->pageData->facilityCover($facility),
         ];
     }
 

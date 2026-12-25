@@ -148,6 +148,17 @@ it('menyajikan daftar dan detail fasilitas terbit beserta galerinya', function (
     $this->get(subUrl('/fasilitas/gudang-draf'))->assertNotFound();
 });
 
+// Banyak fasilitas hasil impor hanya punya foto galeri; kartunya tidak boleh kosong.
+it('memakai foto galeri pertama sebagai sampul fasilitas yang belum punya sampul', function (): void {
+    /** @var TestCase $this */
+    $facility = Facility::query()->create(['name' => 'Gazebo', 'status' => 'published']);
+    subFoto($facility, MediaCollection::FACILITY_GALLERY, 'Gazebo pertama');
+    subFoto($facility, MediaCollection::FACILITY_GALLERY, 'Gazebo kedua');
+
+    expect(subData($this->get(subUrl('/fasilitas'))->assertOk())['page']['items'][0]['image']['alt'])->toBe('Gazebo pertama')
+        ->and(subData($this->get(subUrl('/fasilitas/gazebo'))->assertOk())['page']['image']['alt'])->toBe('Gazebo pertama');
+});
+
 it('menyajikan daftar album, isi album, dan prestasi', function (): void {
     /** @var TestCase $this */
     $album = Album::factory()->published()->create(['title' => 'Wisuda 2026', 'category' => 'upacara', 'event_date' => '2026-06-20', 'description' => 'Wisuda angkatan.']);
