@@ -103,9 +103,13 @@ Tema unit disimpan di `units.theme` (JSON hex) dan dikonversi ke triplet RGB di 
 
 **Rel fasilitas dan slider berita** (permintaan engineer, 25 Des 2026): kartu seragam (fasilitas lengkung 3:4, berita foto 16:11), tombol sebelumnya/berikutnya, bisa diseret dan digeser jari, panah papan ketik saat rel terfokus. Bergeser sendiri (berita tiap 4 dtk), tertahan saat disorot atau fokus, dan diam bila gerak dikurangi. Seretan tetikus tidak membuka tautan. Fasilitas ≤ 4 muat sekaligus mulai 1024 px, jadi tombolnya disembunyikan. Berita: 1 kartu di ponsel, 2 mulai 640 px, 3 mulai 1024 px; beranda dan halaman jenjang memakai komponen yang sama.
 
-**Pencarian** (permintaan engineer, 25 Des 2026): ikon kaca pembesar di header semua halaman, juga Ctrl+K / ⌘K, membuka popup (`<dialog>` bawaan). Mencari di data halaman yang sudah termuat (jenjang, halaman, program, fasilitas, berita, tanya jawab) tanpa rute server. Panah menelusuri hasil, Enter membuka yang teratas, Esc menutup. Di bawah 420 px tombol header portal diringkas menjadi "SPMB" agar ikon muat; nama aksesibelnya tetap "Informasi SPMB".
+**Pencarian** (permintaan engineer, 25 Des 2026): ikon kaca pembesar di header semua halaman, juga Ctrl+K / ⌘K, membuka popup (`<dialog>` bawaan). Mencari di data halaman yang sudah termuat (jenjang, halaman, program, fasilitas, berita, tanya jawab) tanpa rute server. Panah menelusuri hasil, Enter membuka yang teratas, Esc menutup.
 
-Beranda **tidak** punya panel pendaftaran (keputusan engineer, 25 Des 2026; panel kubah dihapus). Pintu SPMB di beranda hanya tautan "Informasi SPMB" di header dan hero; alur dan brosur ada di `/spmb`.
+**Header dan menu ponsel** (permintaan engineer, 25 Des 2026): di bawah 640 px header hanya berisi nama, cari, pengalih tema (ikon saja), dan menu; tombol "Informasi SPMB" pindah ke dalam menu. Di bawah 360 px logo dan judul sedikit mengecil, dan tombol "Beranda" di `/spmb` menjadi ikon rumah, agar nama yayasan tetap satu baris. Menu ponsel berupa daftar baris 19 px dengan garis pemisah dan panah, diikuti tombol pendaftaran selebar layar. Selama menu terbuka, tombol yang sama di header disembunyikan.
+
+**Kartu angka**: tiap kartu memakai ikon sesuai labelnya (ditebak dari kata kuncinya), tanpa pembungkus.
+
+Beranda **tidak** punya panel pendaftaran (keputusan engineer, 25 Des 2026; panel kubah dihapus). Pintu SPMB di beranda hanya tautan "Informasi SPMB" di header (menu pada ponsel) dan hero; alur dan brosur ada di `/spmb`.
 
 **Jarak tepi:** semua isi, termasuk rel geser dan pita, berada di dalam `.wrap` sehingga jarak kiri dan kanan sama. Hanya warna latar seksi yang selebar layar.
 

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { RevealWords } from './motion';
 import { useScrollProgress } from '@/lib/reveal';
-import { ChevronLeft, ChevronRight, Clock, Mail, MapPin, Menu, MessageCircle, Monitor, Moon, Phone, Sun, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Clock, House, Mail,MapPin, Menu, MessageCircle, Monitor, Moon, Phone, Sun, X } from 'lucide-react';
 import { site, waLink } from '@/data/site';
 import { unitById, units } from '@/data/units';
 import { judul } from '@/lib/judul';
@@ -76,11 +76,11 @@ function Brand({ title, sub, light, subClassName = 'max-w-[220px] truncate' }: {
     sub ??= identity?.lead ?? '';
 
     return (
-        <span className="flex items-center min-h-[44px] gap-2 min-[420px]:gap-3 max-[419px]:[&>img]:!h-9 max-[419px]:[&>img]:!w-9">
+        <span className="flex items-center min-h-[44px] gap-2 min-[420px]:gap-3 max-[419px]:[&>img]:!h-9 max-[419px]:[&>img]:!w-9 max-[359px]:gap-1.5 max-[359px]:[&>img]:!h-[30px] max-[359px]:[&>img]:!w-[30px]">
             {/* Namanya tertulis di sebelahnya, jadi gambarnya dekoratif. */}
             <Logo size={44} alt="" />
             <span className="leading-tight">
-                <span className={`block font-display text-[16px] font-bold tracking-tight min-[420px]:text-[18px] lg:max-xl:!text-[16px] xl:text-[20px] ${light ? 'text-white' : 'text-head'}`}>{title}</span>
+                <span className={`block font-display text-[16px] font-bold tracking-tight max-[359px]:text-[15px] min-[420px]:text-[18px] lg:max-xl:!text-[16px] xl:text-[20px] ${light ? 'text-white' : 'text-head'}`}>{title}</span>
                 <span className={`hidden text-[13px] sm:block ${subClassName} ${light ? 'text-white/70' : 'text-ink/70'}`}>{sub}</span>
             </span>
         </span>
@@ -90,7 +90,6 @@ function Brand({ title, sub, light, subClassName = 'max-w-[220px] truncate' }: {
 const THEME_SEQUENCE: ThemeMode[] = ['light', 'dark', 'system'];
 const THEME_LABEL: Record<ThemeMode, string> = { light: 'Terang', dark: 'Gelap', system: 'Ikuti perangkat' };
 
-/** Mode tema dipegang Navbar, agar pengalih di header dan di menu selalu sama. */
 function useThemeMode(): [ThemeMode, () => void] {
     const [mode, setLocalMode] = useState<ThemeMode>(readStoredMode);
 
@@ -106,7 +105,7 @@ function useThemeMode(): [ThemeMode, () => void] {
 }
 
 /** Toggle tema 3-keadaan (FR-008, 07 §5): Terang → Gelap → Ikuti perangkat. */
-function ThemeToggle({ mode, onCycle, light = false, className = '' }: { mode: ThemeMode; onCycle: () => void; light?: boolean; className?: string }) {
+function ThemeToggle({ mode, onCycle, light = false }: { mode: ThemeMode; onCycle: () => void; light?: boolean }) {
     const Icon = mode === 'system' ? Monitor : isDarkFor(mode) ? Moon : Sun;
 
     return (
@@ -114,12 +113,15 @@ function ThemeToggle({ mode, onCycle, light = false, className = '' }: { mode: T
             type="button"
             onClick={onCycle}
             aria-label={`Tema: ${THEME_LABEL[mode]}. Tekan untuk ganti.`}
-            className={`h-11 w-11 flex-none place-items-center rounded-full transition-colors ${light ? 'bg-white/10 text-white' : 'bg-soft text-head'} ${className || 'grid'}`}
+            className={`grid h-11 w-11 flex-none place-items-center rounded-full transition-colors ${light ? 'bg-white/10 text-white' : 'bg-soft text-head'}`}
         >
             <Icon size={18} className="transition-transform duration-200" aria-hidden />
         </button>
     );
 }
+
+/** Baris menu ponsel: teks sedang, garis tipis pemisah, panah di kanan. */
+const MENU_ROW = 'menu-item flex min-h-[56px] items-center justify-between gap-3 border-b border-line text-left font-display text-[19px] font-semibold';
 
 /** Butir tanpa `href` menggulir ke seksi di halaman ini; dengan `href` berupa tautan. */
 export function Navbar({ links, title, sub, view, onDark, current }: { links: NavItem[]; title?: string; sub?: string; view: View; onDark?: boolean; current?: 'spmb' | 'berita' }) {
@@ -161,7 +163,7 @@ export function Navbar({ links, title, sub, view, onDark, current }: { links: Na
 
     return (
         <header data-solid={solid} className={`sticky top-0 z-40 transition-[background-color,box-shadow] duration-300 ${solid ? 'bg-paper shadow-[0_10px_30px_-20px_rgba(9,40,52,.35)]' : 'bg-paper/0'}`}>
-            <div className="wrap flex h-[80px] items-center justify-between gap-1 min-[380px]:gap-2 min-[420px]:gap-4 lg:max-xl:!gap-2">
+            <div className="wrap flex h-[80px] items-center justify-between gap-1 min-[380px]:gap-2 sm:gap-4 lg:max-xl:!gap-2">
                 {/* Nama tautan = teks yang terlihat + tujuannya (WCAG 2.5.3). */}
                 <a href={hrefFor('portal')}>
                     <Brand title={title} sub={sub} light={light} />
@@ -190,16 +192,21 @@ export function Navbar({ links, title, sub, view, onDark, current }: { links: Na
                         style={{ transform: `translateX(${mark.x}px) scaleX(${mark.width / 100})` }}
                     />
                 </nav>
-                <div className="flex shrink-0 items-center gap-1 min-[380px]:gap-1.5 min-[420px]:gap-2 lg:max-xl:gap-1">
+                <div className="flex shrink-0 items-center gap-1 max-[359px]:gap-0.5 min-[380px]:gap-1.5 min-[420px]:gap-2 lg:max-xl:gap-1">
                     {view !== 'portal' && (
                         <a href={hrefFor('portal')} className={`hidden min-h-[44px] items-center whitespace-nowrap px-3 text-[14px] font-medium 2xl:flex ${light ? 'text-white/70 hover:text-white' : 'text-ink/70 hover:text-head'}`}>Semua Jenjang</a>
                     )}
                     <SiteSearch light={light} onOpen={closeMenu} />
-                    <ThemeToggle mode={mode} onCycle={cycleTheme} light={light} className={standalone ? '' : 'hidden min-[420px]:grid'} />
+                    <ThemeToggle mode={mode} onCycle={cycleTheme} light={light} />
                     {standalone ? (
-                        <a href={hrefFor(view)} className="btn btn-line !min-h-[44px] !px-3 text-[13px] sm:!px-5 sm:text-[15px]">Beranda</a>
+                        // Di bawah 360 px tinggal ikon rumah, agar nama yayasan tetap satu baris.
+                        <a href={hrefFor(view)} className="btn btn-line !min-h-[44px] !px-3 text-[13px] max-[359px]:!w-11 max-[359px]:!px-0 sm:!px-5 sm:text-[15px]">
+                            <House size={18} className="min-[360px]:hidden" aria-hidden />
+                            <span className="max-[359px]:sr-only">Beranda</span>
+                        </a>
                     ) : view === 'portal' ? (
-                        <SpmbInfoLink compact className={`btn !min-h-[44px] !px-3 text-[13px] sm:!px-5 sm:text-[15px] ${light ? 'btn-glow' : 'btn-primary'}`} />
+                        // Di ponsel tombolnya hanya ada di dalam menu (dan di hero).
+                        <SpmbInfoLink className={`btn !min-h-[44px] !px-5 text-[15px] max-sm:!hidden ${light ? 'btn-glow' : 'btn-primary'} ${open ? 'max-lg:!hidden' : ''}`} />
                     ) : (
                         // Status "soon" berisi dua tombol: di ponsel semuanya disembunyikan (ada di
                         // menu); di 1024–1279 px hanya label nonaktifnya, agar header muat.
@@ -223,28 +230,26 @@ export function Navbar({ links, title, sub, view, onDark, current }: { links: Na
             </div>
 
             {!standalone && <div id="menu-ponsel" className={`menu-panel absolute inset-x-0 top-full h-[calc(100dvh-80px)] overflow-y-auto bg-paper lg:hidden ${open ? 'is-open' : ''}`} inert={!open}>
-                <div className="wrap flex flex-col pb-12 pt-2">
+                <div className="wrap flex flex-col pb-12 pt-1">
                     {links.map((l, i) => {
                         const style = { '--i': i } as CSSProperties;
-                        const className = 'menu-item py-3.5 text-left font-display text-[30px] text-head';
+                        const inner = <>{l.label}<ChevronRight size={18} className="flex-none text-tint" aria-hidden /></>;
 
                         return l.href
-                            ? <a key={l.id} href={l.href} onClick={() => setOpen(false)} style={style} className={className}>{l.label}</a>
-                            : <button key={l.id} type="button" onClick={() => go(l.id)} style={style} className={className}>{l.label}</button>;
+                            ? <a key={l.id} href={l.href} onClick={() => setOpen(false)} style={style} className={`${MENU_ROW} text-head`}>{inner}</a>
+                            : <button key={l.id} type="button" onClick={() => go(l.id)} style={style} className={`${MENU_ROW} text-head`}>{inner}</button>;
                     })}
                     {view !== 'portal' && (
-                        <a href={hrefFor('portal')} onClick={() => setOpen(false)} style={{ '--i': links.length } as CSSProperties} className="menu-item py-3.5 font-display text-[30px] text-tint">Semua Jenjang</a>
+                        <a href={hrefFor('portal')} onClick={() => setOpen(false)} style={{ '--i': links.length } as CSSProperties} className={`${MENU_ROW} text-tint`}>
+                            Semua Jenjang<ChevronRight size={18} className="flex-none" aria-hidden />
+                        </a>
                     )}
                     {view === 'portal' ? (
-                        <SpmbInfoLink className="menu-item btn btn-primary mt-8 self-start" style={{ '--i': links.length + 1 } as CSSProperties} />
+                        <SpmbInfoLink className="menu-item btn btn-primary mt-7 w-full justify-center" style={{ '--i': links.length + 1 } as CSSProperties} />
                     ) : (
-                        <RegisterButton unit={unitId} src="nav" className="menu-item btn btn-primary mt-8 self-start" />
+                        <RegisterButton unit={unitId} src="nav" className="menu-item btn btn-primary mt-7 w-full justify-center" />
                     )}
-                    <InstallApp className="menu-item mt-4 self-start" style={{ '--i': links.length + 2 } as CSSProperties} />
-                    <div className="menu-item mt-6 flex items-center gap-3 text-[15px] text-ink/70 min-[420px]:hidden" style={{ '--i': links.length + 3 } as CSSProperties}>
-                        <ThemeToggle mode={mode} onCycle={cycleTheme} />
-                        Tampilan {THEME_LABEL[mode].toLowerCase()}
-                    </div>
+                    <InstallApp className="menu-item mt-4 self-center" style={{ '--i': links.length + 2 } as CSSProperties} />
                 </div>
             </div>}
         </header>

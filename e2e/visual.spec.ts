@@ -128,7 +128,9 @@ test.describe('T-024 — angka statistik tidak berdempetan', () => {
 });
 
 test.describe('T-024 — judul navbar tidak menabrak tombol dan menu', () => {
-    const cases = [360, 390, 1024, 1280].flatMap((width) => (['open', 'soon', 'closed'] as const).map((status) => ({ width, status })));
+    // 430 dan 480 px: ponsel besar. Di rentang itu nama yayasan pernah pecah dan menabrak tombol.
+    const widths = [320, 360, 390, 430, 480, 540, 1024, 1280];
+    const cases = widths.flatMap((width) => (['open', 'soon', 'closed'] as const).map((status) => ({ width, status })));
     for (const { width, status } of cases) {
         test(`${width}px, SPMB ${status}: tujuh situs`, async ({ page }) => {
             // Satu uji memuat tujuh situs; 30 detik tidak cukup bila banyak uji berjalan bersamaan.
@@ -149,6 +151,15 @@ test.describe('T-024 — judul navbar tidak menabrak tombol dan menu', () => {
                     return Math.min(...lefts) - text.right;
                 });
                 expect(gap, `${name} di ${width}px`).toBeGreaterThanOrEqual(8);
+                // Nama yayasan satu baris; nama jenjang yang panjang boleh turun baris.
+                if (name === 'portal') {
+                    const lines = await page.locator('header span.font-display').first().evaluate((title) => {
+                        const range = document.createRange();
+                        range.selectNodeContents(title);
+                        return range.getClientRects().length;
+                    });
+                    expect(lines, `nama yayasan di ${width}px`).toBe(1);
+                }
                 // Isi header tidak boleh terdorong keluar layar.
                 const overflow = await page.locator('header').first().evaluate((header) =>
                     Math.max(0, ...Array.from(header.querySelectorAll('button, a'))
@@ -171,6 +182,36 @@ test.describe('T-024 — judul navbar tidak menabrak tombol dan menu', () => {
     }
 });
 
+test.describe('T-024 — header dan menu di ponsel', () => {
+    test('390px: header berisi cari, tema, dan menu; SPMB baru tampil di dalam menu', async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.goto('http://tiara.test/', { waitUntil: 'load' });
+        const bar = page.locator('header nav + div');
+
+        await expect(bar.getByRole('button', { name: /^Tema:/ })).toBeVisible();
+        await expect(bar.getByRole('link', { name: /Informasi SPMB/ })).toHaveCount(0);
+
+        await page.getByRole('button', { name: 'Buka menu' }).click();
+        const menu = page.locator('#menu-ponsel');
+
+        await expect(menu.getByRole('link', { name: /Informasi SPMB/ })).toBeVisible();
+        await expect(menu.getByRole('button', { name: /^Tema:/ })).toHaveCount(0);
+        const sizes = await menu.locator('.menu-item:not(.btn)').evaluateAll((items) => items.map((item) => parseFloat(getComputedStyle(item).fontSize)));
+        expect(sizes.length).toBeGreaterThan(2);
+        expect(Math.max(...sizes)).toBeLessThanOrEqual(22);
+        // Tiap butir tetap cukup tinggi untuk disentuh.
+        const heights = await menu.locator('.menu-item').evaluateAll((items) => items.map((item) => item.getBoundingClientRect().height));
+        expect(Math.min(...heights)).toBeGreaterThanOrEqual(44);
+    });
+
+    test('768px: tombol SPMB tetap ada di header', async ({ page }) => {
+        await page.setViewportSize({ width: 768, height: 900 });
+        await page.goto('http://tiara.test/', { waitUntil: 'load' });
+
+        await expect(page.locator('header nav + div').getByRole('link', { name: /Informasi SPMB/ })).toBeVisible();
+    });
+});
+
 test.describe('Informasi SPMB — satu tautan, halaman di tab baru', () => {
     for (const { width, height, mobile } of [
         { width: 390, height: 844, mobile: true },
@@ -186,6 +227,8 @@ test.describe('Informasi SPMB — satu tautan, halaman di tab baru', () => {
             await expect(link).toHaveCount(1);
             await expect(link).toBeInViewport({ ratio: 1 });
             if (mobile) await expect(scope.locator('a')).toHaveCount(1);
+            // Menu terbuka sudah punya tombolnya; tombol yang sama di header disembunyikan.
+            if (mobile) await expect(page.locator('header nav + div').getByRole('link', { name: /Informasi SPMB/ })).toHaveCount(0);
 
             const [tab] = await Promise.all([page.context().waitForEvent('page'), link.click()]);
             await tab.waitForLoadState('load');

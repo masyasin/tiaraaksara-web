@@ -13,12 +13,12 @@ test.describe('T-028 — halaman berita', () => {
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     });
 
-    // Header beranda dan berita sama isinya (cari, SPMB, menu), jadi diuji berdua.
-    for (const width of [360, 390]) {
+    // Header beranda dan berita sama isinya; header /spmb menukar menu dengan tombol "Beranda".
+    for (const width of [320, 360, 390, 430, 480]) {
         test(`${width}px: nama yayasan di header tetap satu baris`, async ({ page }) => {
             await page.setViewportSize({ width, height: 800 });
 
-            for (const address of ['http://tiara.test/', 'http://tiara.test/berita']) {
+            for (const address of ['http://tiara.test/', 'http://tiara.test/berita', 'http://tiara.test/spmb']) {
                 await page.goto(address);
                 await page.locator('footer').waitFor();
                 await page.evaluate(() => document.fonts.ready);

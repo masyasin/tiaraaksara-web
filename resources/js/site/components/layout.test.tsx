@@ -28,22 +28,14 @@ describe('Navbar', () => {
         expect(header().className).not.toMatch(/backdrop-blur/);
     });
 
-    it('pengalih tema juga ada di menu, untuk layar yang terlalu sempit', () => {
+    it('pengalih tema hanya satu, di header, berupa ikon tanpa tulisan', () => {
         render(<Navbar links={links} view="portal" />);
 
-        expect(within(menu()).getByRole('button', { name: /^Tema:/, hidden: true })).toBeInTheDocument();
-        expect(screen.getAllByRole('button', { name: /^Tema:/, hidden: true })).toHaveLength(2);
-    });
-
-    it('kedua pengalih tema selalu menunjukkan mode yang sama', () => {
-        render(<Navbar links={links} view="portal" />);
-        const [first, second] = screen.getAllByRole('button', { name: /^Tema:/, hidden: true });
-        const before = first!.getAttribute('aria-label');
-
-        fireEvent.click(second!);
-
-        expect(first!.getAttribute('aria-label')).not.toBe(before);
-        expect(first!.getAttribute('aria-label')).toBe(second!.getAttribute('aria-label'));
+        const toggles = screen.getAllByRole('button', { name: /^Tema:/, hidden: true });
+        expect(toggles).toHaveLength(1);
+        expect(menu().contains(toggles[0]!)).toBe(false);
+        expect(toggles[0]!.textContent).toBe('');
+        expect(within(menu()).queryByText(/^Tampilan/)).toBeNull();
     });
 
     it('menu ponsel menawarkan pemasangan aplikasi di perangkat yang mendukung', () => {
