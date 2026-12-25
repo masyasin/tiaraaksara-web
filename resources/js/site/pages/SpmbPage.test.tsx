@@ -77,6 +77,44 @@ describe('Halaman Informasi SPMB', () => {
         expect(screen.queryByRole('button', { name: 'Buka menu' })).toBeNull();
     });
 
+    it('dengan brosur tiap jenjang, tombol brosur membuka daftar unduhan', () => {
+        const { downloads } = site;
+        site.downloads = [
+            { title: 'Brosur dan biaya', period: '', url: 'https://tiaraaksara.sch.id/ppdb/', unit: null },
+            { title: 'Brosur SDIT', period: '2027/2028', url: 'https://drive.google.com/sdit', unit: 'sdit' },
+        ];
+        render(<SpmbPage />);
+
+        expect(within(main()).getByRole('link', { name: 'Brosur dan biaya' })).toHaveAttribute('href', '/unduhan');
+        site.downloads = downloads;
+    });
+
+    it('menawarkan aplikasi pendaftaran dan panduannya bila terisi', () => {
+        const { appUrl } = site.contact;
+        const pages = site.pages;
+        site.contact.appUrl = 'https://play.google.com/store/apps/details?id=com.ziad.tiaraaksara';
+        site.pages = [{ slug: 'panduan-pendaftaran', title: 'Panduan Pendaftaran Siswa Baru' }];
+        render(<SpmbPage />);
+
+        const app = within(main()).getByRole('link', { name: /Unduh aplikasi Tiara Aksara Mobile/ });
+        expect(app).toHaveAttribute('href', site.contact.appUrl);
+        expect(app).toHaveAttribute('target', '_blank');
+        expect(app.getAttribute('rel')).toContain('noopener');
+        expect(within(main()).getByRole('link', { name: 'Panduan pendaftaran' })).toHaveAttribute('href', '/halaman/panduan-pendaftaran');
+
+        site.contact.appUrl = appUrl;
+        site.pages = pages;
+    });
+
+    it('tanpa alamat aplikasi dan panduan, tautannya tidak ada', () => {
+        const pages = site.pages;
+        site.pages = [];
+        render(<SpmbPage />);
+
+        expect(within(main()).queryByRole('link', { name: /Unduh aplikasi|Panduan pendaftaran/ })).toBeNull();
+        site.pages = pages;
+    });
+
     it('alur dari data; tanpa langkah, seksinya hilang', () => {
         const steps = site.spmbSteps;
         site.spmbSteps = ['Langkah satu', 'Langkah dua'];

@@ -77,11 +77,12 @@ export const newsNav = (view: View): NavItem[] => {
 };
 
 /**
- * Brosur untuk satu jenjang (atau yayasan). Banyak unduhan yayasan menuju
- * daftarnya; tanpa satu pun, tombolnya tidak ditampilkan.
+ * Brosur untuk satu jenjang, atau untuk seluruh yayasan (`unit` null: semua
+ * unduhan). Lebih dari satu menuju daftarnya; tanpa satu pun, tombolnya tidak
+ * ditampilkan.
  */
 export const brochure = (unit: UnitId | null, view: View): { href: string; external: boolean } | null => {
-    const own = unit ? site.downloads.filter((d) => d.unit === unit) : [];
+    const own = unit ? site.downloads.filter((d) => d.unit === unit) : site.downloads;
     const found = own.length > 0 ? own : site.downloads.filter((d) => d.unit === null);
     const [only, ...rest] = found.length > 0 ? found : site.downloads;
 

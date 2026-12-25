@@ -162,7 +162,7 @@ Dialog 4 langkah di prototipe (`Registration.tsx`) **dihapus**. Komponen `Regist
 | `closed` | "Tanya panitia" (WhatsApp) | "Pendaftaran sedang ditutup" + kontak |
 
 - Portal: header dan menu ponsel berisi **satu** tautan "Informasi SPMB" yang membuka `/spmb` di tab baru (keputusan engineer, 25 Des 2026; menggantikan pemilih enam jenjang, yang saat SPMB ditutup menjadi enam tombol "Tanya panitia" yang sama). Halaman unit tetap punya satu tombol unitnya.
-- **Halaman `/spmb`:** ringkasan status ("Pendaftaran dibuka untuk N jenjang" / "segera dibuka" / "sedang ditutup"), satu tombol WhatsApp, brosur, status enam jenjang (tombol daftar hanya pada yang `open`), alur, dan pertanyaan umum. Header berisi tautan "Beranda" saja.
+- **Halaman `/spmb`:** ringkasan status ("Pendaftaran dibuka untuk N jenjang" / "segera dibuka" / "sedang ditutup"), satu tombol WhatsApp, brosur (bila lebih dari satu, menuju `/unduhan`), tautan "Panduan pendaftaran" bila halaman `panduan-pendaftaran` terbit, tautan "Unduh aplikasi Tiara Aksara Mobile" bila `contact.app_url` diisi, status enam jenjang (tombol daftar hanya pada yang `open`), alur, dan pertanyaan umum. Header berisi tautan "Beranda" saja.
 - Badge kecil "SPMB dibuka" di kartu jenjang portal bila `open`.
 - Teks tautan menjelaskan tujuan: "Daftar di SDIT Tiara Aksara"; ikon `arrow-up-right` kecil + `aria-label` "membuka aplikasi pendaftaran".
 
