@@ -37,6 +37,12 @@ final class WordpressHtml
      */
     private const LINE_BREAKS = ['p', 'li', 'ul', 'ol', 'blockquote', 'caption', 'br', 'hr', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'];
 
+    /** Label dan data bisa terpotong sampai sejumlah baris ini. */
+    private const LABEL_LINES = 3;
+
+    /** Baris terbanyak yang ikut dibuang setelah label tanpa angka. */
+    private const VALUE_LINES = 3;
+
     /**
      * Gambar yang dirujuk isi, berurutan.
      *
@@ -137,37 +143,96 @@ final class WordpressHtml
     }
 
     /**
-     * Satu lintasan menurut urutan dokumen: teks dikelompokkan per baris,
-     * sehingga label dan nilainya tetap berurutan apa pun elemen pembungkusnya.
-     * Tiap baris diperiksa tersambung (kata terpecah tag) dan berspasi.
+     * Teks dikelompokkan per baris menurut urutan dokumen, sehingga label dan
+     * nilainya tetap berurutan apa pun elemen pembungkusnya. Diperiksa per
+     * baris lebih dulu, lalu gabungan baris berdekatan (label terpotong `<br>`
+     * atau paragraf).
      */
     private function removePersonalLines(Element $body): void
     {
-        $lines = [[]];
-        $this->collectLines($body, $lines);
-        $dropNext = false;
+        $collected = [[]];
+        $this->collectLines($body, $collected);
 
-        foreach ($lines as $nodes) {
+        $lines = [];
+
+        foreach ($collected as $nodes) {
             $data = array_map(static fn (Text $node): string => $node->data, $nodes);
-            $joined = implode('', $data);
 
-            // Baris kosong atau tanda baca saja tidak memakan giliran "nilai".
-            if (preg_match('/[\p{L}\p{N}]/u', $joined) !== 1) {
-                continue;
+            // Baris kosong atau tanda baca saja tidak dihitung.
+            if (preg_match('/[\p{L}\p{N}]/u', implode('', $data)) === 1) {
+                $lines[] = ['nodes' => $nodes, 'joined' => implode('', $data), 'spaced' => implode(' ', $data)];
             }
+        }
 
-            $personal = WordpressPersonalData::contains($joined)
-                || WordpressPersonalData::contains(implode(' ', $data));
+        $matched = [];
+        $bare = [];
 
-            if ($personal || $dropNext) {
-                foreach ($nodes as $node) {
-                    $node->data = '';
+        for ($size = 1; $size <= self::LABEL_LINES; $size++) {
+            for ($start = 0; $start + $size <= count($lines); $start++) {
+                $window = array_slice($lines, $start, $size);
+                $indexes = range($start, $start + $size - 1);
+
+                if (array_intersect_key($matched, array_flip($indexes)) !== []
+                    || (! WordpressPersonalData::contains(implode(' ', array_column($window, 'joined')))
+                        && ! WordpressPersonalData::contains(implode(' ', array_column($window, 'spaced'))))) {
+                    continue;
+                }
+
+                $matched += array_fill_keys($indexes, true);
+
+                if (array_filter(array_column($window, 'joined'), $this->holdsValue(...)) === []
+                    && ! $this->holdsTextValue(implode(' ', array_column($window, 'joined')))) {
+                    $bare[$start + $size - 1] = true;
                 }
             }
-
-            // Label tanpa angka: nilainya ada di baris berikutnya.
-            $dropNext = $personal && preg_match('/\d/', $joined) !== 1;
         }
+
+        // Label tanpa angka menunggu nilainya di baris-baris berikutnya; label
+        // berurutan (mis. kolom Elementor) menunggu satu nilai masing-masing.
+        $drop = $matched;
+        $owed = 0;
+        $patience = 0;
+
+        foreach ($lines as $index => $line) {
+            if (isset($bare[$index])) {
+                $owed++;
+                $patience = self::VALUE_LINES;
+            } elseif ($owed > 0 && ! isset($matched[$index])) {
+                $drop[$index] = true;
+
+                if ($this->holdsValue($line['joined'])) {
+                    $owed--;
+                    $patience = self::VALUE_LINES;
+                } elseif (--$patience === 0) {
+                    $owed = 0;
+                }
+            }
+        }
+
+        foreach (array_keys($drop) as $index) {
+            foreach ($lines[$index]['nodes'] as $node) {
+                $node->data = '';
+            }
+        }
+    }
+
+    /**
+     * Isian teks sesudah label (`Tempat Lahir : Tangerang`) sudah lengkap,
+     * kecuali yang diminta tanggal atau isiannya masih bersambung (koma).
+     */
+    private function holdsTextValue(string $label): bool
+    {
+        return preg_match('/[:=][\s\x{A0}]*\p{L}.*(?<![,\s\x{A0}])[\s\x{A0}]*$/su', $label) === 1
+            && preg_match('/\b(?:tanggal|tgl|TTL)\b/iu', $label) !== 1;
+    }
+
+    /**
+     * Baris sudah berisi nilai: angka selain nomor urut di depannya, atau
+     * isian kosong yang tertulis (`NUPTK : -`).
+     */
+    private function holdsValue(string $line): bool
+    {
+        return preg_match('/\d|[:=]\s*[-–—]+[\s\x{A0}]*$/u', (string) preg_replace('/^\s*\d{1,2}\s*[.)]/', '', $line)) === 1;
     }
 
     /**

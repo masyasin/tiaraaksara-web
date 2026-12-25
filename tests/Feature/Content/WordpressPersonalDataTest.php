@@ -88,6 +88,51 @@ it('mengenali label yang dipecah tag atau karakter tak terlihat', function (stri
     'dua span tanpa spasi' => '<p><span>NUPTK</span><span>987654</span></p>',
 ]);
 
+it('mengenali data yang terpotong baris atau elemen', function (string $html): void {
+    $clean = new WordpressHtml;
+    $hasil = [
+        converted($html.'<p>Semoga berkah.</p>'),
+        WordpressPersonalData::scrub($clean->plainText($clean->withoutPersonalData($html))),
+    ];
+
+    // `not->toContain(a, b)` lolos bila salah satu saja hilang: periksa satu-satu.
+    foreach ($hasil as $teks) {
+        expect($teks)->not->toContain('987654');
+        expect($teks)->not->toContain('1990');
+    }
+
+    expect($hasil[0])->toContain('Semoga berkah.');
+})->with([
+    'tanggal setelah br' => '<p>Lahir di Tangerang,<br>1 Januari 1990</p>',
+    'label dipotong br' => '<p>Tempat, Tanggal<br>Lahir: Tangerang, 1 Januari 1990</p>',
+    'label dipotong paragraf' => '<p>Tempat, Tanggal</p><p>Lahir: Tangerang, 1 Januari 1990</p>',
+    'label tiga baris' => '<p>Tempat,<br>Tanggal<br>Lahir</p><p>Tangerang 987654</p>',
+    'nilai dua baris' => '<p>Tempat/Tgl Lahir</p><p>Tangerang,</p><p>1 Januari 1990</p>',
+    'label antara sebelum nilai' => '<p>NUPTK</p><p>Nomor:</p><p>987654</p>',
+    'nomor urut bukan nilai' => '<ol><li>3. Tanggal Lahir</li><li>1 Januari 1990</li></ol>',
+    'baris baru di sumber' => "<p>Lahir di Tangerang,\n1 Januari 1990</p>",
+    'tab dan spasi ganda' => "<p>Lahir di Tangerang,\t\t1  Januari  1990</p>",
+    'nomor berspasi ganda' => '<p>Nomor 1234  5678  9012  3456 kode 987654</p>',
+    'label berurutan' => '<p>NUPTK</p><p>Tanggal Lahir</p><p>987654</p><p>1 Januari 1990</p>',
+    'label berurutan dalam div' => '<div><div>NUPTK</div><div>Tanggal Lahir</div></div><div><div>987654</div><div>1 Januari 1990</div></div>',
+    'label berurutan dalam tabel' => '<table><tr><th>NUPTK</th><th>Tanggal Lahir</th></tr><tr><td>987654</td><td>1 Januari 1990</td></tr></table>',
+    'tiga label berurutan' => '<p>NUPTK</p><p>NISN</p><p>Tanggal Lahir</p><p>987654</p><p>987654</p><p>1 Januari 1990</p>',
+    'label bernilai di antara' => '<p>NUPTK</p><p>Tanggal Lahir: 2 Mei 1990</p><p>987654</p>',
+    'kota tertulis, tanggal menyusul' => '<p>Tempat/Tgl Lahir : Tangerang</p><p>1 Januari 1990</p>',
+    'label tanggal terpotong, kota tertulis' => '<p>Tempat, Tanggal<br>Lahir : Tangerang<br>1 Januari 1990</p>',
+    'isian berakhir koma' => '<p>Tempat Lahir : Tangerang,</p><p>1 Januari 1990</p>',
+]);
+
+it('tidak membuang baris jauh setelah label tanpa angka', function (): void {
+    expect(converted('<p>Siapkan NISN.</p><p>Satu.</p><p>Dua.</p><p>Tiga.</p><p>Empat.</p>'))
+        ->toBe('<p>Empat.</p>');
+});
+
+it('tidak menunggu nilai bila isian label sudah tertulis', function (string $label): void {
+    expect(converted('<p>'.$label.'</p><p>Riwayat Pendidikan :</p><p>S1 Pendidikan</p>'))
+        ->toBe("<p>Riwayat Pendidikan :</p>\n<p>S1 Pendidikan</p>");
+})->with(['NUPTK : -', 'Tanggal Lahir: –', 'NISN = —', 'Tempat Lahir : Tangerang']);
+
 it('tidak mengubah isi biasa saat menyaring', function (): void {
     expect(converted('<p>Selamat <strong>datang</strong> di sekolah</p><ul><li>Satu</li></ul>'))
         ->toBe("<p>Selamat <strong>datang</strong> di sekolah</p>\n<ul><li>Satu</li></ul>");

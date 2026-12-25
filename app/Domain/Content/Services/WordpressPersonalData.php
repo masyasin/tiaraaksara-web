@@ -38,8 +38,9 @@ final class WordpressPersonalData
 
     public static function contains(string $text): bool
     {
-        // Karakter tak terlihat di tengah kata tidak boleh menyembunyikan label.
-        $text = (string) preg_replace(['/[\x{AD}\x{200B}-\x{200D}\x{2060}\x{FEFF}]/u', '/\x{A0}/u'], ['', ' '], $text);
+        // Karakter tak terlihat di tengah kata tidak boleh menyembunyikan label,
+        // dan baris baru atau spasi ganda tidak boleh memutus pola.
+        $text = (string) preg_replace(['/\p{Cf}/u', '/[\s\x{A0}]+/u'], ['', ' '], $text);
 
         foreach (self::PATTERNS as $pattern) {
             if (preg_match($pattern, $text) === 1) {
