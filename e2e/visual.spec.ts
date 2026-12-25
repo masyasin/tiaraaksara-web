@@ -450,29 +450,84 @@ test.describe('T-024 — marquee galeri video', () => {
     });
 });
 
+test.describe('T-024 — foto cukup tajam', () => {
+    // `object-cover` merender foto mendatar jauh lebih lebar daripada bingkai tingginya; `sizes` harus ikut.
+    for (const [lebar, kepadatan] of [[1440, 1], [390, 2]] as const) {
+        test.describe(`${lebar} px`, () => {
+            test.use({ viewport: { width: lebar, height: 900 }, deviceScaleFactor: kepadatan });
+
+            test('foto sambutan ketua dan cerita yayasan memuat berkas yang cukup lebar', async ({ page }) => {
+                await page.goto('http://tiara.test/', { waitUntil: 'load' });
+
+                for (const foto of await page.locator('#sambutan img, #tentang img').all()) {
+                    await foto.scrollIntoViewIfNeeded();
+                    const kurang = await foto.evaluate(async (el) => {
+                        const img = el as HTMLImageElement;
+                        await img.decode();
+                        // `naturalWidth` pada `srcset` sudah dibagi kepadatan; baca berkasnya sendiri.
+                        const berkas = new Image();
+                        berkas.src = img.currentSrc;
+                        await berkas.decode();
+                        const rasio = berkas.naturalWidth / berkas.naturalHeight;
+                        const butuh = Math.max(img.clientWidth, img.clientHeight * rasio) * window.devicePixelRatio;
+
+                        // Toleransi pembulatan satu-dua piksel.
+                        return Math.floor(butuh - berkas.naturalWidth - 2);
+                    });
+
+                    expect(kurang, (await foto.getAttribute('alt')) ?? '').toBeLessThanOrEqual(0);
+                }
+            });
+        });
+    }
+});
+
 test.describe('T-024 — susunan rapat dan sejajar', () => {
-    test('dari kartu jenjang ke judul pimpinan paling jauh 180 px', async ({ page }) => {
+    test('dari kartu jenjang ke judul seksi berikutnya paling jauh 180 px', async ({ page }) => {
         await page.setViewportSize({ width: 1440, height: 900 });
         await page.emulateMedia({ reducedMotion: 'reduce' });
         await page.goto('http://tiara.test/', { waitUntil: 'load' });
 
         const bottom = await page.locator('#jenjang ul').evaluate((el) => el.getBoundingClientRect().bottom);
-        const top = await page.locator('#pimpinan h2').evaluate((el) => el.getBoundingClientRect().top);
+        const top = await page.locator('#jenjang + section h2').evaluate((el) => el.getBoundingClientRect().top);
 
         expect(top - bottom).toBeLessThanOrEqual(180);
     });
 
-    test('pita keunggulan diam tersusun dua baris di layar lebar', async ({ page }) => {
+    test('pita keunggulan tersusun dua baris di layar lebar', async ({ page }) => {
         await page.setViewportSize({ width: 1440, height: 900 });
-        await page.emulateMedia({ reducedMotion: 'reduce' });
         await page.goto('http://tiara.test/', { waitUntil: 'load' });
 
-        const items = page.locator('.ribbon > :not([aria-hidden]) > span');
+        const items = page.locator('.ribbon > li');
         await expect(items).toHaveCount(8);
-        const tops = await items.evaluateAll((spans) => spans.map((s) => Math.round(s.getBoundingClientRect().top)));
+        const tops = await items.evaluateAll((list) => list.map((li) => Math.round(li.getBoundingClientRect().top)));
 
         expect(new Set(tops).size, tops.join(', ')).toBe(2);
     });
+
+    // Keputusan engineer (26 Des 2026): pita diam untuk semua orang, jadi tidak butuh tombol jeda (WCAG 2.2.2).
+    for (const width of [390, 1440]) {
+        test(`pita keunggulan diam dan seluruh butirnya terlihat di ${width} px`, async ({ page }) => {
+            await page.setViewportSize({ width, height: 900 });
+            await page.emulateMedia({ reducedMotion: 'no-preference' });
+            await page.goto('http://tiara.test/', { waitUntil: 'load' });
+
+            const ribbon = page.locator('.ribbon');
+            await expect(ribbon).toHaveCSS('animation-name', 'none');
+            // Tanpa hitungan ini daftar kosong di bawah bisa lulus hanya karena selektornya meleset.
+            await expect(ribbon.locator('li')).toHaveCount(8);
+
+            const clipped = await ribbon.evaluate((el) =>
+                Array.from(el.querySelectorAll('li'))
+                    .filter((item) => {
+                        const box = item.getBoundingClientRect();
+                        return box.left < 0 || box.right > document.documentElement.clientWidth;
+                    })
+                    .map((item) => item.textContent),
+            );
+            expect(clipped).toEqual([]);
+        });
+    }
 });
 
 test.describe('T-024 — jarak tepi kiri dan kanan seragam', () => {
@@ -515,7 +570,7 @@ test.describe('T-024 — jarak tepi kiri dan kanan seragam', () => {
                     left: box.left + parseFloat(style.paddingLeft),
                     right: box.right - parseFloat(style.paddingRight),
                     // Area gulir memotong di tepi luar kotaknya, bukan di tepi padding.
-                    clips: Array.from(document.querySelectorAll('.snap-x-row, .ribbon-clip'), (el) => el.getBoundingClientRect()).map((r) => ({ left: r.left, right: r.right })),
+                    clips: Array.from(document.querySelectorAll('.snap-x-row, .ribbon'), (el) => el.getBoundingClientRect()).map((r) => ({ left: r.left, right: r.right })),
                     // Ditambah `scrollLeft`: posisi kartu sebelum galeri bergerak sendiri.
                     firstCards: Array.from(document.querySelectorAll('.snap-x-row'), (el) => el.firstElementChild!.getBoundingClientRect().left + el.scrollLeft),
                 };
@@ -636,28 +691,70 @@ test.describe('T-024 — prefers-reduced-motion', () => {
         await expect(chip).toHaveCSS('opacity', '1');
     });
 
-    for (const width of [390, 1440]) {
-        test(`pita keunggulan diam dan seluruh butirnya terlihat di ${width} px`, async ({ page }) => {
-            await page.setViewportSize({ width, height: 900 });
-            await page.emulateMedia({ reducedMotion: 'reduce' });
-            await page.goto('http://tiara.test/', { waitUntil: 'load' });
+    test('bintang hias kartu angka tidak berputar', async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await page.goto('http://tiara.test/', { waitUntil: 'load' });
 
-            const ribbon = page.locator('.ribbon');
-            await expect(ribbon).toHaveCSS('animation-name', 'none');
+        const card = page.locator('.kartu-angka').first();
+        await expect(card).toBeVisible();
+        // Sudut "daun" berasal dari kelas Tailwind; salah eja kelas membuatnya jadi kotak siku.
+        await expect(card).not.toHaveCSS('border-radius', '0px');
+        // Digambar di `::after`, jadi tidak ikut aturan `.spin-slow`.
+        expect(await card.evaluate((el) => getComputedStyle(el, '::after').animationName)).toBe('none');
+    });
 
-            // Tanpa hitungan ini daftar kosong di bawah bisa lulus hanya karena selektornya meleset.
-            await expect(ribbon.locator(':scope > :not([aria-hidden]) > span')).toHaveCount(8);
+    test('kartu alasan dan kurikulum: sudut daun, teks di tengah, bintang hias diam', async ({ page }) => {
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await page.goto('http://tiara.test/', { waitUntil: 'load' });
 
-            // Pembungkusnya `overflow-hidden`: butir di luar lebar layar berarti hilang.
-            const clipped = await ribbon.evaluate((el) =>
-                Array.from(el.querySelectorAll(':scope > :not([aria-hidden]) > span'))
-                    .filter((item) => {
-                        const box = item.getBoundingClientRect();
-                        return box.left < 0 || box.right > document.documentElement.clientWidth;
-                    })
-                    .map((item) => item.textContent),
-            );
-            expect(clipped).toEqual([]);
+        for (const id of ['alasan', 'kurikulum']) {
+            const card = page.locator(`#${id} li`).first();
+            await expect(card).toHaveCSS('text-align', 'center');
+            // Dua sudut bersebelahan berbeda jari-jarinya; kelas yang salah eja membuatnya siku.
+            await expect(card).toHaveCSS('border-top-left-radius', '44px');
+            await expect(card).toHaveCSS('border-top-right-radius', '16px');
+            const bintang = await card.evaluate((el) => {
+                const s = getComputedStyle(el, '::after');
+                return { isi: s.content, gerak: s.animationName };
+            });
+            expect(bintang).toEqual({ isi: '""', gerak: 'none' });
+        }
+    });
+
+    test('denyut di tombol chat mati', async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await page.goto('http://tiara.test/', { waitUntil: 'load' });
+
+        await expect(page.locator('.chat-halo')).toHaveCSS('animation-name', 'none');
+    });
+
+    // Permintaan engineer (26 Des 2026): teks berjalan tetap bergerak; tombol jedanya wajib ada (WCAG 2.2.2).
+    test('teks berjalan tetap bergerak saat efek animasi dimatikan, dan bisa dijeda', async ({ page }) => {
+        // Data disuntikkan agar tidak bergantung pada isi database (lihat `forceSpmbStatus`).
+        await page.addInitScript(() => {
+            let data: { site?: { popups: unknown[]; ticker: unknown[] } } | undefined;
+            Object.defineProperty(window, '__PAGE_DATA__', {
+                configurable: true,
+                get: () => data,
+                set: (value: typeof data) => {
+                    if (value?.site) {
+                        value.site.popups = [];
+                        value.site.ticker = [{ text: 'Uji teks berjalan', href: null, startsOn: null, endsOn: null }];
+                    }
+                    data = value;
+                },
+            });
         });
-    }
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await page.goto('http://tiara.test/', { waitUntil: 'load' });
+
+        const track = page.locator('.ticker-track');
+        await expect(track).toContainText('Uji teks berjalan');
+        await expect(track).toHaveCSS('animation-name', 'ticker');
+        await expect(track).toHaveCSS('animation-play-state', 'running');
+
+        await page.getByRole('button', { name: 'Jeda teks berjalan' }).click();
+        await page.mouse.move(0, 0);
+        await expect(track).toHaveCSS('animation-play-state', 'paused');
+    });
 });

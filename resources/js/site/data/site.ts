@@ -60,7 +60,7 @@ const fixtureSite: SiteData = {
         { name: 'H. Sayuti, S.Pd., M.Si', position: 'Kepala SMK Tiara Aksara', units: ['smkit'], image: null },
     ],
     chairman: { name: 'H. Saiful Milah, S.Pd.I', position: 'Ketua Yayasan', units: [], image: null },
-    sambutanPhoto: null,
+    sambutanPhotos: [],
     achievements: [],
     gallery: [],
     events: [],
@@ -85,6 +85,7 @@ const fixtureSite: SiteData = {
             { label: 'Facebook', href: 'https://www.facebook.com/share/1CNPTzfxZx/' },
         ],
         appUrl: '',
+        appIosUrl: '',
     },
     portalTheme: {
         paper: '255 255 255',

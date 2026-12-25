@@ -56,9 +56,14 @@ final class SiteSetting extends Model
     public const CONTACT_SOCIALS = 'contact.socials';
 
     /**
-     * Tautan aplikasi Tiara Aksara Mobile.
+     * Tautan aplikasi Tiara Aksara Mobile untuk Android (Google Play).
      */
     public const CONTACT_APP_URL = 'contact.app_url';
+
+    /**
+     * Tautan aplikasi yang sama untuk iOS (App Store).
+     */
+    public const CONTACT_APP_IOS_URL = 'contact.app_ios_url';
 
     public const SEO_DEFAULT_TITLE = 'seo.default_title';
 

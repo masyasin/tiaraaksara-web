@@ -239,8 +239,11 @@ it('membawa alur SPMB, ambulans, dan alamat aplikasi dari pengaturan', function 
     SiteSetting::set(SiteSetting::AMBULANCE_PHONE, '6281234567890');
     SiteSetting::set(SiteSetting::AMBULANCE_TEXT, 'Panggil ambulans');
     SiteSetting::set('contact.app_url', 'https://app.tiaraaksara.sch.id');
+    SiteSetting::set('contact.app_ios_url', 'https://apps.apple.com/id/app/tiara-aksara/id1234567890');
 
     $site = pdSite();
+
+    expect($site['contact']['appIosUrl'])->toBe('https://apps.apple.com/id/app/tiara-aksara/id1234567890');
 
     expect($site['spmbSteps'])->toBe(['Langkah satu', 'Langkah dua'])
         ->and($site['ambulance'])->toBe([
@@ -265,7 +268,8 @@ it('mengirim daftar kosong, bukan galat, saat belum ada data', function (): void
         ->and($site['news'])->toBe([])
         ->and($site['spmbSteps'])->toBe(SiteSetting::DEFAULT_SPMB_STEPS)
         ->and($site['ambulance'])->toBe(['enabled' => false, 'phone' => '', 'phoneLabel' => '', 'text' => ''])
-        ->and($site['contact']['appUrl'])->toBe('');
+        ->and($site['contact']['appUrl'])->toBe('')
+        ->and($site['contact']['appIosUrl'])->toBe('');
 });
 
 it('tidak menambah query saat jumlah konten berfoto bertambah', function (): void {

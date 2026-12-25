@@ -178,23 +178,32 @@ it('mengirim 3 prestasi, 8 foto galeri, dan 3 agenda mendatang dari konten terbi
         ->and($site['events'][0]['dateLabel'])->toBe('11 Desember 2026');
 });
 
-it('mengambil foto sisipan sambutan dari baris kedua seksinya, jatuh ke sampul halaman profil', function (): void {
+it('mengambil foto tambahan sambutan dari baris berikutnya seksinya, jatuh ke sampul halaman profil', function (): void {
+    $alt = static fn (): array => array_column(kontenSitus()['sambutanPhotos'], 'alt');
     $profil = Page::factory()->published()->system()->create(['title' => 'Profil', 'slug' => 'profil']);
     kontenFoto($profil, MediaCollection::PAGE_COVER, 'Sampul profil');
     kontenFoto(kontenBlok('section', 'Sambutan', ['label_small' => 'sambutan']), MediaCollection::BLOCK_IMAGE, 'Foto utama');
 
-    expect(kontenSitus()['sambutanPhoto']['alt'])->toBe('Sampul profil')
+    expect($alt())->toBe(['Sampul profil'])
         ->and(kontenSitus()['sections']['sambutan']['image']['alt'])->toBe('Foto utama');
 
     $sisipan = kontenBlok('section', 'Foto sisipan sambutan', ['label_small' => 'sambutan', 'sort_order' => 1]);
     kontenFoto($sisipan, MediaCollection::BLOCK_IMAGE, 'Foto sisipan');
 
-    expect(kontenSitus()['sambutanPhoto']['alt'])->toBe('Foto sisipan')
+    expect($alt())->toBe(['Foto sisipan'])
         ->and(kontenSitus()['sections']['sambutan']['image']['alt'])->toBe('Foto utama');
 
+    // Paling banyak dua foto tambahan, urut `sort_order`.
+    foreach ([2 => 'Foto ketiga', 3 => 'Foto keempat'] as $urutan => $judul) {
+        kontenFoto(kontenBlok('section', $judul, ['label_small' => 'sambutan', 'sort_order' => $urutan]), MediaCollection::BLOCK_IMAGE, $judul);
+    }
+
+    expect($alt())->toBe(['Foto sisipan', 'Foto ketiga']);
+
+    ContentBlock::query()->whereIn('title', ['Foto ketiga', 'Foto keempat'])->update(['status' => 'draft']);
     $sisipan->update(['status' => 'draft']);
 
-    expect(kontenSitus()['sambutanPhoto']['alt'])->toBe('Sampul profil');
+    expect($alt())->toBe(['Sampul profil']);
 
     // Baris pertama yang menentukan tampil tidaknya: baris foto sisipan tidak
     // boleh naik menjadi teks sambutan saat baris utama didraf.

@@ -1,7 +1,7 @@
 import {
-    Award, Backpack, BookHeart,BookMarked, BookOpenCheck, Briefcase, Building2, Calculator, Compass, FlaskConical, GraduationCap, HandHeart,
-    Handshake, HeartHandshake, Landmark, Languages, Leaf, Lightbulb, MapPin, MonitorSmartphone, MoonStar, Palette, PencilRuler,
-    Puzzle, ShieldCheck, Sparkles, Sprout, Target, Tent, Trophy, Users, Volleyball, type LucideIcon,
+    Award, Backpack, BookHeart, BookMarked, BookOpenCheck, Brain, Briefcase, Building2, CalendarDays, Calculator, Compass, Factory,
+    FlaskConical, GraduationCap, HandHeart, Handshake, HeartHandshake, Landmark, Languages, Leaf, Lightbulb, MapPin, MonitorSmartphone,
+    MoonStar, Palette, PencilRuler, Puzzle, ShieldCheck, Sparkles, Sprout, Target, Tent, Trophy, Users, Volleyball, Waves, type LucideIcon,
 } from 'lucide-react';
 
 /**
@@ -26,11 +26,16 @@ const ATURAN: [RegExp, LucideIcon][] = [
     [/bahasa|muhadharah/, Languages],
     [/akademik/, GraduationCap],
     [/khusus/, Target],
-    [/sains|laboratorium|intelligence/, FlaskConical],
+    [/intelligence|kecerdasan/, Brain],
+    [/sains|laboratorium/, FlaskConical],
     [/desain|seni/, Palette],
     [/komputer|jaringan|digital/, MonitorSmartphone],
     [/akuntansi|bank|mart/, Calculator],
+    [/kelas industri/, Factory],
     [/kantor|industri|prakerin|karier|kerja/, Briefcase],
+    [/ramah anak/, HeartHandshake],
+    [/renang|kolam/, Waves],
+    [/sejak|berdiri/, CalendarDays],
     [/kurikulum/, BookOpenCheck],
     [/adab|akhlak|karakter/, HandHeart],
     [/pemimpin|osis/, Compass],

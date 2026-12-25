@@ -1,13 +1,100 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { site } from '@/data/site';
 import { units } from '@/data/units';
-import { Footer, Navbar } from './layout';
+import { Footer, Navbar, Testimonials } from './layout';
 
 const theme = site.portalTheme;
 const links = [{ id: 'jenjang', label: 'Jenjang' }];
 const header = () => document.querySelector('header')!;
 const menu = () => document.getElementById('menu-ponsel')!;
+
+describe('Testimonials', () => {
+    const items = [
+        { name: 'Contoh Satu', role: 'Wali murid', units: [], summary: 'Kalimat contoh satu.' },
+        { name: 'Contoh Dua', role: 'Wali murid', units: [], summary: 'Kalimat contoh dua.' },
+    ];
+    const tunggu = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
+
+    it('tiap testimoni berlencana inisial nama yang tidak dibacakan pembaca layar', () => {
+        render(<Testimonials items={[{ name: 'Siti Rahma Dewi', role: 'Wali murid', units: [], summary: 'Kalimat contoh.' }]} />);
+
+        const inisial = screen.getByText('SR');
+
+        expect(inisial).toHaveAttribute('aria-hidden', 'true');
+    });
+
+    it('pergantian otomatis bisa dijeda lewat tombol, lalu diputar lagi', () => {
+        vi.useFakeTimers();
+        render(<Testimonials items={items} />);
+
+        const jeda = screen.getByRole('button', { name: 'Jeda testimoni' });
+        fireEvent.focusIn(jeda);
+        fireEvent.click(jeda);
+        fireEvent.focusOut(jeda);
+        tunggu(20_000);
+        expect(screen.getByText('1 / 2')).toBeInTheDocument();
+
+        // Fokus masih di tombol sesudah diklik: permintaan memutar harus tetap berlaku.
+        const putar = screen.getByRole('button', { name: 'Putar testimoni' });
+        fireEvent.focusIn(putar);
+        fireEvent.click(putar);
+        tunggu(6600);
+        expect(screen.getByText('2 / 2')).toBeInTheDocument();
+        vi.useRealTimers();
+    });
+});
+
+describe('Footer — unduh aplikasi', () => {
+    const render_ = (appUrl: string, appIosUrl: string) => {
+        Object.assign(site.contact, { appUrl, appIosUrl });
+
+        return render(<Footer view="portal" theme={site.portalTheme} />);
+    };
+    const tautan = (nama: RegExp) => screen.queryByRole('link', { name: nama });
+
+    it('tombol Google Play dan App Store mengikuti alamat di pengaturan', () => {
+        const asli = { ...site.contact };
+        render_('https://play.google.com/store/apps/details?id=contoh', 'https://apps.apple.com/app/id1');
+
+        expect(tautan(/google play/i)).toHaveAttribute('href', 'https://play.google.com/store/apps/details?id=contoh');
+        expect(tautan(/google play/i)).toHaveAttribute('target', '_blank');
+        expect(tautan(/app store/i)).toHaveAttribute('href', 'https://apps.apple.com/app/id1');
+        Object.assign(site.contact, asli);
+    });
+
+    it('tombol yang alamatnya kosong tidak tampil', () => {
+        const asli = { ...site.contact };
+        render_('', '');
+
+        expect(tautan(/google play/i)).toBeNull();
+        expect(tautan(/app store/i)).toBeNull();
+        Object.assign(site.contact, asli);
+    });
+});
+
+describe('Footer — media sosial', () => {
+    it('tiap ikon memakai warna asli layanannya', () => {
+        render(<Footer view="portal" theme={site.portalTheme} />);
+        const ikon = (label: string) => screen.getByRole('link', { name: label }).innerHTML;
+
+        expect(ikon('Instagram')).toContain('#D62976');
+        expect(ikon('YouTube')).toContain('#FF0000');
+        expect(ikon('Facebook')).toContain('#1877F2');
+        expect(ikon('TikTok')).toContain('#FE2C55');
+    });
+});
+
+describe('Footer — peta', () => {
+    it('tautan Google Maps berikon pin berwarna asli tanpa mengubah namanya', () => {
+        render(<Footer view="portal" theme={site.portalTheme} />);
+        const tautan = screen.getByRole('link', { name: 'Buka di Google Maps' });
+
+        for (const warna of ['#1A73E8', '#EA4335', '#4285F4', '#FBBC04', '#34A853']) {
+            expect(tautan.innerHTML).toContain(warna);
+        }
+    });
+});
 
 describe('Navbar', () => {
     it('di atas hero gelap: transparan dan bertulisan putih, lalu padat setelah digulir', () => {

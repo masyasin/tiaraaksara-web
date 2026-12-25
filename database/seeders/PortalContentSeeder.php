@@ -58,6 +58,12 @@ final class PortalContentSeeder extends Seeder
         'angka' => ['Tiara Aksara dalam Angka', "tahun mendidik,\nberawal dari sebuah TPA", null],
         'jenjang' => ['Enam Pintu, Satu Keluarga', 'Setiap jenjang punya situsnya sendiri. Pilih pintu anak Anda untuk melihat program, keseharian, dan cara mendaftar.', null],
         'kepala-sekolah' => ['Dipimpin Guru-Guru Terbaik', 'Kepala sekolah di tiap jenjang, mendampingi langsung keseharian belajar anak Anda.', null],
+        // Sumber: beranda tiaraaksara.sch.id. Tanpa foto di sini: memakai foto ketua yayasan.
+        'sambutan-ketua' => [
+            'Selayang Pandang',
+            'Dengan izin Allah SWT, Yayasan Tiara Aksara berkomitmen menyelenggarakan pendidikan Islam yang unggul. Kami berharap, sekolah ini menjadi wadah terbaik dalam membentuk generasi berilmu, beriman, dan berakhlak mulia.',
+            null,
+        ],
         'sambutan' => [
             'Berawal dari Sebuah TPA Kecil di Kampung Gebang',
             "Pada 25 April 1997, Abah Saiful Milah merintis Taman Pendidikan Al-Qur'an sederhana. Rintisan itu kini tumbuh menjadi Yayasan Lembaga Islam Tiara Aksara dengan enam jenjang pendidikan.\n\nTiara Aksara berarti mahkota ilmu: harapan agar ilmu menjadi kemuliaan yang dikenakan setiap anak sepanjang hidupnya.\n\n“Melahirkan generasi yang berilmu, beriman, dan berakhlak mulia.”",
@@ -199,7 +205,7 @@ final class PortalContentSeeder extends Seeder
                 $this->attach($block, $photo[0], MediaCollection::BLOCK_IMAGE, $photo[1]);
             }
 
-            // Baris kedua `sambutan` = foto kecil di sebelah foto utamanya.
+            // Baris kedua `sambutan` = foto tambahan di bawah foto utamanya.
             if ($key === SectionKey::Sambutan) {
                 $inset = $this->block('section', 'Foto sisipan sambutan', null, $order + 1, ['label_small' => $key->value]);
                 $this->attach($inset, 'campus', MediaCollection::BLOCK_IMAGE, 'Lapangan dan kompleks sekolah dari atas');

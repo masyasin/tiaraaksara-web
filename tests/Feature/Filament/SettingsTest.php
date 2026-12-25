@@ -88,11 +88,14 @@ it('menyimpan empat kunci kontak baru lewat halaman SiteSettings', function (): 
             'contact_hours' => 'Senin – Jumat, 07.00 – 14.00 WIB',
             'contact_brochure' => 'https://tiaraaksara.sch.id/ppdb/',
             'contact_app_url' => 'https://play.google.com/store/apps/details?id=id.sch.tiaraaksara',
+            'contact_app_ios_url' => 'https://apps.apple.com/id/app/tiara-aksara/id1234567890',
         ])
         ->call('save')
         ->assertHasNoFormErrors();
 
-    expect(SiteSetting::CONTACT_APP_URL)->toBe('contact.app_url')
+    expect(SiteSetting::CONTACT_APP_IOS_URL)->toBe('contact.app_ios_url')
+        ->and(SiteSetting::get(SiteSetting::CONTACT_APP_IOS_URL))->toBe('https://apps.apple.com/id/app/tiara-aksara/id1234567890')
+        ->and(SiteSetting::CONTACT_APP_URL)->toBe('contact.app_url')
         ->and(SiteSetting::get(SiteSetting::CONTACT_YAYASAN))->toBe('Yayasan Sekolah Islam Tiara Aksara')
         ->and(SiteSetting::get(SiteSetting::CONTACT_HOURS))->toBe('Senin – Jumat, 07.00 – 14.00 WIB')
         ->and(SiteSetting::get(SiteSetting::CONTACT_BROCHURE))->toBe('https://tiaraaksara.sch.id/ppdb/')
@@ -138,7 +141,7 @@ it('menolak tautan brosur dan aplikasi yang bukan https', function (string $fiel
         ->assertHasFormErrors([$field]);
 
     expect(SiteSetting::query()->count())->toBe(0);
-})->with(['contact_brochure', 'contact_app_url'])->with([
+})->with(['contact_brochure', 'contact_app_url', 'contact_app_ios_url'])->with([
     'http' => 'http://tiaraaksara.sch.id/ppdb/',
     'javascript' => 'javascript:alert(1)',
     'tanpa skema' => 'tiaraaksara.sch.id/ppdb',

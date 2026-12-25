@@ -456,7 +456,7 @@ final class PageDataService
             $published = $block->status === PublishStatus::Published;
 
             // Bila ada kembaran, baris terbit menang atas baris draf. Khusus
-            // sambutan, baris kedua hanya foto sisipan (`welcomeInset`),
+            // sambutan, baris berikutnya hanya foto tambahan (`welcomePhotos`),
             // jadi baris pertama yang menentukan.
             if (isset($sections[$unit][$key]) && ($key === SectionKey::Sambutan->value || ! ($published && $sections[$unit][$key]['hidden']))) {
                 continue;
@@ -565,14 +565,14 @@ final class PageDataService
     }
 
     /**
-     * Foto kecil di seksi "Tentang": baris `sambutan` kedua yang terbit, atau
-     * sampul halaman profil bila baris itu tidak ada.
+     * Foto tambahan di seksi "Tentang": baris `sambutan` kedua dan ketiga yang
+     * terbit, atau sampul halaman profil bila baris tambahan tidak ada.
      *
-     * @return array<string, mixed>|null
+     * @return list<array<string, mixed>>
      */
-    private function welcomeInset(?Page $profile): ?array
+    private function welcomePhotos(?Page $profile): array
     {
-        $second = ContentBlock::query()
+        $extras = ContentBlock::query()
             ->published()
             ->whereNull('unit_id')
             ->where('block_type', ContentBlock::TYPE_SECTION)
@@ -581,13 +581,16 @@ final class PageDataService
             ->orderBy('sort_order')
             ->orderBy('id')
             ->skip(1)
-            ->first();
+            ->take(2)
+            ->get();
 
-        if ($second instanceof ContentBlock) {
-            return $this->blockImage($second);
+        if ($extras->isNotEmpty()) {
+            return array_values(array_filter($extras->map(fn (ContentBlock $block): ?array => $this->blockImage($block))->all()));
         }
 
-        return $profile === null ? null : $this->imageOf($profile->load('media'), MediaCollection::PAGE_COVER);
+        $cover = $profile === null ? null : $this->imageOf($profile->load('media'), MediaCollection::PAGE_COVER);
+
+        return $cover === null ? [] : [$cover];
     }
 
     private static function safeLink(string $url): string
@@ -612,7 +615,7 @@ final class PageDataService
             'videos' => $this->videos(),
             'partners' => $this->partners(),
             ...$this->leadership(),
-            'sambutanPhoto' => $this->welcomeInset($profile),
+            'sambutanPhotos' => $this->welcomePhotos($profile),
             'achievements' => array_slice($this->achievementCards(Achievement::query()), 0, 3),
             'gallery' => $gallery,
             'events' => array_slice($this->eventCards(Event::query()->upcoming()), 0, 3),
@@ -660,6 +663,7 @@ final class PageDataService
             'brochure' => (string) Setting::get(Setting::CONTACT_BROCHURE, ''),
             'maps' => (string) Setting::get(Setting::CONTACT_MAPS_URL, ''),
             'appUrl' => (string) Setting::get(Setting::CONTACT_APP_URL, ''),
+            'appIosUrl' => (string) Setting::get(Setting::CONTACT_APP_IOS_URL, ''),
             'socials' => collect($socials)
                 ->filter(static fn (mixed $href): bool => (string) $href !== '')
                 // Ejaan label = kunci ikon di `SocialIcon.tsx`.

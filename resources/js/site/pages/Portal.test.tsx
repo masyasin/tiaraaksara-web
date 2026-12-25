@@ -264,12 +264,26 @@ describe('Portal — ambulans dari data', () => {
 });
 
 describe('Portal — susunan beranda (rancangan §5.1)', () => {
+    const denganAgenda = () => {
+        site.events = [{ title: 'Penerimaan rapor', description: '', dateLabel: '2 Januari 2027', location: '', unit: null, image: null }];
+    };
+
+    // Cerita yayasan sesudah angka; kabar dan agenda sesudah pilihan jenjang (keputusan engineer, 26 Des 2026).
     it('urutan seksi tetap', () => {
+        denganAgenda();
+        site.sections = { ...site.sections, 'sambutan-ketua': { title: 'Selayang Pandang', lead: 'Sambutan.', image: null, hidden: false } };
         render(<Portal />);
 
-        const ids = ['angka', 'jenjang', 'pimpinan', 'tentang', 'alasan', 'kurikulum', 'fasilitas', 'kehidupan', 'video', 'testimoni', 'berita', 'logo', 'faq'];
+        const ids = ['angka', 'tentang', 'jenjang', 'berita', 'agenda', 'sambutan', 'pimpinan', 'alasan', 'kurikulum', 'fasilitas', 'kehidupan', 'video', 'testimoni', 'logo', 'faq'];
         const found = Array.from(document.querySelectorAll('main section[id]'), (s) => s.id).filter((id) => ids.includes(id));
         expect(found).toEqual(ids);
+    });
+
+    it('testimoni berlatar lembut tidak berdempetan dengan seksi lembut sesudahnya', () => {
+        render(<Portal />);
+
+        expect(section('testimoni')).toHaveClass('bg-soft');
+        expect(section('testimoni')!.nextElementSibling).not.toHaveClass('bg-soft');
     });
 
     it('menu: Profil, Jenjang, Fasilitas, Kegiatan, Berita', () => {
@@ -298,6 +312,18 @@ describe('Portal — susunan beranda (rancangan §5.1)', () => {
         expect(icons).toHaveLength(2);
         expect(icons[0]).toContain('lucide-backpack');
         expect(icons[1]).toContain('lucide-graduation-cap');
+    });
+
+    it('tiap butir pita keunggulan punya ikon sesuai isinya', () => {
+        render(<Portal />);
+
+        // Daftar biasa: tiap butir sekali saja, tanpa salinan untuk efek bergulir.
+        const daftar = screen.getByRole('list', { name: 'Keunggulan Tiara Aksara' });
+        expect(within(daftar).getAllByRole('listitem').map((butir) => butir.textContent)).toEqual(site.ribbon);
+        const icons = Array.from(daftar.querySelectorAll('svg'), (svg) => svg.getAttribute('class') ?? '');
+        expect(icons).toHaveLength(site.ribbon.length);
+        expect(icons[0]).toContain('lucide-book-marked');
+        expect(icons[6]).toContain('lucide-waves');
     });
 
     it('enam pintu: satu tautan per jenjang ke situsnya sendiri', () => {

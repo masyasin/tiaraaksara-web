@@ -13,7 +13,9 @@ enum SectionKey: string
     case Identitas = 'identitas';
     case Angka = 'angka';
     case Jenjang = 'jenjang';
+    case SambutanKetua = 'sambutan-ketua';
     case KepalaSekolah = 'kepala-sekolah';
+    // Cerita yayasan (`#tentang`). Baris berikutnya berkunci sama hanya foto tambahannya.
     case Sambutan = 'sambutan';
     case Alasan = 'alasan';
     case Kurikulum = 'kurikulum';
@@ -40,8 +42,9 @@ enum SectionKey: string
             self::Identitas => 'Identitas dan logo',
             self::Angka => 'Angka',
             self::Jenjang => 'Jenjang',
+            self::SambutanKetua => 'Sambutan ketua yayasan',
             self::KepalaSekolah => 'Kepala sekolah',
-            self::Sambutan => 'Sambutan ketua',
+            self::Sambutan => 'Cerita yayasan',
             self::Alasan => 'Mengapa kami',
             self::Kurikulum => 'Kurikulum dan program',
             self::Fasilitas => 'Fasilitas',

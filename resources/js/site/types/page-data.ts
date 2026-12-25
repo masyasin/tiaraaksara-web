@@ -74,7 +74,7 @@ export type HeroSlide = { title: string; body: string; image: ResponsiveImage | 
 
 /** Kunci blok `section` (`SectionKey` di PHP). */
 export type SectionKey =
-    | 'identitas' | 'angka' | 'jenjang' | 'kepala-sekolah' | 'sambutan' | 'alasan' | 'kurikulum' | 'fasilitas' | 'prestasi'
+    | 'identitas' | 'angka' | 'jenjang' | 'kepala-sekolah' | 'sambutan' | 'sambutan-ketua' | 'alasan' | 'kurikulum' | 'fasilitas' | 'prestasi'
     | 'galeri' | 'video' | 'testimoni' | 'berita' | 'agenda' | 'alumni-ptn' | 'mitra-industri' | 'mitra-strategis' | 'faq'
     | 'ambulans' | 'spmb' | 'footer' | 'keseharian';
 
@@ -167,8 +167,9 @@ export type Contact = {
     brochure: string;
     maps: string;
     socials: { label: string; href: string }[];
-    /** Alamat aplikasi Tiara Aksara Mobile; belum ditampilkan di situs. */
+    /** Alamat aplikasi Tiara Aksara Mobile: Google Play dan App Store. Kosong = tidak ditampilkan. */
     appUrl: string;
+    appIosUrl: string;
 };
 
 /** Jendela tampil, tanggal WIB `YYYY-MM-DD`; kosong = tanpa batas. */
@@ -212,8 +213,8 @@ export type SiteData = {
     partners: Record<PartnerGroup, Partner[]>;
     leaders: Person[];
     chairman: Person | null;
-    /** Foto kecil di seksi "Tentang". */
-    sambutanPhoto: ResponsiveImage | null;
+    /** Foto tambahan di seksi "Tentang", di bawah foto utamanya (paling banyak dua). */
+    sambutanPhotos: ResponsiveImage[];
     achievements: Achievement[];
     gallery: GalleryPhoto[];
     events: EventItem[];

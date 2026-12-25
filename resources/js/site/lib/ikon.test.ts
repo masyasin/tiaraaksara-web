@@ -1,4 +1,4 @@
-import { Award, Backpack, BookHeart,GraduationCap, Handshake, Landmark, MapPin, Target, Users } from 'lucide-react';
+import { Award, Backpack, BookHeart, BookMarked, Brain, CalendarDays, Factory, GraduationCap, Handshake, HeartHandshake, Landmark, MapPin, MoonStar, Target, Users, Waves } from 'lucide-react';
 import { describe, expect, it } from 'vitest';
 import { site } from '@/data/site';
 import { units } from '@/data/units';
@@ -15,6 +15,11 @@ describe('ikonDaftar', () => {
     it('label angka mendapat ikon sesuai artinya', () => {
         expect(ikonDaftar(['Siswa aktif', 'Guru & tenaga kependidikan', 'Alumni', 'MoU perusahaan mitra']))
             .toEqual([Backpack, Users, GraduationCap, Handshake]);
+    });
+
+    it('butir pita keunggulan mendapat ikon sesuai isinya', () => {
+        expect(ikonDaftar(site.ribbon))
+            .toEqual([BookMarked, Brain, Award, MoonStar, Factory, HeartHandshake, Waves, CalendarDays]);
     });
 
     it('tiap butir dalam satu daftar mendapat ikon berbeda', () => {

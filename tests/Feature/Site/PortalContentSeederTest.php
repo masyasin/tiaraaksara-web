@@ -94,7 +94,9 @@ it('mengisi seluruh teks dan gambar yang sekarang tampil, terbit, saat dijalanka
 
     expect($site['sections']['identitas']['image'])->not->toBeNull()
         ->and($site['sections']['sambutan']['image']['alt'])->toBe('Halaman dan gedung sekolah Tiara Aksara')
-        ->and($site['sambutanPhoto']['alt'])->toBe('Lapangan dan kompleks sekolah dari atas')
+        ->and(array_column($site['sambutanPhotos'], 'alt'))->toBe(['Lapangan dan kompleks sekolah dari atas'])
+        ->and($site['sections']['sambutan-ketua']['title'])->toBe('Selayang Pandang')
+        ->and($site['sections']['sambutan-ketua']['lead'])->toStartWith('Dengan izin Allah SWT, Yayasan Tiara Aksara')
         ->and($site['sections']['ambulans']['image'])->not->toBeNull()
         ->and($site['sections']['sambutan']['lead'])->toContain('25 April 1997')
         ->and($site['ribbon'])->toBe(["Tahfidz Al-Qur'an", 'Multiple Intelligence', 'Terakreditasi A', 'Pembiasaan Ibadah', 'Kelas Industri', 'Ramah Anak', 'Kolam Renang', 'Sejak 1997'])

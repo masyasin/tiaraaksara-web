@@ -22,7 +22,7 @@ import { HeroSlider } from '@/components/HeroSlider';
 import { AnnouncementTicker } from '@/components/Announcements';
 import { Footer, MoreLink, Navbar, SectionHead, Testimonials, ThemeScope, themeVars } from '@/components/layout';
 import { FaqList } from '@/components/FaqList';
-import type { Partner, SectionKey, Unit } from '@/types/page-data';
+import type { Partner, ResponsiveImage, SectionKey, Unit } from '@/types/page-data';
 
 const T = site.portalTheme;
 
@@ -47,20 +47,24 @@ const homeNav = (): NavItem[] => {
 function Ribbon() {
     if (site.ribbon.length === 0) return null;
 
-    const row = (hidden: boolean) => (
-        <div className="flex flex-none items-center" aria-hidden={hidden || undefined}>
-            {site.ribbon.map((r, i) => (
-                <span key={i} className="flex items-center whitespace-nowrap">
-                    <span className="px-7 font-display text-[clamp(18px,2.2vw,30px)] font-semibold text-head">{r}</span>
-                    <Star size={14} className="text-tint" />
-                </span>
-            ))}
-        </div>
-    );
+    const icons = ikonDaftar(site.ribbon);
+
     return (
-        <div className="ribbon-wrap bg-soft py-6" aria-label="Keunggulan Tiara Aksara">
+        <div className="bg-paper pt-6">
             <div className="wrap">
-                <div className="ribbon-clip overflow-hidden"><div className="ribbon">{row(false)}{row(true)}</div></div>
+                {/* Diam untuk semua orang (engineer, 26 Des 2026): konten bergerak wajib bertombol jeda. */}
+                <ul aria-label="Keunggulan Tiara Aksara" className="ribbon grid auto-rows-fr grid-cols-2 gap-2 min-[900px]:grid-cols-4 min-[900px]:gap-3">
+                    {site.ribbon.map((r, i) => {
+                        const Icon = icons[i]!;
+
+                        return (
+                            <li key={i} style={themeVars(warnaKartu(i))} className="theme-scope pita flex min-h-[48px] items-center justify-center gap-2.5 rounded-full px-3.5 py-2 text-center font-display text-[clamp(14px,4vw,18px)] font-semibold leading-snug text-head">
+                                <Icon size={22} strokeWidth={1.75} aria-hidden className="flex-none text-tint" />
+                                {r}
+                            </li>
+                        );
+                    })}
+                </ul>
             </div>
         </div>
     );
@@ -81,12 +85,13 @@ function Angka() {
                         const Icon = icons[i]!;
 
                         return (
-                            <Rise key={x.label} style={themeVars(warnaKartu(i))} className="theme-scope flex flex-col-reverse justify-end rounded-[28px] bg-soft px-3 py-7 text-center sm:py-8">
-                                <dt className="mt-3 text-[15px] leading-snug text-ink/70">{x.label}</dt>
-                                {/* Ikonnya di dalam `dd`: isi `<dl>` tetap hanya dt/dd. */}
+                            // Sudut "daun" berselang-seling agar deretannya tidak kaku.
+                            <Rise key={x.label} style={themeVars(warnaKartu(i))} className={`theme-scope kartu-angka relative isolate flex flex-col-reverse justify-end overflow-hidden px-3 py-8 text-center text-head sm:py-10 ${i % 2 ? 'rounded-[18px_56px]' : 'rounded-[56px_18px]'}`}>
+                                <dt className="mt-3 text-[15px] font-medium leading-snug text-ink">{x.label}</dt>
+                                {/* Ikon di dalam `dd`: isi `<dl>` tetap hanya dt/dd. Bintang hiasnya digambar `.kartu-angka::after`. */}
                                 <dd>
-                                    <Icon size={30} strokeWidth={1.75} aria-hidden className="mx-auto mb-3 text-tint" />
-                                    <Counter to={x.value} suffix={x.suffix} className="font-display text-[clamp(38px,5vw,68px)] font-bold leading-none tracking-tight text-tint" />
+                                    <Icon size={34} strokeWidth={1.75} aria-hidden className="mx-auto mb-3 text-tint" />
+                                    <Counter to={x.value} suffix={x.suffix} className="font-display text-[clamp(38px,5vw,68px)] font-bold leading-none tracking-tight" />
                                 </dd>
                             </Rise>
                         );
@@ -169,24 +174,43 @@ function Pimpinan() {
 /** Paragraf yang diawali tanda petik ditampilkan sebagai kutipan. */
 const isQuote = (text: string): boolean => /^["“]/.test(text);
 
+/** Kata sambutan ketua yayasan; `null` = draf atau belum ditulis. */
+const sambutanKetua = () => {
+    const head = section('sambutan-ketua');
+
+    return head && paragraphs(head.lead).length > 0 ? head : null;
+};
+
+/**
+ * `sizes` untuk foto yang dipotong `object-cover`: bila bingkainya lebih tinggi
+ * daripada fotonya, foto dirender lebih lebar dari bingkai dan butuh berkas lebih besar.
+ */
+const ukuranPotong = (photo: ResponsiveImage | null, rasioBingkai: number, lebarLayar: number, lebarPonsel: number) => {
+    const k = photo?.height ? Math.max(1, photo.width / photo.height / rasioBingkai) : 1;
+
+    return `(min-width: 640px) ${Math.ceil(lebarLayar * k)}px, ${Math.ceil(lebarPonsel * k)}vw`;
+};
+
+/** Cerita yayasan: satu foto lebar di atas, dua di bawahnya (foto kegiatan berorientasi mendatar). */
 function Tentang() {
     const head = section('sambutan');
-    const { chairman, sambutanPhoto: inset } = site;
+    // Ketua diperkenalkan di seksi sambutannya sendiri; di sini hanya bila seksi itu tidak tampil.
+    const chairman = sambutanKetua() ? null : site.chairman;
     if (!head) return null;
 
     const text = paragraphs(head.lead);
     if (!head.title && text.length === 0) return null;
 
+    const extras = site.sambutanPhotos;
+
     return (
         <section id="tentang" className="band">
-            <div className="wrap grid items-center gap-10 sm:gap-16 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-24">
-                <div className="reveal relative mx-auto h-[380px] w-full max-w-[520px] sm:h-[580px]">
-                    <Photo image={head.image} sizes="(min-width: 1024px) 400px, 70vw" alt="Halaman dan gedung sekolah Tiara Aksara" theme={T} shape="arch" frame className={`absolute left-0 top-0 ${inset ? 'h-[86%] w-[74%]' : 'h-full w-full'}`} />
-                    {inset && (
-                        <div data-speed="0.04" className="absolute bottom-0 right-0 h-[42%] w-[52%]">
-                            <Photo image={inset} sizes="(min-width: 640px) 270px, 52vw" alt={inset.alt} theme={T} shape="soft" className="h-full w-full" />
-                        </div>
-                    )}
+            <div className="wrap grid items-center gap-10 sm:gap-16 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-20">
+                <div className="reveal mx-auto grid w-full max-w-[560px] grid-cols-2 gap-3 sm:gap-4">
+                    <Photo image={head.image} sizes={ukuranPotong(head.image, 3 / 2, 560, 92)} alt="Kegiatan Tiara Aksara" theme={T} shape="leaf" className="col-span-2 aspect-[3/2] min-h-0" />
+                    {extras.map((photo) => extras.length === 1
+                        ? <Photo key={photo.src} image={photo} sizes={ukuranPotong(photo, 2, 560, 92)} alt={photo.alt} theme={T} shape="leaf-alt" className="col-span-2 aspect-[2/1] min-h-0" />
+                        : <Photo key={photo.src} image={photo} sizes={ukuranPotong(photo, 4 / 3, 272, 45)} alt={photo.alt} theme={T} shape="leaf-alt" className="aspect-[4/3] min-h-0" />)}
                 </div>
                 <div className="reveal" style={at(120)}>
                     {head.title && <h2 className="h-section text-head">{judul(head.title)}</h2>}
@@ -205,6 +229,42 @@ function Tentang() {
                         )}
                     </figure>
                     {site.nav.profil && <a href="/profil" className="btn btn-line mt-8">Baca profil yayasan</a>}
+                </div>
+            </div>
+        </section>
+    );
+}
+
+/** Sambutan ketua yayasan: kata sambutan di kiri, foto besar beliau di kanan. */
+function Sambutan() {
+    const head = sambutanKetua();
+    if (!head) return null;
+
+    const { chairman } = site;
+    const photo = head.image ?? chairman?.image ?? null;
+
+    return (
+        <section id="sambutan" className="band">
+            <div className="wrap grid items-center gap-10 sm:gap-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-20">
+                <div className="reveal mx-auto h-[420px] w-full max-w-[440px] sm:h-[540px] lg:order-2">
+                    <Photo image={photo} sizes={ukuranPotong(photo, 440 / 540, 440, 92)} alt={chairman?.name ?? 'Ketua yayasan'} theme={T} shape="arch" frame className="h-full w-full" />
+                </div>
+                <div className="reveal" style={at(120)}>
+                    {head.title && <h2 className="h-section text-head">{judul(head.title)}</h2>}
+                    <figure className="mt-6">
+                        <blockquote>
+                            {paragraphs(head.lead).map((p) => (
+                                <p key={p} className="mt-4 font-display text-[20px] leading-[1.6] text-head first:mt-0 sm:text-[23px]">{p}</p>
+                            ))}
+                        </blockquote>
+                        {chairman && (
+                            <figcaption className="mt-8 border-l-4 border-brand/45 pl-4">
+                                <span className="block font-display text-[19px] font-bold text-head">{chairman.name}</span>
+                                <span className="text-[15px] text-ink/70">{chairman.position}</span>
+                            </figcaption>
+                        )}
+                    </figure>
+                    {site.nav.profil && <a href="/profil" className="btn btn-line mt-8">Baca sambutan lengkap</a>}
                 </div>
             </div>
         </section>
@@ -282,12 +342,13 @@ function PointList({ id, sectionKey, items, more }: {
                         const Icon = icons[i]!;
 
                         return (
-                            // Ponsel: ikon di samping agar ringkas; layar lebar: ikon di atas.
-                            <Rise as="li" key={r.t} style={themeVars(warnaKartu(i))} className="theme-scope flex gap-4 rounded-[24px] bg-soft p-5 sm:flex-col sm:gap-5 sm:p-6">
-                                <Icon size={34} strokeWidth={1.6} aria-hidden className="flex-none self-start text-tint" />
-                                <span>
-                                    <span className="block font-display text-[18px] font-bold leading-snug text-head sm:text-[19px]">{judul(r.t)}</span>
-                                    <span className="mt-1.5 block text-[15px] leading-relaxed text-ink/70">{r.d}</span>
+                            // Ponsel: ikon di samping agar ringkas; layar lebar: ikon di atas, rata tengah.
+                            <Rise as="li" key={r.t} style={themeVars(warnaKartu(i))} className="theme-scope kartu-butir flex gap-4 p-5 sm:flex-col sm:items-center sm:gap-5 sm:py-8 sm:text-center">
+                                <Icon size={38} strokeWidth={1.5} aria-hidden className="flex-none self-start text-tint sm:self-center" />
+                                <span className="flex flex-col sm:items-center">
+                                    <span className="block text-balance font-display text-[18px] font-bold leading-snug text-head sm:text-[19px]">{judul(r.t)}</span>
+                                    <span className="garis-butir mt-3" aria-hidden />
+                                    <span className="mt-3 block text-pretty text-[15px] leading-relaxed text-ink/70">{r.d}</span>
                                 </span>
                             </Rise>
                         );
@@ -542,9 +603,12 @@ export function Portal() {
                 <AnnouncementTicker />
                 <Ribbon />
                 <Angka />
-                <Jenjang />
-                <Pimpinan />
                 <Tentang />
+                <Jenjang />
+                <Berita />
+                <Agenda />
+                <Sambutan />
+                <Pimpinan />
                 <PointList id="alasan" sectionKey="alasan" items={site.reasons} />
                 <PointList id="kurikulum" sectionKey="kurikulum" items={site.curriculum} more={hasPage('kurikulum') ? { href: '/kurikulum', label: 'Lihat kurikulum lengkap' } : undefined} />
                 <Fasilitas />
@@ -552,11 +616,9 @@ export function Portal() {
                 <Kehidupan />
                 <JejakDigital />
                 <Testimoni />
-                <Berita />
-                <Agenda />
-                <LogoStrip id="logo" sectionKey="alumni-ptn" partners={site.partners.ptn} soft />
-                <LogoStrip sectionKey="mitra-industri" partners={site.partners.industri} />
-                <LogoStrip sectionKey="mitra-strategis" partners={site.partners.strategis} soft />
+                <LogoStrip id="logo" sectionKey="alumni-ptn" partners={site.partners.ptn} />
+                <LogoStrip sectionKey="mitra-industri" partners={site.partners.industri} soft />
+                <LogoStrip sectionKey="mitra-strategis" partners={site.partners.strategis} />
                 <FaqUmum />
                 <Ambulans />
             </main>

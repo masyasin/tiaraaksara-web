@@ -3,7 +3,7 @@ import { RevealWords } from './motion';
 import { FloatingActions } from './FloatingActions';
 import { AnnouncementPopup } from './Announcements';
 import { useScrollProgress } from '@/lib/reveal';
-import { ChevronLeft, ChevronRight, Clock, House, Mail,MapPin, Menu, MessageCircle, Monitor, Moon, Phone, Sun, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Clock, House, Mail,MapPin, Menu, MessageCircle, Monitor, Moon, Pause, Phone, Play, Quote, Sun, X } from 'lucide-react';
 import { site, waLink } from '@/data/site';
 import { unitById, units } from '@/data/units';
 import { judul } from '@/lib/judul';
@@ -18,7 +18,8 @@ import { Star, rgb } from './ornaments';
 import { Logo, Photo } from './Photo';
 import { RegisterButton } from './RegisterButton';
 import { SiteSearch } from './SiteSearch';
-import { SocialIcon } from './SocialIcon';
+import { AppLinks } from './AppLinks';
+import { GoogleMapsIcon, SocialIcon } from './SocialIcon';
 import { SpmbInfoLink } from './SpmbInfoLink';
 import type { ResponsiveImage, Testimonial, Theme, UnitId } from '@/types/page-data';
 
@@ -270,39 +271,61 @@ export function Navbar({ links, title, sub, view, onDark, current }: { links: Na
 
 const AUTOPLAY_MS = 6500;
 
+/** Huruf awal dua kata pertama nama, untuk lencana pengganti foto. */
+const inisial = (nama: string) => nama.split(/\s+/).slice(0, 2).map((kata) => kata.charAt(0)).join('').toUpperCase();
+
+const PANAH = 'grid h-11 w-11 flex-none place-items-center rounded-full bg-soft text-head transition-transform hover:-translate-y-0.5 sm:h-12 sm:w-12';
+
 export function Testimonials({ items }: { items: Testimonial[] }) {
     const [i, setI] = useState(0);
     const [paused, setPaused] = useState(false);
+    // Dijeda lewat tombol; terpisah dari tahanan sementara karena disorot atau fokus.
+    const [stopped, setStopped] = useState(false);
+    const held = paused || stopped;
     const n = items.length;
     const go = (d: number) => setI((x) => (x + d + n) % n);
     useEffect(() => {
-        if (paused || n < 2) return;
+        if (held || n < 2) return;
         const t = setTimeout(() => setI((x) => (x + 1) % n), AUTOPLAY_MS);
         return () => clearTimeout(t);
-    }, [i, paused, n]);
+    }, [i, held, n]);
     return (
-        <div className="reveal grid gap-10 md:grid-cols-[minmax(0,1fr)_auto] md:items-end"
+        <div className="reveal kartu-testimoni relative isolate mx-auto max-w-[940px] overflow-hidden px-5 py-8 text-center sm:px-14 sm:py-10"
             onPointerEnter={() => setPaused(true)} onPointerLeave={() => setPaused(false)}
             onFocusCapture={() => setPaused(true)} onBlurCapture={() => setPaused(false)}>
             <div className="grid" aria-live="polite">
                 {items.map((t, k) => (
-                    <figure key={t.name} className="quote-slide" data-on={k === i} aria-hidden={k !== i}>
-                        <Star size={22} className="text-tint" />
-                        <blockquote className="mt-6 max-w-[30ch] font-display text-[clamp(26px,3.2vw,40px)] leading-[1.25] text-head">{t.summary}</blockquote>
-                        <figcaption className="mt-8">
-                            <span className="block font-semibold text-head">{t.name}</span>
-                            <span className="text-[15px] text-ink/70">{t.role}</span>
+                    <figure key={t.name} className="quote-slide flex flex-col items-center justify-center" data-on={k === i} aria-hidden={k !== i}>
+                        <Quote size={40} strokeWidth={1.5} className="text-tint" aria-hidden />
+                        <blockquote className="mt-6 max-w-[34ch] text-balance font-display text-[clamp(21px,2.4vw,31px)] leading-[1.45] text-head">{t.summary}</blockquote>
+                        <figcaption className="mt-8 flex items-center gap-3 text-left">
+                            <span className="lencana-inisial grid h-12 w-12 flex-none place-items-center rounded-full font-display text-[15px] font-bold text-white" aria-hidden>{inisial(t.name)}</span>
+                            <span>
+                                <span className="block font-semibold text-head">{t.name}</span>
+                                <span className="block text-[15px] text-ink/70">{t.role}</span>
+                            </span>
                         </figcaption>
                     </figure>
                 ))}
             </div>
-            <div className="flex items-center gap-4">
-                <span className="relative block h-[2px] w-20 overflow-hidden rounded-full bg-brand/20" aria-hidden>
-                    <span key={i} className={`autoplay-bar absolute inset-0 sheen ${paused ? 'paused' : ''}`} style={{ '--dur': `${AUTOPLAY_MS}ms` } as CSSProperties} />
+            <div className="mt-6 flex items-center justify-center gap-2 sm:gap-4">
+                <button aria-label="Testimoni sebelumnya" onClick={() => go(-1)} className={PANAH}><ChevronLeft size={20} /></button>
+                <span className="relative block h-[3px] w-12 overflow-hidden rounded-full bg-brand/20 sm:w-20" aria-hidden>
+                    <span key={i} className={`autoplay-bar absolute inset-0 sheen ${held ? 'paused' : ''}`} style={{ '--dur': `${AUTOPLAY_MS}ms` } as CSSProperties} />
                 </span>
-                <span className="text-[14px] tabular-nums text-ink/70">{i + 1} / {n}</span>
-                <button aria-label="Testimoni sebelumnya" onClick={() => go(-1)} className="grid h-12 w-12 place-items-center rounded-full bg-white text-deep shadow-[0_8px_24px_-12px_rgba(9,40,52,.4)] transition-transform hover:-translate-y-0.5"><ChevronLeft size={20} /></button>
-                <button aria-label="Testimoni berikutnya" onClick={() => go(1)} className="grid h-12 w-12 place-items-center rounded-full bg-white text-deep shadow-[0_8px_24px_-12px_rgba(9,40,52,.4)] transition-transform hover:-translate-y-0.5"><ChevronRight size={20} /></button>
+                <span className="whitespace-nowrap text-[14px] tabular-nums text-ink/70">{i + 1} / {n}</span>
+                <button aria-label="Testimoni berikutnya" onClick={() => go(1)} className={PANAH}><ChevronRight size={20} /></button>
+                {n > 1 && (
+                    <button
+                        type="button"
+                        aria-label={stopped ? 'Putar testimoni' : 'Jeda testimoni'}
+                        // Permintaan memutar mengalahkan tahanan karena fokus pada tombol ini.
+                        onClick={() => { setPaused(false); setStopped((s) => !s); }}
+                        className="grid h-11 w-11 flex-none place-items-center rounded-full text-ink/60 transition-colors hover:bg-soft hover:text-head focus-visible:bg-soft focus-visible:text-head active:bg-soft active:text-head"
+                    >
+                        {stopped ? <Play size={15} aria-hidden /> : <Pause size={15} aria-hidden />}
+                    </button>
+                )}
             </div>
         </div>
     );
@@ -382,13 +405,14 @@ export function Footer({ theme, view }: { theme: Theme; view: View }) {
                     {about && <p className="mt-6 max-w-[40ch] text-[15px] leading-relaxed text-white/65">{about}</p>}
                     <div className="mt-7 flex flex-wrap gap-2.5">
                         {site.contact.socials.map((s) => (
-                            <a key={s.label} href={s.href} target="_blank" rel="noreferrer" aria-label={s.label} title={s.label} className="grid h-11 w-11 place-items-center rounded-full border border-white/15 text-white/75 transition-colors duration-300 hover:border-glow/70 hover:text-glow">
+                            <a key={s.label} href={s.href} target="_blank" rel="noreferrer" aria-label={s.label} title={s.label} className="grid h-11 w-11 place-items-center rounded-full border border-white/15 transition-[border-color,translate] duration-300 hover:-translate-y-0.5 hover:border-glow/70">
                                 <SocialIcon label={s.label} />
                             </a>
                         ))}
                     </div>
+                    <AppLinks />
                 </div>
-                <div className="lg:border-l lg:border-white/10 lg:pl-10">
+                <div>
                     <FooterHeading>Jenjang</FooterHeading>
                     <ul className="mt-5 grid gap-1 text-[15px]">
                         {units.map((u) => (
@@ -396,12 +420,12 @@ export function Footer({ theme, view }: { theme: Theme; view: View }) {
                         ))}
                     </ul>
                 </div>
-                <div className="lg:border-l lg:border-white/10 lg:pl-10">
+                <div>
                     <FooterHeading>Alamat</FooterHeading>
                     <p className="mt-5 flex gap-2.5 text-[15px] leading-relaxed text-white/75"><MapPin size={17} className="mt-0.5 flex-none text-glow/70" aria-hidden />{site.contact.address}</p>
-                    <a href={site.contact.maps} target="_blank" rel="noreferrer" className="mt-3 inline-flex min-h-[44px] items-center text-[14px] font-medium text-glow underline-offset-4 hover:underline">Buka di Google Maps</a>
+                    <a href={site.contact.maps} target="_blank" rel="noreferrer" className="mt-3 inline-flex min-h-[44px] items-center gap-2.5 text-[14px] font-medium text-glow underline-offset-4 hover:underline"><GoogleMapsIcon />Buka di Google Maps</a>
                 </div>
-                <div className="lg:border-l lg:border-white/10 lg:pl-10">
+                <div>
                     <FooterHeading>Hubungi Kami</FooterHeading>
                     <dl className="mt-5 grid gap-4 text-[15px]">
                         {/* `dt`/`dd` anak langsung pembungkus `dl`; ikon diletakkan di dalam `dt`. */}

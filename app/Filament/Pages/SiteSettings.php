@@ -77,6 +77,7 @@ final class SiteSettings extends Page
             'contact_hours' => SiteSetting::get(SiteSetting::CONTACT_HOURS, ''),
             'contact_brochure' => SiteSetting::get(SiteSetting::CONTACT_BROCHURE, ''),
             'contact_app_url' => SiteSetting::get(SiteSetting::CONTACT_APP_URL, ''),
+            'contact_app_ios_url' => SiteSetting::get(SiteSetting::CONTACT_APP_IOS_URL, ''),
             'contact_phone' => SiteSetting::get(SiteSetting::CONTACT_PHONE, ''),
             'contact_whatsapp' => SiteSetting::get(SiteSetting::CONTACT_WHATSAPP, ''),
             'contact_email' => SiteSetting::get(SiteSetting::CONTACT_EMAIL, ''),
@@ -126,11 +127,18 @@ final class SiteSettings extends Page
                             ->helperText('Wajib diawali https://')
                             ->columnSpanFull(),
                         TextInput::make('contact_app_url')
-                            ->label('Tautan aplikasi Tiara Aksara Mobile')
+                            ->label('Aplikasi Android (tautan Google Play)')
                             ->url()
                             ->rule('url:https')
                             ->maxLength(255)
-                            ->helperText('Wajib diawali https://')
+                            ->helperText('Wajib diawali https://. Kosongkan untuk menyembunyikan tombolnya.')
+                            ->columnSpanFull(),
+                        TextInput::make('contact_app_ios_url')
+                            ->label('Aplikasi iOS (tautan App Store)')
+                            ->url()
+                            ->rule('url:https')
+                            ->maxLength(255)
+                            ->helperText('Wajib diawali https://. Kosongkan untuk menyembunyikan tombolnya.')
                             ->columnSpanFull(),
                     ])
                     ->columns(2),
@@ -202,6 +210,7 @@ final class SiteSettings extends Page
             SiteSetting::CONTACT_HOURS => $str($data['contact_hours']),
             SiteSetting::CONTACT_BROCHURE => $str($data['contact_brochure']),
             SiteSetting::CONTACT_APP_URL => $str($data['contact_app_url']),
+            SiteSetting::CONTACT_APP_IOS_URL => $str($data['contact_app_ios_url']),
             SiteSetting::CONTACT_SOCIALS => [
                 'instagram' => $str($data['social_instagram']),
                 'facebook' => $str($data['social_facebook']),

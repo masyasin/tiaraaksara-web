@@ -3,9 +3,49 @@ import { contrastRatio } from './contrast';
 import { units } from '@/data/units';
 import { site } from '@/data/site';
 import { themeVars } from '@/components/layout';
+import { warnaKartu } from './warna';
 
 const PAPER_LIGHT = '255 255 255';
 const PAPER_DARK = '11 23 28';
+const INK_LIGHT = '20 45 53';
+const INK_DARK = '230 240 242';
+
+/** Warna latar hasil `rgb(atas / alpha)` di atas `bawah`. */
+const campur = (atas: string, bawah: string, alpha: number) => {
+    const b = bawah.split(' ').map(Number);
+    return atas.split(' ').map((v, i) => Math.round(Number(v) * alpha + b[i]! * (1 - alpha))).join(' ');
+};
+
+describe('kartu angka & pil pita lembut (latar --brand 9%)', () => {
+    it.each([0, 1, 2, 3])('warna ke-%i: tulisan dan ikon terbaca di tema terang dan gelap', (i) => {
+        const theme = warnaKartu(i);
+        const vars = themeVars(theme) as Record<string, string>;
+        const terang = campur(theme.brand, PAPER_LIGHT, 0.09);
+        const gelap = campur(theme.brandDark, PAPER_DARK, 0.09);
+
+        // Tulisan memakai --head: warna tua jenjang di tema terang, --ink di tema gelap.
+        expect(contrastRatio(theme.deep, terang)).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio('230 240 242', gelap)).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(vars['--tint-light']!, terang)).toBeGreaterThanOrEqual(3);
+        expect(contrastRatio(vars['--tint-dark']!, gelap)).toBeGreaterThanOrEqual(3);
+    });
+});
+
+describe('kartu butir (gradasi --brand sampai 12%)', () => {
+    // `ink` 70% di atas latar kartu: teks penjelas. Nilai tinta mengikuti `--ink` di site.css.
+    it.each([0, 1, 2, 3])('warna ke-%i: judul, penjelas, dan ikon terbaca di bidang terpekat', (i) => {
+        const theme = warnaKartu(i);
+        const vars = themeVars(theme) as Record<string, string>;
+        const terang = campur(theme.brand, PAPER_LIGHT, 0.12);
+        const gelap = campur(theme.brandDark, PAPER_DARK, 0.12);
+
+        expect(contrastRatio(theme.deep, terang)).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(campur(INK_LIGHT, terang, 0.7), terang)).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(campur(INK_DARK, gelap, 0.7), gelap)).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(vars['--tint-light']!, terang)).toBeGreaterThanOrEqual(3);
+        expect(contrastRatio(vars['--tint-dark']!, gelap)).toBeGreaterThanOrEqual(3);
+    });
+});
 
 describe('contrastRatio', () => {
     it('putih di atas hitam adalah kontras maksimum (21:1)', () => {

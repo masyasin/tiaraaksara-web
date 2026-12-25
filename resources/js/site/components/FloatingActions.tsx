@@ -3,7 +3,7 @@
  * Ditumpuk dalam satu kolom agar keduanya tidak pernah saling menindih, dan di
  * z-30 agar tertutup header/menu ponsel (z-40) serta popup pencarian.
  */
-import { ArrowUp, MessageCircleHeart } from 'lucide-react';
+import { ArrowUp, Clock, MessageCircleHeart } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { site, waLink } from '@/data/site';
 
@@ -59,14 +59,22 @@ export function FloatingActions({ about = 'Tiara Aksara' }: { about?: string }) 
                     href={waLink(`Assalamu'alaikum, saya ingin bertanya tentang ${about}.`)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={`btn-primary pointer-events-auto flex min-h-[56px] max-w-[calc(100vw-2rem)] items-center rounded-full p-2 motion-safe:animate-[enter_.4s_ease-out] sm:gap-3 sm:pr-6 ${ringkas ? '' : 'gap-3 pr-6'}`}
+                    className={`chat-fab pointer-events-auto flex max-w-[calc(100vw-2rem)] items-center rounded-full p-1.5 text-head motion-safe:animate-[enter_.4s_ease-out] sm:gap-3 sm:pr-6 ${ringkas ? '' : 'gap-3 pr-6'}`}
                 >
-                    <span className="grid h-10 w-10 flex-none place-items-center rounded-full bg-white/20">
-                        <MessageCircleHeart size={24} strokeWidth={1.8} aria-hidden />
+                    <span className="relative grid h-12 w-12 flex-none place-items-center">
+                        <span aria-hidden className="chat-halo absolute inset-0 rounded-full" />
+                        <span className="chat-badge relative grid h-full w-full place-items-center rounded-full text-white">
+                            <MessageCircleHeart size={24} strokeWidth={1.8} aria-hidden />
+                        </span>
                     </span>
                     <span className={ringkas ? 'max-sm:sr-only' : ''}>
-                        <span className="block text-[15px] font-semibold leading-tight">Yuk, mulai percakapan</span>
-                        {hours && <span className="mt-0.5 block text-[12px] leading-tight">Aktif {hours}</span>}
+                        <span className="block text-[15px] font-bold leading-tight">Yuk, mulai percakapan</span>
+                        {hours && (
+                            <span className="mt-1 flex items-center gap-1.5 text-[12px] leading-tight text-muted">
+                                <Clock size={12} aria-hidden className="flex-none text-tint" />
+                                Aktif {hours}
+                            </span>
+                        )}
                     </span>
                     <span className="sr-only"> lewat WhatsApp (membuka tab baru)</span>
                 </a>

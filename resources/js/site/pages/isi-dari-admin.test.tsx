@@ -57,6 +57,35 @@ describe('beranda', () => {
         expect(within(tentang).getByText(site.chairman!.name)).toBeInTheDocument();
     });
 
+    it('cerita yayasan menampilkan foto utama dan foto tambahannya', () => {
+        setSection('sambutan', { image: responsiveImage('wisuda') });
+        site.sambutanPhotos = [responsiveImage('umroh'), responsiveImage('siswa')];
+        render(<Portal />);
+
+        const alts = within(el('tentang')!).getAllByRole('img').map((img) => img.getAttribute('alt'));
+        expect(alts).toEqual(['Alt wisuda', 'Alt umroh', 'Alt siswa']);
+    });
+
+    it('sambutan ketua tampil sebagai seksi sendiri, dan namanya tidak diulang di cerita yayasan', () => {
+        site.sections = { ...site.sections, 'sambutan-ketua': { title: 'Selayang Pandang', lead: 'Kalimat sambutan contoh.', image: responsiveImage('ketua'), hidden: false } };
+        site.nav = { ...site.nav, profil: true };
+        render(<Portal />);
+
+        const sambutan = within(el('sambutan')!);
+        expect(sambutan.getByRole('heading', { level: 2 })).toHaveTextContent('Selayang Pandang');
+        expect(sambutan.getByText('Kalimat sambutan contoh.')).toBeInTheDocument();
+        expect(sambutan.getByText(site.chairman!.name)).toBeInTheDocument();
+        expect(sambutan.getByRole('img', { name: 'Alt ketua' })).toBeInTheDocument();
+        expect(sambutan.getByRole('link', { name: 'Baca sambutan lengkap' })).toHaveAttribute('href', '/profil');
+        expect(within(el('tentang')!).queryByText(site.chairman!.name)).toBeNull();
+    });
+
+    it('tanpa kata sambutan, seksi sambutan ketua tidak ada', () => {
+        render(<Portal />);
+
+        expect(el('sambutan')).toBeNull();
+    });
+
     it('pimpinan diambil dari data staf; kosong berarti tanpa seksi', () => {
         site.leaders = [{ name: 'Pak Kepala', position: 'Kepala SDIT', units: ['sdit'], image: responsiveImage('kepala') }];
         const { unmount } = render(<Portal />);

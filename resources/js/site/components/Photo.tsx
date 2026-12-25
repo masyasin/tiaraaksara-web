@@ -3,9 +3,12 @@ import { site } from '@/data/site';
 import type { ResponsiveImage, Theme } from '@/types/page-data';
 import { GeoPattern, rgb } from './ornaments';
 
-type Shape = 'arch' | 'soft' | 'round' | 'door';
+type Shape = 'arch' | 'soft' | 'round' | 'door' | 'leaf' | 'leaf-alt';
 const shapes: Record<Shape, string> = {
     arch: 'rounded-t-[999px] rounded-b-[28px]',
+    /* Sudut "daun" seperti kartu butir; `leaf-alt` cerminannya. */
+    leaf: 'rounded-[56px_18px]',
+    'leaf-alt': 'rounded-[18px_44px]',
     /* Gerbang: lengkung di atas, rata di bawah karena menempel ke tepi hero. */
     door: 'rounded-t-[999px]',
     soft: 'rounded-[28px]',

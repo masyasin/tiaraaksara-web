@@ -19,6 +19,8 @@ const HERO_SLIDE_MS = 6000;
 const SWIPE_PX = 48;
 
 const control = 'grid h-11 w-11 flex-none place-items-center rounded-full bg-white/10 text-white transition-transform hover:-translate-y-0.5';
+/** Jeda/putar sengaja halus: jarang dipakai, tetapi wajib ada (WCAG 2.2.2). */
+const quietControl = 'grid h-11 w-11 flex-none place-items-center rounded-full text-white/60 transition-colors hover:bg-white/10 hover:text-white focus-visible:bg-white/10 focus-visible:text-white active:bg-white/10 active:text-white';
 
 /** Lebar kolom hero: di ponsel gerbang di atas teks, di layar lebar bersebelahan. */
 const gateSize = 'h-[clamp(230px,36svh,330px)] max-w-[270px] sm:h-[clamp(300px,46svh,600px)] sm:max-w-[440px] lg:h-[clamp(500px,74svh,660px)] lg:max-w-[480px]';
@@ -241,9 +243,9 @@ export function HeroSlider() {
                                 aria-label={playing ? 'Jeda slide' : 'Putar slide otomatis'}
                                 // Permintaan eksplisit untuk memutar mengalahkan jeda karena fokus.
                                 onClick={() => { setFocused(false); setPlaying((p) => !p); }}
-                                className={control}
+                                className={quietControl}
                             >
-                                {playing ? <Pause size={18} aria-hidden /> : <Play size={18} aria-hidden />}
+                                {playing ? <Pause size={15} aria-hidden /> : <Play size={15} aria-hidden />}
                             </button>
                         </div>
                     )}

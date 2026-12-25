@@ -93,11 +93,12 @@ function Pillars({ u }: { u: Unit }) {
                         const Icon = icons[i]!;
 
                         return (
-                            <div key={p.t} data-butir className="theme-scope reveal flex gap-4 rounded-[24px] bg-soft p-5 sm:flex-col sm:gap-5 sm:p-6" style={{ ...themeVars(warnaKartu(i)), ...at(i * 90) }}>
-                                <Icon size={34} strokeWidth={1.6} aria-hidden className="flex-none self-start text-tint" />
-                                <div>
-                                    <h3 className="font-display text-[20px] leading-snug text-head sm:text-[22px]">{judul(p.t)}</h3>
-                                    <p className="mt-2 text-[16px] text-ink/70">{p.d}</p>
+                            <div key={p.t} data-butir className="theme-scope reveal kartu-butir flex gap-4 p-5 sm:flex-col sm:items-center sm:gap-5 sm:py-8 sm:text-center" style={{ ...themeVars(warnaKartu(i)), ...at(i * 90) }}>
+                                <Icon size={38} strokeWidth={1.5} aria-hidden className="flex-none self-start text-tint sm:self-center" />
+                                <div className="flex flex-col sm:items-center">
+                                    <h3 className="text-balance font-display text-[20px] leading-snug text-head sm:text-[22px]">{judul(p.t)}</h3>
+                                    <span className="garis-butir mt-3" aria-hidden />
+                                    <p className="mt-3 text-pretty text-[16px] text-ink/70">{p.d}</p>
                                 </div>
                             </div>
                         );

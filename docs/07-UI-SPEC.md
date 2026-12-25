@@ -87,22 +87,31 @@ Tema unit disimpan di `units.theme` (JSON hex) dan dikonversi ke triplet RGB di 
 ```text
 ┌───────────────────────── Navbar (transparan → solid saat gulir) ──── [Tema ☾] [Informasi SPMB ↗] ┐
 │ HERO "gerbang lengkung" di bidang malam: 3 slide (§3.1.1)                                 │
-├── Pita keunggulan (bergulir pelan; diam menjadi petak 4/2 kolom) ─────────────────────────┤
+├── Pita keunggulan (diam, petak 4/2 kolom) ────────────────────────────────────────────────┤
 │ ANGKA: 4 angka berhitung                                                                 │
+│ TENTANG: cerita yayasan, 1 foto lebar + 2 foto, kutipan → /profil   (engineer, 26 Des)    │
 │ JENJANG "Enam pintu": 6 lengkung tinggi bergradasi warna unit; di HP digeser              │
-│ PIMPINAN · TENTANG (dua foto + kutipan ketua → /profil) · 10 ALASAN · KURIKULUM           │
+│ BERITA: slider 9 terbaru → /berita · AGENDA (3) → /agenda   (engineer, 26 Des 2026)       │
+│ SAMBUTAN KETUA (foto besar + sambutan) · PIMPINAN · 10 ALASAN · KURIKULUM                 │
 │ FASILITAS: rel geser → /fasilitas · PRESTASI (3) → /prestasi                              │
 │ KEHIDUPAN: mozaik + 8 foto → /galeri · VIDEO · TESTIMONI                                  │
-│ BERITA: slider 9 terbaru → /berita · AGENDA (3) → /agenda                                 │
 │ LOGO PTN & mitra · FAQ umum · AMBULANS (kartu ringkas → /ambulans)                        │
 └── Footer: kontak, peta, 6 unit, media sosial, tautan halaman yang berisi ─────────────────┘
 ```
 
+**Kolom footer** tanpa garis pemisah tegak (keputusan engineer, 26 Des 2026; menyimpang dari prototipe); tautan "Buka di Google Maps" berikon pin warna asli Google Maps.
+
+**Tombol aplikasi di footer** (portal dan unit; komponen `AppLinks`): di bawah ikon media sosial, "Unduh di Google Play" bila `contact.app_url` diisi dan "Unduh di App Store" bila `contact.app_ios_url` diisi; buka tab baru. Keduanya kosong: tidak ada tombol.
+
 **Isi dari admin:** judul, paragraf, dan foto tiap seksi berasal dari blok `section`; blok draf menyembunyikan seksinya, dan seksi tanpa isi tidak dirender. Menu header, footer, dan pencarian hanya menautkan yang berisi. Label antarmuka (tombol, "Lihat semua …") tetap di kode.
+
+**Cerita yayasan dan sambutan ketua** (permintaan engineer, 26 Des 2026). "Tentang" (blok `section` `sambutan`): foto utama mendatar 3:2 dengan sudut daun, di bawahnya paling banyak dua foto 4:3 (satu saja: selebar kolom, 2:1); foto tambahan berasal dari baris kedua dan ketiga berkunci sama. "Sambutan ketua" (blok `section` `sambutan-ketua`): judul, kalimat sambutan besar, nama dan jabatan ketua, tautan "Baca sambutan lengkap" → `/profil`, dan foto lengkung berbingkai (foto seksi, atau foto ketua bila kosong); di ponsel foto di atas. Tanpa teks sambutan seksinya tidak dirender dan nama ketua tampil di bawah cerita yayasan seperti semula.
 
 **Angka:** tiap angka berupa kartu berlatar lembut dengan bintang delapan kecil dan warna sendiri, bergiliran: teal portal, lalu TKIT, SDIT, SMPIT (permintaan engineer, 25 Des 2026). Dua kolom di ponsel, empat mulai 1024 px.
 
 **Butir alasan dan kurikulum** (permintaan engineer, 25 Des 2026): kartu rata dalam petak (ponsel 1 kolom, lalu 2; mulai 1024 px 3–5 kolom mengikuti jumlah butir). Ikon dipilih dari kata kunci judul (`lib/ikon.ts`) dan tidak berulang dalam satu daftar; judul tanpa kata kunci memakai ikon cadangan. Ikon tampil polos tanpa pembungkus. Warna kartu bergiliran seperti kartu angka: portal, TKIT, SDIT, SMPIT (`lib/warna.ts`). Pilar halaman jenjang memakai kartu yang sama; kartu programnya tetap putih dengan ikon berwarna bergiliran (SMKIT: singkatan kompetensi sebagai ganti ikon).
+
+**Poles kartu butir dan testimoni** (permintaan engineer, 26 Des 2026). Kartu butir (alasan, kurikulum, pilar jenjang; kelas `kartu-butir`): gradasi `--brand` 4–12% bergaris tipis, sudut "daun" 44/16 px berselang, bintang khatam diam di sudut, garis pendek di bawah judul; mulai 640 px rata tengah, di ponsel ikon tetap di samping. Sorot: kartu terangkat, bintang berputar 22,5°, garis melebar (dimatikan bila gerak dikurangi). Testimoni: satu kartu putih di tengah bersudut daun dengan dua bintang khatam, tanda kutip, kalimat rata tengah, lencana inisial nama (tanpa foto), lalu kontrol: sebelumnya, bilah progres, hitungan, berikutnya, jeda.
 
 **Rel fasilitas dan slider berita** (permintaan engineer, 25 Des 2026): kartu seragam (fasilitas lengkung 3:4, berita foto 16:11), tombol sebelumnya/berikutnya, bisa diseret dan digeser jari, panah papan ketik saat rel terfokus. Bergeser sendiri (berita tiap 4 dtk), tertahan saat disorot atau fokus, dan diam bila gerak dikurangi. Seretan tetikus tidak membuka tautan. Fasilitas ≤ 4 muat sekaligus mulai 1024 px, jadi tombolnya disembunyikan. Berita: 1 kartu di ponsel, 2 mulai 640 px, 3 mulai 1024 px; beranda dan halaman jenjang memakai komponen yang sama.
 
@@ -110,7 +119,7 @@ Tema unit disimpan di `units.theme` (JSON hex) dan dikonversi ke triplet RGB di 
 
 **Header dan menu ponsel** (permintaan engineer, 25 Des 2026): di bawah 640 px header hanya berisi nama, cari, pengalih tema (ikon saja), dan menu; tombol "Informasi SPMB" pindah ke dalam menu. Di bawah 360 px logo dan judul sedikit mengecil, dan tombol "Beranda" di `/spmb` menjadi ikon rumah, agar nama yayasan tetap satu baris. Menu ponsel berupa daftar baris 19 px dengan garis pemisah dan panah, diikuti tombol pendaftaran selebar layar. Selama menu terbuka, tombol yang sama di header disembunyikan.
 
-**Kartu angka**: tiap kartu memakai ikon sesuai labelnya (ditebak dari kata kuncinya), tanpa pembungkus.
+**Kartu angka**: tiap kartu memakai ikon sesuai labelnya (ditebak dari kata kuncinya), tanpa pembungkus. **Pita keunggulan dan kartu angka** bergaya lembut (engineer, 26 Des 2026): latar `--brand` 9% bergaris tipis, warna bergantian portal/TKIT/SDIT/SMPIT, tulisan `--head`, ikon `--tint`. Tiap butir pita juga berikon sesuai isinya. Pita **diam** untuk semua orang (petak 2 kolom, 4 mulai 900 px), sehingga tidak perlu tombol jeda. Tombol jeda slider, teks berjalan, dan testimoni sengaja halus, dengan bidang sentuh tetap 44 px. Ikon media sosial di footer memakai warna asli tiap layanan. Kartu angka bersudut "daun" berselang-seling dengan bintang khatam di sudut (diam bila animasi dimatikan).
 
 Beranda **tidak** punya panel pendaftaran (keputusan engineer, 25 Des 2026; panel kubah dihapus). Pintu SPMB di beranda hanya tautan "Informasi SPMB" di header (menu pada ponsel) dan hero; alur dan brosur ada di `/spmb`.
 
@@ -135,8 +144,7 @@ Hero bertema unit (Pesantren: langit malam, bulan sabit, bintang berkedip) → f
 
 ### 3.3 Berita & Lainnya
 
-- Halaman domain utama (`/profil`, `/kurikulum`, `/ambulans`, `/halaman/{slug}`, `/fasilitas`, `/prestasi`, `/galeri`, `/agenda`, `/unduhan`): header berisi menu berupa tautan, satu H1, lalu isi; daftar kosong diberi satu kalimat penjelas. Kodenya dimuat terpisah dari beranda. Halaman teks: lebar baca 880 px.
-- Pratinjau revisi diberi penanda "Pratinjau — belum terbit" di kiri bawah.
+- Halaman domain utama (`/profil`, `/kurikulum`, `/ambulans`, `/halaman/{slug}`, `/fasilitas`, `/prestasi`, `/galeri`, `/agenda`, `/unduhan`): header berisi menu berupa tautan, satu H1, lalu isi; daftar kosong diberi satu kalimat penjelas. Kodenya dimuat terpisah dari beranda. Halaman teks: lebar baca 880 px.- Pratinjau revisi diberi penanda "Pratinjau — belum terbit" di kiri bawah.
 
 - Daftar berita: grid 3 kolom (1 di mobile), sampul `soft`, filter unit sebagai chip.
 - Daftar dan detail berita memakai menu header yang sama dengan beranda hostnya, dengan "Berita" tertandai; di host jenjang ada "Beranda" untuk kembali. Pada 1024–1279 px jarak menu dirapatkan dan judul header 16 px agar nama jenjang tetap satu baris.
@@ -158,7 +166,7 @@ Tautan unit memakai URL absolut subdomain (`https://sdit.tiaraaksara.sch.id`), d
 
 Pojok kanan bawah semua halaman publik (permintaan engineer, 25 Des 2026), di bawah header, menu ponsel, dan popup pencarian (z-30).
 
-- **Chat:** tombol pil "Yuk, mulai percakapan" + "Aktif {jam}" membuka WhatsApp di tab baru; pesan awalnya menyebut nama unit (portal: "Tiara Aksara"). Ikonnya balon chat berhati, bukan logo WhatsApp. Nomor dari `contact.whatsapp`, jam dari `contact.hours` (pengaturan "Jam layanan"). Tanpa nomor, tombol tidak tampil; tanpa jam, baris "Aktif" tidak tampil.
+- **Chat:** tombol pil "Yuk, mulai percakapan" + "Aktif {jam}" membuka WhatsApp di tab baru; pesan awalnya menyebut nama unit (portal: "Tiara Aksara"). Ikonnya balon chat berhati, bukan logo WhatsApp. Bentuknya kartu terang bergaris gradasi dengan lencana warna unit dan denyut halus (mati bila animasi dimatikan); di ponsel menyusut menjadi lencana sesudah digulir. Tidak ada penanda "online": jam layanan teks bebas, jadi situs tidak tahu apakah petugas sedang aktif. Nomor dari `contact.whatsapp`, jam dari `contact.hours` (pengaturan "Jam layanan"). Tanpa nomor, tombol tidak tampil; tanpa jam, baris "Aktif" tidak tampil.
 - **Ponsel:** setelah digulir lebih dari 80 px tombol chat menyusut menjadi bulatan agar tidak menutupi isi; teksnya tetap terbaca pembaca layar.
 - **Kembali ke atas:** muncul setelah digulir lebih dari 500 px, ditumpuk di atas tombol chat. Gulir halus (langsung bila `prefers-reduced-motion`), fokus pindah ke header.
 - Baris bawah footer diberi ruang agar tidak tertutup tombol.
@@ -177,7 +185,7 @@ Semua petak foto (beranda, halaman jenjang, album, galeri halaman) membuka foto 
 Diisi dari menu admin Konten → Pengumuman (permintaan engineer, 26 Des 2026), untuk semua situs atau satu unit (BR-015). Jadwal memakai tanggal WIB dan diperiksa di peramban karena halaman di-cache.
 
 - **Popup:** `<dialog>` di tengah layar: gambar utuh (tidak dipotong, alt wajib), judul, isi singkat, satu tombol tautan. Muncul di halaman publik mana pun yang pertama dibuka, sekali sehari per pengunjung (tanda dibagi lintas subdomain lewat cookie `tiara_popup`); isi yang diubah muncul lagi. Ditutup dengan tombol, `Esc`, atau klik di luar.
-- **Teks berjalan:** baris "Pengumuman" tepat di bawah slider portal dan hero unit, di atas pita keunggulan. Semua pengumuman yang berlaku tampil berurutan, masing-masing boleh bertautan dan bertanggal. Berhenti saat disorot, punya tombol jeda; dengan `prefers-reduced-motion` teksnya diam dan membungkus. Tersembunyi bila tidak ada yang berlaku.
+- **Teks berjalan:** baris "Pengumuman" tepat di bawah slider portal dan hero unit, di atas pita keunggulan. Semua pengumuman yang berlaku tampil berurutan, masing-masing boleh bertautan dan bertanggal. Berhenti saat disorot, punya tombol jeda. **Tetap bergerak walaupun `prefers-reduced-motion: reduce`** (keputusan engineer, 26 Des 2026; pengecualian dari §6), sehingga tombol jeda wajib selalu ada. Tersembunyi bila tidak ada yang berlaku.
 
 ## 4. Tombol Daftar & Panel SPMB
 
@@ -213,11 +221,11 @@ Dialog 4 langkah di prototipe (`Registration.tsx`) **dihapus**. Komponen `Regist
 | Navbar | Latar memadat saat digulir, garis menu meluncur | 300 ms | Tanpa transisi gerak |
 | Reveal seksi | `.reveal`, `.reveal-img` (tirai clip-path) saat masuk layar | 600–800 ms | Fade saja |
 | Counter | Angka statistik | 1,4 s ease-out | Tetap berjalan (bukan gerak spasial) |
-| Testimoni | Autoplay 6,5 dtk + bar progres | 500 ms slide | Fade; autoplay tetap, jeda saat fokus |
+| Testimoni | Autoplay 6,5 dtk + bar progres; tombol jeda/putar | 500 ms slide | Fade; autoplay tetap, jeda saat fokus atau lewat tombol |
 | Parallax | `[data-speed]` di hero | — | Mati |
 | Ken Burns | Foto hero | 18 s | Mati |
 | Tilt kartu | Desktop pointer halus | 200 ms | Mati |
-| Pita & bintang | Pita keunggulan, bintang Pesantren | lambat (40 s / 3 s) | Mati; pita menjadi petak sama besar (2 kolom, 4 mulai 900 px) |
+| Bintang | Bintang Pesantren | lambat (3 s) | Mati |
 | Menu mobile | Masuk/keluar | 220 ms | Fade 120 ms |
 | Ikon toggle tema | Swap matahari/bulan | 250 ms | Instan |
 

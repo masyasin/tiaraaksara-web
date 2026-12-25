@@ -57,7 +57,7 @@ it('mengisi konten prototipe, media, dan testimoni draft secara idempoten', func
         'facilities' => 13,
         'testimonials' => 6,
         'posts' => 3,
-        'blocks' => 126,
+        'blocks' => 127,
         'settings' => 23,
         'media' => 78,
     ];

@@ -49,7 +49,7 @@ type SiteShared = {
   units: Array<{ slug: string; shortName: string; name: string; ageLabel: string; theme: Theme; url: string;
                  modelImage: ResponsiveImage | null }>;
   contact: { phone: string; whatsapp: string; email: string; address: string; mapsUrl: string;
-             socials: Record<string, string>; appUrl: string;
+             socials: Record<string, string>; appUrl: string; appIosUrl: string;   // Google Play, App Store
              ambulance: { enabled: boolean; phone: string; phoneLabel: string; text: string } };
   spmb: { global: SpmbState; units: Record<string, SpmbState> };
 };
@@ -59,7 +59,7 @@ type ResponsiveImage = { src: string; srcset: string; width: number; height: num
 
 Data halaman publik juga memuat `heroSlides[]` (dengan `link`), `programs[]`, `facilities[]`, `news[]` (9 terbaru; `unit: null` = berita yayasan; di host unit hanya berita unit itu), `spmbSteps[]`, dan `images` per unit; tiap foto berupa `ResponsiveImage | null` dari media library.
 
-Isi yang dapat disunting admin (rancangan portal dinamis §5): `sections` (judul, paragraf, foto, `hidden` per kunci seksi; juga `units[].sections`), `ribbon[]`, `curriculum[]`, `videos[]`, `partners` (`ptn`, `industri`, `strategis`), `leaders[]`, `chairman`, `sambutanPhoto`, `achievements[3]`, `gallery[8]`, `events[3]`, `downloads[]`, `pages[]` (slug dan judul halaman terbit), dan `nav` (`profil`, `fasilitas`, `galeri`: menu yang tujuannya berisi).
+Isi yang dapat disunting admin (rancangan portal dinamis §5): `sections` (judul, paragraf, foto, `hidden` per kunci seksi; juga `units[].sections`), `ribbon[]`, `curriculum[]`, `videos[]`, `partners` (`ptn`, `industri`, `strategis`), `leaders[]`, `chairman`, `sambutanPhotos[0..2]` (foto tambahan seksi "Tentang"), `achievements[3]`, `gallery[8]`, `events[3]`, `downloads[]`, `pages[]` (slug dan judul halaman terbit), dan `nav` (`profil`, `fasilitas`, `galeri`: menu yang tujuannya berisi).
 
 Halaman selain beranda dan berita menambah `page` (bentuknya di tabel §2, tipe `SubPage` di `resources/js/site/types/page-data.ts`). Alamat halaman domain utama yang berisi konten masuk sitemap; meta dan canonical halaman teks mengikuti judul, lead, sampul, dan isian SEO halaman itu.
 
