@@ -331,6 +331,7 @@ Diperbarui agent setiap task selesai (`CLAUDE.md` §4). Format: `- [x] T-xxx —
   - Galeri fasilitas, galeri video, dan pita keunggulan kini berada di dalam `.wrap`, sehingga jarak kiri-kanan seragam. Sebelumnya meluber sampai tepi layar, dan hitungan jaraknya memakai `100vw` yang ikut menghitung scrollbar.
   - Isi dilebarkan: dulu padding 5% dipotong dari dalam batas 1240 px, sehingga isi menyusut di layar lebar (1112 px di 1280, 1048 px di 1920). Kini 1160 px di 1280 dan 1240 px di 1440 ke atas.
 - **T-024 pencarian dan kartu angka (permintaan engineer, 25 Des 2026; belum ada di 01/02)** Ikon cari + Ctrl+K membuka popup (07 §3.1). Indeks disusun di peramban dari data halaman, jadi tanpa rute dan tanpa paket baru; berita yang bisa dicari hanya yang termuat di beranda. Angka beranda menjadi kartu empat warna tema jenjang.
+- **T-024 judul hero per perangkat (permintaan engineer, 25 Des 2026)** Judul slide portal diperkecil (74 → maksimal 56 px, ponsel 38 → 30–34 px), tebal 600; di bawah 1024 px teks dan tombol di tengah. Menyimpang dari ukuran display 07 §2 untuk portal. Diuji `e2e/hero.spec.ts` di 360, 390, 768, 1440 px.
   - **Ikut diperbaiki:** tautan ke `#bagian` dari halaman atau subdomain lain tidak menggulir, karena isi baru dirender setelah dokumen dimuat.
   - Ikon tambahan sempat membuat judul "Pesantren Tiara Aksara" menabrak menu di 1024 px (tertangkap `e2e/visual.spec.ts`); tombol Daftar header dan jaraknya dirapatkan pada 1024–1279 px.
 

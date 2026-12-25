@@ -9,6 +9,7 @@ import { scrollToId } from '@/lib/routing';
 import { combinedSpmb, spmbAnnouncement } from '@/lib/spmb';
 import { yayasanAge } from '@/lib/yayasan';
 import { Counter, at } from './motion';
+import { Star } from './ornaments';
 import { Photo } from './Photo';
 import { SpmbInfoLink } from './SpmbInfoLink';
 
@@ -64,6 +65,22 @@ function RisingWords({ text }: { text: string }) {
     );
 }
 
+/** Tiga ukuran judul: ponsel, tablet, desktop. */
+const titleClass = 'hero-title h-display mx-auto mt-6 max-w-[16ch] text-[clamp(30px,8.4vw,34px)] sm:text-[44px] lg:mx-0 lg:text-[clamp(40px,4vw,56px)]';
+/** Di ponsel dua tombol selebar sama bertumpuk; mulai tablet berdampingan. */
+const actionsClass = 'mx-auto flex max-w-[300px] flex-col gap-3 sm:max-w-none sm:flex-row sm:flex-wrap sm:justify-center lg:mx-0 lg:justify-start';
+
+/** Bintang khatam dan garis memudar di bawah judul; simetris saat teksnya di tengah. */
+function TitleOrnament({ delay }: { delay: number }) {
+    return (
+        <span aria-hidden className="hero-rise mt-4 flex items-center justify-center gap-2.5 text-glow-night lg:justify-start" style={at(delay)}>
+            <span className="h-[2px] w-12 rounded-full bg-gradient-to-l from-glow-night to-transparent lg:hidden" />
+            <Star size={13} />
+            <span className="h-[2px] w-12 rounded-full bg-gradient-to-r from-glow-night to-transparent lg:w-20" />
+        </span>
+    );
+}
+
 /** `:focus-visible` = fokus papan ketik; klik tetikus tidak menahan putaran. */
 const isKeyboardFocus = (element: Element) => {
     try {
@@ -82,10 +99,11 @@ function StatusChip() {
 function PlainHero() {
     return (
         <section className="night-field on-deep relative -mt-20 overflow-hidden pt-20 text-white">
-            <div className="wrap relative pb-20 pt-10 lg:pb-28 lg:pt-16">
+            <div className="wrap relative pb-20 pt-10 text-center lg:pb-28 lg:pt-16 lg:text-left">
                 <StatusChip />
-                <h1 className="h-display mt-6 max-w-[18ch] text-[clamp(38px,5.2vw,74px)]">{site.contact.yayasan}</h1>
-                <div className="enter mt-9 flex flex-wrap gap-3" style={at(200)}>
+                <h1 className={titleClass}>{site.contact.yayasan}</h1>
+                <TitleOrnament delay={140} />
+                <div className={`enter mt-9 ${actionsClass}`} style={at(200)}>
                     <SpmbInfoLink className="btn btn-glow" />
                     <button type="button" onClick={() => scrollToId(HERO_CTAS[0].target)} className="btn btn-ghost">{HERO_CTAS[0].label}</button>
                 </div>
@@ -140,7 +158,8 @@ export function HeroSlider() {
             onBlur={onBlur}
         >
             <div className="hero-grid wrap relative grid items-end gap-2 pt-4 lg:min-h-[calc(100svh-80px)] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-12 lg:pt-8">
-                <div className="self-center pb-14 pt-6 lg:pb-20">
+                {/* Ponsel dan tablet: teks mengikuti sumbu gerbang di atasnya. Desktop: rata kiri di sampingnya. */}
+                <div className="self-center pb-14 pt-6 text-center lg:pb-20 lg:text-left">
                     <StatusChip />
 
                     <div onPointerEnter={() => setHovered(true)} onPointerLeave={() => setHovered(false)}>
@@ -153,20 +172,21 @@ export function HeroSlider() {
                                 return (
                                     <div key={i} role={rotates ? 'group' : undefined} aria-roledescription={rotates ? 'slide' : undefined} aria-label={rotates ? `${i + 1} dari ${count}` : undefined} className="hero-slide [grid-area:1/1]" data-on={on} aria-hidden={!on || undefined} inert={!on}>
                                         {/* Ukuran dijaga agar judul terpanjang tetap 3 baris: kontrol muat di layar laptop. */}
-                                        <Title className="hero-title h-display mt-6 text-[clamp(38px,5.2vw,74px)]"><RisingWords text={judul(s.title)} /></Title>
-                                        <p className="lead hero-rise mt-5 max-w-[46ch] text-white/75" style={at(afterTitle)}>{s.body}</p>
+                                        <Title className={titleClass}><RisingWords text={judul(s.title)} /></Title>
+                                        <TitleOrnament delay={afterTitle} />
+                                        <p className="lead hero-rise mx-auto mt-4 max-w-[38ch] text-[16px] text-white/75 sm:max-w-[46ch] sm:text-[17px] lg:mx-0 lg:text-[clamp(17px,1.4vw,19px)]" style={at(afterTitle + 80)}>{s.body}</p>
                                     </div>
                                 );
                             })}
                         </div>
-                        <div className="enter mt-7 flex flex-wrap gap-3" style={at(700)}>
+                        <div className={`enter mt-7 ${actionsClass}`} style={at(700)}>
                             <SpmbInfoLink className="btn btn-glow" />
                             <button type="button" onClick={() => scrollToId(cta.target)} className="btn btn-ghost">{cta.label}</button>
                         </div>
                     </div>
 
                     {rotates && (
-                        <div className="enter mt-7 flex items-center gap-2" style={at(820)}>
+                        <div className="enter mt-7 flex items-center justify-center gap-2 lg:justify-start" style={at(820)}>
                             <button type="button" aria-label="Slide sebelumnya" onClick={() => step(-1)} className={control}><ChevronLeft size={20} aria-hidden /></button>
                             <div className="flex items-center">
                                 {slides.map((_, i) => (

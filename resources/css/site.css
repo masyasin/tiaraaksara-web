@@ -182,6 +182,8 @@ Hero slider: teks slide aktif naik per kata (animasi diputar ulang tiap kali
 `data-on` menyala), foto baru menyapu foto lama seperti tirai.
 */
 @keyframes hero-rise { from { opacity: 0; transform: translateY(0.5em); } to { opacity: 1; transform: none; } }
+/* Judul hero lebih ringan dan lega daripada `.h-display`; baris dibagi seimbang. */
+.hero-title { font-weight: 600; line-height: 1.2; letter-spacing: -0.012em; text-wrap: balance; }
 .hero-slide { transition: opacity 300ms var(--ease-out); }
 .hero-slide[data-on="false"] { opacity: 0; visibility: hidden; transition: opacity 200ms ease-in, visibility 0s linear 200ms; }
 .hero-slide[data-on="true"] .hero-rise { animation: hero-rise 700ms var(--ease-out) backwards; animation-delay: calc(var(--d, 0) * 1ms); }

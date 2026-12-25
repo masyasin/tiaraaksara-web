@@ -18,6 +18,7 @@ Acuan visual: **prototipe v5.1 "Galeri terang"** (`prototype/`, read-only). Situ
 | Peran | Font | Ukuran (mobile → desktop) | Catatan |
 |---|---|---|---|
 | Display (H1 hero) | Plus Jakarta Sans 700 | 40 → 76 px, line-height 1.08, `-0.025em` | Per kata muncul berurutan (RevealWords) |
+| Judul hero portal | Plus Jakarta Sans 600 | ponsel 30–34, tablet 44, desktop 40–56 px, 1.2 | §3.1.1 |
 | H2 seksi | Plus Jakarta Sans 700 | 30 → 48 px, 1.14 | Di tengah dengan bintang delapan; kiri bila berbagi baris dengan kendali |
 | H3 kartu | Plus Jakarta Sans 700 | 18 → 24 px | — |
 | Angka statistik | Plus Jakarta Sans 700 | 38 → 68 px | Di tengah kolom |
@@ -111,7 +112,7 @@ Menggantikan kolase tiga foto prototipe (keputusan engineer, 25 Des 2026).
 - "Informasi SPMB" (tab baru, §4) tetap di tempat; tombol kedua berganti per slide dan menggulir ke seksi terkait.
 - **Putaran** 6 dtk, digerakkan selesainya bilah progres. Tertahan saat teks disorot atau fokus papan ketik ada di dalamnya. Ada panah, penanda slide, jeda/putar, dan geser jari (≥ 48 px).
 - **Gerak dikurangi:** tidak berputar sendiri; pengunjung bisa menyalakannya, pergantian hanya fade.
-- **Ukuran:** judul terpanjang maksimal 3 baris; di 1366×700 kontrol slider terlihat tanpa menggulir. Di bawah 1024 px foto berada di atas teks.
+- **Ukuran:** judul terpanjang maksimal 3 baris; di 1366×700 kontrol slider terlihat tanpa menggulir. Di bawah 1024 px foto berada di atas teks, dan seluruh teks, tombol, serta kontrol berada di tengah mengikuti sumbu gerbang; di ponsel kedua tombol selebar sama dan bertumpuk (permintaan engineer, 25 Des 2026). Di bawah judul ada garis kecil berbintang khatam.
 - **Navbar:** tembus di atas hero, menjadi padat setelah digulir ≥ 24 px (tinggi tetap 80 px, tanpa blur). Menu portal: Profil, Jenjang, Fasilitas, Kegiatan, Berita; satu garis meluncur ke item yang disorot atau difokus.
 
 ### 3.2 Unit

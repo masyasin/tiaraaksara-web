@@ -76,6 +76,32 @@ test.describe('T-024 — hero slider', () => {
         expect(register.y + register.height).toBeLessThanOrEqual(844);
     });
 
+    for (const { width, size, align } of [
+        { width: 360, size: [30, 34], align: 'center' },
+        { width: 390, size: [30, 34], align: 'center' },
+        { width: 768, size: [44, 44], align: 'center' },
+        { width: 1440, size: [40, 56], align: 'left' },
+    ]) {
+        test(`${width}px: ukuran dan letak judul mengikuti perangkat`, async ({ page }) => {
+            const { carousel } = await open(page, 'reduce', width);
+            const title = carousel.getByRole('heading', { level: 1 });
+            const style = await title.evaluate((el) => ({ size: parseFloat(getComputedStyle(el).fontSize), align: getComputedStyle(el).textAlign }));
+
+            expect(style.size).toBeGreaterThanOrEqual(size[0]!);
+            expect(style.size).toBeLessThanOrEqual(size[1]!);
+            expect(style.align).toBe(align);
+
+            // Saat di tengah, seluruh tombol ikut sumbu yang sama.
+            if (align !== 'center') return;
+            const boxes = await Promise.all(
+                [carousel.getByRole('link', { name: /Informasi SPMB/ }), carousel.getByRole('button', { name: 'Lihat enam jenjang' })].map((item) => item.boundingBox()),
+            );
+            const left = Math.min(...boxes.map((box) => box!.x));
+            const right = Math.max(...boxes.map((box) => box!.x + box!.width));
+            expect(Math.abs((left + right) / 2 - width / 2)).toBeLessThanOrEqual(2);
+        });
+    }
+
     for (const width of [390, 1024, 1440]) {
         test(`${width}px: tinggi sama di setiap slide, tanpa gulir mendatar`, async ({ page }) => {
             const { carousel, slide } = await open(page, 'reduce', width);
