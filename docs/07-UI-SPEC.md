@@ -103,6 +103,8 @@ Tema unit disimpan di `units.theme` (JSON hex) dan dikonversi ke triplet RGB di 
 
 **Tombol aplikasi di footer** (portal dan unit; komponen `AppLinks`): di bawah ikon media sosial, "Unduh di Google Play" bila `contact.app_url` diisi dan "Unduh di App Store" bila `contact.app_ios_url` diisi; buka tab baru. Keduanya kosong: tidak ada tombol.
 
+**Baris bawah footer** (portal dan unit): kiri "© {tahun} {nama yayasan}"; kanan "Dikembangkan oleh PT Sintech Berkah Abadi", nama perusahaan bertautan ke `https://sintechabadi.com/` (buka tab baru). Menggantikan tulisan alamat domain (keputusan engineer, 26 Des 2026; menyimpang dari prototipe). Teks ini tetap di kode, bukan pengaturan admin.
+
 **Isi dari admin:** judul, paragraf, dan foto tiap seksi berasal dari blok `section`; blok draf menyembunyikan seksinya, dan seksi tanpa isi tidak dirender. Menu header, footer, dan pencarian hanya menautkan yang berisi. Label antarmuka (tombol, "Lihat semua …") tetap di kode.
 
 **Cerita yayasan dan sambutan ketua** (permintaan engineer, 26 Des 2026). "Tentang" (blok `section` `sambutan`): foto utama mendatar 3:2 dengan sudut daun, di bawahnya paling banyak dua foto 4:3 (satu saja: selebar kolom, 2:1); foto tambahan berasal dari baris kedua dan ketiga berkunci sama. "Sambutan ketua" (blok `section` `sambutan-ketua`): judul, kalimat sambutan besar, nama dan jabatan ketua, tautan "Baca sambutan lengkap" → `/profil`, dan foto lengkung berbingkai (foto seksi, atau foto ketua bila kosong); di ponsel foto di atas. Tanpa teks sambutan seksinya tidak dirender dan nama ketua tampil di bawah cerita yayasan seperti semula.

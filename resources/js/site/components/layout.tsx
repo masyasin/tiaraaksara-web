@@ -8,7 +8,7 @@ import { site, waLink } from '@/data/site';
 import { unitById, units } from '@/data/units';
 import { judul } from '@/lib/judul';
 import { brochure, portalPath, sitePages, type NavItem } from '@/lib/pages';
-import { domainFor, hrefFor, scrollToId, type View } from '@/lib/routing';
+import { hrefFor, scrollToId, type View } from '@/lib/routing';
 import { warnaTerbaca } from '@/lib/contrast';
 import { sectionOf } from '@/lib/sections';
 import { periodYear, spmbAnnouncement } from '@/lib/spmb';
@@ -452,7 +452,10 @@ export function Footer({ theme, view }: { theme: Theme; view: View }) {
                     panah naik yang lebih tinggi. Di atas 1400 px tepi `.wrap` sudah cukup jauh. */}
                 <div className="wrap flex flex-wrap items-center justify-between gap-3 pb-24 pt-6 text-[13px] text-white/70 max-[1399px]:pr-20">
                     <span>© {new Date().getFullYear()} {site.contact.yayasan}</span>
-                    <span>{domainFor(view)}</span>
+                    <span>
+                        Dikembangkan oleh{' '}
+                        <a href="https://sintechabadi.com/" target="_blank" rel="noopener noreferrer" className="whitespace-nowrap font-medium text-white/90 underline-offset-4 hover:text-white hover:underline">PT Sintech Berkah Abadi</a>
+                    </span>
                 </div>
             </div>
         </footer>

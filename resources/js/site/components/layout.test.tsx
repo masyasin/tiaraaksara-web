@@ -149,4 +149,16 @@ describe('Footer', () => {
         expect(footer.getAllByText(site.contact.yayasan, { exact: false }).length).toBeGreaterThan(0);
         for (const u of units) expect(footer.getByRole('link', { name: u.short })).toBeInTheDocument();
     });
+
+    it.each(['portal', 'sdit'] as const)('menyebut pengembang dengan tautan yang terbuka di tab baru (%s)', (view) => {
+        render(<Footer theme={theme} view={view} />);
+
+        const footer = within(screen.getByRole('contentinfo'));
+        const tautan = footer.getByRole('link', { name: 'PT Sintech Berkah Abadi' });
+
+        expect(tautan).toHaveAttribute('href', 'https://sintechabadi.com/');
+        expect(tautan).toHaveAttribute('target', '_blank');
+        expect(tautan.getAttribute('rel')).toContain('noopener');
+        expect(tautan.parentElement).toHaveTextContent('Dikembangkan oleh PT Sintech Berkah Abadi');
+    });
 });
