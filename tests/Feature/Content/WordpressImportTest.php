@@ -96,10 +96,25 @@ function wpStoredText(): string
 {
     $tables = ['posts', 'albums', 'facilities', 'pages', 'media', 'content_revisions', 'redirects', 'audit_logs', 'notifications'];
 
-    return implode("\n", array_map(
+    return wpWithoutGeneratedIds(implode("\n", array_map(
         static fn (string $table): string => (string) json_encode(DB::table($table)->get(), JSON_UNESCAPED_UNICODE),
         $tables,
-    ));
+    )));
+}
+
+/**
+ * Ganti pengenal acak buatan sistem (hex 32/64, UUID, ULID, nama berkas sementara)
+ * dengan `#`. Isinya acak sehingga sesekali memuat "1990" dan terbaca sebagai data
+ * lahir. Data dari situs sumber tidak berbentuk begini, jadi tetap terpindai.
+ */
+function wpWithoutGeneratedIds(string $text): string
+{
+    return (string) preg_replace(
+        '/\b(?:[0-9a-f]{64}|[0-9a-f]{32}|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}'
+        .'|01[0-9A-HJKMNP-TV-Z]{24}|tia[0-9A-F]{1,4}|tiara-photo-[A-Za-z0-9]{6})\b/',
+        '#',
+        $text,
+    );
 }
 
 it('melaporkan jumlah dan perkiraan unduhan saat dry-run tanpa menulis apa pun', function (): void {
@@ -170,6 +185,21 @@ it('memetakan kategori TPQ ke unit TKQ', function (): void {
     wpImport();
 
     expect(Post::query()->sole()->units()->pluck('slug')->all())->toBe(['tkq']);
+});
+
+it('menyaring pengenal acak tanpa menyembunyikan data pribadi', function (): void {
+    $generated = implode(' ', [
+        '/storage/3/1990945f7e88fd21343e630952336cd1.jpg',
+        str_pad('1991', 64, 'a'),
+        '5f0c1991-3a2b-4c1d-9e8f-001199100000',
+        '01JG1991ABCDEFGHJKMNPQRSTV',
+        'tia1991',
+        'tiara-photo-a1990b',
+    ]);
+    $private = 'NUPTK 1234567890123456; Tangerang, 1 Januari 1990; /storage/2/ijazah-fulan-1991.jpg';
+
+    expect(wpWithoutGeneratedIds($generated))->not->toContain('199')
+        ->and(wpWithoutGeneratedIds($private))->toBe($private);
 });
 
 it('tidak pernah menyimpan NUPTK atau tempat dan tanggal lahir', function (): void {
