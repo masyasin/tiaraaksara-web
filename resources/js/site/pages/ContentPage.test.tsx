@@ -52,11 +52,12 @@ describe('ContentPage — daftar', () => {
         expect(screen.getByText('Yayasan · Upacara · 1 Juni 2026 · 12 foto')).toBeInTheDocument();
     });
 
-    it('foto album dibuka di tab baru', () => {
+    it('foto album membuka penampil, bukan tab baru', () => {
         render(<ContentPage page={{ view: 'album', slug: 'wisuda', title: 'Wisuda', category: 'Upacara', dateLabel: '', unit: null, description: '', photos: [responsiveImage('a'), responsiveImage('b')] }} />);
 
         const photo = screen.getByRole('img', { name: 'Alt a' }).closest('a');
-        expect(photo).toHaveAttribute('target', '_blank');
+        expect(photo).toHaveAttribute('aria-haspopup', 'dialog');
+        expect(photo).not.toHaveAttribute('target');
         expect(screen.getByRole('link', { name: 'Semua album' })).toHaveAttribute('href', '/galeri');
     });
 

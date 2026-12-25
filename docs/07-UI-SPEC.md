@@ -131,7 +131,7 @@ Menggantikan kolase tiga foto prototipe (keputusan engineer, 25 Des 2026).
 
 ### 3.2 Unit
 
-Hero bertema unit (Pesantren: langit malam, bulan sabit, bintang berkedip) → fakta singkat → sambutan kepala → visi dan misi → pilar → profil lulusan → program/kompetensi (SMKIT: 4 kompetensi bertag) → mata pelajaran dan ekstrakurikuler (wajib/pilihan) → keseharian (garis waktu tergambar saat terlihat) → guru → prestasi → galeri (tautan ke album di domain utama) → testimoni unit → berita → FAQ unit → panel SPMB unit (§4) → jenjang lain. Seksi tanpa isi atau berstatus draf tidak tampil, begitu juga menunya.
+Hero bertema unit (Pesantren: langit malam, bulan sabit, bintang berkedip) → fakta singkat → sambutan kepala → visi dan misi → pilar → profil lulusan → program/kompetensi (SMKIT: 4 kompetensi bertag) → mata pelajaran dan ekstrakurikuler (wajib/pilihan) → keseharian (garis waktu tergambar saat terlihat) → guru → prestasi → galeri (foto membuka penampil, §3.7) → testimoni unit → berita → FAQ unit → panel SPMB unit (§4) → jenjang lain. Seksi tanpa isi atau berstatus draf tidak tampil, begitu juga menunya.
 
 ### 3.3 Berita & Lainnya
 
@@ -162,6 +162,15 @@ Pojok kanan bawah semua halaman publik (permintaan engineer, 25 Des 2026), di ba
 - **Ponsel:** setelah digulir lebih dari 80 px tombol chat menyusut menjadi bulatan agar tidak menutupi isi; teksnya tetap terbaca pembaca layar.
 - **Kembali ke atas:** muncul setelah digulir lebih dari 500 px, ditumpuk di atas tombol chat. Gulir halus (langsung bila `prefers-reduced-motion`), fokus pindah ke header.
 - Baris bawah footer diberi ruang agar tidak tertutup tombol.
+
+### 3.7 Penampil Foto
+
+Semua petak foto (beranda, halaman jenjang, album, galeri halaman) membuka foto di atas halaman (permintaan engineer, 25 Des 2026), tanpa berpindah alamat dan tanpa tab baru.
+
+- `<dialog>` bawaan selayar penuh: foto utuh (`object-contain`), penghitung, keterangan dari alt foto, tombol tutup, sebelumnya, dan berikutnya. Halaman di belakang tidak bergulir.
+- Berpindah dengan tombol, panah kiri/kanan, atau geser jari (≥ 48 px), berputar di ujung. `Esc`, tombol tutup, atau klik ruang kosong menutup; fokus kembali ke foto pemicu.
+- Petak di beranda dan halaman jenjang menyertakan tautan "Lihat album {judul}".
+- Foto tetap tautan biasa: Ctrl/⌘+klik membuka tab baru. Kartu album di `/galeri` membuka halaman albumnya.
 
 ## 4. Tombol Daftar & Panel SPMB
 

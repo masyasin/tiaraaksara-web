@@ -147,6 +147,12 @@ memutuskan `--brand`/`--soft` aktif dari keduanya, murni lewat stylesheet.
     .cari-hasil { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
     /* Halaman di belakang popup tidak ikut bergulir. */
     :root:has(.cari[open]) { overflow: hidden; }
+
+    /* Penampil foto (Lightbox): selayar penuh; baris tengah diisi foto. */
+    .lightbox { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); background: transparent; color: #fff; }
+    .lightbox[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); animation: fade-only 200ms var(--ease-out); }
+    .lightbox::backdrop { background: rgb(var(--night, 7 48 58) / .96); }
+    :root:has(.lightbox[open]) { overflow: hidden; }
 }
 
 /*

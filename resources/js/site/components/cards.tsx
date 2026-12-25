@@ -2,6 +2,8 @@
  * Kartu yang dipakai beranda, halaman konten, dan halaman jenjang: orang,
  * prestasi, agenda, dan petak foto.
  */
+import { useState, type MouseEvent } from 'react';
+import { Lightbox, type GridPhoto } from './Lightbox';
 import { Star } from './ornaments';
 import { judul } from '@/lib/judul';
 import { unitById } from '@/data/units';
@@ -64,24 +66,35 @@ export function EventRow({ item, level: Heading = 'h3' }: { item: EventItem; lev
     );
 }
 
-/** Petak foto persegi; `href` menuju albumnya. */
+/**
+ * Petak foto persegi. Klik membuka penampil di atas halaman; tautannya tetap
+ * menuju album (`href`) atau berkas foto, untuk Ctrl+klik dan mesin pencari.
+ */
 export function PhotoGrid({ photos, sizes = '(min-width: 1024px) 300px, (min-width: 640px) 30vw, 45vw' }: {
-    photos: { image: ResponsiveImage; href?: string; title?: string }[];
+    photos: GridPhoto[];
     sizes?: string;
 }) {
-    return (
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-            {photos.map((photo, i) => {
-                const img = <MediaImage image={photo.image} sizes={sizes} className="aspect-square w-full object-cover" />;
+    const [terbuka, setTerbuka] = useState<number | null>(null);
+    const buka = (e: MouseEvent<HTMLAnchorElement>, i: number) => {
+        if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        // Safari tidak memfokuskan tautan yang diklik; tanpa ini `<dialog>` tak tahu harus kembali ke mana.
+        e.currentTarget.focus({ preventScroll: true });
+        setTerbuka(i);
+    };
 
-                return (
+    return (
+        <>
+            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+                {photos.map((photo, i) => (
                     <li key={`${photo.image.src}-${i}`} className="reveal overflow-hidden rounded-[22px] bg-soft">
-                        {photo.href
-                            ? <a href={photo.href} title={photo.title} className="block">{img}</a>
-                            : <a href={photo.image.src} target="_blank" rel="noreferrer" className="block">{img}</a>}
+                        <a href={photo.href ?? photo.image.src} title={photo.title} aria-haspopup="dialog" onClick={(e) => buka(e, i)} className="block">
+                            <MediaImage image={photo.image} sizes={sizes} className="aspect-square w-full object-cover" />
+                        </a>
                     </li>
-                );
-            })}
-        </ul>
+                ))}
+            </ul>
+            {terbuka !== null && <Lightbox photos={photos} index={terbuka} onIndex={setTerbuka} onClose={() => setTerbuka(null)} />}
+        </>
     );
 }
