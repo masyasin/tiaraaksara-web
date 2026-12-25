@@ -49,7 +49,7 @@ Setelah menjalankan `php artisan optimize` di luar deploy (misalnya sesudah meng
 
 ```bash
 cd ~/tiara
-find bootstrap/cache -mindepth 1 ! -name .gitignore -delete
+rm -rf bootstrap/cache && mkdir bootstrap/cache
 php artisan optimize
 php artisan filament:optimize
 php artisan tiara:build-manifest --cache

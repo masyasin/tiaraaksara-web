@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Domain\Audit\Models\AuditLog;
 use App\Notifications\SecurityAlert;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
@@ -158,7 +159,9 @@ it('mendeteksi tautan di bootstrap/cache', function (): void {
         ->and($suspicious[0])->toStartWith('bootstrap/cache/filament');
 });
 
-it('tetap memberi peringatan bila pemeriksaannya sendiri gagal', function (): void {
+it('melaporkan berkas tak terbaca tanpa menghentikan pemeriksaan lain', function (): void {
+    File::put(treeRoot().'/public/x.php', '<?php');
+
     // Tidak terbaca di kedua sistem: chmod di Linux, kunci wajib di Windows.
     $path = treeRoot().'/app/Models/User.php';
     $handle = fopen($path, 'r+');
@@ -174,10 +177,50 @@ it('tetap memberi peringatan bila pemeriksaannya sendiri gagal', function (): vo
         fclose($handle);
     }
 
-    expect(AuditLog::query()->where('action', 'system.integrity_alert')->sole()->after_data['reason'])
-        ->toBe('check_failed');
+    $data = AuditLog::query()->where('action', 'system.integrity_alert')->sole()->after_data;
+
+    expect($data['unreadable'])->toBe(['app/Models/User.php'])
+        ->and($data['added'])->toBe(['public/x.php']);
     Notification::assertSentOnDemand(SecurityAlert::class);
 });
+
+it('selalu memberi peringatan bila pemeriksaannya sendiri gagal', function (): void {
+    Cache::shouldReceive('forget')->andThrow(new RuntimeException('cache rusak'));
+    Cache::shouldReceive('get')->never();
+    Cache::shouldReceive('put')->never();
+
+    /** @var TestCase $this */
+    $this->artisan('tiara:integrity-check', treeOptions())->assertFailed();
+    $this->artisan('tiara:integrity-check', treeOptions())->assertFailed();
+
+    $alerts = AuditLog::query()->where('action', 'system.integrity_alert')->get();
+
+    expect($alerts)->toHaveCount(2)
+        ->and($alerts[0]->after_data['reason'])->toBe('check_failed');
+});
+
+it('tetap memberi peringatan walau cache peredam rusak', function (): void {
+    Cache::shouldReceive('get')->andThrow(new RuntimeException('cache rusak'));
+    Cache::shouldReceive('put')->andThrow(new RuntimeException('cache rusak'));
+    File::put(treeRoot().'/public/x.php', '<?php');
+
+    /** @var TestCase $this */
+    $this->artisan('tiara:integrity-check', treeOptions())->assertFailed();
+
+    expect(AuditLog::query()->where('action', 'system.integrity_alert')->sole()->after_data['added'])
+        ->toBe(['public/x.php']);
+});
+
+it('mendeteksi folder yang diganti tautan walau isinya sama', function (string $folder): void {
+    File::moveDirectory(treeRoot().'/'.$folder, treeRoot().'/luar');
+    File::link(treeRoot().'/luar', treeRoot().'/'.$folder);
+
+    /** @var TestCase $this */
+    $this->artisan('tiara:integrity-check', treeOptions())->assertFailed();
+
+    expect(AuditLog::query()->where('action', 'system.integrity_alert')->sole()->after_data['suspicious'])
+        ->toContain($folder);
+})->with(['bootstrap/cache', 'app']);
 
 it('mendeteksi public/hot yang mengalihkan aset situs', function (): void {
     File::put(treeRoot().'/public/hot', 'https://penyerang.test');

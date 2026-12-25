@@ -72,12 +72,17 @@ restore() {
             rm -rf "$FAILED"
             if [ -d "$APP" ]; then mv "$APP" "$FAILED"; fi
             mv "$PREVIOUS" "$APP"
-            # Cache lama tidak dipercaya: dibuang dulu agar segel hanya memuat
-            # hasil `optimize` yang baru.
-            find "$APP/bootstrap/cache" -mindepth 1 ! -name .gitignore -delete
+            # Cache lama tidak dipercaya: foldernya dibuat ulang (tautan ikut
+            # terbuang) agar segel hanya memuat hasil `optimize` yang baru.
+            rm -rf -- "$APP/bootstrap/cache" && mkdir -p "$APP/bootstrap/cache"
+            purged=$?
             artisan "$APP" optimize
             artisan "$APP" filament:optimize
-            seal "$APP"
+            if [ "$purged" -eq 0 ]; then
+                seal "$APP"
+            else
+                say "Cache lama tidak bisa dibuang: tidak disegel, periksa bootstrap/cache"
+            fi
             artisan "$APP" tiara:clear-page-cache
         fi
 

@@ -9,6 +9,7 @@ use RecursiveCallbackFilterIterator;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use SplFileInfo;
+use Throwable;
 
 /**
  * Daftar berkas rilis beserta hash-nya (SEC-018). Dibuat saat build, lalu
@@ -22,6 +23,8 @@ final class FileManifest
     ];
 
     public const ROOT_FILES = ['artisan', 'composer.json', 'composer.lock'];
+
+    public const UNREADABLE = 'unreadable';
 
     /** Ditulis server setelah rilis; diperiksa dengan aturan tersendiri. */
     private const EXCLUDED = ['bootstrap/cache', 'public/storage', 'public/hot'];
@@ -37,7 +40,7 @@ final class FileManifest
 
         foreach (self::ROOT_FILES as $file) {
             if (is_file($this->base.'/'.$file)) {
-                $files[$file] = (string) hash_file('sha256', $this->base.'/'.$file);
+                $files[$file] = self::hashFile($this->base.'/'.$file);
             }
         }
 
@@ -103,7 +106,22 @@ final class FileManifest
             return 'link:'.($file->isLink() ? $file->getLinkTarget() : '?');
         }
 
-        return (string) hash_file('sha256', $file->getPathname());
+        return self::hashFile($file->getPathname());
+    }
+
+    /**
+     * Berkas yang tak terbaca menjadi temuan sendiri; satu berkas tidak boleh
+     * menghentikan pemeriksaan yang lain.
+     */
+    public static function hashFile(string $path): string
+    {
+        try {
+            $hash = hash_file('sha256', $path);
+        } catch (Throwable) {
+            return self::UNREADABLE;
+        }
+
+        return $hash === false ? self::UNREADABLE : $hash;
     }
 
     private function relative(SplFileInfo $file): string

@@ -143,8 +143,29 @@ it('membuang cache lama sebelum menyegel ulang rilis yang dikembalikan', functio
     expect($result->successful())->toBeFalse()
         ->and(liveVersion(serverRoot()))->toBe('v1')
         ->and(File::exists($cache.'/filament/panels/sisipan.php'))->toBeFalse()
-        ->and(File::exists($cache.'/.gitignore'))->toBeTrue()
+        ->and(File::isDirectory($cache))->toBeTrue()
         ->and($result->output())->toContain(hash('sha256', 'segel-v1'));
+});
+
+it('tidak menyegel lewat tautan yang menggantikan folder cache', function (): void {
+    $cache = serverRoot().'/home/tiara/bootstrap/cache';
+    File::deleteDirectory($cache);
+    File::ensureDirectoryExists(serverRoot().'/luar');
+    File::put(serverRoot().'/luar/sisipan.php', '<?php system("id");');
+    File::ensureDirectoryExists(dirname($cache));
+    File::link(serverRoot().'/luar', $cache);
+
+    expect(File::exists($cache.'/sisipan.php'))->toBeTrue();
+
+    $result = deploy(serverRoot(), makeArtifact(serverRoot(), 'v2'), ['FAIL_ON' => 'filament:optimize']);
+
+    // Folder diubah oleh bash: cache realpath PHP dari asersi di atas sudah basi.
+    clearstatcache(true);
+
+    expect($result->successful())->toBeFalse()
+        ->and(File::isDirectory($cache))->toBeTrue()
+        ->and(File::exists($cache.'/sisipan.php'))->toBeFalse($result->output().$result->errorOutput())
+        ->and(realpath($cache))->toBe(realpath(dirname($cache)).DIRECTORY_SEPARATOR.'cache');
 });
 
 it('mempertahankan rilis sebelumnya bila migrasi gagal', function (): void {

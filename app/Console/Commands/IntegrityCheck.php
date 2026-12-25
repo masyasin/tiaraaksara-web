@@ -54,6 +54,23 @@ final class IntegrityCheck extends Command
         $this->base = (string) ($this->option('base') ?: base_path());
         $path = (string) ($this->option('manifest') ?: $this->base.'/integrity-manifest.json');
 
+        try {
+            return $this->inspect($audit, $path);
+        } catch (Throwable $exception) {
+            // Pemeriksaan yang berhenti di tengah tidak boleh diam, dan tidak
+            // diredam: temuan lain belum sempat dihitung.
+            $this->error('Pemeriksaan integritas gagal: '.$exception->getMessage());
+            $this->raiseAlarm($audit, [
+                'reason' => 'check_failed',
+                'error' => Str::limit($exception->getMessage(), 200),
+            ], dedupe: false);
+
+            return self::FAILURE;
+        }
+    }
+
+    private function inspect(Audit $audit, string $path): int
+    {
         $manifest = is_file($path) ? json_decode((string) file_get_contents($path), true) : null;
 
         if (! is_array($manifest) || $manifest === []) {
@@ -63,33 +80,16 @@ final class IntegrityCheck extends Command
             return self::FAILURE;
         }
 
-        try {
-            return $this->compare($audit, $manifest);
-        } catch (Throwable $exception) {
-            // Pemeriksaan yang berhenti di tengah tidak boleh diam: berkas yang
-            // tak terbaca juga cara menyembunyikan sisipan.
-            $this->error('Pemeriksaan integritas gagal: '.$exception->getMessage());
-            $this->raiseAlarm($audit, [
-                'reason' => 'check_failed',
-                'error' => Str::limit($exception->getMessage(), 200),
-            ]);
-
-            return self::FAILURE;
-        }
-    }
-
-    /**
-     * @param  array<mixed>  $manifest
-     */
-    private function compare(Audit $audit, array $manifest): int
-    {
         $files = new FileManifest($this->base);
         $current = $files->build();
+        $unreadable = array_keys(array_merge($current, $files->cache()), FileManifest::UNREADABLE, true);
 
         $findings = [
+            'unreadable' => $unreadable,
             'modified' => array_keys(array_filter(
                 array_intersect_key($current, $manifest),
-                static fn (string $hash, string $file): bool => $hash !== $manifest[$file],
+                static fn (string $hash, string $file): bool => $hash !== $manifest[$file]
+                    && $hash !== FileManifest::UNREADABLE,
                 ARRAY_FILTER_USE_BOTH,
             )),
             'added' => array_keys(array_filter(
@@ -123,7 +123,7 @@ final class IntegrityCheck extends Command
         foreach ($findings as $kind => $list) {
             foreach ($list as $file) {
                 $full = $this->base.'/'.$file;
-                $fingerprint[] = $kind.':'.$file.':'.(is_file($full) ? hash_file('sha256', $full) : '-');
+                $fingerprint[] = $kind.':'.$file.':'.(is_file($full) ? FileManifest::hashFile($full) : '-');
             }
         }
 
@@ -151,6 +151,14 @@ final class IntegrityCheck extends Command
     private function suspicious(FileManifest $files): array
     {
         $found = [];
+
+        // Folder yang diganti tautan menyajikan isi dari tempat lain, walau
+        // hash-nya cocok.
+        foreach ([...FileManifest::DIRECTORIES, 'bootstrap/cache', 'storage/app', 'storage/logs'] as $directory) {
+            if ($this->isRedirected($directory)) {
+                $found[] = $directory;
+            }
+        }
 
         foreach (['storage/app', 'storage/logs'] as $directory) {
             foreach ($files->walk($directory) as $path => $file) {
@@ -219,11 +227,31 @@ final class IntegrityCheck extends Command
         return is_array($sealed) ? $sealed : [];
     }
 
+    /** Apakah bagian terakhir path berupa tautan (symlink atau junction). */
+    private function isRedirected(string $directory): bool
+    {
+        $path = $this->base.'/'.$directory;
+
+        if (! file_exists($path) && ! is_link($path)) {
+            return false;
+        }
+
+        $parent = realpath(dirname($path));
+
+        return $parent === false || realpath($path) !== $parent.DIRECTORY_SEPARATOR.basename($path);
+    }
+
     private function sameContent(string $first, string $second): bool
     {
-        $read = fn (string $file): ?string => is_file($this->base.'/'.$file)
-            ? str_replace("\r\n", "\n", (string) file_get_contents($this->base.'/'.$file))
-            : null;
+        $read = function (string $file): ?string {
+            try {
+                return is_file($this->base.'/'.$file)
+                    ? str_replace("\r\n", "\n", (string) file_get_contents($this->base.'/'.$file))
+                    : null;
+            } catch (Throwable) {
+                return null;
+            }
+        };
 
         $content = $read($first);
 
@@ -233,17 +261,25 @@ final class IntegrityCheck extends Command
     /**
      * @param  array<string, mixed>  $data
      */
-    private function raiseAlarm(Audit $audit, array $data, ?string $fingerprint = null): void
+    private function raiseAlarm(Audit $audit, array $data, ?string $fingerprint = null, bool $dedupe = true): void
     {
         $fingerprint ??= hash('sha256', serialize($data));
 
-        if (Cache::get(self::CACHE_KEY) === $fingerprint) {
+        // Cache yang rusak hanya membuat peringatan terulang, tidak membungkamnya.
+        if ($dedupe && rescue(fn (): mixed => Cache::get(self::CACHE_KEY), report: false) === $fingerprint) {
             return;
         }
 
         try {
             $audit->record('system.integrity_alert', after: $data);
-            Cache::put(self::CACHE_KEY, $fingerprint, now()->addHours(self::REPEAT_AFTER_HOURS));
+
+            if ($dedupe) {
+                rescue(fn (): bool => Cache::put(
+                    self::CACHE_KEY,
+                    $fingerprint,
+                    now()->addHours(self::REPEAT_AFTER_HOURS),
+                ), report: false);
+            }
         } catch (Throwable $exception) {
             // Database bisa ikut dirusak: peringatan tetap harus keluar.
             Log::critical('Peringatan integritas tidak bisa dicatat di audit.', [
