@@ -82,7 +82,8 @@ test.describe('T-024 — font situs', () => {
 
         const heading = page.locator('h1').first();
         await expect(heading).toHaveCSS('font-family', /^"?Plus Jakarta Sans/);
-        await expect(heading).toHaveCSS('font-weight', '700');
+        // 07 §2: judul hero portal 600, lebih ringan daripada judul seksi.
+        await expect(heading).toHaveCSS('font-weight', '600');
         await expect(page.locator('body')).toHaveCSS('font-family', /^"?Plus Jakarta Sans/);
         // `font-family` saja lulus walau berkasnya gagal dimuat.
         const loaded = await page.evaluate(async () => {

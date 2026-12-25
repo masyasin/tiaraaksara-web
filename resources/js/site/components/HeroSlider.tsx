@@ -104,6 +104,27 @@ function SlideLink({ link }: { link: { url: string; label: string } | null }) {
         : <a href={link.url} className="btn btn-ghost">{link.label}</a>;
 }
 
+/**
+ * Di ponsel tombol bertumpuk, jadi slide tanpa tautan akan memendekkan hero dan
+ * halaman melompat tiap ganti slide. Label slide lain ditumpuk tak terlihat di
+ * sel yang sama untuk menahan tingginya; mulai tablet tombol sebaris, tidak perlu.
+ */
+function SlideLinkSlot({ slides, index }: { slides: typeof site.heroSlides; index: number }) {
+    if (!slides.some((s) => s.link)) return null;
+    const current = slides[index]?.link ?? null;
+
+    return (
+        <div className={`grid ${current ? '' : 'sm:hidden'}`}>
+            {slides.map((s, i) => {
+                if (!s.link) return null;
+                return i === index
+                    ? <div key={i} className="grid [grid-area:1/1]"><SlideLink link={s.link} /></div>
+                    : <span key={i} aria-hidden className="btn btn-ghost invisible [grid-area:1/1] sm:hidden">{s.link.label}</span>;
+            })}
+        </div>
+    );
+}
+
 /** Belum ada slide terbit: judul yayasan dan tombol saja, tanpa carousel. */
 function PlainHero() {
     return (
@@ -191,7 +212,7 @@ export function HeroSlider() {
                         </div>
                         <div className={`enter mt-7 ${actionsClass}`} style={at(700)}>
                             <SpmbInfoLink className="btn btn-glow" />
-                            <SlideLink link={slides[index]?.link ?? null} />
+                            <SlideLinkSlot slides={slides} index={index} />
                         </div>
                     </div>
 

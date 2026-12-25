@@ -2,7 +2,38 @@ import { test, expect, type Page } from '@playwright/test';
 
 /** T-024 — hero slider & navbar portal. Butuh situs yang sudah di-build di `tiara.test`. */
 
-const open = async (page: Page, motion: 'reduce' | 'no-preference', width = 1440, height = 900) => {
+type Link = { url: string; label: string } | null;
+
+const LINKED: Link[] = [
+    { url: '/#jenjang', label: 'Lihat enam jenjang' },
+    { url: '/#kehidupan', label: 'Lihat kegiatan siswa' },
+    { url: '/#tentang', label: 'Tentang yayasan' },
+];
+/** Admin boleh mengosongkan tautan: slide pertama tanpa tombol kedua. */
+const FIRST_UNLINKED: Link[] = [null, LINKED[1]!, LINKED[2]!];
+
+/**
+ * Tombol kedua hero diisi dari database. Dipaksa di sini agar uji tata letak
+ * tidak bergantung pada isi database mesin yang menjalankannya.
+ */
+async function forceHeroLinks(page: Page, links: Link[]) {
+    await page.addInitScript((forced) => {
+        let data: { site?: { heroSlides: { link: Link }[] } } | undefined;
+        Object.defineProperty(window, '__PAGE_DATA__', {
+            configurable: true,
+            get: () => data,
+            set: (value: typeof data) => {
+                value?.site?.heroSlides.forEach((slide, i) => {
+                    slide.link = forced[i] ?? null;
+                });
+                data = value;
+            },
+        });
+    }, links);
+}
+
+const open = async (page: Page, motion: 'reduce' | 'no-preference', width = 1440, height = 900, links = LINKED) => {
+    await forceHeroLinks(page, links);
     await page.setViewportSize({ width, height });
     await page.emulateMedia({ reducedMotion: motion });
     await page.goto('http://tiara.test/', { waitUntil: 'load' });
@@ -102,9 +133,18 @@ test.describe('T-024 — hero slider', () => {
         });
     }
 
+    for (const width of [360, 768]) {
+        test(`${width}px: slide tanpa tautan — tombol SPMB tetap di tengah`, async ({ page }) => {
+            const { carousel } = await open(page, 'reduce', width, 900, FIRST_UNLINKED);
+            const box = (await carousel.getByRole('link', { name: /Informasi SPMB/ }).boundingBox())!;
+
+            expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThanOrEqual(2);
+        });
+    }
+
     for (const width of [390, 1024, 1440]) {
         test(`${width}px: tinggi sama di setiap slide, tanpa gulir mendatar`, async ({ page }) => {
-            const { carousel, slide } = await open(page, 'reduce', width);
+            const { carousel, slide } = await open(page, 'reduce', width, 900, FIRST_UNLINKED);
             const heights: number[] = [];
 
             for (const n of [1, 2, 3]) {
