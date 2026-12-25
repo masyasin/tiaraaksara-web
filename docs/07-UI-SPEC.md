@@ -154,6 +154,15 @@ Tautan unit memakai URL absolut subdomain (`https://sdit.tiaraaksara.sch.id`), d
 - Ikon di `public/images/pwa/` (192, 512, maskable 512, iOS 180), dibuat dari logo yayasan.
 - Halaman `/luring` memakai tata letak halaman galat: tanpa aset build, terang dan gelap.
 
+### 3.6 Aksi Melayang
+
+Pojok kanan bawah semua halaman publik (permintaan engineer, 25 Des 2026), di bawah header, menu ponsel, dan popup pencarian (z-30).
+
+- **Chat:** tombol pil "Yuk, mulai percakapan" + "Aktif {jam}" membuka WhatsApp di tab baru; pesan awalnya menyebut nama unit (portal: "Tiara Aksara"). Ikonnya balon chat berhati, bukan logo WhatsApp. Nomor dari `contact.whatsapp`, jam dari `contact.hours` (pengaturan "Jam layanan"). Tanpa nomor, tombol tidak tampil; tanpa jam, baris "Aktif" tidak tampil.
+- **Ponsel:** setelah digulir lebih dari 80 px tombol chat menyusut menjadi bulatan agar tidak menutupi isi; teksnya tetap terbaca pembaca layar.
+- **Kembali ke atas:** muncul setelah digulir lebih dari 500 px, ditumpuk di atas tombol chat. Gulir halus (langsung bila `prefers-reduced-motion`), fokus pindah ke header.
+- Baris bawah footer diberi ruang agar tidak tertutup tombol.
+
 ## 4. Tombol Daftar & Panel SPMB
 
 Dialog 4 langkah di prototipe (`Registration.tsx`) **dihapus**. Komponen `RegisterButton` menjadi tautan biasa `<a href="/daftar?unit={slug}&src={posisi}">` (bukan `target="_blank"`, agar tombol Kembali berfungsi).

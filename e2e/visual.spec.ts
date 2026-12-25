@@ -71,6 +71,8 @@ test.describe('T-024 — visual hero 7 host (tema terang)', () => {
         test(`hero ${host.name}`, async ({ page }) => {
             await openLight(page, host.url);
             const hero = page.locator('main > :first-child');
+            // Tombol melayang menumpang di atas hero; potret ini hanya menilai hero.
+            await page.evaluate(() => document.querySelector('[data-testid="aksi-melayang"]')?.remove());
             await expect(hero).toHaveScreenshot(`hero-${host.name}.png`, { animations: 'disabled' });
         });
     }
@@ -209,6 +211,51 @@ test.describe('T-024 — header dan menu di ponsel', () => {
         await page.goto('http://tiara.test/', { waitUntil: 'load' });
 
         await expect(page.locator('header nav + div').getByRole('link', { name: /Informasi SPMB/ })).toBeVisible();
+    });
+});
+
+test.describe('T-024 — tombol melayang', () => {
+    for (const width of [320, 390, 768, 1024, 1440]) {
+        test(`${width}px: chat dan panah naik tidak saling menindih maupun menutupi kaki halaman`, async ({ page }) => {
+            await page.setViewportSize({ width, height: 844 });
+            await page.emulateMedia({ reducedMotion: 'reduce' });
+            await page.goto('http://tiara.test/', { waitUntil: 'load' });
+            const chat = page.getByRole('link', { name: /mulai percakapan/i });
+            const naik = page.getByRole('button', { name: 'Kembali ke atas' });
+
+            await expect(chat).toBeInViewport({ ratio: 1 });
+            await expect(chat).toContainText('Aktif');
+            await expect(naik).toHaveCount(0);
+
+            await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+            await expect(naik).toBeInViewport({ ratio: 1 });
+
+            const kotak = async (locator: typeof chat) => (await locator.boundingBox())!;
+            const [c, n] = [await kotak(chat), await kotak(naik)];
+            expect(n.y + n.height).toBeLessThanOrEqual(c.y);
+
+            for (const teks of await page.locator('footer > div:last-child span').all()) {
+                const t = await kotak(teks);
+                for (const tombol of [c, n]) {
+                    const tindih = t.x < tombol.x + tombol.width && tombol.x < t.x + t.width && t.y < tombol.y + tombol.height && tombol.y < t.y + t.height;
+                    expect(tindih, await teks.innerText()).toBe(false);
+                }
+            }
+
+            await naik.click();
+            await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+        });
+    }
+
+    test('390px: menu ponsel menutupi tombol melayang', async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.goto('http://tiara.test/', { waitUntil: 'load' });
+        const box = (await page.getByRole('link', { name: /mulai percakapan/i }).boundingBox())!;
+        await page.getByRole('button', { name: 'Buka menu' }).click();
+
+        await expect
+            .poll(() => page.evaluate(([x, y]) => !!document.elementFromPoint(x!, y!)?.closest('#menu-ponsel'), [box.x + box.width - 20, box.y + box.height / 2]))
+            .toBe(true);
     });
 });
 

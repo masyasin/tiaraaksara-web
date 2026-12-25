@@ -246,7 +246,7 @@ function OtherUnits({ u }: { u: Unit }) {
 export function UnitPage({ u, extra }: { u: Unit; extra?: UnitExtra }) {
     const quotes = site.testimonials.filter((t) => t.units.includes(u.id));
     return (
-        <ThemeScope theme={u.theme}>
+        <ThemeScope theme={u.theme} about={u.name}>
             <Navbar links={unitNav(u)} view={u.id} title={u.name} sub={u.full} onDark={!!u.theme.night} />
             <main>
                 <Hero u={u} />

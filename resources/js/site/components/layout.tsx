@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { RevealWords } from './motion';
+import { FloatingActions } from './FloatingActions';
 import { useScrollProgress } from '@/lib/reveal';
 import { ChevronLeft, ChevronRight, Clock, House, Mail,MapPin, Menu, MessageCircle, Monitor, Moon, Phone, Sun, X } from 'lucide-react';
 import { site, waLink } from '@/data/site';
@@ -41,8 +42,13 @@ export function themeVars(theme: Theme): CSSProperties {
     } as CSSProperties;
 }
 
-export function ThemeScope({ theme, children }: { theme: Theme; children: ReactNode }) {
-    return <div style={themeVars(theme)} className="theme-scope min-h-screen bg-paper text-ink">{children}</div>;
+export function ThemeScope({ theme, children, about }: { theme: Theme; children: ReactNode; about?: string }) {
+    return (
+        <div style={themeVars(theme)} className="theme-scope min-h-screen bg-paper text-ink">
+            {children}
+            <FloatingActions about={about} />
+        </div>
+    );
 }
 
 /** Judul seksi: di tengah dengan bintang delapan; `align="left"` bila berbagi baris dengan kendali. */
@@ -416,7 +422,9 @@ export function Footer({ theme, view }: { theme: Theme; view: View }) {
                 </nav>
             )}
             <div className="border-t border-white/10">
-                <div className="wrap flex flex-wrap items-center justify-between gap-3 py-6 text-[13px] text-white/70">
+                {/* Ruang untuk tombol melayang (FloatingActions): bawah untuk pil chat, kanan untuk
+                    panah naik yang lebih tinggi. Di atas 1400 px tepi `.wrap` sudah cukup jauh. */}
+                <div className="wrap flex flex-wrap items-center justify-between gap-3 pb-24 pt-6 text-[13px] text-white/70 max-[1399px]:pr-20">
                     <span>© {new Date().getFullYear()} {site.contact.yayasan}</span>
                     <span>{domainFor(view)}</span>
                 </div>
