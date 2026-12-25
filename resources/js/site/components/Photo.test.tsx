@@ -29,18 +29,14 @@ describe('Photo dengan data media library', () => {
         expect(screen.getByRole('img').style.backgroundImage).toBe('');
     });
 
-    it('image null: placeholder bernama, walau kunci foto bawaan ada', () => {
-        const { container } = render(<Photo k="about" image={null} alt="Kolam renang" theme={T} />);
+    // Foto tertanam di kode tidak dipakai lagi (rancangan §8): tanpa unggahan, placeholder.
+    it('image null atau tidak ada: placeholder bernama, tanpa berkas bawaan', () => {
+        const { container, rerender } = render(<Photo image={null} alt="Kolam renang" theme={T} />);
 
         expect(screen.getByRole('img', { name: 'Kolam renang (foto menyusul)' })).toBeInTheDocument();
         expect(container.querySelector('img')).toBeNull();
-    });
 
-    it('tanpa prop image: tetap memakai foto bawaan lewat k', () => {
-        render(<Photo k="about" alt="Gedung sekolah" theme={T} />);
-
-        const img = screen.getByRole('img', { name: 'Gedung sekolah' });
-        expect(img.getAttribute('src')).toContain('about');
-        expect(img).not.toHaveAttribute('srcset');
+        rerender(<Photo alt="Kolam renang" theme={T} />);
+        expect(container.querySelector('img')).toBeNull();
     });
 });

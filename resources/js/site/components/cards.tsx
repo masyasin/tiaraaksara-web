@@ -1,0 +1,87 @@
+/**
+ * Kartu yang dipakai beranda, halaman konten, dan halaman jenjang: orang,
+ * prestasi, agenda, dan petak foto.
+ */
+import { Star } from './ornaments';
+import { judul } from '@/lib/judul';
+import { unitById } from '@/data/units';
+import type { Achievement, EventItem, Person, ResponsiveImage, UnitId } from '@/types/page-data';
+
+/**
+ * `img` dari media library: `srcset`, ukuran asli, dan LQIP sebagai latar.
+ * `flat` untuk gambar tembus pandang (logo): LQIP akan tampak di baliknya.
+ */
+export function MediaImage({ image, sizes, className = '', alt, flat = false }: { image: ResponsiveImage; sizes: string; className?: string; alt?: string; flat?: boolean }) {
+    return (
+        <img
+            src={image.src} srcSet={image.srcset || undefined} sizes={sizes} width={image.width} height={image.height}
+            alt={alt ?? image.alt} loading="lazy" decoding="async" className={className}
+            style={image.lqip && !flat ? { backgroundImage: `url("${image.lqip}")`, backgroundSize: 'cover' } : undefined}
+        />
+    );
+}
+
+const PORTRAIT = 'mx-auto aspect-[3/4] w-full max-w-[220px] rounded-t-[999px] rounded-b-[22px] bg-soft';
+
+/** Orang dalam bingkai lengkung; tanpa foto, bintang khatam. */
+export function PersonCard({ person }: { person: Person }) {
+    return (
+        <figure className="text-center">
+            {person.image
+                ? <MediaImage image={person.image} alt={person.name} sizes="220px" className={`${PORTRAIT} object-cover object-top`} />
+                : <span aria-hidden className={`${PORTRAIT} grid place-items-center text-tint`}><Star size={30} /></span>}
+            <figcaption className="mt-4">
+                <span className="block font-display text-[17px] leading-snug text-head">{person.name}</span>
+                <span className="mt-1 block text-[13px] text-ink/60">{person.position}</span>
+            </figcaption>
+        </figure>
+    );
+}
+
+export const unitLabel = (unit: UnitId | null): string => (unit ? unitById[unit]?.short ?? unit : 'Yayasan');
+
+export function AchievementCard({ item, level: Heading = 'h3' }: { item: Achievement; level?: 'h2' | 'h3' }) {
+    return (
+        <article className="flex h-full flex-col overflow-hidden rounded-[28px] border border-ink/10 bg-paper">
+            {item.image && <MediaImage image={item.image} sizes="(min-width: 1024px) 400px, (min-width: 640px) 45vw, 90vw" className="aspect-[4/3] w-full object-cover" />}
+            <div className="flex-1 p-6">
+                <p className="text-[13px] font-semibold text-tint">{[unitLabel(item.unit), item.level, item.year].filter(Boolean).join(' · ')}</p>
+                <Heading className="mt-2 font-display text-[20px] font-bold leading-snug text-head">{judul(item.title)}</Heading>
+                {item.description && <p className="mt-2 text-[15px] text-ink/65">{item.description}</p>}
+            </div>
+        </article>
+    );
+}
+
+export function EventRow({ item, level: Heading = 'h3' }: { item: EventItem; level?: 'h3' | 'h4' }) {
+    return (
+        <article className="flex h-full flex-col rounded-3xl bg-soft p-6">
+            <p className="font-display text-[15px] font-semibold text-tint">{item.dateLabel}</p>
+            <Heading className="mt-2 font-display text-[20px] font-bold leading-snug text-head">{judul(item.title)}</Heading>
+            <p className="mt-1 text-[14px] text-ink/60">{[unitLabel(item.unit), item.location].filter(Boolean).join(' · ')}</p>
+            {item.description && <p className="mt-2 text-[15px] text-ink/70">{item.description}</p>}
+        </article>
+    );
+}
+
+/** Petak foto persegi; `href` menuju albumnya. */
+export function PhotoGrid({ photos, sizes = '(min-width: 1024px) 300px, (min-width: 640px) 30vw, 45vw' }: {
+    photos: { image: ResponsiveImage; href?: string; title?: string }[];
+    sizes?: string;
+}) {
+    return (
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+            {photos.map((photo, i) => {
+                const img = <MediaImage image={photo.image} sizes={sizes} className="aspect-square w-full object-cover" />;
+
+                return (
+                    <li key={`${photo.image.src}-${i}`} className="reveal overflow-hidden rounded-[22px] bg-soft">
+                        {photo.href
+                            ? <a href={photo.href} title={photo.title} className="block">{img}</a>
+                            : <a href={photo.image.src} target="_blank" rel="noreferrer" className="block">{img}</a>}
+                    </li>
+                );
+            })}
+        </ul>
+    );
+}

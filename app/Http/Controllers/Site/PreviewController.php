@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Site;
 
 use App\Domain\Content\Services\PreviewTokenService;
+use App\Domain\Content\Services\SubPageDataService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -12,11 +13,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 /**
  * Pratinjau revisi lewat token sekali-buat 30 menit (FR-023, SEC-026).
  *
- * Merender kerangka SPA situs (`view('site')`) yang sama dengan rute
- * publik lain — pengisian data pratinjau ("sesuai entitas", 05 §2) menyusul
- * bersama mekanisme pengambilan data situs publik Fase 2, yang belum
- * dibangun saat task ini ditulis. Bagian yang wajib benar sekarang: token
- * tervalidasi dan kedaluwarsa 30 menit, serta header `noindex`/tanpa cache.
+ * Merender kerangka SPA situs dengan data seandainya revisi disetujui
+ * (`SubPageDataService::preview()`), tanpa cache dan `noindex`.
  *
  * Token dibaca lewat `$request->route('token')`, bukan parameter method
  * biasa: pada rute `unit.preview`, Laravel mengikat parameter rute ke
@@ -26,7 +24,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final class PreviewController
 {
-    public function __invoke(Request $request, PreviewTokenService $tokens): Response
+    public function __invoke(Request $request, PreviewTokenService $tokens, SubPageDataService $subPages): Response
     {
         $token = (string) $request->route('token');
         $revision = $tokens->resolve($token);
@@ -36,7 +34,7 @@ final class PreviewController
         }
 
         return response()
-            ->view('site')
+            ->view('site', ['pageData' => $subPages->preview($revision)])
             ->header('X-Robots-Tag', 'noindex')
             ->header('Cache-Control', 'no-store, private');
     }

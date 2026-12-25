@@ -11,7 +11,7 @@ export function NewsShell({ view, children }: { view: View; children: ReactNode 
 
     return (
         <ThemeScope theme={theme}>
-            <Navbar theme={theme} links={[]} view={view} current="berita" title={u?.name} sub={u?.full} />
+            <Navbar links={[]}view={view} current="berita" title={u?.name} sub={u?.full} />
             <main>{children}</main>
             <Footer theme={theme} view={view} />
         </ThemeScope>

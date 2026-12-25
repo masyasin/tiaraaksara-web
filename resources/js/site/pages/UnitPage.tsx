@@ -4,22 +4,33 @@ import { site, waLink } from '@/data/site';
 import { units } from '@/data/units';
 import { judul } from '@/lib/judul';
 import { newsPath } from '@/lib/news';
+import type { NavItem } from '@/lib/pages';
 import { domainFor, hrefFor } from '@/lib/routing';
+import { paragraphs, sectionOf } from '@/lib/sections';
 import { GeoPattern, Star, rgb } from '@/components/ornaments';
 import { NewsCardLink } from '@/components/NewsCardLink';
 import { Photo } from '@/components/Photo';
 import { Words, at, heroTiming, useTilt } from '@/components/motion';
 import { RegisterButton } from '@/components/RegisterButton';
 import { EnrollPanel, Footer, Navbar, SectionHead, Testimonials, ThemeScope } from '@/components/layout';
-import type { Unit } from '@/types/page-data';
+import { Achievements, Gallery, GraduateProfile, Greeting, Staff, SubjectsAndActivities, VisionMission } from '@/components/UnitExtras';
+import type { SectionKey, Unit, UnitExtra } from '@/types/page-data';
 
-const links = [
-    { id: 'profil', label: 'Profil' },
-    { id: 'program', label: 'Program' },
-    { id: 'keseharian', label: 'Keseharian' },
-    { id: 'faq', label: 'Tanya Jawab' },
-    { id: 'spmb', label: 'Pendaftaran' },
-];
+/** Teks seksi jenjang dari admin; `null` = disembunyikan. */
+const section = (u: Unit, key: SectionKey) => sectionOf(u.sections, key);
+
+/** Menu hanya memuat seksi yang tampil. */
+const navLinks = (u: Unit): NavItem[] => {
+    const items: (NavItem | null)[] = [
+        section(u, 'alasan') && u.pillars.length > 0 ? { id: 'profil', label: 'Profil' } : null,
+        section(u, 'kurikulum') && u.programs.length > 0 ? { id: 'program', label: 'Program' } : null,
+        section(u, 'keseharian') && u.day.length > 0 ? { id: 'keseharian', label: 'Keseharian' } : null,
+        section(u, 'faq') && u.faq.length > 0 ? { id: 'faq', label: 'Tanya Jawab' } : null,
+        section(u, 'spmb') ? { id: 'spmb', label: 'Pendaftaran' } : null,
+    ];
+
+    return items.filter((item): item is NavItem => item !== null);
+};
 
 function Hero({ u }: { u: Unit }) {
     const t = u.theme;
@@ -76,10 +87,13 @@ function Hero({ u }: { u: Unit }) {
 }
 
 function Pillars({ u }: { u: Unit }) {
+    const head = section(u, 'alasan');
+    if (!head || u.pillars.length === 0) return null;
+
     return (
         <section id="profil" className="band">
             <div className="wrap">
-                <SectionHead title={`Yang Kami Jaga di ${u.short}`} lead="Nilai yang sama dengan seluruh keluarga Tiara Aksara, diterjemahkan sesuai usia jenjang ini." />
+                <SectionHead title={head.title} lead={head.lead} />
                 <div className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
                     {u.pillars.map((p, i) => (
                         <div key={p.t} className="reveal" style={at(i * 90)}>
@@ -96,12 +110,15 @@ function Pillars({ u }: { u: Unit }) {
 
 function Programs({ u }: { u: Unit }) {
     const smk = u.id === 'smkit';
+    const head = section(u, 'kurikulum');
+    if (!head || u.programs.length === 0) return null;
+
     return (
         <section id="program" className="band bg-soft">
             <div className="wrap grid gap-14 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-20">
                 <div className="reveal lg:sticky lg:top-28 lg:self-start">
-                    <h2 className="h-section text-head">{smk ? 'Empat Kompetensi Keahlian' : `Belajar di ${u.short}`}</h2>
-                    <p className="lead mt-5 max-w-[40ch] text-ink/65">{smk ? 'Didukung 15 perusahaan mitra untuk kunjungan industri dan praktik kerja.' : 'Program utama yang dijalani siswa setiap pekan.'}</p>
+                    {head.title && <h2 className="h-section text-head">{judul(head.title)}</h2>}
+                    {head.lead && <p className="lead mt-5 max-w-[40ch] text-ink/65">{head.lead}</p>}
                     <Photo image={u.images.hero3} sizes="380px" alt={`Kegiatan ${u.name}`} theme={u.theme} shape="arch" frame className="mt-10 hidden aspect-[4/5] w-full max-w-[380px] lg:block" />
                 </div>
                 <div className="grid gap-5">
@@ -124,13 +141,19 @@ function Programs({ u }: { u: Unit }) {
 }
 
 function Day({ u }: { u: Unit }) {
+    const head = section(u, 'keseharian');
+    if (!head || u.day.length === 0) return null;
+
+    // Paragraf pertama pengantar; sisanya catatan kecil.
+    const [lead, ...notes] = paragraphs(head.lead);
+
     return (
         <section id="keseharian" className="band">
             <div className="wrap grid gap-12 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-20">
                 <div className="reveal">
                     <h2 className="h-section text-head">{judul(u.dayTitle)}</h2>
-                    <p className="lead mt-5 max-w-[42ch] text-ink/65">Ritme yang menyeimbangkan ibadah, belajar, dan waktu untuk tumbuh.</p>
-                    <p className="mt-5 text-[13px] text-ink/45">Jadwal contoh; jadwal resmi dapat berbeda per kelas.</p>
+                    {lead && <p className="lead mt-5 max-w-[42ch] text-ink/65">{lead}</p>}
+                    {notes.map((note) => <p key={note} className="mt-5 text-[13px] text-ink/60">{note}</p>)}
                     <div className="mt-8 flex flex-wrap gap-2">
                         {u.facilities.map((f) => <span key={f} className="chip">{f}</span>)}
                     </div>
@@ -151,12 +174,15 @@ function Day({ u }: { u: Unit }) {
 }
 
 function Faq({ u }: { u: Unit }) {
+    const head = section(u, 'faq');
+    if (!head || u.faq.length === 0) return null;
+
     return (
         <section id="faq" className="band">
             <div className="wrap grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20">
                 <div className="reveal">
-                    <h2 className="h-section text-head">Yang Sering Ditanyakan</h2>
-                    <p className="lead mt-5 text-ink/65">Belum menemukan jawabannya? Tim SPMB siap membantu, {site.contact.hours}.</p>
+                    {head.title && <h2 className="h-section text-head">{judul(head.title)}</h2>}
+                    {head.lead && <p className="lead mt-5 text-ink/65">{head.lead.replace('{jam}', site.contact.hours)}</p>}
                     <a href={waLink(`Assalamu'alaikum, saya punya pertanyaan tentang ${u.name}.`)} target="_blank" rel="noreferrer" className="btn btn-line mt-7">Tanya lewat WhatsApp</a>
                 </div>
                 {/* Tanpa `split`: judulnya sudah mengisi kolom kiri. */}
@@ -182,12 +208,13 @@ function MiniCard({ x, i }: { x: Unit; i: number }) {
 /** Tiga berita jenjang ini; server hanya mengirim berita unit pada subdomainnya. */
 function Berita({ u }: { u: Unit }) {
     const news = site.news.filter((n) => n.unit === u.id);
-    if (news.length === 0) return null;
+    const head = section(u, 'berita');
+    if (!head || news.length === 0) return null;
 
     return (
         <section id="berita" className="band">
             <div className="wrap">
-                <SectionHead title={`Kabar ${u.short}`} />
+                <SectionHead title={head.title} lead={head.lead} />
                 <ul className="grid gap-x-6 gap-y-10 md:grid-cols-3">
                     {news.map((n, i) => (
                         <li key={n.slug} className="reveal" style={at(i * 80)}>
@@ -217,16 +244,24 @@ function OtherUnits({ u }: { u: Unit }) {
     );
 }
 
-export function UnitPage({ u }: { u: Unit }) {
+/** `extra` datang dari server (rancangan §5.3); tanpa itu halaman tetap utuh. */
+export function UnitPage({ u, extra }: { u: Unit; extra?: UnitExtra }) {
     const quotes = site.testimonials.filter((t) => t.units.includes(u.id));
     return (
         <ThemeScope theme={u.theme}>
-            <Navbar theme={u.theme} links={links} view={u.id} title={u.name} sub={u.full} onDark={!!u.theme.night} />
+            <Navbar links={navLinks(u)} view={u.id} title={u.name} sub={u.full} onDark={!!u.theme.night} />
             <main>
                 <Hero u={u} />
+                {extra && <Greeting u={u} extra={extra} />}
+                {extra && <VisionMission extra={extra} />}
                 <Pillars u={u} />
+                {extra && <GraduateProfile extra={extra} />}
                 <Programs u={u} />
+                {extra && <SubjectsAndActivities extra={extra} />}
                 <Day u={u} />
+                {extra && <Staff u={u} extra={extra} />}
+                {extra && <Achievements u={u} extra={extra} />}
+                {extra && <Gallery u={u} extra={extra} />}
                 {quotes.length > 0 && (
                     <section className="band bg-soft">
                         <div className="wrap"><Testimonials items={quotes} /></div>

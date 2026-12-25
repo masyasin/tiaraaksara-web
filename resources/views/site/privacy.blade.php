@@ -12,11 +12,12 @@
                 <p>Terakhir diperbarui: {{ $updatedAt }}</p>
             @endif
         </header>
-        @forelse (array_filter(explode("\n\n", trim($body))) as $paragraph)
-            <p>{{ $paragraph }}</p>
-        @empty
+        @if ($body->isNotEmpty())
+            {{-- HtmlString hasil Markdown yang sudah dibersihkan (PrivacyController). --}}
+            {{ $body }}
+        @else
             <p>Teks kebijakan privasi sedang disiapkan.</p>
-        @endforelse
+        @endif
         <p class="error-back"><a href="{{ route('site.home') }}">Kembali ke beranda yayasan</a></p>
     </article>
 @endsection

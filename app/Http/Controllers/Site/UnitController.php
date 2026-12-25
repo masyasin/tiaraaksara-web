@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Site;
 
 use App\Domain\Content\Services\MetaBuilder;
 use App\Domain\Content\Services\PageDataService;
+use App\Domain\Content\Services\SubPageDataService;
 use App\Domain\Content\SiteContext;
 use App\Models\Unit;
 use Illuminate\Http\RedirectResponse;
@@ -20,7 +21,7 @@ use Illuminate\View\View;
  */
 final class UnitController
 {
-    public function __invoke(Request $request, SiteContext $context, PageDataService $pageData, MetaBuilder $meta): View|RedirectResponse
+    public function __invoke(Request $request, SiteContext $context, PageDataService $pageData, SubPageDataService $subPages, MetaBuilder $meta): View|RedirectResponse
     {
         $unit = Unit::query()->where('slug', $context->unit)->first();
 
@@ -31,7 +32,7 @@ final class UnitController
         }
 
         return view('site', [
-            'pageData' => $pageData->build($context->unit),
+            'pageData' => [...$pageData->build($context->unit), 'page' => $subPages->unit($unit)],
             'meta' => $meta->forUnit($unit),
         ]);
     }

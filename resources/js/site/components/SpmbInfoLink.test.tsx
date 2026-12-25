@@ -1,6 +1,5 @@
 import { render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { site } from '@/data/site';
 import { units } from '@/data/units';
 import { Navbar } from './layout';
 
@@ -9,7 +8,7 @@ const setStatus = (status: 'open' | 'soon' | 'closed') => units.forEach((u) => {
 
 afterEach(() => units.forEach((u, i) => { u.spmb.status = original[i]!; }));
 
-const renderPortalNavbar = () => render(<Navbar theme={site.portalTheme} links={[]} view="portal" />);
+const renderPortalNavbar = () => render(<Navbar links={[]} view="portal" />);
 
 describe('Navbar portal: satu tautan "Informasi SPMB"', () => {
     for (const status of ['open', 'soon', 'closed'] as const) {
@@ -35,7 +34,7 @@ describe('Navbar portal: satu tautan "Informasi SPMB"', () => {
     }
 
     it('navbar unit tidak berubah: tanpa tautan "Informasi SPMB"', () => {
-        const { container } = render(<Navbar theme={units[0]!.theme} links={[]} view={units[0]!.id} />);
+        const { container } = render(<Navbar links={[]} view={units[0]!.id} />);
 
         expect(container.querySelector('a[href="/spmb"]')).toBeNull();
     });

@@ -112,22 +112,32 @@ describe('HeroSlider', () => {
 });
 
 const slides = (count: number) =>
-    Array.from({ length: count }, (_, i) => ({ title: `Judul ${i + 1}`, body: `Isi ${i + 1}`, image: responsiveImage(`hero-${i + 1}`) }));
+    Array.from({ length: count }, (_, i) => ({ title: `Judul ${i + 1}`, body: `Isi ${i + 1}`, image: responsiveImage(`hero-${i + 1}`), link: null }));
 
 describe('HeroSlider — isi dari data', () => {
     afterEach(restoreData);
 
-    it('merender slide dari data; tombol kedua tetap per urutan', () => {
-        site.heroSlides = slides(4);
+    it('merender slide dari data; tombol kedua dari tautan tiap slide', () => {
+        const [first, second, third] = slides(3);
+        site.heroSlides = [
+            { ...first!, link: { url: '/#jenjang', label: 'Lihat enam jenjang' } },
+            { ...second!, link: { url: '/galeri', label: 'Lihat galeri' } },
+            third!,
+        ];
         render(<HeroSlider />);
 
         expect(screen.getByRole('heading', { level: 1 })).toHaveAccessibleName('Judul 1');
         expect(screen.getByText('Isi 1')).toBeInTheDocument();
-        expect(screen.getAllByRole('button', { name: /^Tampilkan slide/ })).toHaveLength(4);
-        for (const [n, label] of [[1, 'Lihat enam jenjang'], [2, 'Lihat kegiatan siswa'], [3, 'Tentang yayasan'], [4, 'Lihat enam jenjang']] as const) {
-            press(`Tampilkan slide ${n}`);
-            expect(screen.getByRole('button', { name: label })).toBeInTheDocument();
-        }
+        expect(screen.getAllByRole('button', { name: /^Tampilkan slide/ })).toHaveLength(3);
+        expect(screen.getByRole('button', { name: 'Lihat enam jenjang' })).toBeInTheDocument();
+
+        press('Tampilkan slide 2');
+        expect(screen.getByRole('link', { name: 'Lihat galeri' })).toHaveAttribute('href', '/galeri');
+
+        // Slide tanpa tautan hanya punya tombol Informasi SPMB.
+        press('Tampilkan slide 3');
+        expect(screen.queryByRole('button', { name: /^Lihat|Tentang/ })).toBeNull();
+        expect(screen.queryByRole('link', { name: /^Lihat|Tentang/ })).toBeNull();
     });
 
     it('foto slide memakai data media library', () => {
@@ -143,7 +153,7 @@ describe('HeroSlider — isi dari data', () => {
     });
 
     it('slide tanpa foto: placeholder bernama judulnya', () => {
-        site.heroSlides = [{ title: 'Tanpa foto', body: 'Isi', image: null }];
+        site.heroSlides = [{ title: 'Tanpa foto', body: 'Isi', image: null, link: null }];
         render(<HeroSlider />);
 
         expect(screen.getByRole('img', { name: 'Tanpa foto (foto menyusul)' })).toBeInTheDocument();

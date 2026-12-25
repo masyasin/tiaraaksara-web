@@ -3,6 +3,9 @@ import { RegisterButton } from '@/components/RegisterButton';
 import { FaqList } from '@/components/FaqList';
 import { site, waLink } from '@/data/site';
 import { units } from '@/data/units';
+import { judul } from '@/lib/judul';
+import { brochure } from '@/lib/pages';
+import { sectionOf } from '@/lib/sections';
 import type { Unit } from '@/types/page-data';
 
 const T = site.portalTheme;
@@ -23,17 +26,21 @@ const headline = (): string => {
  * informasi; pendaftarannya sendiri milik aplikasi SPMB (CLAUDE §7).
  */
 export function SpmbPage() {
+    // Halaman ini tetap ada bila seksinya draf: hanya pengantarnya yang hilang.
+    const head = sectionOf(site.sections, 'spmb');
+    const file = brochure(null, 'portal');
+
     return (
         <ThemeScope theme={T}>
-            <Navbar theme={T} links={[]} view="portal" current="spmb" />
+            <Navbar links={[]} view="portal" current="spmb" />
             <main>
                 <section className="wrap pb-12 pt-10 md:pt-16">
-                    <h1 className="h-display text-[clamp(38px,5vw,60px)] text-head">Informasi SPMB</h1>
+                    <h1 className="h-display text-[clamp(38px,5vw,60px)] text-head">{judul(head?.title || 'Informasi SPMB')}</h1>
                     <p className="chip mt-6 font-semibold">{headline()}</p>
-                    <p className="lead mt-5 max-w-[58ch] text-ink/65">Penerimaan murid baru Tiara Aksara untuk TKQ, TKIT, SDIT, SMPIT, SMKIT, dan Pesantren. Panitia siap membantu dari konsultasi sampai kunjungan sekolah.</p>
+                    {head?.lead && <p className="lead mt-5 max-w-[58ch] text-ink/65">{head.lead}</p>}
                     <div className="mt-8 flex flex-wrap gap-3">
                         <a href={waLink("Assalamu'alaikum, saya ingin informasi SPMB Tiara Aksara.")} target="_blank" rel="noreferrer" className="btn btn-primary">Tanya panitia lewat WhatsApp</a>
-                        <a href={site.contact.brochure} target="_blank" rel="noreferrer" className="btn btn-line">Brosur dan biaya</a>
+                        {file && <a href={file.href} target={file.external ? '_blank' : undefined} rel={file.external ? 'noreferrer' : undefined} className="btn btn-line">Brosur dan biaya</a>}
                     </div>
                 </section>
 

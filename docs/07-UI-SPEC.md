@@ -84,15 +84,18 @@ Tema unit disimpan di `units.theme` (JSON hex) dan dikonversi ke triplet RGB di 
 ```text
 ┌───────────────────────── Navbar (transparan → solid saat gulir) ──── [Tema ☾] [Informasi SPMB ↗] ┐
 │ HERO "gerbang lengkung" di bidang malam: 3 slide (§3.1.1)                                 │
-├── Pita keunggulan (bergulir pelan; diam menjadi kisi 4/2 kolom) ─────────────────────────┤
-│ ANGKA: 4 angka berhitung (tanpa data: disembunyikan)                                     │
+├── Pita keunggulan (bergulir pelan; diam menjadi petak 4/2 kolom) ─────────────────────────┤
+│ ANGKA: 4 angka berhitung                                                                 │
 │ JENJANG "Enam pintu": 6 lengkung tinggi bergradasi warna unit; di HP digeser              │
-│ PIMPINAN · TENTANG (foto kampus + kutipan ketua) · 10 ALASAN · KURIKULUM                  │
-│ FASILITAS: rel geser (snap, bisa diseret tetikus) · KEHIDUPAN: mozaik · VIDEO             │
-│ TESTIMONI (tanpa data: disembunyikan) · BERITA: 1 utama + 2 ringkas                       │
-│ LOGO PTN & mitra · FAQ umum · AMBULANS gratis                                            │
-└── Footer: kontak, peta, 6 unit, media sosial, privasi ───────────────────────────────────┘
+│ PIMPINAN · TENTANG (dua foto + kutipan ketua → /profil) · 10 ALASAN · KURIKULUM           │
+│ FASILITAS: rel geser → /fasilitas · PRESTASI (3) → /prestasi                              │
+│ KEHIDUPAN: mozaik + 8 foto → /galeri · VIDEO · TESTIMONI                                  │
+│ BERITA: 1 utama + 2 ringkas → /berita · AGENDA (3) → /agenda                              │
+│ LOGO PTN & mitra · FAQ umum · AMBULANS (kartu ringkas → /ambulans)                        │
+└── Footer: kontak, peta, 6 unit, media sosial, tautan halaman yang berisi ─────────────────┘
 ```
+
+**Isi dari admin:** judul, paragraf, dan foto tiap seksi berasal dari blok `section`; blok draf menyembunyikan seksinya, dan seksi tanpa isi tidak dirender. Menu header, footer, dan pencarian hanya menautkan yang berisi. Label antarmuka (tombol, "Lihat semua …") tetap di kode.
 
 **Angka:** tiap angka berupa kartu berlatar lembut dengan bintang delapan kecil dan warna sendiri, bergiliran: teal portal, lalu TKIT, SDIT, SMPIT (permintaan engineer, 25 Des 2026). Dua kolom di ponsel, empat mulai 1024 px.
 
@@ -108,8 +111,8 @@ Beranda **tidak** punya panel pendaftaran (keputusan engineer, 25 Des 2026; pane
 
 Menggantikan kolase tiga foto prototipe (keputusan engineer, 25 Des 2026).
 
-- **Isi slide** mengikuti blok konten `hero` (04 §5.2): judul, kalimat, foto. Selama T-025 belum menyambungkan database, isinya di `resources/js/site/data/hero.ts`.
-- "Informasi SPMB" (tab baru, §4) tetap di tempat; tombol kedua berganti per slide dan menggulir ke seksi terkait.
+- **Isi slide** mengikuti blok konten `hero` (04 §5.2): judul, kalimat, foto, dan tautan tombol kedua.
+- "Informasi SPMB" (tab baru, §4) tetap di tempat; tombol kedua mengikuti tautan tiap slide (`/#seksi` menggulir, selain itu tautan biasa; kosong = tidak ada tombol).
 - **Putaran** 6 dtk, digerakkan selesainya bilah progres. Tertahan saat teks disorot atau fokus papan ketik ada di dalamnya. Ada panah, penanda slide, jeda/putar, dan geser jari (≥ 48 px).
 - **Gerak dikurangi:** tidak berputar sendiri; pengunjung bisa menyalakannya, pergantian hanya fade.
 - **Ukuran:** judul terpanjang maksimal 3 baris; di 1366×700 kontrol slider terlihat tanpa menggulir. Di bawah 1024 px foto berada di atas teks, dan seluruh teks, tombol, serta kontrol berada di tengah mengikuti sumbu gerbang; di ponsel kedua tombol selebar sama dan bertumpuk (permintaan engineer, 25 Des 2026). Di bawah judul ada garis kecil berbintang khatam.
@@ -117,9 +120,12 @@ Menggantikan kolase tiga foto prototipe (keputusan engineer, 25 Des 2026).
 
 ### 3.2 Unit
 
-Hero bertema unit (Pesantren: langit malam, bulan sabit, bintang berkedip) → fakta singkat → pilar → program/kompetensi (SMKIT: 4 kompetensi bertag) → keseharian (garis waktu tergambar saat terlihat) → testimoni unit → FAQ unit → panel SPMB unit (§4) → jenjang lain.
+Hero bertema unit (Pesantren: langit malam, bulan sabit, bintang berkedip) → fakta singkat → sambutan kepala → visi dan misi → pilar → profil lulusan → program/kompetensi (SMKIT: 4 kompetensi bertag) → mata pelajaran dan ekstrakurikuler (wajib/pilihan) → keseharian (garis waktu tergambar saat terlihat) → guru → prestasi → galeri (tautan ke album di domain utama) → testimoni unit → berita → FAQ unit → panel SPMB unit (§4) → jenjang lain. Seksi tanpa isi atau berstatus draf tidak tampil, begitu juga menunya.
 
 ### 3.3 Berita & Lainnya
+
+- Halaman domain utama (`/profil`, `/kurikulum`, `/ambulans`, `/halaman/{slug}`, `/fasilitas`, `/prestasi`, `/galeri`, `/agenda`, `/unduhan`): header berisi menu berupa tautan, satu H1, lalu isi; daftar kosong diberi satu kalimat penjelas. Kodenya dimuat terpisah dari beranda. Halaman teks: lebar baca 880 px.
+- Pratinjau revisi diberi penanda "Pratinjau — belum terbit" di kiri bawah.
 
 - Daftar berita: grid 3 kolom (1 di mobile), sampul `soft`, filter unit sebagai chip.
 - Detail: lebar baca 680 px, sampul penuh, tanggal WIB, tombol bagikan WhatsApp.
@@ -172,7 +178,7 @@ Dialog 4 langkah di prototipe (`Registration.tsx`) **dihapus**. Komponen `Regist
 | Parallax | `[data-speed]` di hero | — | Mati |
 | Ken Burns | Foto hero | 18 s | Mati |
 | Tilt kartu | Desktop pointer halus | 200 ms | Mati |
-| Pita & bintang | Pita keunggulan, bintang Pesantren | lambat (40 s / 3 s) | Mati |
+| Pita & bintang | Pita keunggulan, bintang Pesantren | lambat (40 s / 3 s) | Mati; pita menjadi petak sama besar (2 kolom, 4 mulai 900 px) |
 | Menu mobile | Masuk/keluar | 220 ms | Fade 120 ms |
 | Ikon toggle tema | Swap matahari/bulan | 250 ms | Instan |
 

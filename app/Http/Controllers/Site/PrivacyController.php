@@ -6,6 +6,8 @@ namespace App\Http\Controllers\Site;
 
 use App\Domain\Content\Models\SiteSetting as Setting;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\HtmlString;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 /**
@@ -21,8 +23,16 @@ final class PrivacyController
     {
         $updatedAt = Setting::get(Setting::PRIVACY_UPDATED_AT);
 
+        // Markdown dengan HTML mentah dibuang dan tautan `javascript:`/`data:`
+        // ditolak (SEC-009), sehingga keluarannya aman dicetak apa adanya.
+        $body = Str::markdown((string) Setting::get(Setting::PRIVACY_BODY, ''), [
+            'html_input' => 'strip',
+            'allow_unsafe_links' => false,
+            'max_nesting_level' => 20,
+        ]);
+
         return view('site.privacy', [
-            'body' => (string) Setting::get(Setting::PRIVACY_BODY, ''),
+            'body' => new HtmlString(trim($body)),
             'updatedAt' => is_string($updatedAt) && $updatedAt !== ''
                 ? Carbon::parse($updatedAt)->locale('id')->translatedFormat('j F Y')
                 : null,

@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { site } from '@/data/site';
 import { unitById } from '@/data/units';
 import { isSpmbPage, resolveView } from '@/lib/routing';
@@ -10,6 +10,9 @@ import { SpmbPage } from '@/pages/SpmbPage';
 import { UnitPage } from '@/pages/UnitPage';
 import { ScrollProgress } from '@/components/layout';
 import { MotionRoot } from '@/components/motion-root';
+
+// Halaman konten dimuat terpisah agar beranda tidak ikut membawanya (rancangan §8).
+const ContentPage = lazy(() => import('@/pages/ContentPage'));
 
 /**
  * Setiap unit sudah punya subdomain asli (T-005) — pandangan halaman
@@ -23,16 +26,26 @@ import { MotionRoot } from '@/components/motion-root';
  */
 export default function App() {
     const view = resolveView();
-    // Halaman berita dikenali dari datanya, bukan dari alamat: server yang menentukan isinya.
-    const news = window.__PAGE_DATA__?.newsPage;
+    // Halaman berita dan konten dikenali dari datanya, bukan dari alamat: server yang menentukan isinya.
+    const { newsPage: news, page: content, preview } = window.__PAGE_DATA__ ?? {};
+    // Pratinjau revisi jenjang dibuka di host admin/apex, jadi jenjangnya dibaca dari datanya.
+    const unit = content?.view === 'unit' ? content.unit : view === 'portal' ? null : view;
 
     const page = () => {
+        if (content && content.view !== 'unit') {
+            return (
+                <Suspense fallback={<div className="min-h-screen" />}>
+                    <ContentPage page={content} />
+                </Suspense>
+            );
+        }
         if (news?.view === 'index') return <NewsIndex view={view} data={news} />;
         if (news?.view === 'show') return <NewsShow view={view} post={news.post} related={news.related} />;
-        if (view !== 'portal') return <UnitPage u={unitById[view]} />;
+        if (unit) return <UnitPage u={unitById[unit]} extra={content?.view === 'unit' ? content : undefined} />;
 
         return isSpmbPage() ? <SpmbPage /> : <Portal />;
     };
+    // Halaman yang dimuat belakangan memanggil `useReveal` sendiri (lihat ContentPage).
     useReveal(view);
     useParallax(view);
     // Isi dirender sesudah dokumen dimuat, jadi `#bagian` dari alamat (mis. hasil
@@ -43,8 +56,9 @@ export default function App() {
     }, []);
     return (
         <MotionRoot>
-            <ScrollProgress theme={view === 'portal' ? site.portalTheme : unitById[view].theme} />
+            <ScrollProgress theme={unit ? unitById[unit].theme : site.portalTheme} />
             {page()}
+            {preview && <p role="status" className="fixed bottom-4 left-4 z-50 rounded-full bg-night px-4 py-2 text-[13px] font-semibold text-white shadow-lg">Pratinjau — belum terbit</p>}
         </MotionRoot>
     );
 }

@@ -16,16 +16,23 @@
 
 | Method | Path | Nama | Halaman React (`page`) | Data utama | FR |
 |---|---|---|---|---|---|
-| GET | `/` (apex) | `site.portal` | `Portal` | `hero`, `ribbon[]`, `stats[]`, `milestones[]`, `activities[]`, `reasons[]`, `facilities[]`, `testimonials[]`, `faqs[]`, `news[3]` | FR-002 |
-| GET | `/` (unit) | `site.unit` | `Unit` | `unit` (identitas, tema, foto, fakta, pilar, jadwal), `programs[]`, `testimonials[]`, `faqs[]`, `otherUnits[]` | FR-003 |
+| GET | `/` (apex) | `site.home` | `Portal` | `site` (§2.1) dan `units` | FR-002 |
+| GET | `/` (unit) | `unit.home` | `UnitPage` | `site`, `units`, dan `page.view = 'unit'` (sambutan kepala, visi, misi, profil lulusan, mata pelajaran, ekstrakurikuler, guru, prestasi, galeri) | FR-003 |
+| GET | `/profil` · `/kurikulum` · `/ambulans` (apex saja) | `site.profile` · `site.curriculum` · `site.ambulance` | `ContentPage` | `page.view = 'profile'` (profil, dengan `staff[]`) atau `'text'`: `title`, `lead`, `html`, `image` | — |
+| GET | `/halaman/{slug}` (apex saja) | `site.pages.show` | `ContentPage` | `page.view = 'text'`; `profil`, `kurikulum`, `ambulans` dialihkan 301 ke alamat pendeknya | — |
+| GET | `/fasilitas` · `/fasilitas/{slug}` (apex saja) | `site.facilities` · `site.facilities.show` | `ContentPage` | `'facilities'`: `items[]` · `'facility'`: satu fasilitas + `gallery[]` | — |
+| GET | `/prestasi` (apex saja) | `site.achievements` | `ContentPage` | `'achievements'`: `items[]` | — |
+| GET | `/galeri` · `/galeri/{slug}` (apex saja) | `site.albums` · `site.albums.show` | `ContentPage` | `'albums'`: `items[]` dengan `cover`, `count` · `'album'`: `photos[]` | — |
+| GET | `/agenda` (apex saja) | `site.events` | `ContentPage` | `'events'`: `upcoming[]`, `past[]` (maks. 50) | — |
+| GET | `/unduhan` (apex saja) | `site.downloads` | `ContentPage` | `'downloads'`: `items[]` | — |
 | GET | `/berita` | `site.news.index` · `unit.news.index` | `NewsIndex` | `posts[]`, `meta`, `filter.unit` | FR-004 |
 | GET | `/berita/halaman/{n}` | `site.news.page` · `unit.news.page` | `NewsIndex` | sama; `halaman/1` dialihkan 301 ke alamat tanpa nomor | FR-004 |
 | GET | `/berita/unit/{unit}[/halaman/{n}]` (apex saja) | `site.news.unit` · `site.news.unit.page` | `NewsIndex` | disaring per jenjang | FR-004 |
 | GET | `/berita/{slug}` | `site.news.show` · `unit.news.show` | `NewsShow` | `post` (HTML tersanitasi), `related[3]`; canonical ke domain utama | FR-004 |
-| GET | `/privasi` | `site.privacy` | `Privacy` | `body` (dari pengaturan), `updatedAt` | FR-009 |
+| GET | `/privasi` | `site.privacy` · `unit.privacy` | Blade | teks pengaturan sebagai Markdown; HTML mentah dibuang, tautan tidak aman ditolak | FR-009 |
 | GET | `/spmb` (apex saja) | `site.spmb` | `SpmbPage` (dipilih dari alamat) | data halaman yang sama dengan beranda portal; hanya informasi, tanpa formulir | FR-011 |
 | GET | `/daftar` | `site.daftar` | — (302) | — | FR-011 |
-| GET | `/pratinjau/{token}` | `site.preview` | sesuai entitas | snapshot revisi; `X-Robots-Tag: noindex`, tanpa cache | FR-023 |
+| GET | `/pratinjau/{token}` | `site.preview` · `unit.preview` | sesuai entitas | data situs seandainya revisi disetujui (`preview: true`; diterapkan dalam transaksi lalu di-rollback); `X-Robots-Tag: noindex`, tanpa cache | FR-023 |
 | GET | `/sitemap.xml` | `site.sitemap` | XML | — | FR-006 |
 | GET | `/robots.txt` | `site.robots` | teks | — | FR-006 |
 | GET | `/manifest.webmanifest` | `site.manifest` · `unit.manifest` | JSON (`application/manifest+json`) | nama dan warna sesuai host | ADR-008 |
@@ -50,7 +57,11 @@ type SpmbState = { status: 'open' | 'soon' | 'closed'; periodLabel: string | nul
 type ResponsiveImage = { src: string; srcset: string; width: number; height: number; alt: string; lqip: string | null };
 ```
 
-Data halaman publik juga memuat `heroSlides[]`, `programs[]`, `facilities[]`, `news[]` (`unit: null` = berita yayasan; di host unit hanya berita unit itu), `spmbSteps[]`, dan `images` per unit; tiap foto berupa `ResponsiveImage | null` dari media library.
+Data halaman publik juga memuat `heroSlides[]` (dengan `link`), `programs[]`, `facilities[]`, `news[]` (`unit: null` = berita yayasan; di host unit hanya berita unit itu), `spmbSteps[]`, dan `images` per unit; tiap foto berupa `ResponsiveImage | null` dari media library.
+
+Isi yang dapat disunting admin (rancangan portal dinamis §5): `sections` (judul, paragraf, foto, `hidden` per kunci seksi; juga `units[].sections`), `ribbon[]`, `curriculum[]`, `videos[]`, `partners` (`ptn`, `industri`, `strategis`), `leaders[]`, `chairman`, `sambutanPhoto`, `achievements[3]`, `gallery[8]`, `events[3]`, `downloads[]`, `pages[]` (slug dan judul halaman terbit), dan `nav` (`profil`, `fasilitas`, `galeri`: menu yang tujuannya berisi).
+
+Halaman selain beranda dan berita menambah `page` (bentuknya di tabel §2, tipe `SubPage` di `resources/js/site/types/page-data.ts`). Alamat halaman domain utama yang berisi konten masuk sitemap; meta dan canonical halaman teks mengikuti judul, lead, sampul, dan isian SEO halaman itu.
 
 Halaman berita menambah `newsPage`: daftar `{ view: 'index', posts, meta: { page, lastPage, total }, filter: { unit } }` atau detail `{ view: 'show', post, related }`. Paginasi dan saringan berupa segmen alamat karena kunci cache halaman mengabaikan query string.
 
@@ -91,10 +102,16 @@ Middleware `CachePublicPage` untuk GET publik (kecuali `/daftar`, `/pratinjau/*`
 
 | Komponen Filament | Model | Form utama | Tabel/filter | Permission | FR |
 |---|---|---|---|---|---|
-| `UnitResource` (edit saja, tanpa create/delete) | `Unit` | Tab: Identitas · Tema (color picker + uji kontras) · Fakta/Pilar/Keseharian (Repeater JSON) · Program (Repeater relasi `programs` + foto) · Foto (model cutout, hero 2, hero 3) · SPMB & kontak · SEO | Nama, status SPMB, terakhir diubah | `content.view` / `content.update` | FR-015, FR-012 |
-| `PortalBlockResource` | `ContentBlock` (`unit_id` NULL) | Tipe, judul, isi, angka, label, foto | Grup per tipe, urut drag (`->reorderable('sort_order')`) | `content.*` + `all_units` | FR-016 |
+| `UnitResource` (edit saja, tanpa create/delete) | `Unit` | Tab: Identitas · Tema (color picker + uji kontras) · Fakta/Pilar/Keseharian (Repeater JSON) · Profil jenjang (sambutan kepala, visi, misi, profil lulusan, mata pelajaran, ekstrakurikuler) · Program (Repeater relasi `programs` + foto) · Foto (model cutout, hero 2, hero 3) · SPMB & kontak · SEO | Nama, status SPMB, terakhir diubah | `content.view` / `content.update` | FR-015, FR-012 |
+| `PortalBlockResource` | `ContentBlock` (`unit_id` NULL, serta `section` ber-unit) | Tipe, judul, isi, angka, label, tautan, foto; per tipe: bagian halaman & jenjang (`section`), kelompok (`partner`), ID YouTube (`video`) | Grup per tipe, urut drag (`->reorderable('sort_order')`) | `content.*` + `all_units` | FR-016 |
+| `PageResource` ("Halaman") | `Page` | Judul, slug, pembuka, isi (RichEditor), sampul, SEO; halaman bawaan: slug terkunci, tanpa hapus | Urut drag, filter status | `content.*` + `all_units` | — |
+| `AlbumResource` ("Galeri") | `Album` | Judul, slug, unit, kategori, tanggal, deskripsi, galeri (banyak foto, alt per foto) | Filter unit, kategori, status; urut drag | `content.*` | — |
+| `StaffResource` ("Guru & staf") | `Staff` | Nama, jabatan, unit (multi), pimpinan, foto | Filter unit, status; urut drag (`all_units`) | `content.*` | — |
+| `AchievementResource` ("Prestasi") | `Achievement` | Judul, unit, tingkat, tahun, deskripsi, foto | Filter unit, status; urut drag | `content.*` | — |
+| `EventResource` ("Agenda") | `Event` | Nama, unit, tempat, mulai, selesai (≥ mulai), deskripsi, foto | Filter unit, status; urut drag | `content.*` | — |
+| `DownloadResource` ("Unduhan") | `Download` | Judul, periode, unit, tautan `https` (Google Drive/Docs atau domain sendiri); tanpa unggah berkas | Filter unit, status; urut drag | `content.*` | — |
 | `FaqResource` | `Faq` | Unit (atau Umum), pertanyaan, jawaban | Filter unit, status; urut drag | `content.*` | FR-017 |
-| `FacilityResource` | `Facility` | Nama, deskripsi, foto, unit (multi), unggulan | Filter unit, unggulan | `content.*` | FR-018 |
+| `FacilityResource` | `Facility` | Nama, slug, deskripsi, foto utama, galeri (alt per foto), unit (multi), unggulan | Filter unit, unggulan | `content.*` | FR-018 |
 | `TestimonialResource` | `Testimonial` | Nama, peran, ringkasan, foto, unit (multi), **izin publikasi tersimpan** | Filter unit, status | `content.*` | FR-019 |
 | `PostResource` | `Post` | Judul, slug, ringkasan, isi (RichEditor), sampul, unit (multi), jadwal terbit, SEO | Filter unit, status, tanggal; cari judul | `content.*` | FR-020 |
 | `RevisionResource` ("Persetujuan") | `ContentRevision` | View: diff sebelum/sesudah, catatan, tombol Setujui / Tolak (alasan) / Pratinjau | Tab: Menunggu · Disetujui · Ditolak; filter unit, tipe, pengaju | `content.view` (lihat milik sendiri), `content.publish` (tinjau) | FR-022, FR-023 |

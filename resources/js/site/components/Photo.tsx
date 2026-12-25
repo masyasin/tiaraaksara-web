@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
-import { media } from '@/data/media';
+import { site } from '@/data/site';
 import type { ResponsiveImage, Theme } from '@/types/page-data';
-import { CrownMark, GeoPattern, rgb } from './ornaments';
+import { GeoPattern, rgb } from './ornaments';
 
 type Shape = 'arch' | 'soft' | 'round' | 'door';
 const shapes: Record<Shape, string> = {
@@ -13,12 +13,10 @@ const shapes: Record<Shape, string> = {
 };
 
 /**
- * A framed photograph. When `image` is given it comes from the media library
- * (`null` = not uploaded yet); otherwise `assets/photos/<k>.*` is used. Without
- * either, a tinted placeholder names the photo still needed.
+ * A framed photograph from the media library. Without one (`null` = not
+ * uploaded yet), a tinted placeholder names the photo still needed.
  */
 export function Photo({
-    k,
     image,
     sizes = '100vw',
     alt,
@@ -32,7 +30,6 @@ export function Photo({
     eager = false,
     kenburns = false,
 }: {
-    k?: string;
     image?: ResponsiveImage | null;
     /** Lebar tampil foto, agar peramban memilih berkas `srcset` yang pas. */
     sizes?: string;
@@ -49,7 +46,7 @@ export function Photo({
     eager?: boolean;
     kenburns?: boolean;
 }) {
-    const src = image === undefined ? media[k ?? ''] : image?.src;
+    const src = image?.src;
     const attrs = image ? { srcSet: image.srcset || undefined, sizes, width: image.width, height: image.height, alt: image.alt } : { alt };
     // LQIP mengisi latar selama berkas dimuat; foto potong tembus pandang, jadi tanpa latar.
     const lqip = image?.lqip ? { backgroundImage: `url("${image.lqip}")`, backgroundSize: 'cover', backgroundPosition: position } : undefined;
@@ -77,12 +74,9 @@ export function Photo({
     );
 }
 
-export function Logo({ size = 44, theme }: { size?: number; theme: Theme }) {
-    const src = media['logo'];
-    if (src) return <img src={src} alt="Logo Tiara Aksara" width={size} height={size} className="flex-none object-contain" style={{ width: size, height: size }} />;
-    return <PlaceholderCrown size={size} theme={theme} />;
-}
+/** Logo yayasan (foto pada seksi `identitas`); tanpa itu berkas merek di `public/`. */
+export function Logo({ size = 44 }: { size?: number }) {
+    const src = site.sections.identitas?.image?.src ?? '/images/brand/logo.webp';
 
-function PlaceholderCrown({ size, theme }: { size: number; theme: Theme }) {
-    return <CrownMark size={size} crown={rgb(theme.soft)} deep={rgb(theme.brand)} />;
+    return <img src={src} alt="Logo Tiara Aksara" width={size} height={size} className="flex-none object-contain" style={{ width: size, height: size }} />;
 }

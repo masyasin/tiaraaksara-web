@@ -55,6 +55,19 @@ describe('pencarian situs', () => {
         expect(items.find((item) => item.title === 'Kabar Sekolah')?.href).toMatch(/^https?:\/\/[^/]+\/berita$/);
     });
 
+    it('menawarkan halaman domain utama yang punya isi, dan hanya itu', () => {
+        const data = { ...site, nav: { profil: true, fasilitas: true, galeri: false }, pages: [{ slug: 'beasiswa', title: 'Beasiswa' }] };
+        const items = buildIndex({ site: data, units });
+        const href = (title: string) => items.find((item) => item.group === 'Halaman' && item.title === title)?.href;
+
+        expect(href('Profil Yayasan')).toMatch(/\/profil$/);
+        expect(href('Semua Fasilitas')).toMatch(/\/fasilitas$/);
+        expect(href('Beasiswa')).toMatch(/\/halaman\/beasiswa$/);
+        expect(href('Fasilitas')).toMatch(/\/#fasilitas$/);
+        expect(href('Galeri')).toBeUndefined();
+        expect(href('Agenda')).toBeUndefined();
+    });
+
     it('memberi setiap hasil kunci yang unik', () => {
         expect(new Set(index.map((item) => item.id)).size).toBe(index.length);
     });

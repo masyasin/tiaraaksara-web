@@ -122,7 +122,9 @@ it('mengirim slide hero dan kegiatan terbit beserta fotonya, urut sort_order', f
     $site = pdSite();
 
     expect(array_column($site['heroSlides'], 'title'))->toBe(['Slide pertama', 'Slide kedua'])
-        ->and(array_keys($site['heroSlides'][0]))->toBe(['title', 'body', 'image'])
+        ->and(array_keys($site['heroSlides'][0]))->toBe(['title', 'body', 'image', 'link'])
+        // Tombol kedua hero hanya ada bila admin mengisinya.
+        ->and($site['heroSlides'][0]['link'])->toBeNull()
         ->and($site['heroSlides'][0]['body'])->toBe('Isi Slide pertama')
         ->and($site['heroSlides'][1]['image'])->toBeNull()
         ->and($site['programs'])->toHaveCount(1)

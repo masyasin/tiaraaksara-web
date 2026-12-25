@@ -5,7 +5,9 @@ import { ChevronLeft, ChevronRight, Clock, Mail, MapPin, Menu, MessageCircle, Mo
 import { site, waLink } from '@/data/site';
 import { unitById, units } from '@/data/units';
 import { judul } from '@/lib/judul';
+import { brochure, portalPath, sitePages, type NavItem } from '@/lib/pages';
 import { domainFor, hrefFor, scrollToId, type View } from '@/lib/routing';
+import { sectionOf } from '@/lib/sections';
 import { periodYear, spmbAnnouncement } from '@/lib/spmb';
 import { isDarkFor, readStoredMode, setMode, watchSystemPreference, type ThemeMode } from '@/lib/theme';
 import { InstallApp } from './InstallApp';
@@ -43,9 +45,12 @@ export function ThemeScope({ theme, children }: { theme: Theme; children: ReactN
 export function SectionHead({ title, lead, id, className = '', align = 'center' }: { title: string; lead?: string; id?: string; className?: string; align?: 'center' | 'left' }) {
     const center = align === 'center';
 
+    // Blok seksinya belum ada: isinya tetap tampil, tanpa judul kosong.
+    if (!title) return null;
+
     return (
         <div className={`mb-9 max-w-[720px] md:mb-11 ${center ? 'mx-auto text-center' : ''} ${className}`}>
-            <h2 id={id} className="reveal-words h-section text-head"><RevealWords text={title} /></h2>
+            <h2 id={id} className="reveal-words h-section text-head"><RevealWords text={judul(title)} /></h2>
             <span aria-hidden className={`reveal mt-3 flex items-center gap-3 text-tint ${center ? 'justify-center' : ''}`}>
                 {center && <i className="h-px w-10 bg-current opacity-30" />}
                 <Star size={12} />
@@ -56,10 +61,23 @@ export function SectionHead({ title, lead, id, className = '', align = 'center' 
     );
 }
 
-function Brand({ theme, title = 'Tiara Aksara', sub = 'Sekolah Islam di Kota Tangerang', light, subClassName = 'max-w-[220px] truncate' }: { theme: Theme; title?: string; sub?: string; light?: boolean; subClassName?: string }) {
+/** Tautan "selengkapnya" di bawah sebuah seksi. */
+export function MoreLink({ href, children }: { href: string; children: ReactNode }) {
+    return (
+        <p className="reveal mt-10 text-center">
+            <a href={href} className="btn btn-line !whitespace-normal py-2 text-center">{children}</a>
+        </p>
+    );
+}
+
+function Brand({ title, sub, light, subClassName = 'max-w-[220px] truncate' }: { title?: string; sub?: string; light?: boolean; subClassName?: string }) {
+    const identity = site.sections.identitas;
+    title ??= identity?.title || 'Tiara Aksara';
+    sub ??= identity?.lead ?? '';
+
     return (
         <span className="flex items-center min-h-[44px] gap-2 min-[420px]:gap-3 max-[419px]:[&>img]:!h-9 max-[419px]:[&>img]:!w-9">
-            <Logo size={44} theme={theme} />
+            <Logo size={44} />
             <span className="leading-tight">
                 <span className={`block font-display text-[16px] font-bold tracking-tight min-[420px]:text-[18px] xl:text-[20px] ${light ? 'text-white' : 'text-head'}`}>{title}</span>
                 <span className={`hidden text-[13px] sm:block ${subClassName} ${light ? 'text-white/70' : 'text-ink/55'}`}>{sub}</span>
@@ -102,7 +120,8 @@ function ThemeToggle({ mode, onCycle, light = false, className = '' }: { mode: T
     );
 }
 
-export function Navbar({ theme, links, title, sub, view, onDark, current }: { theme: Theme; links: { id: string; label: string }[]; title?: string; sub?: string; view: View; onDark?: boolean; current?: 'spmb' | 'berita' }) {
+/** Butir tanpa `href` menggulir ke seksi di halaman ini; dengan `href` berupa tautan. */
+export function Navbar({ links, title, sub, view, onDark, current }: { links: NavItem[]; title?: string; sub?: string; view: View; onDark?: boolean; current?: 'spmb' | 'berita' }) {
     // Halaman SPMB dan berita tak punya jangkar beranda: cukup jalan pulang.
     const standalone = current !== undefined;
     const [open, setOpen] = useState(false);
@@ -143,15 +162,21 @@ export function Navbar({ theme, links, title, sub, view, onDark, current }: { th
         <header data-solid={solid} className={`sticky top-0 z-40 transition-[background-color,box-shadow] duration-300 ${solid ? 'bg-paper shadow-[0_10px_30px_-20px_rgba(9,40,52,.35)]' : 'bg-paper/0'}`}>
             <div className="wrap flex h-[80px] items-center justify-between gap-2 min-[420px]:gap-4">
                 <a href={hrefFor('portal')} aria-label="Ke beranda">
-                    <Brand theme={theme} title={title} sub={sub} light={light} />
+                    <Brand title={title} sub={sub} light={light} />
                 </a>
                 {/* Menu dan tombol tidak menyusut; bila header penuh, judul yang turun baris. */}
                 <nav className="relative hidden shrink-0 items-center gap-1 lg:flex" onPointerLeave={unpoint} onBlur={unpoint}>
-                    {links.map((l) => (
-                        <button key={l.id} onClick={() => go(l.id)} onPointerEnter={(e) => pointAt(e.currentTarget)} onFocus={(e) => pointAt(e.currentTarget)} className={`min-h-[44px] whitespace-nowrap rounded-full px-2 text-[15px] font-medium transition-colors xl:px-3.5 ${light ? 'text-white/80 hover:bg-white/10 hover:text-white' : 'text-ink/70 hover:bg-soft hover:text-head'}`}>
-                            {l.label}
-                        </button>
-                    ))}
+                    {links.map((l) => {
+                        const item = {
+                            onPointerEnter: (e: { currentTarget: HTMLElement }) => pointAt(e.currentTarget),
+                            onFocus: (e: { currentTarget: HTMLElement }) => pointAt(e.currentTarget),
+                            className: `inline-flex min-h-[44px] items-center whitespace-nowrap rounded-full px-2 text-[15px] font-medium transition-colors xl:px-3.5 ${light ? 'text-white/80 hover:bg-white/10 hover:text-white' : 'text-ink/70 hover:bg-soft hover:text-head'}`,
+                        };
+
+                        return l.href
+                            ? <a key={l.id} href={l.href} {...item}>{l.label}</a>
+                            : <button key={l.id} type="button" onClick={() => go(l.id)} {...item}>{l.label}</button>;
+                    })}
                     {/* Satu garis untuk semua menu: meluncur ke menu yang disorot. */}
                     <span
                         aria-hidden
@@ -194,9 +219,14 @@ export function Navbar({ theme, links, title, sub, view, onDark, current }: { th
 
             {!standalone && <div id="menu-ponsel" className={`menu-panel absolute inset-x-0 top-full h-[calc(100dvh-80px)] overflow-y-auto bg-paper lg:hidden ${open ? 'is-open' : ''}`} inert={!open}>
                 <div className="wrap flex flex-col pb-12 pt-2">
-                    {links.map((l, i) => (
-                        <button key={l.id} onClick={() => go(l.id)} style={{ '--i': i } as CSSProperties} className="menu-item py-3.5 text-left font-display text-[30px] text-head">{l.label}</button>
-                    ))}
+                    {links.map((l, i) => {
+                        const style = { '--i': i } as CSSProperties;
+                        const className = 'menu-item py-3.5 text-left font-display text-[30px] text-head';
+
+                        return l.href
+                            ? <a key={l.id} href={l.href} onClick={() => setOpen(false)} style={style} className={className}>{l.label}</a>
+                            : <button key={l.id} type="button" onClick={() => go(l.id)} style={style} className={className}>{l.label}</button>;
+                    })}
                     {view !== 'portal' && (
                         <a href={hrefFor('portal')} onClick={() => setOpen(false)} style={{ '--i': links.length } as CSSProperties} className="menu-item py-3.5 font-display text-[30px] text-tint">Semua Jenjang</a>
                     )}
@@ -258,9 +288,13 @@ export function Testimonials({ items }: { items: Testimonial[] }) {
 
 /** Panel pendaftaran halaman jenjang; mengikuti status SPMB jenjang itu sendiri. Portal tidak memakainya. */
 export function EnrollPanel({ theme, unitName, unit, image }: { theme: Theme; unitName: string; unit: UnitId; image?: ResponsiveImage | null }) {
-    const spmb = unitById[unit].spmb;
+    const { spmb, sections } = unitById[unit];
     const year = periodYear(spmb.periodLabel).slice(0, 4);
     const msg = `Assalamu'alaikum, saya ingin informasi ${['SPMB', year, unitName].filter(Boolean).join(' ')}.`;
+    const section = sectionOf(sections, 'spmb');
+    const file = brochure(unit, unit);
+
+    if (!section) return null;
 
     return (
         <section id="spmb" className="band">
@@ -268,7 +302,7 @@ export function EnrollPanel({ theme, unitName, unit, image }: { theme: Theme; un
                 <div className="on-deep reveal relative grid overflow-hidden rounded-[36px] text-white lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]" style={{ background: `radial-gradient(120% 120% at 0% 0%, ${rgb(theme.brand)}, ${rgb(theme.deep)} 70%)` }}>
                     <div className="p-8 sm:p-12 lg:p-16">
                         <h2 className="h-section">{judul(spmbAnnouncement('Pendaftaran', spmb))}</h2>
-                        <p className="lead mt-5 max-w-[46ch] text-white/75">{spmb.status !== 'closed' && `Kursi ${unitName} terbatas. `}Tim kami siap membantu dari konsultasi sampai kunjungan sekolah.</p>
+                        <p className="lead mt-5 max-w-[46ch] text-white/75">{[spmb.status !== 'closed' ? section.title : '', section.lead].filter(Boolean).join(' ')}</p>
                         {site.spmbSteps.length > 0 && (
                             <ol className="mt-9 grid gap-3 sm:grid-cols-2">
                                 {site.spmbSteps.map((s, k) => (
@@ -283,7 +317,11 @@ export function EnrollPanel({ theme, unitName, unit, image }: { theme: Theme; un
                             <RegisterButton unit={unit} src="panel" className="btn btn-light">Isi formulir pendaftaran</RegisterButton>
                             <a href={waLink(msg)} target="_blank" rel="noreferrer" className="btn border border-white/30 text-white hover:bg-white/10">Tanya lewat WhatsApp</a>
                         </div>
-                        <p className="mt-6 text-[14px] text-white/55">Brosur dan biaya: <a className="underline underline-offset-4 hover:text-white" href={site.contact.brochure} target="_blank" rel="noreferrer">tiaraaksara.sch.id/ppdb</a></p>
+                        {file && (
+                            <p className="mt-4 text-[14px]">
+                                <a className="inline-flex min-h-[44px] items-center text-white/75 underline underline-offset-4 hover:text-white" href={file.href} target={file.external ? '_blank' : undefined} rel={file.external ? 'noreferrer' : undefined}>Unduh brosur dan biaya</a>
+                            </p>
+                        )}
                     </div>
                     <div className="relative hidden min-h-[420px] p-8 lg:block">
                         <Photo image={image} sizes="460px" alt="Suasana sekolah Tiara Aksara" theme={theme} shape="arch" className="absolute inset-y-10 right-10 left-6" />
@@ -311,12 +349,15 @@ const CONTACT_ROWS = [
 ] as const;
 
 export function Footer({ theme, view }: { theme: Theme; view: View }) {
+    const about = sectionOf(site.sections, 'footer')?.lead;
+    const pages = sitePages();
+
     return (
         <footer id="kontak" className="text-white" style={{ background: view === 'portal' ? 'rgb(var(--night))' : rgb(theme.deep) }}>
             <div className="wrap grid gap-x-10 gap-y-14 py-20 md:grid-cols-2 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.85fr)_minmax(0,1fr)_minmax(0,1.15fr)]">
                 <div>
-                    <Brand theme={theme} sub={site.contact.yayasan} subClassName="max-w-[260px]" light />
-                    <p className="mt-6 max-w-[40ch] text-[15px] leading-relaxed text-white/65">Sekolah Islam ramah anak berbasis Multiple Intelligence di Kota Tangerang, sejak 1997.</p>
+                    <Brand sub={site.contact.yayasan} subClassName="max-w-[260px]" light />
+                    {about && <p className="mt-6 max-w-[40ch] text-[15px] leading-relaxed text-white/65">{about}</p>}
                     <div className="mt-7 flex flex-wrap gap-2.5">
                         {site.contact.socials.map((s) => (
                             <a key={s.label} href={s.href} target="_blank" rel="noreferrer" aria-label={s.label} title={s.label} className="grid h-11 w-11 place-items-center rounded-full border border-white/15 text-white/75 transition-colors duration-300 hover:border-glow/70 hover:text-glow">
@@ -353,6 +394,15 @@ export function Footer({ theme, view }: { theme: Theme; view: View }) {
                     </dl>
                 </div>
             </div>
+            {pages.length > 0 && (
+                <nav aria-label="Halaman" className="border-t border-white/10">
+                    <ul className="wrap flex flex-wrap gap-x-6 py-3 text-[15px]">
+                        {pages.map((p) => (
+                            <li key={p.id}><a href={portalPath(view, p.path)} className="inline-flex min-h-[44px] items-center text-white/75 transition-colors hover:text-white">{p.label}</a></li>
+                        ))}
+                    </ul>
+                </nav>
+            )}
             <div className="border-t border-white/10">
                 <div className="wrap flex flex-wrap items-center justify-between gap-3 py-6 text-[13px] text-white/50">
                     <span>© {new Date().getFullYear()} {site.contact.yayasan}</span>

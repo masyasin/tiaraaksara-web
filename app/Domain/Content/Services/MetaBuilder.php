@@ -183,6 +183,30 @@ final class MetaBuilder
     }
 
     /**
+     * Halaman di domain utama selain beranda, SPMB, dan berita (rancangan
+     * §5.2).
+     *
+     * @param  array<string, string>  $parents  nama => URL di antara beranda dan halaman ini
+     * @param  string|null  $imagePath  alamat relatif akar foto halaman
+     * @return array<string, mixed>
+     */
+    public function forPage(string $heading, string $canonical, ?string $description = null, ?string $seoTitle = null, ?string $imagePath = null, array $parents = []): array
+    {
+        $yayasan = $this->yayasanName();
+        $home = route('site.home');
+
+        return $this->assemble(
+            $this->nonEmpty($seoTitle) ?? sprintf('%s — %s', $heading, $yayasan),
+            $this->nonEmpty($description) ?? (string) Setting::get(Setting::SEO_DEFAULT_DESCRIPTION, self::DEFAULT_DESCRIPTION),
+            $canonical,
+            $yayasan,
+            [$this->breadcrumb(['Beranda' => $home, ...$parents, $heading => $canonical])],
+            'website',
+            $imagePath === null ? null : rtrim($home, '/').$imagePath,
+        );
+    }
+
+    /**
      * @param  array<string, string>  $trail  nama => URL, urut dari beranda
      * @return array<string, mixed>
      */

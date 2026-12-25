@@ -62,6 +62,7 @@ export type Unit = {
     theme: Theme;
     spmb: SpmbInfo;
     images: UnitImages;
+    sections: Sections;
 };
 
 export type Testimonial = { name: string; role: string; units: UnitId[]; summary: string };
@@ -69,7 +70,61 @@ export type Testimonial = { name: string; role: string; units: UnitId[]; summary
 /** Foto dari media library (05 §2.1); `src` relatif akar, `srcset` semua lebar konversi. */
 export type ResponsiveImage = { src: string; srcset: string; width: number; height: number; alt: string; lqip: string | null };
 
-export type HeroSlide = { title: string; body: string; image: ResponsiveImage | null };
+export type HeroSlide = { title: string; body: string; image: ResponsiveImage | null; link: { url: string; label: string } | null };
+
+/** Kunci blok `section` (`SectionKey` di PHP). */
+export type SectionKey =
+    | 'identitas' | 'angka' | 'jenjang' | 'kepala-sekolah' | 'sambutan' | 'alasan' | 'kurikulum' | 'fasilitas' | 'prestasi'
+    | 'galeri' | 'video' | 'testimoni' | 'berita' | 'agenda' | 'alumni-ptn' | 'mitra-industri' | 'mitra-strategis' | 'faq'
+    | 'ambulans' | 'spmb' | 'footer' | 'keseharian';
+
+/** `hidden` = blok masih draf: seksinya disembunyikan. */
+export type Section = { title: string; lead: string; image: ResponsiveImage | null; hidden: boolean };
+export type Sections = Partial<Record<SectionKey, Section>>;
+
+/** `units` kosong = staf yayasan. */
+export type Person = { name: string; position: string; units: UnitId[]; image: ResponsiveImage | null };
+
+export type Achievement = { title: string; description: string; level: string; year: number | null; unit: UnitId | null; image: ResponsiveImage | null };
+export type EventItem = { title: string; description: string; dateLabel: string; location: string; unit: UnitId | null; image: ResponsiveImage | null };
+export type GalleryPhoto = { image: ResponsiveImage; album: string; title: string };
+export type DownloadItem = { title: string; period: string; url: string; unit: UnitId | null };
+export type Partner = { name: string; image: ResponsiveImage | null; url: string };
+export type PartnerGroup = 'ptn' | 'industri' | 'strategis';
+export type Video = { id: string; title: string; image: ResponsiveImage | null };
+
+export type FacilityCard = { slug: string; name: string; description: string; units: UnitId[]; image: ResponsiveImage | null };
+export type AlbumCard = { slug: string; title: string; category: string; dateLabel: string; unit: UnitId | null };
+export type TextPage = { slug: string; title: string; lead: string; html: string; image: ResponsiveImage | null };
+
+/** Data khusus halaman selain beranda dan berita (`SubPageDataService`). */
+export type SubPage =
+    | ({ view: 'text' } & TextPage)
+    | ({ view: 'profile'; staff: Person[] } & TextPage)
+    | { view: 'facilities'; items: FacilityCard[] }
+    | ({ view: 'facility'; gallery: ResponsiveImage[] } & FacilityCard)
+    | { view: 'achievements'; items: Achievement[] }
+    | { view: 'albums'; items: (AlbumCard & { cover: ResponsiveImage; count: number })[] }
+    | ({ view: 'album'; description: string; photos: ResponsiveImage[] } & AlbumCard)
+    | { view: 'events'; upcoming: EventItem[]; past: EventItem[] }
+    | { view: 'downloads'; items: DownloadItem[] }
+    | UnitExtra;
+
+/** Tambahan halaman jenjang (rancangan §5.3). */
+export type UnitExtra = {
+    view: 'unit';
+    unit: UnitId;
+    greeting: string;
+    vision: string;
+    missions: string[];
+    graduateProfile: string[];
+    subjects: string[];
+    extracurriculars: { name: string; type: string }[];
+    head: Person | null;
+    staff: Person[];
+    achievements: Achievement[];
+    gallery: GalleryPhoto[];
+};
 
 export type PortalProgram = { t: string; items: string[]; image: ResponsiveImage | null };
 
@@ -132,6 +187,24 @@ export type SiteData = {
     news: NewsTeaser[];
     /** FAQ umum portal (unit_id NULL pada tabel `faqs`, 04 §5.4) — 05 §2.1. */
     faqs: UnitFaq[];
+    /** Teks seksi beranda dan halaman bersama; kosong = tampilkan isinya tanpa judul. */
+    sections: Sections;
+    ribbon: string[];
+    curriculum: { t: string; d: string }[];
+    videos: Video[];
+    partners: Record<PartnerGroup, Partner[]>;
+    leaders: Person[];
+    chairman: Person | null;
+    /** Foto kecil di seksi "Tentang". */
+    sambutanPhoto: ResponsiveImage | null;
+    achievements: Achievement[];
+    gallery: GalleryPhoto[];
+    events: EventItem[];
+    downloads: DownloadItem[];
+    /** Halaman teks terbit. */
+    pages: { slug: string; title: string }[];
+    /** Menu yang tujuannya punya isi. */
+    nav: { profil: boolean; fasilitas: boolean; galeri: boolean };
 };
 
 /** Payload lengkap satu kunjungan halaman — apa yang disuntik lewat `window.__PAGE_DATA__` di T-025. */
@@ -140,6 +213,10 @@ export type PageData = {
     units: Unit[];
     /** Hanya ada di halaman berita. */
     newsPage?: NewsPage;
+    /** Ada di halaman konten dan halaman jenjang. */
+    page?: SubPage;
+    /** Pratinjau revisi yang belum terbit (FR-023). */
+    preview?: boolean;
 };
 
 declare global {

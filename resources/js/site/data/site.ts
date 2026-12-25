@@ -1,9 +1,72 @@
-import type { SiteData } from '@/types/page-data';
+import type { Partner, Section, SiteData } from '@/types/page-data';
 
-// Fixture T-024 — sumber sama dengan `data/prototype.json` yang sudah
-// di-seed ke DB (T-014, PrototypeContentSeeder). T-025 mengganti sumber ini
-// dengan `window.__PAGE_DATA__.site` tanpa mengubah komponen pemakainya.
+const seksi = (title: string, lead = ''): Section => ({ title, lead, image: null, hidden: false });
+const mitra = (names: string[]): Partner[] => names.map((name) => ({ name, image: null, url: '' }));
+
+// Fixture untuk Vitest: isinya sama dengan yang ditanam PrototypeContentSeeder
+// dan PortalContentSeeder. Di situs, data datang dari
+// `window.__PAGE_DATA__.site` dengan bentuk yang sama.
 const fixtureSite: SiteData = {
+    sections: {
+        identitas: seksi('Tiara Aksara', 'Sekolah Islam di Kota Tangerang'),
+        angka: seksi('Tiara Aksara dalam Angka', 'tahun mendidik,\nberawal dari sebuah TPA'),
+        jenjang: seksi('Enam Pintu, Satu Keluarga', 'Setiap jenjang punya situsnya sendiri. Pilih pintu anak Anda untuk melihat program, keseharian, dan cara mendaftar.'),
+        'kepala-sekolah': seksi('Dipimpin Guru-Guru Terbaik', 'Kepala sekolah di tiap jenjang, mendampingi langsung keseharian belajar anak Anda.'),
+        sambutan: seksi('Berawal dari Sebuah TPA Kecil di Kampung Gebang', "Pada 25 April 1997, Abah Saiful Milah merintis Taman Pendidikan Al-Qur'an sederhana. Rintisan itu kini tumbuh menjadi Yayasan Lembaga Islam Tiara Aksara dengan enam jenjang pendidikan.\n\nTiara Aksara berarti mahkota ilmu: harapan agar ilmu menjadi kemuliaan yang dikenakan setiap anak sepanjang hidupnya.\n\n“Melahirkan generasi yang berilmu, beriman, dan berakhlak mulia.”"),
+        alasan: seksi('Sepuluh Alasan Keluarga Memilih Kami', 'Yang paling sering disebut orang tua, dari mutu akademik hingga pembiasaan ibadah.'),
+        kurikulum: seksi('Kurikulum & Program Pembelajaran', 'Memadukan kurikulum nasional dengan nilai keislaman, didukung program akademik dan program khusus di setiap jenjang.'),
+        fasilitas: seksi('Tempat Anak Betah', 'Geser untuk melihat fasilitas. Juga tersedia ruang kelas ber-AC dan ruang bimbingan konseling.'),
+        prestasi: seksi('Prestasi Terbaru', 'Capaian terbaru siswa dan sekolah Tiara Aksara.'),
+        galeri: seksi('Hari-Hari yang Penuh Makna', 'Ibadah, seni, organisasi, dan belajar di luar kelas berjalan di semua jenjang, disesuaikan dengan usia.'),
+        video: seksi('Jejak Digital di Tiara Aksara', 'Rekaman keseharian, acara, dan karya siswa di kanal YouTube resmi kami.'),
+        testimoni: seksi('Kata Keluarga Tiara Aksara'),
+        berita: seksi('Kabar Sekolah'),
+        agenda: seksi('Agenda Terdekat'),
+        'alumni-ptn': seksi('Jejak Alumni di PTN Favorit', 'Lulusan Tiara Aksara melanjutkan ke berbagai perguruan tinggi negeri.'),
+        'mitra-industri': seksi('Kerja Sama Industri SMKIT', 'Mitra perusahaan untuk kunjungan industri, praktik kerja, dan penyaluran lulusan SMKIT.'),
+        'mitra-strategis': seksi('Kemitraan Strategis Tiara Aksara', 'Perusahaan dan institusi yang mendukung program pendidikan Tiara Aksara.'),
+        faq: seksi('Yang Sering Ditanyakan', 'Pertanyaan umum seputar Tiara Aksara dan SPMB.'),
+        ambulans: seksi('Ambulans Gratis untuk Keluarga dan Warga Sekitar', 'Tiara Aksara selalu berkomitmen menebar kebaikan dan kepedulian. Melalui program ambulans gratis, kami siap melayani murid, wali murid, dewan guru, serta masyarakat sekitar — wujud nyata nilai Islami yang mengajarkan berbagi, tolong-menolong, dan membantu sesama.'),
+        spmb: seksi('Informasi SPMB', 'Penerimaan murid baru Tiara Aksara untuk TKQ, TKIT, SDIT, SMPIT, SMKIT, dan Pesantren. Panitia siap membantu dari konsultasi sampai kunjungan sekolah.'),
+        footer: seksi('Tiara Aksara', 'Sekolah Islam ramah anak berbasis Multiple Intelligence di Kota Tangerang, sejak 1997.'),
+    },
+    ribbon: ["Tahfidz Al-Qur'an", 'Multiple Intelligence', 'Terakreditasi A', 'Pembiasaan Ibadah', 'Kelas Industri', 'Ramah Anak', 'Kolam Renang', 'Sejak 1997'],
+    curriculum: [
+        { t: 'Kurikulum Nasional', d: 'Capaian pembelajaran resmi tiap jenjang, dipadukan literasi, numerasi, dan keterampilan abad ke-21.' },
+        { t: 'Kurikulum Khas Islami', d: 'Pelajaran diniyah — akidah, fikih, sirah, dan bahasa Arab — di setiap jenjang.' },
+        { t: 'Program Akademik', d: 'Mata pelajaran inti dengan metode belajar aktif untuk kreativitas dan berpikir kritis.' },
+        { t: 'Program Khusus', d: 'Bimbingan belajar tambahan, remedial, pengembangan minat bakat, hingga persiapan karier siswa SMKIT.' },
+    ],
+    videos: [
+        { id: 'ONrVLuG27os', title: 'Highlight wisuda Yayasan Lembaga Islam Tiara Aksara 2024', image: null },
+        { id: 'QX0i0Gb1c4Y', title: 'Podcast T.A.L.K — Hari Guru Nasional', image: null },
+        { id: 'jCwCxuzmw1Y', title: 'Teaser program spesial Ramadhan Tiara Aksara', image: null },
+        { id: 'WFuIJHF7EL4', title: 'Latihan dasar kepemimpinan & sertijab OSIS SMKIT', image: null },
+        { id: 'dgnywbTYMDM', title: 'Orasi & puisi memperingati Sumpah Pemuda', image: null },
+        { id: 'SxxIgGlxeRQ', title: 'Sketsa Ramadhan: latihan puasa untuk anak-anak', image: null },
+        { id: 'PKDQvisBpR4', title: 'Podcast: mengapa buku penting untuk anak?', image: null },
+        { id: 'PQOlqRs-7Mg', title: 'Leadership starts here', image: null },
+        { id: '5QpVhVxYpB8', title: 'Bersholawat bersama Alma Esbeye di Maulid Nabi Muhammad SAW', image: null },
+    ],
+    partners: {
+        ptn: mitra(['Perguruan tinggi negeri 1', 'Perguruan tinggi negeri 2', 'UIN Raden Mas Said Surakarta', 'UIN Prof. KH. Saifuddin Zuhri', 'UIN Raden Intan Lampung', 'Universitas Jember']),
+        industri: mitra(['OPPO', 'Sosro', 'Mayora', 'Alfamart', 'Anteraja', 'Indomaret', 'PrimaFood', 'Alfamidi']),
+        strategis: mitra(['Mitra Cerdas Nusantara', 'Bank Mandiri', 'Indogrosir', 'Penerbit Erlangga']),
+    },
+    leaders: [
+        { name: 'Lisnawati, S.Pd.I', position: 'Kepala TKQ & TKIT Tiara Aksara', units: ['tkq', 'tkit'], image: null },
+        { name: 'Fitria Rachmawati, S.P., S.Pd', position: 'Kepala SDIT Tiara Aksara', units: ['sdit'], image: null },
+        { name: 'Sukma Sanjaya, S.Kom', position: 'Kepala SMPIT Tiara Aksara', units: ['smpit'], image: null },
+        { name: 'H. Sayuti, S.Pd., M.Si', position: 'Kepala SMK Tiara Aksara', units: ['smkit'], image: null },
+    ],
+    chairman: { name: 'H. Saiful Milah, S.Pd.I', position: 'Ketua Yayasan', units: [], image: null },
+    sambutanPhoto: null,
+    achievements: [],
+    gallery: [],
+    events: [],
+    downloads: [{ title: 'Brosur dan biaya', period: '', url: 'https://tiaraaksara.sch.id/ppdb/', unit: null }],
+    pages: [{ slug: 'ambulans', title: 'Ambulans Gratis' }],
+    nav: { profil: false, fasilitas: true, galeri: false },
     rootDomain: 'tiaraaksara.sch.id',
     contact: {
         yayasan: 'Yayasan Lembaga Islam Tiara Aksara',
@@ -58,9 +121,9 @@ const fixtureSite: SiteData = {
         { t: 'Kegiatan luar ruang', items: ['Study tour & field trip', 'Outbound', 'Kunjungan industri'], image: null },
     ],
     heroSlides: [
-        { title: 'Mahkota ilmu untuk generasi berakhlak mulia.', body: 'Sekolah Islam ramah anak di Kota Tangerang. Dari TKQ hingga pesantren, dalam satu yayasan sejak 1997.', image: null },
-        { title: 'Belajar dengan adab dan prestasi', body: 'Kurikulum nasional terbaru yang terpadu dengan nilai Islam dan tahfidz.', image: null },
-        { title: 'Satu keluarga, enam jenjang', body: 'TKQ, TKIT, SDIT, SMPIT, SMKIT, dan Pesantren Tiara Aksara.', image: null },
+        { title: 'Mahkota ilmu untuk generasi berakhlak mulia.', body: 'Sekolah Islam ramah anak di Kota Tangerang. Dari TKQ hingga pesantren, dalam satu yayasan sejak 1997.', image: null, link: { url: '/#jenjang', label: 'Lihat enam jenjang' } },
+        { title: 'Belajar dengan adab dan prestasi', body: 'Kurikulum nasional terbaru yang terpadu dengan nilai Islam dan tahfidz.', image: null, link: { url: '/#kehidupan', label: 'Lihat kegiatan siswa' } },
+        { title: 'Satu keluarga, enam jenjang', body: 'TKQ, TKIT, SDIT, SMPIT, SMKIT, dan Pesantren Tiara Aksara.', image: null, link: { url: '/#tentang', label: 'Tentang yayasan' } },
     ],
     facilities: [
         { name: 'Kolam renang', image: null },

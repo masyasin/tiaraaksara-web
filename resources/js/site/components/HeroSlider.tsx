@@ -1,11 +1,11 @@
 import { useRef, useState, type CSSProperties, type FocusEvent, type PointerEvent as RPointerEvent } from 'react';
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
-import { HERO_CTAS } from '@/data/hero';
 import { judul } from '@/lib/judul';
 import { site } from '@/data/site';
 import { units } from '@/data/units';
 import { reduced } from '@/lib/reveal';
 import { scrollToId } from '@/lib/routing';
+import { sectionOf } from '@/lib/sections';
 import { combinedSpmb, spmbAnnouncement } from '@/lib/spmb';
 import { yayasanAge } from '@/lib/yayasan';
 import { Counter, at } from './motion';
@@ -95,6 +95,15 @@ function StatusChip() {
     return <span className="enter chip !bg-white/10 !text-white" style={at(40)}><span className="h-2 w-2 rounded-full bg-glow-night" />{spmbAnnouncement('SPMB', combinedSpmb(units))}</span>;
 }
 
+/** Tombol kedua slide: `/#bagian` menggulir di halaman ini, selain itu tautan biasa. */
+function SlideLink({ link }: { link: { url: string; label: string } | null }) {
+    if (!link) return null;
+
+    return link.url.startsWith('/#')
+        ? <button type="button" onClick={() => scrollToId(link.url.slice(2))} className="btn btn-ghost">{link.label}</button>
+        : <a href={link.url} className="btn btn-ghost">{link.label}</a>;
+}
+
 /** Belum ada slide terbit: judul yayasan dan tombol saja, tanpa carousel. */
 function PlainHero() {
     return (
@@ -105,7 +114,7 @@ function PlainHero() {
                 <TitleOrnament delay={140} />
                 <div className={`enter mt-9 ${actionsClass}`} style={at(200)}>
                     <SpmbInfoLink className="btn btn-glow" />
-                    <button type="button" onClick={() => scrollToId(HERO_CTAS[0].target)} className="btn btn-ghost">{HERO_CTAS[0].label}</button>
+                    <button type="button" onClick={() => scrollToId('jenjang')} className="btn btn-ghost">Lihat enam jenjang</button>
                 </div>
             </div>
         </section>
@@ -123,7 +132,8 @@ export function HeroSlider() {
     const [focused, setFocused] = useState(false);
     const swipeFrom = useRef<number | null>(null);
     const held = hovered || focused;
-    const cta = HERO_CTAS[index % HERO_CTAS.length]!;
+    // Keterangan di samping usia yayasan = paragraf seksi `angka`.
+    const caption = sectionOf(site.sections, 'angka')?.lead;
 
     const show = (next: (current: number) => number) =>
         setShown((shown) => {
@@ -181,7 +191,7 @@ export function HeroSlider() {
                         </div>
                         <div className={`enter mt-7 ${actionsClass}`} style={at(700)}>
                             <SpmbInfoLink className="btn btn-glow" />
-                            <button type="button" onClick={() => scrollToId(cta.target)} className="btn btn-ghost">{cta.label}</button>
+                            <SlideLink link={slides[index]?.link ?? null} />
                         </div>
                     </div>
 
@@ -230,10 +240,12 @@ export function HeroSlider() {
                             </div>
                         ))}
                     </div>
-                    <div className="absolute bottom-3 left-0 z-10 flex items-center gap-2 rounded-2xl bg-white/95 px-3 py-2 sm:-left-8 sm:bottom-6 sm:gap-3 sm:px-5 sm:py-4">
-                        <Counter to={yayasanAge()} className="font-display text-[24px] leading-none text-deep sm:text-[30px]" />
-                        <span className="text-[12px] leading-snug text-deep/70 sm:text-[14px]">tahun mendidik,<br />berawal dari sebuah TPA</span>
-                    </div>
+                    {caption && (
+                        <div className="absolute bottom-3 left-0 z-10 flex items-center gap-2 rounded-2xl bg-white/95 px-3 py-2 sm:-left-8 sm:bottom-6 sm:gap-3 sm:px-5 sm:py-4">
+                            <Counter to={yayasanAge()} className="font-display text-[24px] leading-none text-deep sm:text-[30px]" />
+                            <span className="max-w-[24ch] whitespace-pre-line text-[12px] leading-snug text-deep/70 sm:text-[14px]">{caption}</span>
+                        </div>
+                    )}
                 </div>
             </div>
         </section>

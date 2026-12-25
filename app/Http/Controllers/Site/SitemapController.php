@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Site;
 
 use App\Domain\Content\Services\PageDataService;
+use App\Domain\Content\Services\SubPageDataService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
@@ -21,13 +22,13 @@ final class SitemapController
      */
     private const PATHS = ['/', '/berita', '/privasi'];
 
-    public function sitemap(Request $request, PageDataService $pageData): Response
+    public function sitemap(Request $request, PageDataService $pageData, SubPageDataService $subPages): Response
     {
         $base = $request->getSchemeAndHttpHost();
-        // `/spmb` dan detail berita hanya di host apex.
+        // `/spmb`, halaman konten, dan detail berita hanya di host apex.
         $isApex = $request->getHost() === config('tiara.domain');
 
-        $urls = collect([...self::PATHS, ...($isApex ? ['/spmb'] : [])])
+        $urls = collect([...self::PATHS, ...($isApex ? ['/spmb', ...$subPages->sitemapPaths()] : [])])
             ->map(static fn (string $path): string => '<url><loc>'.e($base.$path).'</loc></url>')
             ->implode('');
 

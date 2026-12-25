@@ -1,15 +1,28 @@
-import type { Unit, UnitId } from '@/types/page-data';
+import type { Section, Sections, Unit, UnitId } from '@/types/page-data';
 
-// Fixture T-024 — sumber sama dengan `data/prototype.json` yang sudah
-// di-seed ke DB (T-014, PrototypeContentSeeder). T-025 mengganti sumber ini
-// dengan `window.__PAGE_DATA__.units` tanpa mengubah komponen pemakainya.
+// Fixture untuk Vitest: isinya sama dengan yang ditanam seeder. Di situs, data
+// datang dari `window.__PAGE_DATA__.units` dengan bentuk yang sama.
 // `spmb` memakai status "open" seragam untuk fixture; nilai sungguhan
 // berasal dari `units.spmb_status`/`spmb_period_label` (04 §5.1) di T-025.
 const SPMB_OPEN = { status: 'open', periodLabel: 'SPMB 2027/2028' } as const;
 // Foto unit datang dari media library; fixture tidak punya.
 const NO_IMAGES = { model: null, hero2: null, hero3: null };
 
-const fixtureUnits: Unit[] = [
+const seksi = (title: string, lead = ''): Section => ({ title, lead, image: null, hidden: false });
+
+/** Teks halaman jenjang seperti yang ditanam PortalContentSeeder. */
+const sectionsFor = ({ id, short, name }: { id: UnitId; short: string; name: string }): Sections => ({
+    alasan: seksi(`Yang Kami Jaga di ${short}`, 'Nilai yang sama dengan seluruh keluarga Tiara Aksara, diterjemahkan sesuai usia jenjang ini.'),
+    kurikulum: id === 'smkit'
+        ? seksi('Empat Kompetensi Keahlian', 'Didukung 15 perusahaan mitra untuk kunjungan industri dan praktik kerja.')
+        : seksi(`Belajar di ${short}`, 'Program utama yang dijalani siswa setiap pekan.'),
+    keseharian: seksi(`Pengantar jadwal harian ${short}`,'Ritme yang menyeimbangkan ibadah, belajar, dan waktu untuk tumbuh.\n\nJadwal contoh; jadwal resmi dapat berbeda per kelas.'),
+    faq: seksi('Yang Sering Ditanyakan', 'Belum menemukan jawabannya? Tim SPMB siap membantu, {jam}.'),
+    spmb: seksi(`Kursi ${name} terbatas.`, 'Tim kami siap membantu dari konsultasi sampai kunjungan sekolah.'),
+    berita: seksi(`Kabar ${short}`),
+});
+
+const fixtureUnits: Omit<Unit, 'sections'>[] = [
     {
         id: 'tkq',
         short: 'TKQ',
@@ -296,7 +309,7 @@ const fixtureUnits: Unit[] = [
     },
 ];
 
-export const units: Unit[] = (typeof window !== 'undefined' && window.__PAGE_DATA__?.units) || fixtureUnits;
+export const units: Unit[] = (typeof window !== 'undefined' && window.__PAGE_DATA__?.units) || fixtureUnits.map((u) => ({ ...u, sections: sectionsFor(u) }));
 
 export const unitById = Object.fromEntries(units.map((u) => [u.id, u])) as Record<UnitId, Unit>;
 export const isUnitId = (s: string): s is UnitId => s in unitById;

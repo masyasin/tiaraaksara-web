@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\CspReportController;
+use App\Http\Controllers\Site\ContentPageController;
 use App\Http\Controllers\Site\ManifestController;
 use App\Http\Controllers\Site\NewsController;
 use App\Http\Controllers\Site\OfflineController;
@@ -122,10 +123,25 @@ Route::domain('{unit}.'.$domain)
     )))
     ->name('unit.privacy');
 
-// Berita (FR-004, T-028). Paginasi dan saringan unit berupa segmen URL, bukan
-// query string: kunci cache halaman mengabaikan query string.
+// Paginasi dan saringan unit berupa segmen URL, bukan query string: kunci
+// cache halaman mengabaikan query string.
 $page = '[1-9][0-9]{0,4}';
 $slug = '[a-z0-9]+(?:-[a-z0-9]+)*';
+
+// Halaman konten (rancangan portal dinamis §5.2), hanya di domain utama.
+Route::domain($domain)->middleware(CachePublicPage::class)->group(function () use ($slug): void {
+    Route::get('/profil', [ContentPageController::class, 'system'])->name('site.profile');
+    Route::get('/kurikulum', [ContentPageController::class, 'system'])->name('site.curriculum');
+    Route::get('/ambulans', [ContentPageController::class, 'system'])->name('site.ambulance');
+    Route::get('/halaman/{slug}', [ContentPageController::class, 'show'])->where('slug', $slug)->name('site.pages.show');
+    Route::get('/fasilitas', [ContentPageController::class, 'facilities'])->name('site.facilities');
+    Route::get('/fasilitas/{slug}', [ContentPageController::class, 'facility'])->where('slug', $slug)->name('site.facilities.show');
+    Route::get('/prestasi', [ContentPageController::class, 'achievements'])->name('site.achievements');
+    Route::get('/galeri', [ContentPageController::class, 'albums'])->name('site.albums');
+    Route::get('/galeri/{slug}', [ContentPageController::class, 'album'])->where('slug', $slug)->name('site.albums.show');
+    Route::get('/agenda', [ContentPageController::class, 'events'])->name('site.events');
+    Route::get('/unduhan', [ContentPageController::class, 'downloads'])->name('site.downloads');
+});
 
 Route::domain($domain)->middleware(CachePublicPage::class)->group(function () use ($page, $slug, $unitPattern): void {
     Route::get('/berita', [NewsController::class, 'index'])->name('site.news.index');

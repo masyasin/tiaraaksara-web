@@ -4,13 +4,22 @@ declare(strict_types=1);
 
 namespace App\Domain\Content\Services;
 
+use App\Domain\Content\Enums\PartnerGroup;
+use App\Domain\Content\Enums\PublishStatus;
+use App\Domain\Content\Enums\SectionKey;
 use App\Domain\Content\Media\MediaCollection;
 use App\Domain\Content\Media\ResponsiveImageData;
+use App\Domain\Content\Models\Achievement;
+use App\Domain\Content\Models\Album;
 use App\Domain\Content\Models\ContentBlock;
+use App\Domain\Content\Models\Download;
+use App\Domain\Content\Models\Event;
 use App\Domain\Content\Models\Facility;
 use App\Domain\Content\Models\Faq;
+use App\Domain\Content\Models\Page;
 use App\Domain\Content\Models\Post;
 use App\Domain\Content\Models\SiteSetting as Setting;
+use App\Domain\Content\Models\Staff;
 use App\Domain\Content\Models\Testimonial;
 use App\Models\Unit;
 use Carbon\CarbonImmutable;
@@ -59,9 +68,11 @@ final class PageDataService
      */
     public function build(?string $unit = null): array
     {
+        $sections = $this->sectionsByUnit();
+
         return [
-            'site' => $this->site($unit),
-            'units' => $this->units(),
+            'site' => $this->site($unit, $sections[0] ?? []),
+            'units' => $this->units($sections),
         ];
     }
 
@@ -231,11 +242,369 @@ final class PageDataService
     }
 
     /**
-     * @return array<string, mixed>
+     * Konten ber-`unit_id` hanya tampil bila jenjangnya aktif (BR-007).
+     *
+     * @template TModel of Achievement|Album|Download|Event
+     *
+     * @param  Builder<TModel>  $query
+     * @return Builder<TModel>
      */
-    private function site(?string $unit): array
+    public function visibleByUnit(Builder $query): Builder
+    {
+        return $query->where(static fn (Builder $inner) => $inner
+            ->whereNull('unit_id')
+            ->orWhereHas('unit', static fn (Builder $units): Builder => $units->where('is_active', true)));
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function imageOf(ContentBlock|Page|Album|Staff|Achievement|Event|Facility|Post|Unit $owner, string $collection): ?array
+    {
+        return ResponsiveImageData::from($owner->getFirstMedia($collection), $owner->widthsFor($collection));
+    }
+
+    /**
+     * Seluruh foto satu koleksi, urut tampil; yang tidak layak tampil dibuang.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function imagesOf(Album|Facility $owner, string $collection): array
+    {
+        $images = [];
+
+        foreach ($owner->getMedia($collection) as $media) {
+            $image = ResponsiveImageData::from($media, $owner->widthsFor($collection));
+
+            if ($image !== null) {
+                $images[] = $image;
+            }
+        }
+
+        return $images;
+    }
+
+    /**
+     * Relasi `units` hanya berisi jenjang aktif.
+     *
+     * @return array{name: string, position: string, units: list<string>, image: array<string, mixed>|null}
+     */
+    public function person(Staff $staff): array
     {
         return [
+            'name' => (string) $staff->name,
+            'position' => (string) $staff->position,
+            'units' => $staff->units->where('is_active', true)->pluck('slug')->map(static fn (mixed $s): string => (string) $s)->values()->all(),
+            'image' => $this->imageOf($staff, MediaCollection::STAFF_PHOTO),
+        ];
+    }
+
+    /**
+     * @param  Builder<Achievement>  $query
+     * @return list<array<string, mixed>>
+     */
+    public function achievementCards(Builder $query): array
+    {
+        return $this->visibleByUnit($query->published())
+            ->with(['unit', 'media'])
+            ->orderByDesc('year')
+            ->orderBy('sort_order')
+            ->orderByDesc('id')
+            ->get()
+            ->map(fn (Achievement $item): array => [
+                'title' => (string) $item->title,
+                'description' => (string) $item->description,
+                'level' => (string) $item->level,
+                'year' => $item->year,
+                'unit' => $item->unit?->slug,
+                'image' => $this->imageOf($item, MediaCollection::ACHIEVEMENT_PHOTO),
+            ])
+            ->values()
+            ->all();
+    }
+
+    /**
+     * @param  Builder<Event>  $query
+     * @return list<array<string, mixed>>
+     */
+    public function eventCards(Builder $query): array
+    {
+        return $this->visibleByUnit($query->published())
+            ->with(['unit', 'media'])
+            ->get()
+            ->map(fn (Event $event): array => [
+                'title' => (string) $event->title,
+                'description' => (string) $event->description,
+                'dateLabel' => self::dateRangeLabel($event->starts_on, $event->ends_on),
+                'location' => (string) $event->location,
+                'unit' => $event->unit?->slug,
+                'image' => $this->imageOf($event, MediaCollection::EVENT_PHOTO),
+            ])
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Foto dari album terbit terbaru, paling banyak `$limit`.
+     *
+     * @param  Builder<Album>  $query
+     * @return list<array{image: array<string, mixed>, album: string, title: string}>
+     */
+    public function galleryPhotos(Builder $query, int $limit = 8): array
+    {
+        $albums = $this->visibleByUnit($query->published())
+            ->whereHas('media', static fn (Builder $media): Builder => $media->where('collection_name', MediaCollection::ALBUM_GALLERY))
+            ->with('media')
+            ->orderByDesc('event_date')
+            ->orderByDesc('id')
+            ->take($limit)
+            ->get();
+
+        $photos = [];
+
+        foreach ($albums as $album) {
+            foreach ($this->imagesOf($album, MediaCollection::ALBUM_GALLERY) as $image) {
+                if (count($photos) === $limit) {
+                    break 2;
+                }
+
+                $photos[] = ['image' => $image, 'album' => (string) $album->slug, 'title' => (string) $album->title];
+            }
+        }
+
+        return $photos;
+    }
+
+    /**
+     * @return list<array{title: string, period: string, url: string, unit: string|null}>
+     */
+    public function downloads(): array
+    {
+        return $this->visibleByUnit(Download::query()->published())
+            ->with('unit')
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get()
+            ->filter(static fn (Download $item): bool => ContentBlock::isAllowedLink((string) $item->url))
+            ->map(static fn (Download $item): array => [
+                'title' => (string) $item->title,
+                'period' => (string) $item->period_label,
+                'url' => (string) $item->url,
+                'unit' => $item->unit?->slug,
+            ])
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Tanggal kalender WIB: "11 Desember 2026" atau rentang.
+     */
+    public static function dateRangeLabel(CarbonImmutable $start, ?CarbonImmutable $end = null): string
+    {
+        $format = static fn (CarbonImmutable $date, string $pattern): string => $date->locale('id')->translatedFormat($pattern);
+
+        if ($end === null || $end->isSameDay($start)) {
+            return $format($start, 'j F Y');
+        }
+
+        if ($end->isSameMonth($start, true)) {
+            return $format($start, 'j').'–'.$format($end, 'j F Y');
+        }
+
+        return $format($start, $end->isSameYear($start) ? 'j F' : 'j F Y').' – '.$format($end, 'j F Y');
+    }
+
+    /**
+     * Blok `section` sekali baca. Kunci luar = `unit_id` (0 = portal), kunci
+     * dalam = `label_small`. Terbit = tampil; draf = disembunyikan, tanpa
+     * membawa isinya. Tanpa baris = tampil tanpa judul.
+     *
+     * @return array<int, array<string, array{title: string, lead: string, image: array<string, mixed>|null, hidden: bool}>>
+     */
+    private function sectionsByUnit(): array
+    {
+        $sections = [];
+
+        $blocks = ContentBlock::query()
+            ->where('block_type', ContentBlock::TYPE_SECTION)
+            ->with('media')
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+
+        foreach ($blocks as $block) {
+            $unit = (int) $block->unit_id;
+            $key = (string) $block->label_small;
+            $published = $block->status === PublishStatus::Published;
+
+            // Bila ada kembaran, baris terbit menang atas baris draf. Khusus
+            // sambutan, baris kedua hanya foto sisipan (`welcomeInset`),
+            // jadi baris pertama yang menentukan.
+            if (isset($sections[$unit][$key]) && ($key === SectionKey::Sambutan->value || ! ($published && $sections[$unit][$key]['hidden']))) {
+                continue;
+            }
+
+            $sections[$unit][$key] = $published
+                ? ['title' => (string) $block->title, 'lead' => (string) $block->body, 'image' => $this->blockImage($block), 'hidden' => false]
+                : ['title' => '', 'lead' => '', 'image' => null, 'hidden' => true];
+        }
+
+        return $sections;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function ribbon(): array
+    {
+        return $this->portalBlocks('ribbon')
+            ->map(static fn (ContentBlock $block): string => (string) $block->title)
+            ->values()
+            ->all();
+    }
+
+    /**
+     * @return list<array{t: string, d: string}>
+     */
+    private function curriculum(): array
+    {
+        return $this->portalBlocks('curriculum')
+            ->map(static fn (ContentBlock $block): array => ['t' => (string) $block->title, 'd' => (string) $block->body])
+            ->values()
+            ->all();
+    }
+
+    /**
+     * `label_small` = ID YouTube; ID yang bentuknya salah tidak dikirim karena
+     * menjadi bagian alamat tautan.
+     *
+     * @return list<array{id: string, title: string, image: array<string, mixed>|null}>
+     */
+    private function videos(): array
+    {
+        return $this->portalBlocks('video')
+            ->load('media')
+            ->filter(static fn (ContentBlock $block): bool => preg_match('/^[A-Za-z0-9_-]{11}$/', (string) $block->label_small) === 1)
+            ->map(fn (ContentBlock $block): array => [
+                'id' => (string) $block->label_small,
+                'title' => (string) $block->title,
+                'image' => $this->blockImage($block),
+            ])
+            ->values()
+            ->all();
+    }
+
+    /**
+     * @return array<string, list<array{name: string, image: array<string, mixed>|null, url: string}>>
+     */
+    private function partners(): array
+    {
+        $blocks = $this->portalBlocks('partner')->load('media');
+        $groups = [];
+
+        foreach (PartnerGroup::cases() as $group) {
+            $groups[$group->value] = $blocks
+                ->where('label_small', $group->value)
+                ->map(fn (ContentBlock $block): array => [
+                    'name' => (string) $block->title,
+                    'image' => $this->blockImage($block),
+                    'url' => self::safeLink((string) $block->link_url),
+                ])
+                ->values()
+                ->all();
+        }
+
+        return $groups;
+    }
+
+    /**
+     * Kepala jenjang (`is_leader` ber-unit) dan ketua yayasan (`is_leader`
+     * tanpa unit).
+     *
+     * @return array{leaders: list<array<string, mixed>>, chairman: array<string, mixed>|null}
+     */
+    private function leadership(): array
+    {
+        [$foundation, $heads] = Staff::query()
+            ->published()
+            ->leaders()
+            ->with(['units' => static fn ($units) => $units->orderBy('units.sort_order'), 'media'])
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get()
+            ->partition(static fn (Staff $staff): bool => $staff->units->isEmpty());
+
+        $chairman = $foundation->first();
+
+        return [
+            'leaders' => $heads
+                ->filter(static fn (Staff $staff): bool => $staff->units->contains('is_active', true))
+                ->map(fn (Staff $staff): array => $this->person($staff))
+                ->values()
+                ->all(),
+            'chairman' => $chairman === null ? null : $this->person($chairman),
+        ];
+    }
+
+    /**
+     * Foto kecil di seksi "Tentang": baris `sambutan` kedua yang terbit, atau
+     * sampul halaman profil bila baris itu tidak ada.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function welcomeInset(?Page $profile): ?array
+    {
+        $second = ContentBlock::query()
+            ->published()
+            ->whereNull('unit_id')
+            ->where('block_type', ContentBlock::TYPE_SECTION)
+            ->where('label_small', SectionKey::Sambutan->value)
+            ->with('media')
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->skip(1)
+            ->first();
+
+        if ($second instanceof ContentBlock) {
+            return $this->blockImage($second);
+        }
+
+        return $profile === null ? null : $this->imageOf($profile->load('media'), MediaCollection::PAGE_COVER);
+    }
+
+    private static function safeLink(string $url): string
+    {
+        return $url !== '' && ContentBlock::isAllowedLink($url) ? $url : '';
+    }
+
+    /**
+     * @param  array<string, array<string, mixed>>  $sections
+     * @return array<string, mixed>
+     */
+    private function site(?string $unit, array $sections): array
+    {
+        $pages = Page::query()->published()->orderBy('sort_order')->orderBy('title')->get(['id', 'slug', 'title']);
+        $profile = $pages->firstWhere('slug', 'profil');
+        $gallery = $this->galleryPhotos(Album::query());
+
+        return [
+            'sections' => $sections,
+            'ribbon' => $this->ribbon(),
+            'curriculum' => $this->curriculum(),
+            'videos' => $this->videos(),
+            'partners' => $this->partners(),
+            ...$this->leadership(),
+            'sambutanPhoto' => $this->welcomeInset($profile),
+            'achievements' => array_slice($this->achievementCards(Achievement::query()), 0, 3),
+            'gallery' => $gallery,
+            'events' => array_slice($this->eventCards(Event::query()->upcoming()), 0, 3),
+            'downloads' => $this->downloads(),
+            'pages' => $pages->map(static fn (Page $page): array => ['slug' => (string) $page->slug, 'title' => (string) $page->title])->values()->all(),
+            'nav' => [
+                'profil' => $profile !== null,
+                'fasilitas' => Facility::query()->published()->exists(),
+                'galeri' => $gallery !== [],
+            ],
             'rootDomain' => (string) config('tiara.domain'),
             'contact' => $this->contact(),
             'portalTheme' => $this->theme(self::PORTAL_THEME),
@@ -324,7 +693,9 @@ final class PageDataService
     }
 
     /**
-     * @return list<array{title: string, body: string, image: array<string, mixed>|null}>
+     * `link` = tombol kedua slide; `null` bila tautan atau labelnya kosong.
+     *
+     * @return list<array{title: string, body: string, image: array<string, mixed>|null, link: array{url: string, label: string}|null}>
      */
     private function heroSlides(): array
     {
@@ -334,6 +705,9 @@ final class PageDataService
                 'title' => (string) $block->title,
                 'body' => (string) $block->body,
                 'image' => $this->blockImage($block),
+                'link' => self::safeLink((string) $block->link_url) === '' || (string) $block->link_label === ''
+                    ? null
+                    : ['url' => (string) $block->link_url, 'label' => (string) $block->link_label],
             ])
             ->values()
             ->all();
@@ -479,16 +853,17 @@ final class PageDataService
     }
 
     /**
+     * @param  array<int, array<string, array<string, mixed>>>  $sections  per `unit_id`
      * @return list<array<string, mixed>>
      */
-    private function units(): array
+    private function units(array $sections): array
     {
         return Unit::query()
             ->where('is_active', true)
             ->orderBy('sort_order')
             ->with(['programs', 'facilities', 'faqs', 'media'])
             ->get()
-            ->map(fn (Unit $unit): array => $this->unit($unit))
+            ->map(fn (Unit $unit): array => [...$this->unit($unit), 'sections' => $sections[(int) $unit->getKey()] ?? []])
             ->all();
     }
 

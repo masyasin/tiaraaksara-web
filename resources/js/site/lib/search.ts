@@ -7,6 +7,7 @@
  */
 import { SPMB_PATH } from '@/data/spmb';
 import { judul } from '@/lib/judul';
+import { sitePages } from '@/lib/pages';
 import { hrefFor } from '@/lib/routing';
 import type { PageData } from '@/types/page-data';
 
@@ -34,8 +35,12 @@ export function buildIndex({ site, units }: PageData): SearchItem[] {
         add('Jenjang', u.name, hrefFor(u.id), u.age, [u.full, u.tagline, u.intro, ...u.facilities].join(' '));
     }
 
-    add('Halaman', 'Profil Yayasan', `${portal}#tentang`, '', `tentang sejarah ${site.reasons.map((r) => r.t).join(' ')}`);
+    add('Halaman', 'Profil Yayasan', site.nav.profil ? `${portal}profil` : `${portal}#tentang`, '', `tentang sejarah ${site.reasons.map((r) => r.t).join(' ')}`);
     add('Halaman', 'Informasi SPMB', `${portal}${SPMB_PATH.slice(1)}`, '', `pendaftaran daftar ppdb murid siswa baru alur biaya brosur ${site.spmbSteps.join(' ')}`);
+    // Halaman domain utama yang punya isi; "Profil" dan "Berita" sudah punya butir sendiri.
+    for (const page of sitePages(site).filter((p) => p.id !== 'profil' && p.id !== 'berita')) {
+        add('Halaman', page.id === 'fasilitas' ? 'Semua Fasilitas' : page.label, `${portal}${page.path.slice(1)}`);
+    }
     if (site.programs.length > 0) add('Halaman', 'Kegiatan Siswa', `${portal}#kehidupan`, '', 'ekstrakurikuler kehidupan sekolah');
     if (site.facilities.length > 0) add('Halaman', 'Fasilitas', `${portal}#fasilitas`, '', 'sarana gedung ruang');
     if (site.news.length > 0) add('Halaman', 'Kabar Sekolah', `${portal}berita`, '', 'berita pengumuman');

@@ -11,7 +11,7 @@ const menu = () => document.getElementById('menu-ponsel')!;
 
 describe('Navbar', () => {
     it('di atas hero gelap: transparan dan bertulisan putih, lalu padat setelah digulir', () => {
-        render(<Navbar theme={theme} links={links} view="portal" onDark />);
+        render(<Navbar links={links} view="portal" onDark />);
         expect(header()).toHaveAttribute('data-solid', 'false');
 
         Object.defineProperty(window, 'scrollY', { value: 200, configurable: true });
@@ -23,20 +23,20 @@ describe('Navbar', () => {
 
     // Tanpa `backdrop-filter`: elemen menempel dengan blur membuat gulir di ponsel tersendat (rancangan §5.8).
     it('tidak memakai blur latar', () => {
-        render(<Navbar theme={theme} links={links} view="portal" />);
+        render(<Navbar links={links} view="portal" />);
 
         expect(header().className).not.toMatch(/backdrop-blur/);
     });
 
     it('pengalih tema juga ada di menu, untuk layar yang terlalu sempit', () => {
-        render(<Navbar theme={theme} links={links} view="portal" />);
+        render(<Navbar links={links} view="portal" />);
 
         expect(within(menu()).getByRole('button', { name: /^Tema:/, hidden: true })).toBeInTheDocument();
         expect(screen.getAllByRole('button', { name: /^Tema:/, hidden: true })).toHaveLength(2);
     });
 
     it('kedua pengalih tema selalu menunjukkan mode yang sama', () => {
-        render(<Navbar theme={theme} links={links} view="portal" />);
+        render(<Navbar links={links} view="portal" />);
         const [first, second] = screen.getAllByRole('button', { name: /^Tema:/, hidden: true });
         const before = first!.getAttribute('aria-label');
 
@@ -49,14 +49,14 @@ describe('Navbar', () => {
     it('menu ponsel menawarkan pemasangan aplikasi di perangkat yang mendukung', () => {
         vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)');
 
-        render(<Navbar theme={theme} links={links} view="portal" />);
+        render(<Navbar links={links} view="portal" />);
 
         expect(within(menu()).getByRole('button', { name: 'Pasang aplikasi', hidden: true })).toBeInTheDocument();
         vi.restoreAllMocks();
     });
 
     it('halaman SPMB tanpa menu: satu pengalih tema di header', () => {
-        render(<Navbar theme={theme} links={[]} view="portal" current="spmb" />);
+        render(<Navbar links={[]} view="portal" current="spmb" />);
 
         expect(screen.getAllByRole('button', { name: /^Tema:/ })).toHaveLength(1);
     });
