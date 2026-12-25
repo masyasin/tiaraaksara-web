@@ -44,6 +44,8 @@ beforeEach(function (): void {
     /** @var TestCase $this */
     $this->seed(AccessSeeder::class);
     $this->seed(UnitSeeder::class);
+    // Halaman situs ikut dibuka di berkas ini; job PHP di CI tidak membangun aset.
+    $this->disableVite();
 });
 
 afterEach(function (): void {
