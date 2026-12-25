@@ -70,6 +70,8 @@ final class SecurityHeaders
             return implode('; ', [
                 "default-src 'self'",
                 "script-src {$script}",
+                // Pratinjau foto FilePond diproses di worker dari URL blob (disetujui engineer, 09 §8).
+                "worker-src 'self' blob:",
                 "style-src 'self' 'unsafe-inline'",
                 "img-src 'self' data: blob:",
                 "font-src 'self'",

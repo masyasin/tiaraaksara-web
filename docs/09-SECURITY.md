@@ -117,9 +117,12 @@ Content-Security-Policy:
 ```text
 Content-Security-Policy:
   default-src 'self'; script-src 'self' 'nonce-{NONCE}' [+ 'unsafe-eval' hanya bila mode CSP-safe tidak memungkinkan];
+  worker-src 'self' blob:;
   style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self';
   frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; report-uri /csp-report
 ```
+
+`worker-src 'self' blob:` hanya di admin (disetujui engineer, 26 Des 2026): pratinjau foto FilePond diproses di worker dari URL blob, dan tanpa ini kotaknya abu-abu. `script-src` tidak diubah, jadi halaman tetap tidak boleh memuat skrip dari blob.
 
 `style-src 'unsafe-inline'` di admin diperlukan karena komponen Filament/Alpine menulis atribut `style`; risiko diterima karena host admin terpisah, wajib login + MFA, dan skrip tetap dibatasi.
 

@@ -100,6 +100,9 @@ it('memakai profil admin hanya di host admin', function (): void {
     expect($directives['style-src'])->toContain("'unsafe-inline'");
     expect($directives['img-src'])->toContain('blob:');
     expect($directives['frame-ancestors'])->toBe("'none'");
+    // Pratinjau foto FilePond berjalan di worker dari URL blob; hanya worker, bukan skrip halaman.
+    expect($directives['worker-src'])->toBe("'self' blob:");
+    expect($directives['script-src'])->not->toContain('blob:');
 });
 
 it('tetap memakai profil situs ketat di subdomain unit', function (): void {
@@ -112,6 +115,7 @@ it('tetap memakai profil situs ketat di subdomain unit', function (): void {
 
     expect($directives['script-src'])->not->toContain("'unsafe-eval'");
     expect($directives['style-src'])->not->toContain("'unsafe-inline'");
+    expect($directives)->not->toHaveKey('worker-src');
 });
 
 it('mengirim CSP report-only saat CSP_ENFORCE mati', function (): void {
