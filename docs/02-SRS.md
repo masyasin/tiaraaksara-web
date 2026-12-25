@@ -9,7 +9,7 @@ Setiap kebutuhan memiliki ID tetap; task di `TASKS.md` merujuk ID ini (traceabil
 | ID | Kebutuhan | Prioritas | Rujukan |
 |---|---|---|---|
 | FR-001 | Konteks ditentukan dari host: apex → portal; `{slug}` unit aktif → halaman unit; `admin` → panel Filament; `www` → 301 apex; subdomain lain → 301 portal | P0 | BR-007, 03 §5 |
-| FR-002 | Portal menampilkan: hero, pita keunggulan, galeri 6 jenjang, sejarah & statistik, kegiatan, alasan memilih, galeri fasilitas, testimoni, FAQ umum, berita terbaru, ambulans gratis, panel SPMB, footer kontak | P0 | 07 §3.1 |
+| FR-002 | Portal menampilkan: hero, pita keunggulan, galeri 6 jenjang, sejarah & statistik, kegiatan, alasan memilih, galeri fasilitas, testimoni, FAQ umum, berita terbaru, ambulans gratis, footer kontak. Panel SPMB di beranda dihapus atas permintaan engineer (25 Des 2026); informasi SPMB ada di `/spmb` | P0 | 07 §3.1 |
 | FR-003 | Halaman unit menampilkan: hero bertema unit (Pesantren bertema malam), fakta, pilar, program/kompetensi, keseharian, testimoni unit, FAQ unit, panel SPMB unit, jenjang lain | P0 | 07 §3.2 |
 | FR-004 | Daftar berita (12 per halaman, filter unit) dan detail berita di `/berita` dan `/berita/{slug}` | P1 | 05 §2 |
 | FR-005 | Setiap halaman publik memiliki title, meta description, canonical, Open Graph, Twitter Card, JSON-LD (`EducationalOrganization`/`School`, `BreadcrumbList`, `NewsArticle`) yang dirender server | P0 | ADR-002 |
@@ -21,6 +21,7 @@ Setiap kebutuhan memiliki ID tetap; task di `TASKS.md` merujuk ID ini (traceabil
 | FR-011 | Tombol "Daftar" mengarah ke `/daftar?unit={slug}` di situs, yang mencatat klik (agregat harian per unit & sumber) lalu 302 ke URL aplikasi SPMB unit beserta parameter `unit` dan UTM | P0 | BR-001 |
 | FR-012 | Banner & panel status SPMB per unit (Dibuka / Segera dibuka / Ditutup + teks periode) diatur dari admin; tombol Daftar menyesuaikan | P0 | BR-002 |
 | FR-013 | Kontak per unit & global (telepon, WhatsApp, email, alamat, peta, media sosial, ambulans) tampil konsisten di header/footer/panel | P0 | 08 §6 |
+| FR-036 | Domain utama menampilkan `/profil`, `/kurikulum`, `/ambulans`, `/halaman/{slug}`, `/fasilitas`, `/prestasi`, `/galeri`, `/agenda`, dan `/unduhan` dari database; hanya konten terbit (08 §4) | P1 | 05 §2 |
 
 ### 1.2 Admin CMS (CMS)
 
@@ -28,7 +29,7 @@ Setiap kebutuhan memiliki ID tetap; task di `TASKS.md` merujuk ID ini (traceabil
 |---|---|---|---|
 | FR-014 | Panel Filament di `admin.` (path `/`), Bahasa Indonesia, tema warna yayasan, dark mode, navigasi sesuai hak akses | P0 | 05 §3, 06 §5 |
 | FR-015 | Editor unit: identitas, tema warna, SEO, fakta, pilar, program/kompetensi (dengan foto), keseharian, foto model & hero, WhatsApp/tautan SPMB unit | P0 | 05 §3.2 |
-| FR-016 | Editor blok portal: hero, pita, statistik, tonggak sejarah, kegiatan, alasan (urut drag) | P0 | 05 §3.2 |
+| FR-016 | Editor blok portal: hero, pita, statistik, tonggak sejarah, kegiatan, alasan, teks seksi, mitra, kurikulum, video (urut drag) | P0 | 05 §3.2 |
 | FR-017 | Kelola FAQ (umum/per unit, urut) | P0 | — |
 | FR-018 | Kelola fasilitas (relasi unit, unggulan portal, foto) | P0 | — |
 | FR-019 | Kelola testimoni (relasi unit, foto, izin publikasi wajib) | P0 | BR-004 |
@@ -38,8 +39,9 @@ Setiap kebutuhan memiliki ID tetap; task di `TASKS.md` merujuk ID ini (traceabil
 | FR-023 | Pratinjau revisi di situs (tautan bertoken 30 menit, `noindex`) | P0 | BR-003 |
 | FR-024 | Pengaturan situs: kontak, SEO default, ambulans, status & URL SPMB (global/per unit), four-eyes | P0 | 08 §6 |
 | FR-025 | Kelola redirect 301 (tujuan path internal atau host allowlist), lihat jumlah hit | P1 | BR-008 |
-| FR-026 | Impor berita & gambar unggulan dari WordPress REST API, otomatis membuat redirect | P1 | BR-008 |
+| FR-026 | Impor dari WordPress REST API: berita beserta gambar, foto album dan fasilitas, serta redirect otomatis; teks halaman lama ditanam sebagai draf; NUPTK serta tempat dan tanggal lahir tidak ikut disimpan | P1 | BR-008 |
 | FR-027 | Dashboard: revisi menunggu persetujuan, berita terbaru, klik Daftar 30 hari per unit, status backup | P1 | — |
+| FR-037 | Kelola halaman teks, album galeri, guru & staf, prestasi, agenda, dan unduhan (tautan), dengan persetujuan dan scope unit yang sama seperti konten lain | P1 | 05 §3, 06 §5 |
 
 ### 1.3 Akses & Akun (AUTH)
 

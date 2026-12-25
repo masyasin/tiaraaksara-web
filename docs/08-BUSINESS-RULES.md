@@ -65,6 +65,7 @@ Klik dicatat sebagai agregat harian (`spmb_clicks`) per unit, posisi tombol, dan
 | Unit | `is_active = 1` |
 | Blok, FAQ, fasilitas, testimoni | `status = published` |
 | Berita | `status = published` dan `published_at ≤ sekarang`, tidak terhapus |
+| Halaman, album, guru & staf, prestasi, agenda, unduhan | `status = published`; yang berunit hanya bila unitnya aktif. Album tanpa foto tidak didaftar |
 
 ## 5. Konstanta
 
@@ -90,5 +91,6 @@ Klik dicatat sebagai agregat harian (`spmb_clicks`) per unit, posisi tombol, dan
 | `privacy.body`, `privacy.updated_at` | global | teks Markdown sederhana / tanggal |
 | `content.four_eyes` | global | bool (BR-003) |
 | `analytics.provider`, `analytics.site_id` | global | string [Q-08] |
+| `legacy.imported` | global | catatan internal impor situs lama (agar impor ulang tidak menimpa suntingan); tidak disunting lewat admin |
 
 Status, label periode, URL SPMB, dan WhatsApp **per unit** disimpan di kolom `units` (04 §5.1), bukan di `site_settings`.

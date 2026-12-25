@@ -62,7 +62,7 @@ Penerimaan murid baru (SPMB) dikelola **aplikasi SPMB terpisah** milik yayasan. 
 
 ### 5.1 Termasuk (Rilis 1.0)
 
-Situs publik portal + 6 unit + berita + privasi; SEO & redirect URL lama; tema terang/gelap; tombol Daftar ke aplikasi SPMB dengan pencatatan klik; banner status SPMB per unit; admin Filament (konten, foto, persetujuan & revisi, pratinjau, pengaturan, redirect, pengguna/role/scope, MFA, audit log, sesi); impor berita WordPress; backup terenkripsi; monitoring integritas file. Rincian di `02-SRS.md`.
+Situs publik portal + 6 unit + berita + privasi; halaman profil, kurikulum, ambulans, dan halaman teks lain, fasilitas, prestasi, galeri, agenda, serta unduhan (semua isinya dikelola dari admin); SEO & redirect URL lama; tema terang/gelap; tombol Daftar ke aplikasi SPMB dengan pencatatan klik; banner status SPMB per unit; admin Filament (konten, foto, persetujuan & revisi, pratinjau, pengaturan, redirect, pengguna/role/scope, MFA, audit log, sesi); impor berita WordPress; backup terenkripsi; monitoring integritas file. Rincian di `02-SRS.md`.
 
 ### 5.2 Tidak Termasuk (Out of Scope)
 

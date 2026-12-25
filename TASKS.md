@@ -766,6 +766,21 @@ Format setiap task: pelaksana (**Agent** = Claude Code dengan review engineer, *
 
 - **Given** go-live, **When** 14 hari dipantau, **Then** tidak ada insiden P1, uptime ≥ 99,5%, dan klik Daftar tercatat untuk 6 unit.
 
+## Tambahan — Portal dinamis (25 Des 2026)
+
+### T-040 — Seluruh isi portal dikelola dari admin
+
+| Pelaksana | Estimasi | Bergantung | Rujukan |
+|---|---|---|---|
+| Agent | — | T-028 | FR-036, FR-037, `docs/superpowers/specs/2026-12-25-portal-dinamis-design.md` |
+
+Permintaan engineer di tengah proyek: konten situs lama masuk dan portal tidak memuat teks tertanam. Komitnya berlabel `T-028` dan `skema`.
+
+**Kriteria terima:**
+
+- **Given** konten diubah di admin dan disetujui, **When** halaman publik dibuka, **Then** perubahannya tampil tanpa mengubah kode.
+- **Given** peninjau satu unit, **When** meninjau revisi yang menyangkut unit lain, **Then** ditolak.
+
 ## Traceability
 
 ### Kebutuhan fungsional → Task
@@ -807,6 +822,8 @@ Format setiap task: pelaksana (**Agent** = Claude Code dengan review engineer, *
 | FR-033 | T-033 |
 | FR-034 | T-033 |
 | FR-035 | T-033 |
+| FR-036 | T-040 |
+| FR-037 | T-040 |
 
 ### Kebutuhan non-fungsional → Task
 
