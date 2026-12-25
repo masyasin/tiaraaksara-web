@@ -77,6 +77,12 @@ describe('Portal — kegiatan dari data', () => {
 });
 
 describe('Portal — berita dari data', () => {
+    it('berjudul "Kabar Sekolah"', () => {
+        render(<Portal />);
+
+        expect(within(section('berita')!).getByRole('heading', { level: 2 })).toHaveTextContent('Kabar Sekolah');
+    });
+
     it('berita yayasan berlabel "Yayasan", berita jenjang memakai nama jenjangnya', () => {
         site.news = [
             { unit: null, t: 'Kabar yayasan', d: 'Ringkasan', image: responsiveImage('berita') },
@@ -85,7 +91,7 @@ describe('Portal — berita dari data', () => {
         render(<Portal />);
 
         const news = within(section('berita')!);
-        expect(news.getByRole('link', { name: /Kabar yayasan/ })).toHaveTextContent('Yayasan');
+        expect(news.getByRole('link', { name: /Kabar Yayasan/ })).toHaveTextContent('Yayasan');
         expect(news.getByRole('link', { name: /Kabar SDIT/ })).toHaveTextContent('SDIT Tiara Aksara');
         expect(news.getByRole('img', { name: 'Alt berita' })).toHaveAttribute('srcset', site.news[0]!.image!.srcset);
         expect(news.getByRole('img', { name: 'Kabar SDIT (foto menyusul)' })).toBeInTheDocument();
@@ -101,7 +107,7 @@ describe('Portal — berita dari data', () => {
 });
 
 describe('Portal — ambulans dari data', () => {
-    const heading = () => screen.queryByRole('heading', { name: /Ambulans gratis/ });
+    const heading = () => screen.queryByRole('heading', { name: /Ambulans Gratis/ });
 
     it('telepon dan teks tombol dari data', () => {
         site.ambulance = { enabled: true, phone: '6281111222333', phoneLabel: '0811 1122 2333', text: 'Panggil ambulans' };
@@ -139,7 +145,7 @@ describe('Portal — susunan beranda (rancangan §5.1)', () => {
     it('urutan seksi tetap', () => {
         render(<Portal />);
 
-        const ids = ['angka', 'jenjang', 'pimpinan', 'tentang', 'alasan', 'kurikulum', 'fasilitas', 'kehidupan', 'video', 'testimoni', 'berita', 'logo', 'faq', 'spmb'];
+        const ids = ['angka', 'jenjang', 'pimpinan', 'tentang', 'alasan', 'kurikulum', 'fasilitas', 'kehidupan', 'video', 'testimoni', 'berita', 'logo', 'faq'];
         const found = Array.from(document.querySelectorAll('main section[id]'), (s) => s.id).filter((id) => ids.includes(id));
         expect(found).toEqual(ids);
     });
@@ -235,53 +241,11 @@ describe('Portal — tanya jawab', () => {
     });
 });
 
-describe('Portal — panel SPMB', () => {
-    const panel = () => within(section('spmb')!);
-
-    it('pintu pendaftaran: halaman Informasi SPMB di tab baru', () => {
+describe('Portal — tanpa panel pendaftaran', () => {
+    it('pintu SPMB hanya lewat tautan "Informasi SPMB", tanpa seksi panel di bawah', () => {
         render(<Portal />);
 
-        expect(panel().getByRole('link', { name: /Informasi SPMB/ })).toHaveAttribute('href', '/spmb');
-        expect(panel().queryByRole('link', { name: /aplikasi pendaftaran/i })).toBeNull();
-    });
-
-    it('alur pendaftaran dari data', () => {
-        site.spmbSteps = ['Langkah satu', 'Langkah dua'];
-        render(<Portal />);
-
-        expect(panel().getAllByRole('listitem').map((li) => li.textContent)).toEqual(['1Langkah satu', '2Langkah dua']);
-    });
-
-    it('tanpa langkah: daftar alur tidak dirender', () => {
-        site.spmbSteps = [];
-        render(<Portal />);
-
-        expect(panel().queryByRole('list')).toBeNull();
-    });
-
-    it('ada jenjang buka: judul "sudah dibuka", tahun dari label periode', () => {
-        setSpmb('open');
-        render(<Portal />);
-
-        expect(panel().getByRole('heading', { level: 2 })).toHaveTextContent('Pendaftaran 2030/2031 sudah dibuka');
-        const wa = panel().getByRole('link', { name: 'Tanya lewat WhatsApp' });
-        expect(decodeURIComponent(wa.getAttribute('href')!)).toContain('SPMB 2030 Tiara Aksara');
-    });
-
-    it('segera: judul "segera dibuka"', () => {
-        setSpmb('soon');
-        render(<Portal />);
-
-        expect(panel().getByRole('heading', { level: 2 })).toHaveTextContent('Pendaftaran 2030/2031 segera dibuka');
-        expect(screen.queryByText(/sudah dibuka/)).toBeNull();
-    });
-
-    it('semua ditutup: "Pendaftaran sedang ditutup", tanpa "sudah dibuka" di mana pun', () => {
-        setSpmb('closed');
-        render(<Portal />);
-
-        expect(panel().getByRole('heading', { level: 2 })).toHaveTextContent('Pendaftaran sedang ditutup');
-        expect(screen.queryByText(/sudah dibuka/)).toBeNull();
-        expect(screen.queryByText(/Kursi setiap jenjang terbatas/)).toBeNull();
+        expect(section('spmb')).toBeNull();
+        expect(screen.getAllByRole('link', { name: /Informasi SPMB/ }).length).toBeGreaterThan(0);
     });
 });

@@ -38,7 +38,7 @@ export function SpmbPage() {
                 </section>
 
                 <section className="wrap pb-16" aria-labelledby="status-jenjang">
-                    <h2 id="status-jenjang" className="font-display text-[28px] text-head">Status per jenjang</h2>
+                    <h2 id="status-jenjang" className="font-display text-[28px] text-head">Status per Jenjang</h2>
                     <ul aria-labelledby="status-jenjang" className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                         {units.map((u) => (
                             <li key={u.id} className="flex flex-col items-start rounded-3xl border border-ink/10 p-6">
@@ -60,7 +60,7 @@ export function SpmbPage() {
 
                 {site.spmbSteps.length > 0 && (
                     <section className="wrap pb-16" aria-labelledby="alur">
-                        <h2 id="alur" className="font-display text-[28px] text-head">Alur pendaftaran</h2>
+                        <h2 id="alur" className="font-display text-[28px] text-head">Alur Pendaftaran</h2>
                         <ol aria-labelledby="alur" className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                             {site.spmbSteps.map((step, k) => (
                                 <li key={k} className="flex items-center gap-3 rounded-3xl bg-soft p-5 text-[15px] text-ink">
@@ -73,7 +73,7 @@ export function SpmbPage() {
                 )}
 
                 <section id="faq" className="wrap pb-24" aria-labelledby="tanya-jawab">
-                    <h2 id="tanya-jawab" className="font-display text-[28px] text-head">Pertanyaan yang sering diajukan</h2>
+                    <h2 id="tanya-jawab" className="font-display text-[28px] text-head">Pertanyaan yang Sering Diajukan</h2>
                     <FaqList faqs={site.faqs} tone="night" split className="mt-6" />
                 </section>
             </main>

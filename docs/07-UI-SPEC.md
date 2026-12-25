@@ -72,7 +72,7 @@ Tema unit disimpan di `units.theme` (JSON hex) dan dikonversi ke triplet RGB di 
 | Token | Nilai |
 |---|---|
 | Radius | `soft` 28 px (foto), `arch` 999px 999px 28px 28px (foto lengkung), tombol 999 px |
-| Spasi seksi | 80 px desktop, 48 px mobile (atas dan bawah); grid 12 kolom, gutter 24 px, lebar konten 1240 px |
+| Spasi seksi | 80 px desktop, 48 px mobile (atas dan bawah); grid 12 kolom, gutter 24 px, lebar konten maksimal 1240 px (jarak tepi 5% layar, 20–60 px) |
 | Bayangan | Hanya pada dialog & menu mengambang: `0 24px 60px -20px rgb(var(--deep) / .35)` |
 | Fokus | `outline: 3px solid rgb(var(--brand)); outline-offset: 3px` di semua elemen interaktif; di footer dan bidang gelap memakai `--glow` |
 
@@ -89,9 +89,13 @@ Tema unit disimpan di `units.theme` (JSON hex) dan dikonversi ke triplet RGB di 
 │ PIMPINAN · TENTANG (foto kampus + kutipan ketua) · 10 ALASAN · KURIKULUM                  │
 │ FASILITAS: rel geser (snap, bisa diseret tetikus) · KEHIDUPAN: mozaik · VIDEO             │
 │ TESTIMONI (tanpa data: disembunyikan) · BERITA: 1 utama + 2 ringkas                       │
-│ LOGO PTN & mitra · FAQ umum · AMBULANS gratis · PANEL SPMB berbentuk kubah (§4)           │
+│ LOGO PTN & mitra · FAQ umum · AMBULANS gratis                                            │
 └── Footer: kontak, peta, 6 unit, media sosial, privasi ───────────────────────────────────┘
 ```
+
+Beranda **tidak** punya panel pendaftaran (keputusan engineer, 25 Des 2026; panel kubah dihapus). Pintu SPMB di beranda hanya tautan "Informasi SPMB" di header dan hero; alur dan brosur ada di `/spmb`.
+
+**Jarak tepi:** semua isi, termasuk rel geser dan pita, berada di dalam `.wrap` sehingga jarak kiri dan kanan sama. Hanya warna latar seksi yang selebar layar.
 
 **Tanya jawab** (portal, SPMB, unit; komponen `FaqList`): kartu sewarna footer halamannya (`night` di portal dan SPMB, `deep` di unit), teks putih, pertanyaan 18 px (20 px mulai 640 px), jawaban 17 px. Portal dan SPMB: dua kolom berdiri sendiri mulai 1024 px, satu kolom di bawahnya. Unit: judul di kiri, satu kolom daftar di kanan.
 
@@ -170,6 +174,8 @@ Dialog 4 langkah di prototipe (`Registration.tsx`) **dihapus**. Komponen `Regist
 Aturan: hanya `transform` dan `opacity` (dan `clip-path` untuk tirai), tanpa `filter: blur`; admin memakai animasi bawaan Filament saja; konten tidak boleh tersembunyi bila JS gagal (kelas `js` pada `<html>` mengaktifkan state awal reveal).
 
 ## 7. Teks Situs
+
+**Judul** situs publik (hero, seksi, kartu, berita, halaman 404/500/luring) memakai huruf besar-kecil: huruf pertama tiap kata kapital, kecuali kata tugas (di, ke, dari, dan, yang, untuk, …) di tengah judul (keputusan engineer, 25 Des 2026). Judul dari CMS dirapikan saat tampil oleh `lib/judul.ts`. Tombol, chip status, pertanyaan FAQ, dan paragraf tetap kalimat biasa; panel admin tidak berubah.
 
 | Kondisi | Teks |
 |---|---|

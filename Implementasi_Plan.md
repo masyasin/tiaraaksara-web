@@ -325,6 +325,11 @@ Diperbarui agent setiap task selesai (`CLAUDE.md` §4). Format: `- [x] T-xxx —
 - **T-024 tahap 2a, PWA (ADR-008, permintaan engineer)** Tiap host situs bisa dipasang: manifest dan halaman `/luring` per host, ikon, `public/sw.js` tulisan tangan, tombol "Pasang aplikasi". `sw.js` kini ikut dilint. Diuji di Chromium dengan host lokal dianggap aman (`e2e/pwa.spec.ts`).
   - **Perbaikan ikut:** tautan telepon di halaman luring tak terbaca di tema gelap; dua uji e2e menggulir sebelum halaman tergambar di WebKit (cacat ujinya, bukan situs).
   - **Belum diuji:** pemasangan di Safari iOS dan Chrome Android sungguhan; keduanya butuh staging ber-HTTPS. Ikon dibuat dari logo 512×482; minta logo ≥ 1024 px ke yayasan untuk ikon yang lebih tajam.
+- **T-024 revisi engineer (25 Des 2026)**, menyimpang dari 01/02 (FR-002 masih menyebut panel SPMB di portal):
+  - Panel SPMB berbentuk kubah di beranda **dihapus**; halaman jenjang tetap punya panelnya. Ujinya dipindah ke `UnitPage.test.tsx`.
+  - Judul situs publik memakai huruf besar-kecil (07 §7, `lib/judul.ts`); "Kabar dari kelas" menjadi "Kabar Sekolah".
+  - Galeri fasilitas, galeri video, dan pita keunggulan kini berada di dalam `.wrap`, sehingga jarak kiri-kanan seragam. Sebelumnya meluber sampai tepi layar, dan hitungan jaraknya memakai `100vw` yang ikut menghitung scrollbar.
+  - Isi dilebarkan: dulu padding 5% dipotong dari dalam batas 1240 px, sehingga isi menyusut di layar lebar (1112 px di 1280, 1048 px di 1920). Kini 1160 px di 1280 dan 1240 px di 1440 ke atas.
 
 ## 7. Komunikasi
 

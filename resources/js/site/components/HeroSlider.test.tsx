@@ -30,7 +30,7 @@ describe('HeroSlider', () => {
         render(<HeroSlider />);
 
         expect(activeSlide()).toHaveAccessibleName('1 dari 3');
-        expect(screen.getByRole('heading', { level: 1 })).toHaveAccessibleName('Mahkota ilmu untuk generasi berakhlak mulia.');
+        expect(screen.getByRole('heading', { level: 1 })).toHaveAccessibleName('Mahkota Ilmu untuk Generasi Berakhlak Mulia.');
         expect(screen.getByRole('button', { name: 'Lihat enam jenjang' })).toBeInTheDocument();
     });
 
@@ -39,7 +39,7 @@ describe('HeroSlider', () => {
 
         press('Slide berikutnya');
         expect(activeSlide()).toHaveAccessibleName('2 dari 3');
-        expect(screen.getByRole('heading', { name: 'Belajar dengan adab dan prestasi' })).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'Belajar dengan Adab dan Prestasi' })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Lihat kegiatan siswa' })).toBeInTheDocument();
 
         press('Slide sebelumnya');

@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import { FaqList } from '@/components/FaqList';
 import { site, waLink } from '@/data/site';
 import { units } from '@/data/units';
+import { judul } from '@/lib/judul';
 import { domainFor, hrefFor } from '@/lib/routing';
 import { GeoPattern, Star, rgb } from '@/components/ornaments';
 import { Photo } from '@/components/Photo';
@@ -14,7 +15,7 @@ const links = [
     { id: 'profil', label: 'Profil' },
     { id: 'program', label: 'Program' },
     { id: 'keseharian', label: 'Keseharian' },
-    { id: 'faq', label: 'Tanya jawab' },
+    { id: 'faq', label: 'Tanya Jawab' },
     { id: 'spmb', label: 'Pendaftaran' },
 ];
 
@@ -76,12 +77,12 @@ function Pillars({ u }: { u: Unit }) {
     return (
         <section id="profil" className="band">
             <div className="wrap">
-                <SectionHead title={`Yang kami jaga di ${u.short}`} lead="Nilai yang sama dengan seluruh keluarga Tiara Aksara, diterjemahkan sesuai usia jenjang ini." />
+                <SectionHead title={`Yang Kami Jaga di ${u.short}`} lead="Nilai yang sama dengan seluruh keluarga Tiara Aksara, diterjemahkan sesuai usia jenjang ini." />
                 <div className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
                     {u.pillars.map((p, i) => (
                         <div key={p.t} className="reveal" style={at(i * 90)}>
                             <span className="grid h-14 w-14 place-items-center rounded-t-full rounded-b-2xl bg-soft"><Star size={18} className="text-tint" /></span>
-                            <h3 className="mt-6 font-display text-[23px] leading-snug text-head">{p.t}</h3>
+                            <h3 className="mt-6 font-display text-[23px] leading-snug text-head">{judul(p.t)}</h3>
                             <p className="mt-2 text-[16px] text-ink/65">{p.d}</p>
                         </div>
                     ))}
@@ -97,7 +98,7 @@ function Programs({ u }: { u: Unit }) {
         <section id="program" className="band bg-soft">
             <div className="wrap grid gap-14 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-20">
                 <div className="reveal lg:sticky lg:top-28 lg:self-start">
-                    <h2 className="h-section text-head">{smk ? 'Empat kompetensi keahlian' : `Belajar di ${u.short}`}</h2>
+                    <h2 className="h-section text-head">{smk ? 'Empat Kompetensi Keahlian' : `Belajar di ${u.short}`}</h2>
                     <p className="lead mt-5 max-w-[40ch] text-ink/65">{smk ? 'Didukung 15 perusahaan mitra untuk kunjungan industri dan praktik kerja.' : 'Program utama yang dijalani siswa setiap pekan.'}</p>
                     <Photo image={u.images.hero3} sizes="380px" alt={`Kegiatan ${u.name}`} theme={u.theme} shape="arch" frame className="mt-10 hidden aspect-[4/5] w-full max-w-[380px] lg:block" />
                 </div>
@@ -108,7 +109,7 @@ function Programs({ u }: { u: Unit }) {
                                 {smk ? p.tags?.[0] : <Star size={18} className="text-glow" />}
                             </span>
                             <div>
-                                <h3 className="font-display text-[24px] leading-snug text-head">{p.t}</h3>
+                                <h3 className="font-display text-[24px] leading-snug text-head">{judul(p.t)}</h3>
                                 <p className="mt-2 text-[16px] text-ink/65">{p.d}</p>
                             </div>
                         </article>
@@ -125,7 +126,7 @@ function Day({ u }: { u: Unit }) {
         <section id="keseharian" className="band">
             <div className="wrap grid gap-12 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-20">
                 <div className="reveal">
-                    <h2 className="h-section text-head">{u.dayTitle}</h2>
+                    <h2 className="h-section text-head">{judul(u.dayTitle)}</h2>
                     <p className="lead mt-5 max-w-[42ch] text-ink/65">Ritme yang menyeimbangkan ibadah, belajar, dan waktu untuk tumbuh.</p>
                     <p className="mt-5 text-[13px] text-ink/45">Jadwal contoh; jadwal resmi dapat berbeda per kelas.</p>
                     <div className="mt-8 flex flex-wrap gap-2">
@@ -152,7 +153,7 @@ function Faq({ u }: { u: Unit }) {
         <section id="faq" className="band">
             <div className="wrap grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20">
                 <div className="reveal">
-                    <h2 className="h-section text-head">Yang sering ditanyakan</h2>
+                    <h2 className="h-section text-head">Yang Sering Ditanyakan</h2>
                     <p className="lead mt-5 text-ink/65">Belum menemukan jawabannya? Tim SPMB siap membantu, {site.contact.hours}.</p>
                     <a href={waLink(`Assalamu'alaikum, saya punya pertanyaan tentang ${u.name}.`)} target="_blank" rel="noreferrer" className="btn btn-line mt-7">Tanya lewat WhatsApp</a>
                 </div>
@@ -181,7 +182,7 @@ function OtherUnits({ u }: { u: Unit }) {
     return (
         <section className="band pt-0">
             <div className="wrap">
-                <h2 className="reveal font-display text-[28px] text-head">Jenjang lain di Tiara Aksara</h2>
+                <h2 className="reveal font-display text-[28px] text-head">Jenjang Lain di Tiara Aksara</h2>
                 <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
                     {others.map((x, i) => <MiniCard key={x.id} x={x} i={i} />)}
                 </div>

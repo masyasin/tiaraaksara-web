@@ -69,7 +69,15 @@ it('halaman luring memuat alamat dan WhatsApp tanpa bergantung pada aset build, 
         ->and($html)->toContain('021 555 0101')
         ->and($html)->toContain('https://wa.me/6281200011122')
         ->and($html)->toContain('<meta name="robots" content="noindex">')
-        ->and($html)->not->toContain('/build/assets/');
+        ->and($html)->not->toContain('/build/assets/')
+        ->and($html)->toContain('<h1>Anda Sedang Luring</h1>');
+});
+
+it('halaman tidak ditemukan berjudul huruf besar-kecil (07 §7)', function (): void {
+    /** @var TestCase $this */
+    $this->get('http://'.(string) config('tiara.domain').'/halaman-yang-tidak-ada')
+        ->assertNotFound()
+        ->assertSee('<h1>Halaman Tidak Ditemukan</h1>', false);
 });
 
 it('halaman situs menautkan manifest, ikon iOS, dan warna sesuai host', function (): void {

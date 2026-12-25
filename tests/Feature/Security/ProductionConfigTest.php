@@ -30,7 +30,7 @@ it('menyajikan halaman 500 generik tanpa stack trace saat debug mati', function 
     $response = $this->get('http://'.(string) config('tiara.domain').'/_security/boom');
 
     $response->assertStatus(500);
-    $response->assertSee('Terjadi kesalahan');
+    $response->assertSee('<h1>Terjadi Kesalahan</h1>', false);
     $response->assertDontSee('pesan-rahasia-tidak-boleh-bocor');
     $response->assertDontSee('RuntimeException');
 

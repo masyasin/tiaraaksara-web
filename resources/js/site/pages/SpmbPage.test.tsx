@@ -31,7 +31,7 @@ describe('Halaman Informasi SPMB', () => {
         const { container } = render(<SpmbPage />);
 
         expect(within(main()).getByText('Pendaftaran sedang ditutup')).toBeInTheDocument();
-        const list = within(main()).getByRole('list', { name: 'Status per jenjang' });
+        const list = within(main()).getByRole('list', { name: 'Status per Jenjang' });
         const items = within(list).getAllByRole('listitem');
         expect(items).toHaveLength(6);
         units.forEach((u, i) => {
@@ -69,7 +69,7 @@ describe('Halaman Informasi SPMB', () => {
     it('memuat alur, pertanyaan umum, brosur, dan jalan kembali ke beranda', () => {
         const { container } = render(<SpmbPage />);
 
-        expect(within(main()).getByRole('list', { name: 'Alur pendaftaran' }).children).toHaveLength(4);
+        expect(within(main()).getByRole('list', { name: 'Alur Pendaftaran' }).children).toHaveLength(4);
         expect(within(main()).getByText(site.faqs[0]!.q)).toBeInTheDocument();
         expect(linksTo(container, site.contact.brochure)).toHaveLength(1);
         expect(screen.getByRole('link', { name: 'Beranda' })).toHaveAttribute('href', hrefFor('portal'));
@@ -82,12 +82,12 @@ describe('Halaman Informasi SPMB', () => {
         site.spmbSteps = ['Langkah satu', 'Langkah dua'];
         const { unmount } = render(<SpmbPage />);
 
-        expect(within(main()).getByRole('list', { name: 'Alur pendaftaran' }).children).toHaveLength(2);
+        expect(within(main()).getByRole('list', { name: 'Alur Pendaftaran' }).children).toHaveLength(2);
         unmount();
 
         site.spmbSteps = [];
         render(<SpmbPage />);
-        expect(within(main()).queryByRole('heading', { name: 'Alur pendaftaran' })).toBeNull();
+        expect(within(main()).queryByRole('heading', { name: 'Alur Pendaftaran' })).toBeNull();
         site.spmbSteps = steps;
     });
 });

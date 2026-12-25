@@ -58,7 +58,7 @@ Bila dokumen bertentangan atau tidak menjawab: **berhenti, laporkan, tanya**.
 - TypeScript tanpa `any`; tipe data halaman di `resources/js/site/types/`.
 - CSS situs: token 07 §2.2; tanpa hex lepas di komponen; uji tema terang & gelap.
 - Motion: hanya `transform`/`opacity`/`clip-path`; hormati `prefers-reduced-motion`.
-- Teks UI Bahasa Indonesia, sentence case, label 07 §7 & §8.3.
+- Teks UI Bahasa Indonesia, sentence case, label 07 §7 & §8.3. Pengecualian: **judul** situs publik memakai huruf besar-kecil (07 §7).
 - Diagram Mermaid: label dengan karakter khusus (`/ : ( ) ,`) wajib diapit tanda kutip.
 
 ## 6. Perintah

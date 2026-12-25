@@ -59,7 +59,7 @@ describe('Halaman unit — panel SPMB mengikuti status jenjangnya', () => {
         sdit().spmb = { status: 'closed', periodLabel: 'SPMB 2030/2031' };
         render(<UnitPage u={sdit()} />);
 
-        expect(panel().getByRole('heading', { level: 2 })).toHaveTextContent('Pendaftaran sedang ditutup');
+        expect(panel().getByRole('heading', { level: 2 })).toHaveTextContent('Pendaftaran Sedang Ditutup');
     });
 
     it('jenjang buka: "sudah dibuka" dengan tahun periodenya, alur dari data', () => {
@@ -68,8 +68,26 @@ describe('Halaman unit — panel SPMB mengikuti status jenjangnya', () => {
         site.spmbSteps = ['Langkah tunggal'];
         render(<UnitPage u={sdit()} />);
 
-        expect(panel().getByRole('heading', { level: 2 })).toHaveTextContent('Pendaftaran 2032/2033 sudah dibuka');
+        expect(panel().getByRole('heading', { level: 2 })).toHaveTextContent('Pendaftaran 2032/2033 Sudah Dibuka');
         expect(panel().getAllByRole('listitem')).toHaveLength(1);
         expect(panel().getByText('Langkah tunggal')).toBeInTheDocument();
+        const wa = panel().getByRole('link', { name: 'Tanya lewat WhatsApp' });
+        expect(decodeURIComponent(wa.getAttribute('href')!)).toContain(`SPMB 2032 ${sdit().name}`);
+    });
+
+    it('segera: judul "segera dibuka"', () => {
+        sdit().spmb = { status: 'soon', periodLabel: 'SPMB 2030/2031' };
+        render(<UnitPage u={sdit()} />);
+
+        expect(panel().getByRole('heading', { level: 2 })).toHaveTextContent('Pendaftaran 2030/2031 Segera Dibuka');
+    });
+
+    it('tanpa langkah: daftar alur tidak dirender; saat tutup tidak menyebut kursi terbatas', () => {
+        site.spmbSteps = [];
+        sdit().spmb = { status: 'closed', periodLabel: '' };
+        render(<UnitPage u={sdit()} />);
+
+        expect(panel().queryByRole('list')).toBeNull();
+        expect(panel().queryByText(/terbatas/)).toBeNull();
     });
 });

@@ -100,7 +100,8 @@ memutuskan `--brand`/`--soft` aktif dari keduanya, murni lewat stylesheet.
 
 /* ---------- Komponen (07 §2.4, kelas util dipakai lintas halaman) ---------- */
 @layer components {
-    .wrap { width: 100%; max-width: 1240px; margin-inline: auto; padding-inline: max(5vw, 20px); }
+    /* Isi maksimal 1240 px; padding berhenti di 60 px agar isi tidak menyusut di layar lebar. */
+    .wrap { width: 100%; max-width: 1360px; margin-inline: auto; padding-inline: clamp(20px, 5vw, 60px); }
     .band { padding-block: clamp(48px, 6vw, 80px); }
     .h-display { font-family: "Plus Jakarta Sans", system-ui, sans-serif; font-weight: 700; line-height: 1.08; letter-spacing: -0.025em; }
     .h-section { font-family: "Plus Jakarta Sans", system-ui, sans-serif; font-weight: 700; font-size: clamp(30px, 3.9vw, 48px); line-height: 1.14; letter-spacing: -0.02em; }
@@ -126,7 +127,8 @@ memutuskan `--brand`/`--soft` aktif dari keduanya, murni lewat stylesheet.
     .chip { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 16px; border-radius: 999px; font-size: 14px; background: rgb(var(--soft)); color: rgb(var(--ink)); }
     .photo img { transition: transform 1.2s var(--ease-out); }
     .group:hover .photo img, .photo:hover img { transform: scale(1.045); }
-    .snap-x-row { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: max(5vw, 20px); scrollbar-width: none; }
+    /* Rel geser berada di dalam `.wrap`; 6 px hanya ruang garis fokus keyboard. */
+    .snap-x-row { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 6px; margin-inline: -6px; scroll-padding-inline: 6px; scrollbar-width: none; }
     .snap-x-row::-webkit-scrollbar { display: none; }
     .snap-x-row > * { scroll-snap-align: start; }
 }
@@ -169,12 +171,8 @@ Hero slider: teks slide aktif naik per kata (animasi diputar ulang tiap kali
 .hero-shot[data-state="previous"] { opacity: 1; z-index: 1; }
 .hero-shot[data-state="active"] { opacity: 1; z-index: 2; animation: hero-wipe 1100ms var(--ease-out); }
 
-/* Bidang malam: hero dan panel SPMB portal. */
+/* Bidang malam: hero portal. */
 .night-field { background: radial-gradient(90% 90% at 76% 45%, rgb(var(--deep)) 0%, rgb(var(--night)) 70%); }
-
-/* Kubah panel SPMB portal. */
-.dome { border-radius: 999px 999px 28px 28px / 140px 140px 28px 28px; padding-top: 104px; }
-@media (min-width: 1024px) { .dome { border-radius: 999px 999px 28px 28px / 260px 260px 28px 28px; padding-top: 140px; } }
 
 /* Rel yang bisa digeser dengan tetikus (`useDragScroll`). */
 .drag-row { cursor: grab; }

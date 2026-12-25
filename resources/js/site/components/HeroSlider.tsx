@@ -1,6 +1,7 @@
 import { useRef, useState, type CSSProperties, type FocusEvent, type PointerEvent as RPointerEvent } from 'react';
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { HERO_CTAS } from '@/data/hero';
+import { judul } from '@/lib/judul';
 import { site } from '@/data/site';
 import { units } from '@/data/units';
 import { reduced } from '@/lib/reveal';
@@ -152,7 +153,7 @@ export function HeroSlider() {
                                 return (
                                     <div key={i} role={rotates ? 'group' : undefined} aria-roledescription={rotates ? 'slide' : undefined} aria-label={rotates ? `${i + 1} dari ${count}` : undefined} className="hero-slide [grid-area:1/1]" data-on={on} aria-hidden={!on || undefined} inert={!on}>
                                         {/* Ukuran dijaga agar judul terpanjang tetap 3 baris: kontrol muat di layar laptop. */}
-                                        <Title className="hero-title h-display mt-6 text-[clamp(38px,5.2vw,74px)]"><RisingWords text={s.title} /></Title>
+                                        <Title className="hero-title h-display mt-6 text-[clamp(38px,5.2vw,74px)]"><RisingWords text={judul(s.title)} /></Title>
                                         <p className="lead hero-rise mt-5 max-w-[46ch] text-white/75" style={at(afterTitle)}>{s.body}</p>
                                     </div>
                                 );

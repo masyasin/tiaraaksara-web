@@ -60,7 +60,7 @@ test.describe('PWA', () => {
         await expect(page.locator('h1').first()).toHaveText(heading, { useInnerText: true });
 
         await page.goto(`${PORTAL}/privasi`, { waitUntil: 'load' });
-        await expect(page.getByRole('heading', { name: 'Anda sedang luring' })).toBeVisible();
+        await expect(page.getByRole('heading', { name: 'Anda Sedang Luring' })).toBeVisible();
         await expect(page.getByRole('img', { name: /Logo/ })).toHaveJSProperty('complete', true);
         expect(await page.getByRole('img', { name: /Logo/ }).evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
 

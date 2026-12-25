@@ -4,8 +4,9 @@ import { useScrollProgress } from '@/lib/reveal';
 import { ChevronLeft, ChevronRight, Clock, Mail, MapPin, Menu, MessageCircle, Monitor, Moon, Phone, Sun, X } from 'lucide-react';
 import { site, waLink } from '@/data/site';
 import { unitById, units } from '@/data/units';
+import { judul } from '@/lib/judul';
 import { domainFor, hrefFor, scrollToId, type View } from '@/lib/routing';
-import { combinedSpmb, periodYear, spmbAnnouncement } from '@/lib/spmb';
+import { periodYear, spmbAnnouncement } from '@/lib/spmb';
 import { isDarkFor, readStoredMode, setMode, watchSystemPreference, type ThemeMode } from '@/lib/theme';
 import { InstallApp } from './InstallApp';
 import { Star, rgb } from './ornaments';
@@ -155,7 +156,7 @@ export function Navbar({ theme, links, title, sub, view, onDark, current }: { th
                 </nav>
                 <div className="flex shrink-0 items-center gap-2">
                     {view !== 'portal' && (
-                        <a href={hrefFor('portal')} className={`hidden min-h-[44px] items-center whitespace-nowrap px-3 text-[14px] font-medium 2xl:flex ${light ? 'text-white/70 hover:text-white' : 'text-ink/60 hover:text-head'}`}>Semua jenjang</a>
+                        <a href={hrefFor('portal')} className={`hidden min-h-[44px] items-center whitespace-nowrap px-3 text-[14px] font-medium 2xl:flex ${light ? 'text-white/70 hover:text-white' : 'text-ink/60 hover:text-head'}`}>Semua Jenjang</a>
                     )}
                     <ThemeToggle mode={mode} onCycle={cycleTheme} light={light} className={standalone ? '' : 'hidden min-[420px]:grid'} />
                     {standalone ? (
@@ -190,7 +191,7 @@ export function Navbar({ theme, links, title, sub, view, onDark, current }: { th
                         <button key={l.id} onClick={() => go(l.id)} style={{ '--i': i } as CSSProperties} className="menu-item py-3.5 text-left font-display text-[30px] text-head">{l.label}</button>
                     ))}
                     {view !== 'portal' && (
-                        <a href={hrefFor('portal')} onClick={() => setOpen(false)} style={{ '--i': links.length } as CSSProperties} className="menu-item py-3.5 font-display text-[30px] text-tint">Semua jenjang</a>
+                        <a href={hrefFor('portal')} onClick={() => setOpen(false)} style={{ '--i': links.length } as CSSProperties} className="menu-item py-3.5 font-display text-[30px] text-tint">Semua Jenjang</a>
                     )}
                     {view === 'portal' ? (
                         <SpmbInfoLink className="menu-item btn btn-primary mt-8 self-start" style={{ '--i': links.length + 1 } as CSSProperties} />
@@ -248,59 +249,19 @@ export function Testimonials({ items }: { items: Testimonial[] }) {
     );
 }
 
-/** `photo` = foto bawaan situs (portal); `image` = foto media library (unit). */
-export function EnrollPanel({ theme, unitName, unit, photo, image }: { theme: Theme; unitName?: string; unit?: UnitId; photo?: string; image?: ResponsiveImage | null }) {
-    // Halaman unit mengikuti statusnya sendiri; portal memakai status gabungan (BR-002).
-    const spmb = unit ? unitById[unit].spmb : combinedSpmb(units);
+/** Panel pendaftaran halaman jenjang; mengikuti status SPMB jenjang itu sendiri. Portal tidak memakainya. */
+export function EnrollPanel({ theme, unitName, unit, image }: { theme: Theme; unitName: string; unit: UnitId; image?: ResponsiveImage | null }) {
+    const spmb = unitById[unit].spmb;
     const year = periodYear(spmb.periodLabel).slice(0, 4);
-    const msg = `Assalamu'alaikum, saya ingin informasi ${['SPMB', year, unitName ?? 'Tiara Aksara'].filter(Boolean).join(' ')}.`;
-    const seats = unitName ? `Kursi ${unitName} terbatas. ` : 'Kursi setiap jenjang terbatas. ';
-    const brosur = <a className="underline underline-offset-4 hover:text-white" href={site.contact.brochure} target="_blank" rel="noreferrer">tiaraaksara.sch.id/ppdb</a>;
-
-    // Portal: kubah malam berlengkung, satu pintu ke halaman Informasi SPMB (07 §4).
-    if (!unit) {
-        return (
-            <section id="spmb" className="pb-[clamp(48px,6vw,80px)] pt-2">
-                <div className="wrap">
-                    <div className="dome night-field on-deep reveal relative overflow-hidden px-[7%] pb-16 text-center text-white sm:pb-20">
-                        <svg className="pointer-events-none absolute inset-0 h-full w-full text-glow-night opacity-20" viewBox="0 0 1200 620" preserveAspectRatio="xMidYMax slice" fill="none" stroke="currentColor" aria-hidden>
-                            <path d="M250 620V350C250 170 420 40 600 40S950 170 950 350V620" />
-                            <path d="M180 620V350C180 130 380 -20 600 -20s420 150 420 370V620" />
-                            <path d="M320 620V350C320 210 450 100 600 100s280 110 280 250V620" />
-                        </svg>
-                        <div className="relative">
-                            <h2 className="h-section mx-auto max-w-[18ch]">{spmbAnnouncement('Pendaftaran', spmb)}</h2>
-                            <p className="lead mx-auto mt-5 max-w-[50ch] text-white/75">{spmb.status !== 'closed' && seats}Tim kami siap membantu dari konsultasi sampai kunjungan sekolah.</p>
-                            {site.spmbSteps.length > 0 && (
-                                // `auto-fit`: 3 atau 4 langkah sama-sama mengisi lebar tanpa kolom kosong.
-                                <ol className="mt-12 grid grid-cols-[repeat(auto-fit,minmax(130px,1fr))] gap-5">
-                                    {site.spmbSteps.map((s, k) => (
-                                        <li key={k} className="border-t border-white/20 pt-4 text-[15px] font-semibold">
-                                            <span className="mb-2 block font-display text-[30px] font-bold leading-none text-glow-night">{k + 1}</span>
-                                            {s}
-                                        </li>
-                                    ))}
-                                </ol>
-                            )}
-                            <div className="mt-11 flex flex-wrap justify-center gap-3">
-                                <SpmbInfoLink className="btn btn-glow" />
-                                <a href={waLink(msg)} target="_blank" rel="noreferrer" className="btn btn-ghost">Tanya lewat WhatsApp</a>
-                            </div>
-                            <p className="mt-6 text-[14px] text-white/60">Brosur dan biaya: {brosur}</p>
-                        </div>
-                    </div>
-                </div>
-            </section>
-        );
-    }
+    const msg = `Assalamu'alaikum, saya ingin informasi ${['SPMB', year, unitName].filter(Boolean).join(' ')}.`;
 
     return (
         <section id="spmb" className="band">
             <div className="wrap">
                 <div className="on-deep reveal relative grid overflow-hidden rounded-[36px] text-white lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]" style={{ background: `radial-gradient(120% 120% at 0% 0%, ${rgb(theme.brand)}, ${rgb(theme.deep)} 70%)` }}>
                     <div className="p-8 sm:p-12 lg:p-16">
-                        <h2 className="h-section">{spmbAnnouncement('Pendaftaran', spmb)}</h2>
-                        <p className="lead mt-5 max-w-[46ch] text-white/75">{spmb.status !== 'closed' && seats}Tim kami siap membantu dari konsultasi sampai kunjungan sekolah.</p>
+                        <h2 className="h-section">{judul(spmbAnnouncement('Pendaftaran', spmb))}</h2>
+                        <p className="lead mt-5 max-w-[46ch] text-white/75">{spmb.status !== 'closed' && `Kursi ${unitName} terbatas. `}Tim kami siap membantu dari konsultasi sampai kunjungan sekolah.</p>
                         {site.spmbSteps.length > 0 && (
                             <ol className="mt-9 grid gap-3 sm:grid-cols-2">
                                 {site.spmbSteps.map((s, k) => (
@@ -315,10 +276,10 @@ export function EnrollPanel({ theme, unitName, unit, photo, image }: { theme: Th
                             <RegisterButton unit={unit} src="panel" className="btn btn-light">Isi formulir pendaftaran</RegisterButton>
                             <a href={waLink(msg)} target="_blank" rel="noreferrer" className="btn border border-white/30 text-white hover:bg-white/10">Tanya lewat WhatsApp</a>
                         </div>
-                        <p className="mt-6 text-[14px] text-white/55">Brosur dan biaya: {brosur}</p>
+                        <p className="mt-6 text-[14px] text-white/55">Brosur dan biaya: <a className="underline underline-offset-4 hover:text-white" href={site.contact.brochure} target="_blank" rel="noreferrer">tiaraaksara.sch.id/ppdb</a></p>
                     </div>
                     <div className="relative hidden min-h-[420px] p-8 lg:block">
-                        <Photo k={photo} image={image} sizes="460px" alt="Suasana sekolah Tiara Aksara" theme={theme} shape="arch" className="absolute inset-y-10 right-10 left-6" />
+                        <Photo image={image} sizes="460px" alt="Suasana sekolah Tiara Aksara" theme={theme} shape="arch" className="absolute inset-y-10 right-10 left-6" />
                     </div>
                 </div>
             </div>
@@ -371,7 +332,7 @@ export function Footer({ theme, view }: { theme: Theme; view: View }) {
                     <a href={site.contact.maps} target="_blank" rel="noreferrer" className="mt-3 inline-flex min-h-[44px] items-center text-[14px] font-medium text-glow underline-offset-4 hover:underline">Buka di Google Maps</a>
                 </div>
                 <div className="lg:border-l lg:border-white/10 lg:pl-10">
-                    <FooterHeading>Hubungi kami</FooterHeading>
+                    <FooterHeading>Hubungi Kami</FooterHeading>
                     <dl className="mt-5 grid gap-4 text-[15px]">
                         {CONTACT_ROWS.map(({ k, v, Icon }) => (
                             <div key={k} className="flex items-start gap-2.5">

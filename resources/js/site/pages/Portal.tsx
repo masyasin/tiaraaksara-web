@@ -4,6 +4,7 @@ import { site, waLink } from '@/data/site';
 import { unitById, units } from '@/data/units';
 import { hasMedia, media } from '@/data/media';
 import { useDragScroll } from '@/lib/drag';
+import { judul } from '@/lib/judul';
 import { reduced } from '@/lib/reveal';
 import { hrefFor } from '@/lib/routing';
 import { Star, rgb } from '@/components/ornaments';
@@ -11,7 +12,7 @@ import { Photo } from '@/components/Photo';
 import { Counter, at } from '@/components/motion';
 import { Rise, Stagger } from '@/components/motion-root';
 import { HeroSlider } from '@/components/HeroSlider';
-import { EnrollPanel, Footer, Navbar, SectionHead, Testimonials, ThemeScope } from '@/components/layout';
+import { Footer, Navbar, SectionHead, Testimonials, ThemeScope } from '@/components/layout';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { FaqList } from '@/components/FaqList';
 import type { NewsTeaser, Unit } from '@/types/page-data';
@@ -74,7 +75,7 @@ const VIDEOS = [
     { id: '5QpVhVxYpB8', thumb: 'video-9', title: 'Bersholawat bersama Alma Esbeye di Maulid Nabi Muhammad SAW' },
 ] as const;
 
-const RIBBON = ["Tahfidz Al-Qur'an", 'Multiple Intelligence', 'Terakreditasi A', 'Pembiasaan ibadah', 'Kelas industri', 'Ramah anak', 'Kolam renang', 'Sejak 1997'];
+const RIBBON = ["Tahfidz Al-Qur'an", 'Multiple Intelligence', 'Terakreditasi A', 'Pembiasaan Ibadah', 'Kelas Industri', 'Ramah Anak', 'Kolam Renang', 'Sejak 1997'];
 
 function Ribbon() {
     const row = (hidden: boolean) => (
@@ -88,8 +89,10 @@ function Ribbon() {
         </div>
     );
     return (
-        <div className="ribbon-wrap overflow-hidden bg-soft py-6" aria-label="Keunggulan Tiara Aksara">
-            <div className="ribbon">{row(false)}{row(true)}</div>
+        <div className="ribbon-wrap bg-soft py-6" aria-label="Keunggulan Tiara Aksara">
+            <div className="wrap">
+                <div className="ribbon-clip overflow-hidden"><div className="ribbon">{row(false)}{row(true)}</div></div>
+            </div>
         </div>
     );
 }
@@ -150,7 +153,7 @@ function Jenjang() {
     return (
         <section id="jenjang" className="band">
             <div className="wrap">
-                <SectionHead title="Enam pintu, satu keluarga" lead="Setiap jenjang punya situsnya sendiri. Pilih pintu anak Anda untuk melihat program, keseharian, dan cara mendaftar." />
+                <SectionHead title="Enam Pintu, Satu Keluarga" lead="Setiap jenjang punya situsnya sendiri. Pilih pintu anak Anda untuk melihat program, keseharian, dan cara mendaftar." />
                 <Stagger as="ul" className="flex snap-x snap-mandatory items-start gap-4 overflow-x-auto pb-1 pt-4 min-[600px]:grid min-[600px]:grid-cols-3 min-[600px]:gap-y-10 min-[600px]:overflow-visible lg:grid-cols-6">
                     {units.map((u) => <Pintu key={u.id} u={u} />)}
                 </Stagger>
@@ -163,7 +166,7 @@ function Pimpinan() {
     return (
         <section id="pimpinan" className="band bg-soft">
             <div className="wrap">
-                <SectionHead title="Dipimpin guru-guru terbaik" lead="Kepala sekolah di tiap jenjang, mendampingi langsung keseharian belajar anak Anda." />
+                <SectionHead title="Dipimpin Guru-Guru Terbaik" lead="Kepala sekolah di tiap jenjang, mendampingi langsung keseharian belajar anak Anda." />
                 <Stagger className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4">
                     {LEADERS.map((l) => (
                         <Rise key={l.name} className="text-center">
@@ -211,7 +214,7 @@ function Tentang() {
                     </div>
                 </div>
                 <div className="reveal" style={at(120)}>
-                    <h2 className="h-section text-head">Berawal dari sebuah TPA kecil di Kampung Gebang</h2>
+                    <h2 className="h-section text-head">Berawal dari Sebuah TPA Kecil di Kampung Gebang</h2>
                     <p className="lead mt-6 text-ink/70">Pada 25 April 1997, Abah Saiful Milah merintis Taman Pendidikan Al-Qur&apos;an sederhana. Rintisan itu kini tumbuh menjadi Yayasan Lembaga Islam Tiara Aksara dengan enam jenjang pendidikan.</p>
                     <p className="lead mt-4 text-ink/70">Tiara Aksara berarti mahkota ilmu: harapan agar ilmu menjadi kemuliaan yang dikenakan setiap anak sepanjang hidupnya.</p>
                     <figure className="mt-10">
@@ -239,7 +242,7 @@ function Kehidupan() {
     return (
         <section id="kehidupan" className="band bg-soft">
             <div className="wrap">
-                <SectionHead title="Hari-hari yang penuh makna" lead="Ibadah, seni, organisasi, dan belajar di luar kelas berjalan di semua jenjang, disesuaikan dengan usia." />
+                <SectionHead title="Hari-Hari yang Penuh Makna" lead="Ibadah, seni, organisasi, dan belajar di luar kelas berjalan di semua jenjang, disesuaikan dengan usia." />
                 <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-12 lg:auto-rows-[300px]">
                     {site.programs.map((p, i) => {
                         const slot = ACT_LAYOUT[i % ACT_LAYOUT.length]!;
@@ -247,7 +250,7 @@ function Kehidupan() {
                             <figure key={i} className={`reveal group relative min-h-[320px] lg:min-h-0 ${slot.cls}`} style={at(i * 90)}>
                                 <Photo image={p.image} sizes="(min-width: 640px) 50vw, 90vw" alt={p.t} theme={T} shape={slot.shape} className="absolute inset-0" />
                                 <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 rounded-b-[28px] p-6 text-white" style={{ background: 'linear-gradient(to top, rgba(6,32,42,.82), rgba(6,32,42,0))' }}>
-                                    <span className="block font-display text-[26px]">{p.t}</span>
+                                    <span className="block font-display text-[26px]">{judul(p.t)}</span>
                                     <span className="mt-1 block text-[14px] text-white/80">{p.items.join(', ')}</span>
                                 </figcaption>
                             </figure>
@@ -264,7 +267,7 @@ function Alasan() {
         <section id="alasan" className="band">
             <div className="wrap grid gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20">
                 <div className="reveal lg:sticky lg:top-28 lg:self-start">
-                    <h2 className="h-section text-head">Sepuluh alasan keluarga memilih kami</h2>
+                    <h2 className="h-section text-head">Sepuluh Alasan Keluarga Memilih Kami</h2>
                     <p className="lead mt-5 max-w-[40ch] text-ink/65">Yang paling sering disebut orang tua, dari mutu akademik hingga pembiasaan ibadah.</p>
                 </div>
                 <ul className="grid gap-x-10 gap-y-7 sm:grid-cols-2">
@@ -272,7 +275,7 @@ function Alasan() {
                         <li key={r.t} className="reveal flex gap-4" style={at((i % 2) * 80)}>
                             <span className="mt-1 grid h-9 w-9 flex-none place-items-center rounded-full bg-soft"><Star size={14} className="text-tint" /></span>
                             <span>
-                                <span className="block font-display text-[21px] leading-snug text-head">{r.t}</span>
+                                <span className="block font-display text-[21px] leading-snug text-head">{judul(r.t)}</span>
                                 <span className="mt-1 block text-[15px] text-ink/60">{r.d}</span>
                             </span>
                         </li>
@@ -286,8 +289,8 @@ function Alasan() {
 const KURIKULUM_PROGRAM = [
     { t: 'Kurikulum Nasional', d: 'Capaian pembelajaran resmi tiap jenjang, dipadukan literasi, numerasi, dan keterampilan abad ke-21.' },
     { t: 'Kurikulum Khas Islami', d: 'Pelajaran diniyah — akidah, fikih, sirah, dan bahasa Arab — di setiap jenjang.' },
-    { t: 'Program akademik', d: 'Mata pelajaran inti dengan metode belajar aktif untuk kreativitas dan berpikir kritis.' },
-    { t: 'Program khusus', d: 'Bimbingan belajar tambahan, remedial, pengembangan minat bakat, hingga persiapan karier siswa SMKIT.' },
+    { t: 'Program Akademik', d: 'Mata pelajaran inti dengan metode belajar aktif untuk kreativitas dan berpikir kritis.' },
+    { t: 'Program Khusus', d: 'Bimbingan belajar tambahan, remedial, pengembangan minat bakat, hingga persiapan karier siswa SMKIT.' },
 ];
 
 function Kurikulum() {
@@ -295,7 +298,7 @@ function Kurikulum() {
         <section id="kurikulum" className="band">
             <div className="wrap grid gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20">
                 <div className="reveal lg:sticky lg:top-28 lg:self-start">
-                    <h2 className="h-section text-head">Kurikulum &amp; program pembelajaran</h2>
+                    <h2 className="h-section text-head">Kurikulum &amp; Program Pembelajaran</h2>
                     <p className="lead mt-5 max-w-[40ch] text-ink/65">Memadukan kurikulum nasional dengan nilai keislaman, didukung program akademik dan program khusus di setiap jenjang.</p>
                 </div>
                 <ul className="grid gap-x-10 gap-y-7 sm:grid-cols-2">
@@ -303,7 +306,7 @@ function Kurikulum() {
                         <li key={r.t} className="reveal flex gap-4" style={at((i % 2) * 80)}>
                             <span className="mt-1 grid h-9 w-9 flex-none place-items-center rounded-full bg-soft"><BookOpen size={14} className="text-tint" /></span>
                             <span>
-                                <span className="block font-display text-[21px] leading-snug text-head">{r.t}</span>
+                                <span className="block font-display text-[21px] leading-snug text-head">{judul(r.t)}</span>
                                 <span className="mt-1 block text-[15px] text-ink/60">{r.d}</span>
                             </span>
                         </li>
@@ -313,8 +316,6 @@ function Kurikulum() {
         </section>
     );
 }
-
-const EDGE = 'max(calc((100vw - 1240px) / 2 + max(5vw, 20px)), max(5vw, 20px))';
 
 const FASILITAS_AUTOPLAY_MS = 3500;
 
@@ -340,23 +341,23 @@ function Fasilitas() {
         <section id="fasilitas" className="band overflow-hidden bg-soft">
             <div className="wrap">
                 <div className="flex flex-wrap items-end justify-between gap-6">
-                    <SectionHead title="Tempat anak betah" lead="Geser untuk melihat fasilitas. Juga tersedia ruang kelas ber-AC dan ruang bimbingan konseling." className="!mb-0" align="left" />
+                    <SectionHead title="Tempat Anak Betah" lead="Geser untuk melihat fasilitas. Juga tersedia ruang kelas ber-AC dan ruang bimbingan konseling." className="!mb-0" align="left" />
                     <div className="reveal flex gap-2">
                         <button aria-label="Fasilitas sebelumnya" onClick={() => move(-1)} className="grid h-12 w-12 place-items-center rounded-full bg-white text-deep shadow-[0_8px_24px_-12px_rgba(9,40,52,.4)]"><ChevronLeft size={20} /></button>
                         <button aria-label="Fasilitas berikutnya" onClick={() => move(1)} className="grid h-12 w-12 place-items-center rounded-full bg-white text-deep shadow-[0_8px_24px_-12px_rgba(9,40,52,.4)]"><ChevronRight size={20} /></button>
                     </div>
                 </div>
-            </div>
-            <div ref={row} className="snap-x-row drag-row mt-8"style={{ paddingInline: EDGE, scrollPaddingInline: EDGE }} tabIndex={0} aria-label="Galeri fasilitas"
-                onKeyDown={(e) => { if (e.key === 'ArrowRight') move(1); if (e.key === 'ArrowLeft') move(-1); }}
-                onPointerEnter={() => setPaused(true)} onPointerLeave={() => setPaused(false)}
-                onFocusCapture={() => setPaused(true)} onBlurCapture={() => setPaused(false)}>
-                {site.facilities.map((f, i) => (
-                    <figure key={i} className={`group w-[78vw] flex-none sm:w-[340px] ${i % 2 ? 'sm:mt-[60px]' : ''}`}>
-                        <Photo image={f.image} sizes="(min-width: 640px) 340px, 78vw" alt={f.name} theme={T} shape={i % 2 ? 'soft' : 'arch'} className={`h-[420px] w-full ${i % 2 ? 'sm:h-[410px]' : 'sm:h-[470px]'}`} />
-                        <figcaption className="mt-4 font-display text-[21px] text-head">{f.name}</figcaption>
-                    </figure>
-                ))}
+                <div ref={row} className="snap-x-row drag-row mt-8" tabIndex={0} aria-label="Galeri fasilitas"
+                    onKeyDown={(e) => { if (e.key === 'ArrowRight') move(1); if (e.key === 'ArrowLeft') move(-1); }}
+                    onPointerEnter={() => setPaused(true)} onPointerLeave={() => setPaused(false)}
+                    onFocusCapture={() => setPaused(true)} onBlurCapture={() => setPaused(false)}>
+                    {site.facilities.map((f, i) => (
+                        <figure key={i} className={`group w-[78vw] flex-none sm:w-[340px] ${i % 2 ? 'sm:mt-[60px]' : ''}`}>
+                            <Photo image={f.image} sizes="(min-width: 640px) 340px, 78vw" alt={f.name} theme={T} shape={i % 2 ? 'soft' : 'arch'} className={`h-[420px] w-full ${i % 2 ? 'sm:h-[410px]' : 'sm:h-[470px]'}`} />
+                            <figcaption className="mt-4 font-display text-[21px] text-head">{judul(f.name)}</figcaption>
+                        </figure>
+                    ))}
+                </div>
             </div>
         </section>
     );
@@ -390,25 +391,25 @@ function JejakDigital() {
     return (
         <section id="video" className="band overflow-hidden">
             <div className="wrap">
-                <SectionHead title="Jejak digital di Tiara Aksara" lead="Rekaman keseharian, acara, dan karya siswa di kanal YouTube resmi kami." />
-            </div>
-            <div ref={row} className={`snap-x-row ${moving ? 'snap-none' : ''}`} style={{ paddingInline: EDGE, scrollPaddingInline: EDGE }} tabIndex={0} aria-label="Galeri video"
-                onPointerEnter={() => setPaused(true)} onPointerLeave={() => setPaused(false)}
-                onFocusCapture={() => setPaused(true)} onBlurCapture={() => setPaused(false)}>
-                {(moving ? [...VIDEOS, ...VIDEOS] : VIDEOS).map((v, i) => {
-                    const copy = i >= VIDEOS.length;
-                    return (
-                        <a key={`${v.id}-${copy}`} href={`https://www.youtube.com/watch?v=${v.id}`} target="_blank" rel="noreferrer" aria-hidden={copy || undefined} tabIndex={copy ? -1 : undefined} className="group block w-[78vw] flex-none sm:w-[320px]">
-                            <div className="photo relative aspect-video w-full overflow-hidden rounded-[20px] shadow-[0_30px_60px_-30px_rgba(9,40,52,.45)]">
-                                <img src={media[v.thumb]} alt={v.title} loading="lazy" className="h-full w-full object-cover" />
-                                <span className="absolute inset-0 grid place-items-center bg-black/15 transition-colors group-hover:bg-black/25">
-                                    <span className="grid h-14 w-14 place-items-center rounded-full bg-white/90 text-deep shadow-lg transition-transform group-hover:scale-110"><Play size={22} className="ml-1" fill="currentColor" /></span>
-                                </span>
-                            </div>
-                            <span className="mt-3 block font-display text-[16px] leading-snug text-head group-hover:underline">{v.title}</span>
-                        </a>
-                    );
-                })}
+                <SectionHead title="Jejak Digital di Tiara Aksara" lead="Rekaman keseharian, acara, dan karya siswa di kanal YouTube resmi kami." />
+                <div ref={row} className={`snap-x-row ${moving ? 'snap-none' : ''}`} tabIndex={0} aria-label="Galeri video"
+                    onPointerEnter={() => setPaused(true)} onPointerLeave={() => setPaused(false)}
+                    onFocusCapture={() => setPaused(true)} onBlurCapture={() => setPaused(false)}>
+                    {(moving ? [...VIDEOS, ...VIDEOS] : VIDEOS).map((v, i) => {
+                        const copy = i >= VIDEOS.length;
+                        return (
+                            <a key={`${v.id}-${copy}`} href={`https://www.youtube.com/watch?v=${v.id}`} target="_blank" rel="noreferrer" aria-hidden={copy || undefined} tabIndex={copy ? -1 : undefined} className="group block w-[78vw] flex-none sm:w-[320px]">
+                                <div className="photo relative aspect-video w-full overflow-hidden rounded-[20px] shadow-[0_30px_60px_-30px_rgba(9,40,52,.45)]">
+                                    <img src={media[v.thumb]} alt={v.title} loading="lazy" className="h-full w-full object-cover" />
+                                    <span className="absolute inset-0 grid place-items-center bg-black/15 transition-colors group-hover:bg-black/25">
+                                        <span className="grid h-14 w-14 place-items-center rounded-full bg-white/90 text-deep shadow-lg transition-transform group-hover:scale-110"><Play size={22} className="ml-1" fill="currentColor" /></span>
+                                    </span>
+                                </div>
+                                <span className="mt-3 block font-display text-[16px] leading-snug text-head group-hover:underline">{judul(v.title)}</span>
+                            </a>
+                        );
+                    })}
+                </div>
             </div>
         </section>
     );
@@ -423,12 +424,12 @@ function Ambulans() {
     if (!enabled || !number) return null;
 
     return (
-        <div className="wrap">
+        <div className="wrap pb-[clamp(48px,6vw,80px)]">
             <div className="reveal rounded-3xl bg-soft p-7">
                 <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-8">
                     <span className="grid h-14 w-14 flex-none place-items-center rounded-full bg-white text-deep"><Ambulance size={26} /></span>
                     <div className="flex-1">
-                        <h2 className="font-display text-[24px] text-head">Ambulans gratis untuk keluarga dan warga sekitar</h2>
+                        <h2 className="font-display text-[24px] text-head">Ambulans Gratis untuk Keluarga dan Warga Sekitar</h2>
                         <p className="mt-1 max-w-[52ch] text-[15px] text-ink/65">Tiara Aksara selalu berkomitmen menebar kebaikan dan kepedulian. Melalui program ambulans gratis, kami siap melayani murid, wali murid, dewan guru, serta masyarakat sekitar — wujud nyata nilai Islami yang mengajarkan berbagi, tolong-menolong, dan membantu sesama.</p>
                     </div>
                     {hasMedia('ambulans') && <img src={media.ambulans} alt="Armada ambulans gratis Tiara Aksara" className="hidden h-[84px] w-auto flex-none object-contain sm:block" />}
@@ -439,7 +440,7 @@ function Ambulans() {
                 </div>
                 <Accordion type="single" collapsible className="mt-5 border-t border-ink/10 pt-1">
                     <AccordionItem value="syarat">
-                        <AccordionTrigger className="min-h-[52px] text-left text-[15px] font-semibold text-head hover:no-underline">Syarat dan ketentuan peminjaman</AccordionTrigger>
+                        <AccordionTrigger className="min-h-[52px] text-left text-[15px] font-semibold text-head hover:no-underline">Syarat dan Ketentuan Peminjaman</AccordionTrigger>
                         <AccordionContent className="pb-4">
                             <ul className="grid gap-2 text-[15px] text-ink/70">
                                 {AMBULANCE_TERMS.map((t) => <li key={t} className="flex gap-2"><span className="mt-[9px] h-1 w-1 flex-none rounded-full bg-brand" aria-hidden />{t}</li>)}
@@ -464,7 +465,7 @@ function Kabar({ n, utama }: { n: NewsTeaser; utama: boolean }) {
         <a href="https://tiaraaksara.sch.id/blog-grid/" target="_blank" rel="noreferrer" className={`group ${utama ? 'block' : 'grid grid-cols-[120px_minmax(0,1fr)] items-center gap-4 sm:grid-cols-[200px_minmax(0,1fr)] sm:gap-6'}`}>
             <Photo image={n.image} sizes={utama ? '(min-width: 1024px) 660px, 90vw' : '200px'} alt={n.t} theme={u?.theme ?? T} shape="soft" className={`w-full ${utama ? 'aspect-[16/11]' : 'aspect-square'}`} />
             <div>
-                <h3 className={`font-display leading-snug text-head decoration-brand underline-offset-4 group-hover:underline ${utama ? 'mt-5 text-[clamp(26px,2.6vw,36px)]' : 'text-[18px] sm:text-[20px]'}`}>{n.t}</h3>
+                <h3 className={`font-display leading-snug text-head decoration-brand underline-offset-4 group-hover:underline ${utama ? 'mt-5 text-[clamp(26px,2.6vw,36px)]' : 'text-[18px] sm:text-[20px]'}`}>{judul(n.t)}</h3>
                 {utama && <p className="mt-2 max-w-[58ch] text-[15px] text-ink/65">{n.d}</p>}
                 {tag}
             </div>
@@ -479,7 +480,7 @@ function Berita() {
     return (
         <section id="berita" className="band">
             <div className="wrap">
-                <SectionHead title="Kabar dari kelas" />
+                <SectionHead title="Kabar Sekolah" />
                 <Stagger className={`grid gap-10 ${lainnya.length > 0 ? 'lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-12' : ''}`}>
                     <Rise><Kabar n={utama} utama /></Rise>
                     {lainnya.length > 0 && (
@@ -497,7 +498,7 @@ function FaqUmum() {
     return (
         <section id="faq" className="band">
             <div className="wrap">
-                <SectionHead title="Yang sering ditanyakan" lead="Pertanyaan umum seputar Tiara Aksara dan SPMB." />
+                <SectionHead title="Yang Sering Ditanyakan" lead="Pertanyaan umum seputar Tiara Aksara dan SPMB." />
                 <FaqList faqs={site.faqs} tone="night" split />
             </div>
         </section>
@@ -534,12 +535,11 @@ export function Portal() {
                     </section>
                 )}
                 <Berita />
-                <LogoStrip id="logo" title="Jejak alumni di PTN favorit" lead="Lulusan Tiara Aksara melanjutkan ke berbagai perguruan tinggi negeri." logos={PTN_LOGOS} alt="Logo perguruan tinggi negeri" soft />
-                <LogoStrip title="Kerja sama industri SMKIT" lead="Mitra perusahaan untuk kunjungan industri, praktik kerja, dan penyaluran lulusan SMKIT." logos={INDUSTRI_LOGOS} alt="Logo mitra industri" />
-                <LogoStrip title="Kemitraan strategis Tiara Aksara" lead="Perusahaan dan institusi yang mendukung program pendidikan Tiara Aksara." logos={STRATEGIS_LOGOS} alt="Logo mitra kemitraan strategis" soft />
+                <LogoStrip id="logo" title="Jejak Alumni di PTN Favorit" lead="Lulusan Tiara Aksara melanjutkan ke berbagai perguruan tinggi negeri." logos={PTN_LOGOS} alt="Logo perguruan tinggi negeri" soft />
+                <LogoStrip title="Kerja Sama Industri SMKIT" lead="Mitra perusahaan untuk kunjungan industri, praktik kerja, dan penyaluran lulusan SMKIT." logos={INDUSTRI_LOGOS} alt="Logo mitra industri" />
+                <LogoStrip title="Kemitraan Strategis Tiara Aksara" lead="Perusahaan dan institusi yang mendukung program pendidikan Tiara Aksara." logos={STRATEGIS_LOGOS} alt="Logo mitra kemitraan strategis" soft />
                 <FaqUmum />
                 <Ambulans />
-                <EnrollPanel theme={T} />
             </main>
             <Footer theme={T} view="portal" />
         </ThemeScope>

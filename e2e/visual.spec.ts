@@ -346,6 +346,65 @@ test.describe('T-024 — susunan rapat dan sejajar', () => {
     });
 });
 
+test.describe('T-024 — jarak tepi kiri dan kanan seragam', () => {
+    // Isi melebar mengikuti layar sampai 1240 px; tidak pernah menyusut di layar yang lebih lebar.
+    for (const { width, tepi } of [
+        { width: 390, tepi: 20 },
+        { width: 1280, tepi: 60 },
+        { width: 1440, tepi: 100 },
+        { width: 1920, tepi: 340 },
+    ]) {
+        test(`beranda ${width}px: jarak tepi ${tepi} px di kiri dan kanan`, async ({ page }) => {
+            await page.setViewportSize({ width, height: 900 });
+            await page.goto('http://tiara.test/', { waitUntil: 'load' });
+            await page.locator('footer').waitFor();
+
+            const jarak = await page.locator('#jenjang .wrap').evaluate((wrap) => {
+                const box = wrap.getBoundingClientRect();
+                const style = getComputedStyle(wrap);
+                return [
+                    Math.round(box.left + parseFloat(style.paddingLeft)),
+                    Math.round(document.documentElement.clientWidth - box.right + parseFloat(style.paddingRight)),
+                ];
+            });
+
+            expect(jarak).toEqual([tepi, tepi]);
+        });
+    }
+
+    for (const width of [390, 1440]) {
+        test(`beranda ${width}px: galeri dan pita tidak melewati tepi isi`, async ({ page }) => {
+            await page.setViewportSize({ width, height: 900 });
+            await page.goto('http://tiara.test/', { waitUntil: 'load' });
+            await page.locator('footer').waitFor();
+
+            const { left, right, clips, firstCards } = await page.evaluate(() => {
+                const wrap = document.querySelector('#jenjang .wrap')!;
+                const box = wrap.getBoundingClientRect();
+                const style = getComputedStyle(wrap);
+                return {
+                    left: box.left + parseFloat(style.paddingLeft),
+                    right: box.right - parseFloat(style.paddingRight),
+                    // Area gulir memotong di tepi luar kotaknya, bukan di tepi padding.
+                    clips: Array.from(document.querySelectorAll('.snap-x-row, .ribbon-clip'), (el) => el.getBoundingClientRect()).map((r) => ({ left: r.left, right: r.right })),
+                    // Ditambah `scrollLeft`: posisi kartu sebelum galeri bergerak sendiri.
+                    firstCards: Array.from(document.querySelectorAll('.snap-x-row'), (el) => el.firstElementChild!.getBoundingClientRect().left + el.scrollLeft),
+                };
+            });
+
+            // Pita, galeri fasilitas, galeri video.
+            expect(clips).toHaveLength(3);
+            // Galeri diberi 6 px untuk garis fokus keyboard.
+            for (const clip of clips) {
+                expect(clip.left).toBeGreaterThanOrEqual(left - 6.5);
+                expect(clip.right).toBeLessThanOrEqual(right + 6.5);
+            }
+            expect(firstCards).toHaveLength(2);
+            for (const card of firstCards) expect(Math.abs(card - left)).toBeLessThanOrEqual(1);
+        });
+    }
+});
+
 test.describe('T-024 — enam pintu jenjang sama besar', () => {
     for (const { width, perRow } of [
         { width: 768, perRow: 3 },
