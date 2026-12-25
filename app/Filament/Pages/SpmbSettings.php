@@ -7,6 +7,7 @@ namespace App\Filament\Pages;
 use App\Domain\Access\Enums\NavigationGroup;
 use App\Domain\Access\Enums\Permission;
 use App\Domain\Audit\Services\Audit;
+use App\Domain\Content\Actions\RecordSpmbStatusChange;
 use App\Domain\Content\Enums\SpmbClosedBehavior;
 use App\Domain\Content\Enums\SpmbStatus;
 use App\Domain\Content\Models\SiteSetting;
@@ -274,11 +275,24 @@ final class SpmbSettings extends Page
                 continue;
             }
 
+            $before = RecordSpmbStatusChange::snapshot($unit);
+
             $unit->forceFill([
                 'spmb_status' => $fields['spmb_status'],
                 'spmb_period_label' => $fields['spmb_period_label'] ?? null,
+            ]);
+
+            if (! $unit->isDirty()) {
+                continue;
+            }
+
+            // Naikkan `lock_version` agar form atau revisi lama tidak menimpa (BR-006).
+            $unit->forceFill([
+                'lock_version' => (int) $unit->getAttribute('lock_version') + 1,
                 'updated_by' => $userId,
             ])->save();
+
+            app(RecordSpmbStatusChange::class)->handle($unit, $before, $userId === null ? null : (int) $userId);
         }
 
         Notification::make()->title('Status SPMB unit disimpan.')->success()->send();

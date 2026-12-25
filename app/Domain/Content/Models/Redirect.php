@@ -55,6 +55,21 @@ final class Redirect extends Model
             if ($error !== null) {
                 throw ValidationException::withMessages(['data.to_url' => $error]);
             }
+
+            if ($redirect->exists && ! $redirect->isDirty(['from_host', 'from_path', 'to_url'])) {
+                return;
+            }
+
+            $error = app(RedirectDestinationValidator::class)->validateSource(
+                (string) $redirect->getAttribute('from_host'),
+                (string) $redirect->getAttribute('from_path'),
+                (string) $redirect->getAttribute('to_url'),
+                $redirect->exists ? (int) $redirect->getKey() : null,
+            );
+
+            if ($error !== null) {
+                throw ValidationException::withMessages(['data.from_path' => $error]);
+            }
         });
     }
 

@@ -36,10 +36,19 @@ final class FaqPolicy
             && $user->inScope($this->unitId($faq));
     }
 
+    /**
+     * Hapus langsung mengubah situs, jadi hanya untuk penerbit; editor hanya
+     * boleh lewat revisi yang diajukan (06 §4 catatan 1).
+     */
     public function delete(User $user, Faq $faq): bool
     {
+        return $this->deleteAny($user) && $user->inScope($this->unitId($faq));
+    }
+
+    public function deleteAny(User $user): bool
+    {
         return $user->can(Permission::ContentDelete->value)
-            && $user->inScope($this->unitId($faq));
+            && $user->can(Permission::ContentPublish->value);
     }
 
     public function publish(User $user, Faq $faq): bool

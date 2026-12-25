@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\Units\Pages;
 
+use App\Domain\Content\Actions\RecordSpmbStatusChange;
 use App\Domain\Content\Actions\SubmitRevision;
 use App\Domain\Content\Enums\RevisionAction;
 use App\Domain\Content\Models\ContentRevision;
+use App\Filament\Resources\Concerns\GuardsStaleContent;
 use App\Filament\Resources\Units\UnitResource;
 use App\Models\Unit;
 use App\Models\User;
@@ -21,6 +23,8 @@ use Filament\Resources\Pages\EditRecord;
  */
 final class EditUnit extends EditRecord
 {
+    use GuardsStaleContent;
+
     protected static string $resource = UnitResource::class;
 
     protected function getHeaderActions(): array
@@ -56,15 +60,21 @@ final class EditUnit extends EditRecord
             return;
         }
 
-        if (! $user->can('publish', $record)) {
-            $this->submitForReview($record, $user);
+        $this->saveUnlessStale(function () use ($record, $user, $shouldRedirect, $shouldSendSavedNotification): void {
+            if (! $user->can('publish', $record)) {
+                $this->submitForReview($record, $user);
 
-            return;
-        }
+                return;
+            }
 
-        parent::save($shouldRedirect, $shouldSendSavedNotification);
+            $spmbBefore = RecordSpmbStatusChange::snapshot($record);
 
-        $this->recordApprovedRevision($record->refresh(), $user);
+            parent::save($shouldRedirect, $shouldSendSavedNotification);
+
+            $this->recordApprovedRevision($record->refresh(), $user);
+
+            app(RecordSpmbStatusChange::class)->handle($record, $spmbBefore, (int) $user->getKey());
+        });
     }
 
     private function canPublish(): bool

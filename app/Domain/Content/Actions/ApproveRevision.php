@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace App\Domain\Content\Actions;
 
+use App\Domain\Access\Scopes\FoundationScope;
+use App\Domain\Access\Scopes\MultiUnitScope;
+use App\Domain\Access\Scopes\UnitScope;
+use App\Domain\Access\Support\RevisionScopeGuard;
 use App\Domain\Audit\Services\Audit;
 use App\Domain\Content\Contracts\RevisionableModel;
 use App\Domain\Content\Enums\RevisionStatus;
@@ -56,22 +60,28 @@ final class ApproveRevision
                 throw RevisionException::alreadyReviewed($locked->status->value);
             }
 
-            $entity = $locked->revisable;
+            $modelClass = ContentRevision::MORPH_MAP[$locked->revisable_type] ?? null;
 
-            if (! $entity instanceof Model) {
+            if (! is_string($modelClass)) {
                 throw RevisionException::alreadyReviewed('entitas tidak ditemukan');
             }
 
             // Kunci baris konten agar dua penetapan tidak berlomba (04 §7).
+            // Scope akses dilepas agar pemeriksaan unit di bawah melihat baris
+            // sebenarnya; baris terhapus lunak tetap tidak ikut.
             /** @var Model|null $current */
-            $current = $entity::query()
-                ->withoutGlobalScopes()
-                ->whereKey($entity->getKey())
+            $current = $modelClass::query()
+                ->withoutGlobalScopes([UnitScope::class, MultiUnitScope::class, FoundationScope::class])
+                ->whereKey($locked->revisable_id)
                 ->lockForUpdate()
                 ->first();
 
             if (! $current instanceof Model || ! $current instanceof RevisionableModel) {
                 throw RevisionException::alreadyReviewed('entitas tidak ditemukan');
+            }
+
+            if (! RevisionScopeGuard::allows($reviewer, $locked, $current)) {
+                throw RevisionException::outOfScope();
             }
 
             if ($this->hasConflict($locked, $current, $reviewer)) {

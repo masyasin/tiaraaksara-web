@@ -6,6 +6,7 @@ namespace App\Filament\Resources\PortalBlocks\Pages;
 
 use App\Domain\Access\Enums\Permission;
 use App\Domain\Content\Enums\PublishStatus;
+use App\Domain\Content\Models\ContentBlock;
 use App\Filament\Resources\PortalBlocks\PortalBlockResource;
 use App\Models\User;
 use Filament\Resources\Pages\CreateRecord;
@@ -22,7 +23,10 @@ final class CreatePortalBlock extends CreateRecord
     {
         $user = auth()->user();
 
-        $data['unit_id'] = null;
+        if (($data['block_type'] ?? null) !== ContentBlock::TYPE_SECTION) {
+            $data['unit_id'] = null;
+        }
+
         $data['created_by'] = auth()->id();
         $data['updated_by'] = auth()->id();
 

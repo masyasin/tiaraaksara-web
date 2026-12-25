@@ -6,7 +6,8 @@ namespace App\Domain\Content\Models;
 
 use App\Domain\Access\Concerns\HasMultiUnitScope;
 use App\Domain\Access\Contracts\MultiUnitContent;
-use App\Domain\Content\Actions\RecordPostSlugChange;
+use App\Domain\Access\Support\ScopedUnitPivot;
+use App\Domain\Content\Actions\RecordSlugChange;
 use App\Domain\Content\Concerns\Revisionable;
 use App\Domain\Content\Contracts\RevisionableModel;
 use App\Domain\Content\Enums\PostStatus;
@@ -113,11 +114,11 @@ final class Post extends Model implements HasMedia, MultiUnitContent, Revisionab
     }
 
     /**
-     * @return BelongsToMany<Unit, $this>
+     * @return BelongsToMany<Unit, $this, ScopedUnitPivot>
      */
     public function units(): BelongsToMany
     {
-        return $this->belongsToMany(Unit::class, 'post_units');
+        return $this->belongsToMany(Unit::class, 'post_units')->using(ScopedUnitPivot::class);
     }
 
     /**
@@ -215,11 +216,17 @@ final class Post extends Model implements HasMedia, MultiUnitContent, Revisionab
     /**
      * BR-009 + CHECK `ck_posts_schedule`: terbit tanpa tanggal memakai
      * waktu sekarang; terjadwal tanpa tanggal ditolak dengan pesan pada
-     * field form, bukan galat DB.
+     * field form, bukan galat DB. "Terbit" berwaktu masa depan disimpan
+     * sebagai terjadwal, agar `tiara:publish-scheduled` menaikkan versi cache
+     * saat waktunya tiba (BR-010).
      */
     private function guardSchedule(): void
     {
         if ($this->getAttribute('published_at') !== null) {
+            if ($this->status === PostStatus::Published && $this->published_at?->isFuture() === true) {
+                $this->setAttribute('status', PostStatus::Scheduled);
+            }
+
             return;
         }
 
@@ -250,7 +257,8 @@ final class Post extends Model implements HasMedia, MultiUnitContent, Revisionab
             return;
         }
 
-        app(RecordPostSlugChange::class)->handle(
+        app(RecordSlugChange::class)->handle(
+            '/berita/',
             (string) $this->getOriginal('slug'),
             (string) $this->getAttribute('slug'),
         );

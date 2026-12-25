@@ -37,10 +37,18 @@ final class TestimonialPolicy
             && MultiUnitScopeGuard::allInScope($user, $testimonial);
     }
 
+    /**
+     * Hapus langsung mengubah situs, jadi hanya untuk penerbit (06 §4 catatan 1).
+     */
     public function delete(User $user, Testimonial $testimonial): bool
     {
+        return $this->deleteAny($user) && MultiUnitScopeGuard::allInScope($user, $testimonial);
+    }
+
+    public function deleteAny(User $user): bool
+    {
         return $user->can(Permission::ContentDelete->value)
-            && MultiUnitScopeGuard::allInScope($user, $testimonial);
+            && $user->can(Permission::ContentPublish->value);
     }
 
     public function publish(User $user, Testimonial $testimonial): bool

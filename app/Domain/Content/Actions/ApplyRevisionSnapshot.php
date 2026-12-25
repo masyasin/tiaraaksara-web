@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Content\Actions;
 
 use App\Domain\Content\Contracts\RevisionableModel;
+use App\Models\Unit;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -16,12 +17,16 @@ use Illuminate\Database\Eloquent\Model;
  */
 final class ApplyRevisionSnapshot
 {
+    public function __construct(private readonly RecordSpmbStatusChange $spmbAudit) {}
+
     /**
      * @param  Model&RevisionableModel  $entity
      * @param  array<string, mixed>  $snapshot
      */
     public function handle(Model $entity, array $snapshot, int $actorId): Model
     {
+        $spmbBefore = $entity instanceof Unit ? RecordSpmbStatusChange::snapshot($entity) : [];
+
         $entity->applyRevisionSnapshot($snapshot);
 
         if ($entity->hasAttribute('updated_by')) {
@@ -31,6 +36,10 @@ final class ApplyRevisionSnapshot
         $entity->save();
 
         $entity->syncRevisionRelations($snapshot);
+
+        if ($entity instanceof Unit) {
+            $this->spmbAudit->handle($entity, $spmbBefore, $actorId);
+        }
 
         return $entity;
     }

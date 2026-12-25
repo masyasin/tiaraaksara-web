@@ -36,10 +36,18 @@ final class PostPolicy
             && MultiUnitScopeGuard::allInScope($user, $post);
     }
 
+    /**
+     * Hapus langsung mengubah situs, jadi hanya untuk penerbit (06 §4 catatan 1).
+     */
     public function delete(User $user, Post $post): bool
     {
+        return $this->deleteAny($user) && MultiUnitScopeGuard::allInScope($user, $post);
+    }
+
+    public function deleteAny(User $user): bool
+    {
         return $user->can(Permission::ContentDelete->value)
-            && MultiUnitScopeGuard::allInScope($user, $post);
+            && $user->can(Permission::ContentPublish->value);
     }
 
     public function publish(User $user, Post $post): bool

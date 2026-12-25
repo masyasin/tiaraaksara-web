@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Content\Actions;
 
+use App\Domain\Access\Support\RevisionScopeGuard;
 use App\Domain\Audit\Services\Audit;
 use App\Domain\Content\Contracts\RevisionableModel;
 use App\Domain\Content\Enums\RevisionAction;
@@ -58,6 +59,10 @@ final class RollbackRevision
 
             if (! $current instanceof Model || ! $current instanceof RevisionableModel) {
                 throw RevisionException::alreadyReviewed('entitas tidak ditemukan');
+            }
+
+            if (! RevisionScopeGuard::allows($publisher, $locked, $current)) {
+                throw RevisionException::outOfScope();
             }
 
             $snapshot = $locked->snapshotData();

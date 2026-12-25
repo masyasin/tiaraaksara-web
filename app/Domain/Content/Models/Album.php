@@ -79,6 +79,11 @@ final class Album extends Model implements HasMedia, RevisionableModel
         return 160;
     }
 
+    protected function slugPathPrefix(): string
+    {
+        return '/galeri/';
+    }
+
     /**
      * @return list<string>
      */

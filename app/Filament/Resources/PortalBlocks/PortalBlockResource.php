@@ -19,8 +19,8 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * Blok halaman utama portal (05 §3.1, FR-016). Hanya blok dengan
- * `unit_id` NULL; blok milik unit tidak termasuk resource ini.
+ * Blok halaman utama portal (05 §3.1, FR-016): blok dengan `unit_id` NULL,
+ * ditambah teks seksi khusus satu jenjang. Blok unit lain tidak termasuk.
  */
 final class PortalBlockResource extends Resource
 {
@@ -57,7 +57,9 @@ final class PortalBlockResource extends Resource
     {
         /** @var Builder<ContentBlock> $query */
         $query = parent::getEloquentQuery()
-            ->whereNull('unit_id')
+            ->where(static function (Builder $inner): void {
+                $inner->whereNull('unit_id')->orWhere('block_type', ContentBlock::TYPE_SECTION);
+            })
             ->orderBy('sort_order');
 
         return $query;

@@ -8,15 +8,13 @@ use App\Domain\Access\Enums\Permission;
 use App\Domain\Content\Enums\PublishStatus;
 use App\Domain\Content\Media\MediaCollection;
 use App\Domain\Content\Models\Facility;
-use App\Filament\Forms\Components\PhotoUpload;
-use App\Filament\Support\LiveContentLock;
+use App\Filament\Support\ContentFields;
 use App\Filament\Support\UnitScopeOptions;
 use App\Models\User;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
-use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -34,6 +32,7 @@ final class FacilityForm
                     ->label('Nama fasilitas')
                     ->required()
                     ->maxLength(80),
+                ContentFields::slug(Facility::class, 100),
                 Select::make('units')
                     ->label('Unit')
                     ->relationship(
@@ -66,20 +65,8 @@ final class FacilityForm
                     ->label('Urutan')
                     ->numeric()
                     ->default(0),
-                PhotoUpload::make('photo')
-                    ->label('Foto fasilitas')
-                    ->collection(MediaCollection::FACILITY_PHOTO)
-                    ->alt(fn (Get $get): ?string => $get('photo_alt'))
-                    ->decorative(false)
-                    ->disabled(fn (?Facility $record): bool => LiveContentLock::applies($record))
-                    ->helperText(fn (?Facility $record): ?string => LiveContentLock::applies($record) ? LiveContentLock::PHOTO_HELP : null)
-                    ->columnSpanFull(),
-                TextInput::make('photo_alt')
-                    ->label('Alt foto')
-                    ->maxLength(160)
-                    ->dehydrated(false)
-                    ->disabled(fn (?Facility $record): bool => LiveContentLock::applies($record))
-                    ->columnSpanFull(),
+                ...ContentFields::photo('photo', MediaCollection::FACILITY_PHOTO, 'Foto fasilitas'),
+                ...ContentFields::gallery(MediaCollection::FACILITY_GALLERY),
                 TextInput::make('lock_version')
                     ->label('Versi kunci')
                     ->numeric()

@@ -34,6 +34,12 @@ final class RevisionsTable
             'facility' => 'Fasilitas',
             'testimonial' => 'Testimoni',
             'post' => 'Berita',
+            'page' => 'Halaman',
+            'album' => 'Galeri',
+            'staff' => 'Guru & staf',
+            'achievement' => 'Prestasi',
+            'event' => 'Agenda',
+            'download' => 'Unduhan',
         ];
     }
 

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Content\Concerns;
 
+use App\Domain\Content\Actions\RecordSlugChange;
+use App\Domain\Content\Enums\PublishStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
@@ -24,11 +26,50 @@ trait HasSlug
 
     abstract protected function slugMaxLength(): int;
 
+    /**
+     * Awalan alamat publik berakhiran `/`, untuk redirect saat slug diganti.
+     */
+    abstract protected function slugPathPrefix(): string;
+
     protected static function bootHasSlug(): void
     {
         static::saving(static function (self $model): void {
             $model->fillSlug();
         });
+
+        static::updated(static function (self $model): void {
+            $model->recordSlugChange();
+        });
+    }
+
+    public function normalizeSlug(string $source): string
+    {
+        return $this->slugify($source);
+    }
+
+    /**
+     * Apakah alamat ketikan admin, setelah dirapikan, sudah dipakai baris lain
+     * (termasuk baris di luar scope pengguna).
+     */
+    public function slugConflicts(string $given): bool
+    {
+        return $this->slugTaken($this->slugify($given));
+    }
+
+    /**
+     * BR-011: hanya alamat yang sedang terbit yang dialihkan.
+     */
+    private function recordSlugChange(): void
+    {
+        if (! $this->wasChanged('slug') || $this->getOriginal('status') !== PublishStatus::Published) {
+            return;
+        }
+
+        app(RecordSlugChange::class)->handle(
+            $this->slugPathPrefix(),
+            (string) $this->getOriginal('slug'),
+            (string) $this->getAttribute('slug'),
+        );
     }
 
     private function fillSlug(): void

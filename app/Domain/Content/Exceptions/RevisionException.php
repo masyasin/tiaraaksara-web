@@ -27,6 +27,11 @@ final class RevisionException extends RuntimeException
         return new self('Revisi harus ditinjau orang lain; four-eyes aktif.');
     }
 
+    public static function outOfScope(): self
+    {
+        return new self('Revisi ini menyangkut unit di luar scope Anda.');
+    }
+
     public static function reasonRequired(): self
     {
         return new self('Alasan penolakan wajib diisi 5 sampai 500 karakter.');

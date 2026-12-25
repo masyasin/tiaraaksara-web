@@ -6,6 +6,7 @@ namespace App\Domain\Content\Models;
 
 use App\Domain\Access\Concerns\HasMultiUnitScope;
 use App\Domain\Access\Contracts\MultiUnitContent;
+use App\Domain\Access\Support\ScopedUnitPivot;
 use App\Domain\Content\Concerns\BumpsPageCacheOnPublish;
 use App\Domain\Content\Concerns\Revisionable;
 use App\Domain\Content\Contracts\RevisionableModel;
@@ -89,11 +90,11 @@ final class Staff extends Model implements HasMedia, MultiUnitContent, Revisiona
     }
 
     /**
-     * @return BelongsToMany<Unit, $this>
+     * @return BelongsToMany<Unit, $this, ScopedUnitPivot>
      */
     public function units(): BelongsToMany
     {
-        return $this->belongsToMany(Unit::class, 'staff_units');
+        return $this->belongsToMany(Unit::class, 'staff_units')->using(ScopedUnitPivot::class);
     }
 
     /**

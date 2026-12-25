@@ -6,6 +6,7 @@ namespace App\Domain\Content\Models;
 
 use App\Domain\Access\Concerns\HasMultiUnitScope;
 use App\Domain\Access\Contracts\MultiUnitContent;
+use App\Domain\Access\Support\ScopedUnitPivot;
 use App\Domain\Content\Concerns\BumpsPageCacheOnPublish;
 use App\Domain\Content\Concerns\Revisionable;
 use App\Domain\Content\Contracts\RevisionableModel;
@@ -77,11 +78,11 @@ final class Testimonial extends Model implements HasMedia, MultiUnitContent, Rev
     }
 
     /**
-     * @return BelongsToMany<Unit, $this>
+     * @return BelongsToMany<Unit, $this, ScopedUnitPivot>
      */
     public function units(): BelongsToMany
     {
-        return $this->belongsToMany(Unit::class, 'testimonial_units');
+        return $this->belongsToMany(Unit::class, 'testimonial_units')->using(ScopedUnitPivot::class);
     }
 
     /**

@@ -38,10 +38,18 @@ final class FacilityPolicy
             && MultiUnitScopeGuard::allInScope($user, $facility);
     }
 
+    /**
+     * Hapus langsung mengubah situs, jadi hanya untuk penerbit (06 §4 catatan 1).
+     */
     public function delete(User $user, Facility $facility): bool
     {
+        return $this->deleteAny($user) && MultiUnitScopeGuard::allInScope($user, $facility);
+    }
+
+    public function deleteAny(User $user): bool
+    {
         return $user->can(Permission::ContentDelete->value)
-            && MultiUnitScopeGuard::allInScope($user, $facility);
+            && $user->can(Permission::ContentPublish->value);
     }
 
     public function publish(User $user, Facility $facility): bool

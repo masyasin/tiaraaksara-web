@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Content\Actions;
 
+use App\Domain\Access\Support\RevisionScopeGuard;
 use App\Domain\Audit\Services\Audit;
 use App\Domain\Content\Enums\RevisionStatus;
 use App\Domain\Content\Exceptions\RevisionException;
@@ -45,6 +46,10 @@ final class RejectRevision
 
             if ($locked->status !== RevisionStatus::Submitted) {
                 throw RevisionException::alreadyReviewed($locked->status->value);
+            }
+
+            if (! RevisionScopeGuard::allows($reviewer, $locked)) {
+                throw RevisionException::outOfScope();
             }
 
             $locked->forceFill([

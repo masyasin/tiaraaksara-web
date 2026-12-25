@@ -7,9 +7,9 @@
 1. **Deny by default.** Setiap Resource/Page Filament punya Policy atau `canAccess()`; uji `PanelCoverageTest` gagal bila ada yang terlewat.
 2. **Permission ≠ scope.** Policy memeriksa `$user->can('content.update')` **dan** `$user->inScope($record->unit_id)`.
 3. **Global scope.** Query Resource memakai `UnitScope` (`WHERE unit_id IN (scope)`, ditambah konten yayasan `unit_id IS NULL` hanya bila `all_units`). Rekaman di luar scope → **404**.
-4. **Konten yayasan** (portal, FAQ umum, fasilitas tanpa unit, pengaturan global, berita tanpa unit) hanya untuk `all_units = 1`.
-5. **Konten multi-unit** (fasilitas, testimoni, berita dengan beberapa unit): boleh diubah bila **semua** unit relasinya dalam scope; bila tidak, hanya bisa dilihat.
-6. **UI hanya menyembunyikan**; Policy tetap memutuskan.
+4. **Konten yayasan** (portal, halaman teks, FAQ umum, fasilitas tanpa unit, pengaturan global, serta berita, album, prestasi, agenda, unduhan, dan staf tanpa unit) hanya untuk `all_units = 1`.
+5. **Konten multi-unit** (fasilitas, testimoni, berita, guru & staf dengan beberapa unit): boleh diubah bila **semua** unit relasinya dalam scope; bila tidak, hanya bisa dilihat.
+6. **UI hanya menyembunyikan**; Policy tetap memutuskan. Scope penempatan juga ditegakkan saat menyimpan: tidak ada jalur yang memindahkan konten ke unit di luar scope atau menautkan unit di luar scope, sekalipun form dilewati.
 7. Perubahan role/scope tercatat di audit dan langsung berlaku (cache permission di-reset).
 
 ## 2. Role
@@ -75,6 +75,8 @@ Catatan:
 5. Hanya pengguna dalam unitnya dengan role `editor_konten`; tidak bisa memberi `all_units`.
 6. Hanya event dengan `unit_id` dalam scope, tanpa event `auth.*` pengguna lain.
 
+**Hapus permanen dan urut-tarik** langsung mengubah situs tanpa jalur revisi, jadi keduanya mensyaratkan `content.publish` selain `content.delete`/scope (blok portal, FAQ, fasilitas, testimoni, berita, halaman, album, guru & staf, prestasi, agenda, unduhan). Halaman bawaan (`is_system`) tidak bisa dihapus oleh siapa pun. Urutan guru & staf hanya diubah `all_units`, karena daftarnya memuat baris bersama unit lain.
+
 ## 5. Menu Admin (Navigasi Filament)
 
 | Grup | Item | Komponen | Tampil bila |
@@ -86,6 +88,12 @@ Catatan:
 | Konten | Tanya jawab | `FaqResource` | `content.view` |
 | Konten | Fasilitas | `FacilityResource` | `content.view` |
 | Konten | Testimoni | `TestimonialResource` | `content.view` |
+| Konten | Halaman | `PageResource` | `content.view` + `all_units` |
+| Konten | Galeri | `AlbumResource` | `content.view` |
+| Konten | Guru & staf | `StaffResource` | `content.view` |
+| Konten | Prestasi | `AchievementResource` | `content.view` |
+| Konten | Agenda | `EventResource` | `content.view` |
+| Konten | Unduhan | `DownloadResource` | `content.view` |
 | Persetujuan | Perubahan menunggu (badge jumlah) | `RevisionResource` | `content.view` (editor: hanya miliknya) |
 | Pengaturan | Situs & kontak | `SiteSettings` | `setting.view` |
 | Pengaturan | SPMB | `SpmbSettings` | `setting.view` |
@@ -121,6 +129,8 @@ stateDiagram-v2
 | Tarik revisi sendiri (selama `submitted`) | ✅ | ✅ | ✅ |
 
 Revisi konten yayasan (`unit_id NULL`) hanya ditinjau `all_units`. Setiap transisi menulis audit (`content.submitted`, `content.approved`, `content.rejected`, `content.rolled_back`).
+
+Setujui, tolak, dan rollback mensyaratkan peninjau dalam scope untuk **keadaan konten sekarang dan keadaan di dalam revisi**: unit pemilik (`unit_id`) pada keduanya, atau semua unit relasi pada keduanya untuk konten multi-unit; kosong berarti konten yayasan. Syarat ini diperiksa Policy dan diulang di dalam transaksi setelah baris dikunci.
 
 ## 7. Aturan Delegasi
 

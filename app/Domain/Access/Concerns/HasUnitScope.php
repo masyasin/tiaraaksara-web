@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Domain\Access\Concerns;
 
 use App\Domain\Access\Scopes\UnitScope;
+use App\Domain\Access\Support\UnitAssignmentGuard;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * Dipakai model konten yang memiliki kolom `unit_id` (langsung atau lewat
@@ -17,6 +19,12 @@ trait HasUnitScope
     public static function bootHasUnitScope(): void
     {
         static::addGlobalScope(new UnitScope);
+
+        static::saving(static function (Model $model): void {
+            if (! $model->exists || $model->isDirty('unit_id')) {
+                UnitAssignmentGuard::assertColumn($model);
+            }
+        });
     }
 
     /**

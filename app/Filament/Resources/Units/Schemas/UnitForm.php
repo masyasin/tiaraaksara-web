@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\Units\Schemas;
 
+use App\Domain\Content\Enums\ExtracurricularType;
 use App\Domain\Content\Media\MediaCollection;
 use App\Domain\Content\Services\SpmbLinkBuilder;
 use App\Filament\Forms\Components\PhotoUpload;
@@ -149,6 +150,51 @@ final class UnitForm
                                     ->default([]),
                             ]),
 
+                        Tab::make('Profil jenjang')
+                            ->schema([
+                                Textarea::make('head_greeting')
+                                    ->label('Sambutan kepala')
+                                    ->helperText('Nama dan foto kepala diambil dari Guru & staf yang ditandai pimpinan.')
+                                    ->rows(6)
+                                    ->maxLength(3000),
+                                Textarea::make('vision')
+                                    ->label('Visi')
+                                    ->rows(3)
+                                    ->maxLength(600),
+                                Repeater::make('missions')
+                                    ->label('Misi')
+                                    ->simple(Textarea::make('value')->required()->rows(2)->maxLength(300))
+                                    ->reorderable()
+                                    ->addActionLabel('Tambah misi')
+                                    ->default([]),
+                                Repeater::make('graduate_profile')
+                                    ->label('Profil lulusan')
+                                    ->simple(TextInput::make('value')->required()->maxLength(200))
+                                    ->reorderable()
+                                    ->addActionLabel('Tambah butir')
+                                    ->default([]),
+                                Repeater::make('subjects')
+                                    ->label('Mata pelajaran')
+                                    ->simple(TextInput::make('value')->required()->maxLength(80))
+                                    ->reorderable()
+                                    ->addActionLabel('Tambah mata pelajaran')
+                                    ->default([]),
+                                Repeater::make('extracurriculars')
+                                    ->label('Ekstrakurikuler')
+                                    ->schema([
+                                        TextInput::make('name')->label('Nama')->required()->maxLength(80),
+                                        Select::make('type')
+                                            ->label('Jenis')
+                                            ->options(self::extracurricularOptions())
+                                            ->required()
+                                            ->native(false),
+                                    ])
+                                    ->columns(2)
+                                    ->reorderable()
+                                    ->addActionLabel('Tambah ekstrakurikuler')
+                                    ->default([]),
+                            ]),
+
                         Tab::make('Program')
                             ->schema([
                                 Repeater::make('programs')
@@ -273,6 +319,20 @@ final class UnitForm
                             ->columns(2),
                     ]),
             ]);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private static function extracurricularOptions(): array
+    {
+        $options = [];
+
+        foreach (ExtracurricularType::cases() as $type) {
+            $options[$type->value] = $type->label();
+        }
+
+        return $options;
     }
 
     /**

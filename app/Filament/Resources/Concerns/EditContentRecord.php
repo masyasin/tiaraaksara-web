@@ -27,6 +27,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 abstract class EditContentRecord extends EditRecord
 {
+    use GuardsStaleContent;
+
     /**
      * Nama relasi pivot yang nilainya berasal dari form (mis. `units`).
      *
@@ -65,15 +67,17 @@ abstract class EditContentRecord extends EditRecord
             return;
         }
 
-        if (! $user->can('publish', $record)) {
-            $this->submitContentForReview($record, $user);
+        $this->saveUnlessStale(function () use ($record, $user, $shouldRedirect, $shouldSendSavedNotification): void {
+            if (! $user->can('publish', $record)) {
+                $this->submitContentForReview($record, $user);
 
-            return;
-        }
+                return;
+            }
 
-        parent::save($shouldRedirect, $shouldSendSavedNotification);
+            parent::save($shouldRedirect, $shouldSendSavedNotification);
 
-        $this->recordApprovedRevision($record, $user);
+            $this->recordApprovedRevision($record, $user);
+        });
     }
 
     private function canPublish(): bool

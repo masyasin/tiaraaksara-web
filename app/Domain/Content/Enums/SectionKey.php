@@ -31,6 +31,8 @@ enum SectionKey: string
     case Ambulans = 'ambulans';
     case Spmb = 'spmb';
     case Footer = 'footer';
+    // Hanya halaman jenjang; ditaruh di akhir agar urutan beranda tidak bergeser.
+    case Keseharian = 'keseharian';
 
     public function label(): string
     {
@@ -56,6 +58,7 @@ enum SectionKey: string
             self::Ambulans => 'Ambulans gratis',
             self::Spmb => 'SPMB',
             self::Footer => 'Footer',
+            self::Keseharian => 'Keseharian jenjang',
         };
     }
 }

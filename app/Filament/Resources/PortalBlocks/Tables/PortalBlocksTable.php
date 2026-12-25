@@ -30,18 +30,15 @@ final class PortalBlocksTable
                 TextColumn::make('block_type')
                     ->label('Tipe')
                     ->badge()
-                    ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'hero' => 'Hero',
-                        'ribbon' => 'Ribbon',
-                        'stat' => 'Statistik',
-                        'milestone' => 'Tonggak',
-                        'activity' => 'Aktivitas',
-                        default => 'Alasan',
-                    }),
+                    ->formatStateUsing(fn (string $state): string => PortalBlockForm::typeOptions()[$state] ?? $state),
                 TextColumn::make('title')
                     ->label('Judul')
                     ->searchable()
                     ->weight('bold'),
+                TextColumn::make('unit.short_name')
+                    ->label('Jenjang')
+                    ->badge()
+                    ->placeholder('Portal'),
                 TextColumn::make('body')
                     ->label('Isi')
                     ->limit(60)

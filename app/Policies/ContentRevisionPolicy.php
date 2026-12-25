@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Policies;
 
 use App\Domain\Access\Enums\Permission;
+use App\Domain\Access\Support\RevisionScopeGuard;
 use App\Domain\Content\Models\ContentRevision;
 use App\Domain\Content\Models\SiteSetting;
 use App\Models\User;
@@ -45,7 +46,7 @@ final class ContentRevisionPolicy
      */
     public function review(User $user, ContentRevision $revision): bool
     {
-        if (! $user->can(Permission::ContentPublish->value) || ! $this->inUnitScope($user, $revision)) {
+        if (! $user->can(Permission::ContentPublish->value) || ! RevisionScopeGuard::allows($user, $revision)) {
             return false;
         }
 

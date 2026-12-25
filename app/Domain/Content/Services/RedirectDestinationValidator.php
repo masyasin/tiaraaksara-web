@@ -52,6 +52,62 @@ final class RedirectDestinationValidator
         return $this->checkChain($host, is_string($path) && $path !== '' ? $path : '/');
     }
 
+    /**
+     * Sisi asal (BR-008), diperiksa saat redirect dibuat atau diubah: tidak
+     * boleh menunjuk dirinya sendiri, dan asalnya tidak boleh sudah menjadi
+     * tujuan redirect lain (rantai dari arah sebaliknya).
+     *
+     * @param  string  $fromPath  sudah dinormalkan
+     */
+    public function validateSource(string $fromHost, string $fromPath, string $toUrl, ?int $ignoreId = null): ?string
+    {
+        if ($this->destination($fromHost, $toUrl) === [$fromHost, $fromPath]) {
+            return 'Tujuan sama dengan asal redirect (BR-008).';
+        }
+
+        $isDestination = Redirect::query()
+            ->when($ignoreId !== null, fn ($query) => $query->whereKeyNot($ignoreId))
+            ->whereIn('status_code', [301, 302])
+            ->where(fn ($query) => $query
+                ->where(fn ($relative) => $relative->where('from_host', $fromHost)->where('to_url', 'like', '/%'))
+                ->orWhere('to_url', 'like', 'https://'.$fromHost.'%'))
+            ->get()
+            ->contains(fn (Redirect $redirect): bool => $this->pointsTo($redirect, $fromHost, $fromPath));
+
+        return $isDestination
+            ? 'Asal ini sudah menjadi tujuan redirect lain — akan membentuk rantai (BR-008).'
+            : null;
+    }
+
+    /**
+     * Apakah tujuan redirect ini jatuh pada host + path tersebut, apa pun
+     * bentuk penulisannya (relatif, URL penuh, huruf besar, garis miring).
+     */
+    public function pointsTo(Redirect $redirect, string $host, string $path): bool
+    {
+        return $this->destination(
+            (string) $redirect->getAttribute('from_host'),
+            (string) $redirect->getAttribute('to_url'),
+        ) === [$host, $path];
+    }
+
+    /**
+     * @return array{0: string, 1: string} host dan path ternormalkan
+     */
+    private function destination(string $fromHost, string $toUrl): array
+    {
+        $toUrl = trim($toUrl);
+
+        if (str_starts_with($toUrl, '/')) {
+            return [$fromHost, Redirect::normalizePath($toUrl)];
+        }
+
+        return [
+            (string) parse_url($toUrl, PHP_URL_HOST),
+            Redirect::normalizePath((string) parse_url($toUrl, PHP_URL_PATH)),
+        ];
+    }
+
     private function isAllowedHost(string $host): bool
     {
         $domain = (string) config('tiara.domain');

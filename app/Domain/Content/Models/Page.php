@@ -81,6 +81,11 @@ final class Page extends Model implements HasMedia, RevisionableModel
         return 80;
     }
 
+    protected function slugPathPrefix(): string
+    {
+        return '/halaman/';
+    }
+
     /**
      * @return list<string>
      */

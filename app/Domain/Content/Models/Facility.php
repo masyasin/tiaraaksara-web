@@ -6,6 +6,7 @@ namespace App\Domain\Content\Models;
 
 use App\Domain\Access\Concerns\HasMultiUnitScope;
 use App\Domain\Access\Contracts\MultiUnitContent;
+use App\Domain\Access\Support\ScopedUnitPivot;
 use App\Domain\Content\Concerns\BumpsPageCacheOnPublish;
 use App\Domain\Content\Concerns\HasSlug;
 use App\Domain\Content\Concerns\Revisionable;
@@ -53,6 +54,11 @@ final class Facility extends Model implements HasMedia, MultiUnitContent, Revisi
         return 100;
     }
 
+    protected function slugPathPrefix(): string
+    {
+        return '/fasilitas/';
+    }
+
     /**
      * Sampul dan galeri fasilitas (05 §3.3).
      *
@@ -85,12 +91,13 @@ final class Facility extends Model implements HasMedia, MultiUnitContent, Revisi
     }
 
     /**
-     * @return BelongsToMany<Unit, $this>
+     * @return BelongsToMany<Unit, $this, ScopedUnitPivot>
      */
     public function units(): BelongsToMany
     {
         return $this->belongsToMany(Unit::class, 'unit_facilities')
-            ->withPivot('sort_order');
+            ->withPivot('sort_order')
+            ->using(ScopedUnitPivot::class);
     }
 
     /**
