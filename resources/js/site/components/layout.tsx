@@ -161,7 +161,7 @@ export function Navbar({ links, title, sub, view, onDark, current }: { links: Na
 
     return (
         <header data-solid={solid} className={`sticky top-0 z-40 transition-[background-color,box-shadow] duration-300 ${solid ? 'bg-paper shadow-[0_10px_30px_-20px_rgba(9,40,52,.35)]' : 'bg-paper/0'}`}>
-            <div className="wrap flex h-[80px] items-center justify-between gap-2 min-[420px]:gap-4 lg:max-xl:!gap-2">
+            <div className="wrap flex h-[80px] items-center justify-between gap-1 min-[380px]:gap-2 min-[420px]:gap-4 lg:max-xl:!gap-2">
                 {/* Nama tautan = teks yang terlihat + tujuannya (WCAG 2.5.3). */}
                 <a href={hrefFor('portal')}>
                     <Brand title={title} sub={sub} light={light} />
@@ -190,7 +190,7 @@ export function Navbar({ links, title, sub, view, onDark, current }: { links: Na
                         style={{ transform: `translateX(${mark.x}px) scaleX(${mark.width / 100})` }}
                     />
                 </nav>
-                <div className="flex shrink-0 items-center gap-1.5 min-[420px]:gap-2 lg:max-xl:gap-1">
+                <div className="flex shrink-0 items-center gap-1 min-[380px]:gap-1.5 min-[420px]:gap-2 lg:max-xl:gap-1">
                     {view !== 'portal' && (
                         <a href={hrefFor('portal')} className={`hidden min-h-[44px] items-center whitespace-nowrap px-3 text-[14px] font-medium 2xl:flex ${light ? 'text-white/70 hover:text-white' : 'text-ink/70 hover:text-head'}`}>Semua Jenjang</a>
                     )}

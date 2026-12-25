@@ -13,21 +13,25 @@ test.describe('T-028 — halaman berita', () => {
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     });
 
+    // Header beranda dan berita sama isinya (cari, SPMB, menu), jadi diuji berdua.
     for (const width of [360, 390]) {
         test(`${width}px: nama yayasan di header tetap satu baris`, async ({ page }) => {
             await page.setViewportSize({ width, height: 800 });
-            await page.goto('http://tiara.test/berita');
-            await page.locator('footer').waitFor();
-            await page.evaluate(() => document.fonts.ready);
 
-            const lines = await page.locator('header').getByText('Tiara Aksara', { exact: true }).evaluate((el) => {
-                const range = document.createRange();
-                range.selectNodeContents(el);
+            for (const address of ['http://tiara.test/', 'http://tiara.test/berita']) {
+                await page.goto(address);
+                await page.locator('footer').waitFor();
+                await page.evaluate(() => document.fonts.ready);
 
-                return range.getClientRects().length;
-            });
+                const lines = await page.locator('header').getByText('Tiara Aksara', { exact: true }).evaluate((el) => {
+                    const range = document.createRange();
+                    range.selectNodeContents(el);
 
-            expect(lines).toBe(1);
+                    return range.getClientRects().length;
+                });
+
+                expect(lines, address).toBe(1);
+            }
         });
     }
 });

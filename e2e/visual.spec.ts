@@ -393,14 +393,14 @@ test.describe('T-024 — jarak tepi kiri dan kanan seragam', () => {
                 };
             });
 
-            // Pita, galeri fasilitas, galeri video.
-            expect(clips).toHaveLength(3);
+            // Pita, galeri fasilitas, slider berita, galeri video.
+            expect(clips).toHaveLength(4);
             // Galeri diberi 6 px untuk garis fokus keyboard.
             for (const clip of clips) {
                 expect(clip.left).toBeGreaterThanOrEqual(left - 6.5);
                 expect(clip.right).toBeLessThanOrEqual(right + 6.5);
             }
-            expect(firstCards).toHaveLength(2);
+            expect(firstCards).toHaveLength(3);
             for (const card of firstCards) expect(Math.abs(card - left)).toBeLessThanOrEqual(1);
         });
     }
