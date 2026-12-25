@@ -4,33 +4,22 @@ import { site, waLink } from '@/data/site';
 import { units } from '@/data/units';
 import { judul } from '@/lib/judul';
 import { newsPath } from '@/lib/news';
-import type { NavItem } from '@/lib/pages';
+import { ikonDaftar } from '@/lib/ikon';
+import { unitNav } from '@/lib/pages';
 import { domainFor, hrefFor } from '@/lib/routing';
 import { paragraphs, sectionOf } from '@/lib/sections';
+import { warnaKartu } from '@/lib/warna';
 import { GeoPattern, Star, rgb } from '@/components/ornaments';
-import { NewsCardLink } from '@/components/NewsCardLink';
+import { NewsCarousel } from '@/components/NewsCarousel';
 import { Photo } from '@/components/Photo';
 import { Words, at, heroTiming, useTilt } from '@/components/motion';
 import { RegisterButton } from '@/components/RegisterButton';
-import { EnrollPanel, Footer, Navbar, SectionHead, Testimonials, ThemeScope } from '@/components/layout';
+import { EnrollPanel, Footer, Navbar, SectionHead, Testimonials, ThemeScope, themeVars } from '@/components/layout';
 import { Achievements, Gallery, GraduateProfile, Greeting, Staff, SubjectsAndActivities, VisionMission } from '@/components/UnitExtras';
 import type { SectionKey, Unit, UnitExtra } from '@/types/page-data';
 
 /** Teks seksi jenjang dari admin; `null` = disembunyikan. */
 const section = (u: Unit, key: SectionKey) => sectionOf(u.sections, key);
-
-/** Menu hanya memuat seksi yang tampil. */
-const navLinks = (u: Unit): NavItem[] => {
-    const items: (NavItem | null)[] = [
-        section(u, 'alasan') && u.pillars.length > 0 ? { id: 'profil', label: 'Profil' } : null,
-        section(u, 'kurikulum') && u.programs.length > 0 ? { id: 'program', label: 'Program' } : null,
-        section(u, 'keseharian') && u.day.length > 0 ? { id: 'keseharian', label: 'Keseharian' } : null,
-        section(u, 'faq') && u.faq.length > 0 ? { id: 'faq', label: 'Tanya Jawab' } : null,
-        section(u, 'spmb') ? { id: 'spmb', label: 'Pendaftaran' } : null,
-    ];
-
-    return items.filter((item): item is NavItem => item !== null);
-};
 
 function Hero({ u }: { u: Unit }) {
     const t = u.theme;
@@ -92,19 +81,26 @@ function Hero({ u }: { u: Unit }) {
 function Pillars({ u }: { u: Unit }) {
     const head = section(u, 'alasan');
     if (!head || u.pillars.length === 0) return null;
+    const icons = ikonDaftar(u.pillars.map((p) => p.t));
 
     return (
         <section id="profil" className="band">
             <div className="wrap">
                 <SectionHead title={head.title} lead={head.lead} />
-                <div className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-                    {u.pillars.map((p, i) => (
-                        <div key={p.t} className="reveal" style={at(i * 90)}>
-                            <span className="grid h-14 w-14 place-items-center rounded-t-full rounded-b-2xl bg-soft"><Star size={18} className="text-tint" /></span>
-                            <h3 className="mt-6 font-display text-[23px] leading-snug text-head">{judul(p.t)}</h3>
-                            <p className="mt-2 text-[16px] text-ink/70">{p.d}</p>
-                        </div>
-                    ))}
+                <div className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
+                    {u.pillars.map((p, i) => {
+                        const Icon = icons[i]!;
+
+                        return (
+                            <div key={p.t} data-butir className="theme-scope reveal flex gap-4 rounded-[24px] bg-soft p-5 sm:flex-col sm:gap-5 sm:p-6" style={{ ...themeVars(warnaKartu(i)), ...at(i * 90) }}>
+                                <Icon size={34} strokeWidth={1.6} aria-hidden className="flex-none self-start text-tint" />
+                                <div>
+                                    <h3 className="font-display text-[20px] leading-snug text-head sm:text-[22px]">{judul(p.t)}</h3>
+                                    <p className="mt-2 text-[16px] text-ink/70">{p.d}</p>
+                                </div>
+                            </div>
+                        );
+                    })}
                 </div>
             </div>
         </section>
@@ -115,6 +111,7 @@ function Programs({ u }: { u: Unit }) {
     const smk = u.id === 'smkit';
     const head = section(u, 'kurikulum');
     if (!head || u.programs.length === 0) return null;
+    const icons = ikonDaftar(u.programs.map((p) => p.t));
 
     return (
         <section id="program" className="band bg-soft">
@@ -125,17 +122,21 @@ function Programs({ u }: { u: Unit }) {
                     <Photo image={u.images.hero3} sizes="380px" alt={`Kegiatan ${u.name}`} theme={u.theme} shape="arch" frame className="mt-10 hidden aspect-[4/5] w-full max-w-[380px] lg:block" />
                 </div>
                 <div className="grid gap-5">
-                    {u.programs.map((p, i) => (
-                        <article key={p.t} className="reveal flex gap-6 rounded-[28px] bg-paper p-7 shadow-[0_20px_50px_-35px_rgba(9,40,52,.5)] transition-[transform,box-shadow] duration-500 hover:-translate-y-1 hover:shadow-[0_30px_60px_-30px_rgba(9,40,52,.55)] sm:p-8" style={at(i * 80)}>
-                            <span className={`grid flex-none place-items-center rounded-t-full rounded-b-xl font-display text-white ${smk ? 'h-16 w-16 text-[20px]' : 'h-14 w-14'}`} style={{ background: `linear-gradient(160deg, ${rgb(u.theme.brand)}, ${rgb(u.theme.deep)})` }}>
-                                {smk ? p.tags?.[0] : <Star size={18} className="text-glow" />}
-                            </span>
-                            <div>
-                                <h3 className="font-display text-[24px] leading-snug text-head">{judul(p.t)}</h3>
-                                <p className="mt-2 text-[16px] text-ink/70">{p.d}</p>
-                            </div>
-                        </article>
-                    ))}
+                    {u.programs.map((p, i) => {
+                        const Icon = icons[i]!;
+
+                        return (
+                            <article key={p.t} data-butir className="theme-scope reveal flex gap-6 rounded-[28px] bg-paper p-7 shadow-[0_20px_50px_-35px_rgba(9,40,52,.5)] transition-[transform,box-shadow] duration-500 hover:-translate-y-1 hover:shadow-[0_30px_60px_-30px_rgba(9,40,52,.55)] sm:p-8" style={{ ...themeVars(warnaKartu(i)), ...at(i * 80) }}>
+                                {smk
+                                    ? <span className="w-14 flex-none font-display text-[20px] font-bold text-tint">{p.tags?.[0]}</span>
+                                    : <Icon size={34} strokeWidth={1.6} aria-hidden className="flex-none self-start text-tint" />}
+                                <div>
+                                    <h3 className="font-display text-[24px] leading-snug text-head">{judul(p.t)}</h3>
+                                    <p className="mt-2 text-[16px] text-ink/70">{p.d}</p>
+                                </div>
+                            </article>
+                        );
+                    })}
                     <Photo image={u.images.hero3} sizes="90vw" alt={`Kegiatan ${u.name}`} theme={u.theme} shape="soft" className="reveal aspect-[16/10] w-full lg:hidden" />
                 </div>
             </div>
@@ -208,23 +209,17 @@ function MiniCard({ x, i }: { x: Unit; i: number }) {
     );
 }
 
-/** Tiga berita jenjang ini; server hanya mengirim berita unit pada subdomainnya. */
+/** Berita terbaru jenjang ini; server hanya mengirim berita unit pada subdomainnya. */
 function Berita({ u }: { u: Unit }) {
     const news = site.news.filter((n) => n.unit === u.id);
     const head = section(u, 'berita');
     if (!head || news.length === 0) return null;
 
     return (
-        <section id="berita" className="band">
+        <section id="berita" className="band overflow-hidden">
             <div className="wrap">
                 <SectionHead title={head.title} lead={head.lead} />
-                <ul className="grid gap-x-6 gap-y-10 md:grid-cols-3">
-                    {news.map((n, i) => (
-                        <li key={n.slug} className="reveal" style={at(i * 80)}>
-                            <NewsCardLink slug={n.slug} title={n.t} unit={n.unit} image={n.image} />
-                        </li>
-                    ))}
-                </ul>
+                <NewsCarousel news={news} />
                 <p className="reveal mt-10 text-center">
                     <a href={newsPath(null, 1)} className="btn btn-line">Lihat semua berita {u.short}</a>
                 </p>
@@ -252,7 +247,7 @@ export function UnitPage({ u, extra }: { u: Unit; extra?: UnitExtra }) {
     const quotes = site.testimonials.filter((t) => t.units.includes(u.id));
     return (
         <ThemeScope theme={u.theme}>
-            <Navbar links={navLinks(u)} view={u.id} title={u.name} sub={u.full} onDark={!!u.theme.night} />
+            <Navbar links={unitNav(u)} view={u.id} title={u.name} sub={u.full} onDark={!!u.theme.night} />
             <main>
                 <Hero u={u} />
                 {extra && <Greeting u={u} extra={extra} />}

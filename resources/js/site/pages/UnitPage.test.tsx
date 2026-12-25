@@ -33,6 +33,19 @@ describe('Halaman unit — foto dari data', () => {
     });
 });
 
+describe('Halaman unit — ikon butir', () => {
+    it('pilar dan program: ikon tanpa pembungkus, warnanya bergiliran', () => {
+        render(<UnitPage u={sdit()} />);
+
+        for (const id of ['profil', 'program']) {
+            const cards = Array.from(document.getElementById(id)!.querySelectorAll<HTMLElement>('[data-butir]'));
+            expect(cards.length).toBeGreaterThan(1);
+            cards.forEach((card) => expect(card.querySelector('svg')!.parentElement).toBe(card));
+            expect(new Set(cards.map((card) => card.style.getPropertyValue('--brand-light'))).size).toBe(Math.min(cards.length, 4));
+        }
+    });
+});
+
 describe('Halaman unit — jenjang tanpa foto potong', () => {
     const pesantren = () => units.find((u) => u.id === 'pesantren')!;
 

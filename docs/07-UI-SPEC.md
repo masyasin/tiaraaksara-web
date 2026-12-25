@@ -90,7 +90,7 @@ Tema unit disimpan di `units.theme` (JSON hex) dan dikonversi ke triplet RGB di 
 │ PIMPINAN · TENTANG (dua foto + kutipan ketua → /profil) · 10 ALASAN · KURIKULUM           │
 │ FASILITAS: rel geser → /fasilitas · PRESTASI (3) → /prestasi                              │
 │ KEHIDUPAN: mozaik + 8 foto → /galeri · VIDEO · TESTIMONI                                  │
-│ BERITA: 1 utama + 2 ringkas → /berita · AGENDA (3) → /agenda                              │
+│ BERITA: slider 9 terbaru → /berita · AGENDA (3) → /agenda                                 │
 │ LOGO PTN & mitra · FAQ umum · AMBULANS (kartu ringkas → /ambulans)                        │
 └── Footer: kontak, peta, 6 unit, media sosial, tautan halaman yang berisi ─────────────────┘
 ```
@@ -98,6 +98,10 @@ Tema unit disimpan di `units.theme` (JSON hex) dan dikonversi ke triplet RGB di 
 **Isi dari admin:** judul, paragraf, dan foto tiap seksi berasal dari blok `section`; blok draf menyembunyikan seksinya, dan seksi tanpa isi tidak dirender. Menu header, footer, dan pencarian hanya menautkan yang berisi. Label antarmuka (tombol, "Lihat semua …") tetap di kode.
 
 **Angka:** tiap angka berupa kartu berlatar lembut dengan bintang delapan kecil dan warna sendiri, bergiliran: teal portal, lalu TKIT, SDIT, SMPIT (permintaan engineer, 25 Des 2026). Dua kolom di ponsel, empat mulai 1024 px.
+
+**Butir alasan dan kurikulum** (permintaan engineer, 25 Des 2026): kartu rata dalam petak (ponsel 1 kolom, lalu 2; mulai 1024 px 3–5 kolom mengikuti jumlah butir). Ikon dipilih dari kata kunci judul (`lib/ikon.ts`) dan tidak berulang dalam satu daftar; judul tanpa kata kunci memakai ikon cadangan. Ikon tampil polos tanpa pembungkus. Warna kartu bergiliran seperti kartu angka: portal, TKIT, SDIT, SMPIT (`lib/warna.ts`). Pilar halaman jenjang memakai kartu yang sama; kartu programnya tetap putih dengan ikon berwarna bergiliran (SMKIT: singkatan kompetensi sebagai ganti ikon).
+
+**Rel fasilitas dan slider berita** (permintaan engineer, 25 Des 2026): kartu seragam (fasilitas lengkung 3:4, berita foto 16:11), tombol sebelumnya/berikutnya, bisa diseret dan digeser jari, panah papan ketik saat rel terfokus. Bergeser sendiri (berita tiap 4 dtk), tertahan saat disorot atau fokus, dan diam bila gerak dikurangi. Seretan tetikus tidak membuka tautan. Berita: 1 kartu di ponsel, 2 mulai 640 px, 3 mulai 1024 px; beranda dan halaman jenjang memakai komponen yang sama.
 
 **Pencarian** (permintaan engineer, 25 Des 2026): ikon kaca pembesar di header semua halaman, juga Ctrl+K / ⌘K, membuka popup (`<dialog>` bawaan). Mencari di data halaman yang sudah termuat (jenjang, halaman, program, fasilitas, berita, tanya jawab) tanpa rute server. Panah menelusuri hasil, Enter membuka yang teratas, Esc menutup. Di bawah 420 px tombol header portal diringkas menjadi "SPMB" agar ikon muat; nama aksesibelnya tetap "Informasi SPMB".
 
@@ -128,7 +132,8 @@ Hero bertema unit (Pesantren: langit malam, bulan sabit, bintang berkedip) → f
 - Pratinjau revisi diberi penanda "Pratinjau — belum terbit" di kiri bawah.
 
 - Daftar berita: grid 3 kolom (1 di mobile), sampul `soft`, filter unit sebagai chip.
-- Detail: lebar baca 680 px, sampul penuh, tanggal WIB, tombol bagikan WhatsApp.
+- Daftar dan detail berita memakai menu header yang sama dengan beranda hostnya, dengan "Berita" tertandai; di host jenjang ada "Beranda" untuk kembali. Pada 1024–1279 px jarak menu dirapatkan dan judul header 16 px agar nama jenjang tetap satu baris.
+- Detail: lebar baca 680 px, sampul penuh, tanggal WIB, tombol bagikan WhatsApp. Mulai 1024 px ada kolom samping "Berita Terbaru" (5 berita, lengket); di bawahnya daftar itu pindah ke bawah artikel. "Berita Lainnya" (3 kartu) selalu di bawah. Berita yang tampil di satu daftar tidak diulang di daftar lain (permintaan engineer, 25 Des 2026).
 - 404/500: ilustrasi lengkung + tautan 6 unit + tombol beranda.
 - Privasi: teks dari pengaturan + tanggal pembaruan.
 

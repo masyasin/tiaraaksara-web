@@ -28,7 +28,7 @@
 | GET | `/berita` | `site.news.index` · `unit.news.index` | `NewsIndex` | `posts[]`, `meta`, `filter.unit` | FR-004 |
 | GET | `/berita/halaman/{n}` | `site.news.page` · `unit.news.page` | `NewsIndex` | sama; `halaman/1` dialihkan 301 ke alamat tanpa nomor | FR-004 |
 | GET | `/berita/unit/{unit}[/halaman/{n}]` (apex saja) | `site.news.unit` · `site.news.unit.page` | `NewsIndex` | disaring per jenjang | FR-004 |
-| GET | `/berita/{slug}` | `site.news.show` · `unit.news.show` | `NewsShow` | `post` (HTML tersanitasi), `related[3]`; canonical ke domain utama | FR-004 |
+| GET | `/berita/{slug}` | `site.news.show` · `unit.news.show` | `NewsShow` | `post` (HTML tersanitasi), `related[3]`, `latest[5]` (tanpa berita ini dan `related`); canonical ke domain utama | FR-004 |
 | GET | `/privasi` | `site.privacy` · `unit.privacy` | Blade | teks pengaturan sebagai Markdown; HTML mentah dibuang, tautan tidak aman ditolak | FR-009 |
 | GET | `/spmb` (apex saja) | `site.spmb` | `SpmbPage` (dipilih dari alamat) | data halaman yang sama dengan beranda portal; hanya informasi, tanpa formulir | FR-011 |
 | GET | `/daftar` | `site.daftar` | — (302) | — | FR-011 |
@@ -57,13 +57,13 @@ type SpmbState = { status: 'open' | 'soon' | 'closed'; periodLabel: string | nul
 type ResponsiveImage = { src: string; srcset: string; width: number; height: number; alt: string; lqip: string | null };
 ```
 
-Data halaman publik juga memuat `heroSlides[]` (dengan `link`), `programs[]`, `facilities[]`, `news[]` (`unit: null` = berita yayasan; di host unit hanya berita unit itu), `spmbSteps[]`, dan `images` per unit; tiap foto berupa `ResponsiveImage | null` dari media library.
+Data halaman publik juga memuat `heroSlides[]` (dengan `link`), `programs[]`, `facilities[]`, `news[]` (9 terbaru; `unit: null` = berita yayasan; di host unit hanya berita unit itu), `spmbSteps[]`, dan `images` per unit; tiap foto berupa `ResponsiveImage | null` dari media library.
 
 Isi yang dapat disunting admin (rancangan portal dinamis §5): `sections` (judul, paragraf, foto, `hidden` per kunci seksi; juga `units[].sections`), `ribbon[]`, `curriculum[]`, `videos[]`, `partners` (`ptn`, `industri`, `strategis`), `leaders[]`, `chairman`, `sambutanPhoto`, `achievements[3]`, `gallery[8]`, `events[3]`, `downloads[]`, `pages[]` (slug dan judul halaman terbit), dan `nav` (`profil`, `fasilitas`, `galeri`: menu yang tujuannya berisi).
 
 Halaman selain beranda dan berita menambah `page` (bentuknya di tabel §2, tipe `SubPage` di `resources/js/site/types/page-data.ts`). Alamat halaman domain utama yang berisi konten masuk sitemap; meta dan canonical halaman teks mengikuti judul, lead, sampul, dan isian SEO halaman itu.
 
-Halaman berita menambah `newsPage`: daftar `{ view: 'index', posts, meta: { page, lastPage, total }, filter: { unit } }` atau detail `{ view: 'show', post, related }`. Paginasi dan saringan berupa segmen alamat karena kunci cache halaman mengabaikan query string.
+Halaman berita menambah `newsPage`: daftar `{ view: 'index', posts, meta: { page, lastPage, total }, filter: { unit } }` atau detail `{ view: 'show', post, related, latest }`. Paginasi dan saringan berupa segmen alamat karena kunci cache halaman mengabaikan query string.
 
 Data dikirim di `<script type="application/json" id="page-data" nonce="…">` (ADR-002). Seluruh string sudah di-escape oleh `Js::from()`/`json_encode` dengan `JSON_HEX_TAG`.
 

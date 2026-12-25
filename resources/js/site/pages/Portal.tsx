@@ -1,14 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
-import { Ambulance, BookOpen, ChevronLeft, ChevronRight, Play } from 'lucide-react';
+import { Ambulance, Play } from 'lucide-react';
 import { site, waLink } from '@/data/site';
-import { unitById, units } from '@/data/units';
-import { useDragScroll } from '@/lib/drag';
+import { units } from '@/data/units';
+import { useAutoRow } from '@/lib/auto-row';
+import { ikonDaftar } from '@/lib/ikon';
 import { judul } from '@/lib/judul';
-import { newsPath, postPath } from '@/lib/news';
+import { newsPath } from '@/lib/news';
+import { NewsCarousel } from '@/components/NewsCarousel';
+import { RowArrows } from '@/components/RowArrows';
 import { hasPage, type NavItem } from '@/lib/pages';
 import { reduced } from '@/lib/reveal';
 import { hrefFor } from '@/lib/routing';
 import { paragraphs, sectionOf } from '@/lib/sections';
+import { warnaKartu } from '@/lib/warna';
 import { Star, rgb } from '@/components/ornaments';
 import { AchievementCard, EventRow, MediaImage, PersonCard, PhotoGrid } from '@/components/cards';
 import { Photo } from '@/components/Photo';
@@ -17,7 +21,7 @@ import { Rise, Stagger } from '@/components/motion-root';
 import { HeroSlider } from '@/components/HeroSlider';
 import { Footer, MoreLink, Navbar, SectionHead, Testimonials, ThemeScope, themeVars } from '@/components/layout';
 import { FaqList } from '@/components/FaqList';
-import type { NewsTeaser, Partner, SectionKey, Unit } from '@/types/page-data';
+import type { Partner, SectionKey, Unit } from '@/types/page-data';
 
 const T = site.portalTheme;
 
@@ -65,16 +69,13 @@ function Angka() {
     const head = section('angka');
     if (!head || site.stats.length === 0) return null;
 
-    // Warna bergiliran: portal lalu jenjang yang rona-nya paling jauh berbeda (07 §3.1).
-    const colors = [T, ...units.filter((u) => ['tkit', 'sdit', 'smpit'].includes(u.id)).map((u) => u.theme)];
-
     return (
         <section id="angka" className="pt-[clamp(36px,4.5vw,56px)]">
             <div className="wrap">
                 {head.title && <h2 className="sr-only">{head.title}</h2>}
                 <Stagger as="dl" className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
                     {site.stats.map((x, i) => (
-                        <Rise key={x.label} style={themeVars(colors[i % colors.length] ?? T)} className="theme-scope angka-kartu flex flex-col-reverse justify-end rounded-[28px] bg-soft px-3 py-7 text-center sm:py-8">
+                        <Rise key={x.label} style={themeVars(warnaKartu(i))} className="theme-scope angka-kartu flex flex-col-reverse justify-end rounded-[28px] bg-soft px-3 py-7 text-center sm:py-8">
                             <dt className="mt-3 text-[15px] leading-snug text-ink/70">{x.label}</dt>
                             <dd><Counter to={x.value} suffix={x.suffix} className="font-display text-[clamp(38px,5vw,68px)] font-bold leading-none tracking-tight text-tint" /></dd>
                         </Rise>
@@ -242,36 +243,46 @@ function Kehidupan() {
     );
 }
 
-/** Daftar dua kolom dengan judul menempel di kiri: alasan memilih dan kurikulum. */
-function PointList({ id, sectionKey, items, icon: Icon, more }: {
+/** Kolom mengikuti jumlah butir, agar baris terakhir tidak menyisakan satu kartu sendirian. */
+const pointColumns = (count: number): string => {
+    if (count % 5 === 0) return 'sm:grid-cols-2 lg:grid-cols-5';
+    if (count % 4 === 0) return 'sm:grid-cols-2 lg:grid-cols-4';
+
+    return 'sm:grid-cols-2 lg:grid-cols-3';
+};
+
+/** Kartu butir berikon: alasan memilih dan kurikulum. */
+function PointList({ id, sectionKey, items, more }: {
     id: string;
     sectionKey: SectionKey;
     items: { t: string; d: string }[];
-    icon: typeof Star | typeof BookOpen;
     more?: { href: string; label: string };
 }) {
     const head = section(sectionKey);
     if (!head || items.length === 0) return null;
+    const icons = ikonDaftar(items.map((item) => item.t));
 
     return (
         <section id={id} className="band">
-            <div className="wrap grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20">
-                <div className="reveal lg:sticky lg:top-28 lg:self-start">
-                    {head.title && <h2 className="h-section text-head">{judul(head.title)}</h2>}
-                    {head.lead && <p className="lead mt-5 max-w-[40ch] text-ink/70">{head.lead}</p>}
-                    {more && <a href={more.href} className="btn btn-line mt-6">{more.label}</a>}
-                </div>
-                <ul className="grid gap-x-10 gap-y-7 sm:grid-cols-2">
-                    {items.map((r, i) => (
-                        <li key={r.t} className="reveal flex gap-4" style={at((i % 2) * 80)}>
-                            <span className="mt-1 grid h-9 w-9 flex-none place-items-center rounded-full bg-soft"><Icon size={14} className="text-tint" /></span>
-                            <span>
-                                <span className="block font-display text-[19px] leading-snug text-head sm:text-[21px]">{judul(r.t)}</span>
-                                <span className="mt-1 block text-[15px] text-ink/70">{r.d}</span>
-                            </span>
-                        </li>
-                    ))}
-                </ul>
+            <div className="wrap">
+                <SectionHead title={head.title} lead={head.lead} />
+                <Stagger as="ul" className={`grid gap-4 sm:gap-5 ${pointColumns(items.length)}`}>
+                    {items.map((r, i) => {
+                        const Icon = icons[i]!;
+
+                        return (
+                            // Ponsel: ikon di samping agar ringkas; layar lebar: ikon di atas.
+                            <Rise as="li" key={r.t} style={themeVars(warnaKartu(i))} className="theme-scope flex gap-4 rounded-[24px] bg-soft p-5 sm:flex-col sm:gap-5 sm:p-6">
+                                <Icon size={34} strokeWidth={1.6} aria-hidden className="flex-none self-start text-tint" />
+                                <span>
+                                    <span className="block font-display text-[18px] font-bold leading-snug text-head sm:text-[19px]">{judul(r.t)}</span>
+                                    <span className="mt-1.5 block text-[15px] leading-relaxed text-ink/70">{r.d}</span>
+                                </span>
+                            </Rise>
+                        );
+                    })}
+                </Stagger>
+                {more && <MoreLink href={more.href}>{more.label}</MoreLink>}
             </div>
         </section>
     );
@@ -281,23 +292,9 @@ const FASILITAS_AUTOPLAY_MS = 3500;
 
 function Fasilitas() {
     const row = useRef<HTMLDivElement>(null);
-    const [paused, setPaused] = useState(false);
-    const move = (d: number) => row.current?.scrollBy({ left: d * row.current.clientWidth * 0.75, behavior: 'smooth' });
-    useDragScroll(row);
     const head = section('fasilitas');
     const shown = head !== null && site.facilities.length > 0;
-
-    useEffect(() => {
-        if (reduced() || !shown) return;
-        const t = setInterval(() => {
-            if (paused) return;
-            const el = row.current;
-            if (!el) return;
-            const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 8;
-            el.scrollTo({ left: atEnd ? 0 : el.scrollLeft + el.clientWidth * 0.75, behavior: 'smooth' });
-        }, FASILITAS_AUTOPLAY_MS);
-        return () => clearInterval(t);
-    }, [paused, shown]);
+    const { move, rowProps } = useAutoRow(row, { enabled: shown, ms: FASILITAS_AUTOPLAY_MS });
 
     if (!shown) return null;
 
@@ -306,19 +303,13 @@ function Fasilitas() {
             <div className="wrap">
                 <div className="flex flex-wrap items-end justify-between gap-6">
                     <SectionHead title={head.title} lead={head.lead} className="!mb-0" align="left" />
-                    <div className="reveal flex gap-2">
-                        <button aria-label="Fasilitas sebelumnya" onClick={() => move(-1)} className="grid h-12 w-12 place-items-center rounded-full bg-white text-deep shadow-[0_8px_24px_-12px_rgba(9,40,52,.4)]"><ChevronLeft size={20} /></button>
-                        <button aria-label="Fasilitas berikutnya" onClick={() => move(1)} className="grid h-12 w-12 place-items-center rounded-full bg-white text-deep shadow-[0_8px_24px_-12px_rgba(9,40,52,.4)]"><ChevronRight size={20} /></button>
-                    </div>
+                    <RowArrows label="Fasilitas" onMove={move} className="reveal" />
                 </div>
-                <div ref={row} className="snap-x-row drag-row mt-8" tabIndex={0} aria-label="Galeri fasilitas"
-                    onKeyDown={(e) => { if (e.key === 'ArrowRight') move(1); if (e.key === 'ArrowLeft') move(-1); }}
-                    onPointerEnter={() => setPaused(true)} onPointerLeave={() => setPaused(false)}
-                    onFocusCapture={() => setPaused(true)} onBlurCapture={() => setPaused(false)}>
+                <div ref={row} className="snap-x-row drag-row mt-8" aria-label="Galeri fasilitas" {...rowProps}>
                     {site.facilities.map((f, i) => (
-                        <figure key={i} className={`group w-[78vw] flex-none sm:w-[340px] ${i % 2 ? 'sm:mt-[60px]' : ''}`}>
-                            <Photo image={f.image} sizes="(min-width: 640px) 340px, 78vw" alt={f.name} theme={T} shape={i % 2 ? 'soft' : 'arch'} className={`h-[340px] w-full sm:h-[420px] ${i % 2 ? 'sm:h-[410px]' : 'sm:h-[470px]'}`} />
-                            <figcaption className="mt-4 font-display text-[19px] text-head sm:text-[21px]">{judul(f.name)}</figcaption>
+                        <figure key={i} className="group w-[78%] flex-none sm:w-[calc((100%-20px)/2)] lg:w-[calc((100%-60px)/4)]">
+                            <Photo image={f.image} sizes="(min-width: 1024px) 290px, (min-width: 640px) 45vw, 78vw" alt={f.name} theme={T} shape="arch" className="aspect-[3/4] w-full" />
+                            <figcaption className="mt-4 text-center font-display text-[18px] text-head sm:text-[20px]">{judul(f.name)}</figcaption>
                         </figure>
                     ))}
                 </div>
@@ -449,43 +440,15 @@ function Ambulans() {
     );
 }
 
-/** Satu berita utama besar; sisanya ringkas di sampingnya. */
-function Kabar({ n, utama }: { n: NewsTeaser; utama: boolean }) {
-    const u = n.unit ? unitById[n.unit] : undefined;
-    // TKIT: teks kecil memakai accentText (bukan brand) — 07 §2.3, kontras ≥ 4,5:1.
-    // Berita yayasan memakai warna portal yang ikut tema gelap.
-    const textColor = u ? rgb(u.theme.accentText ?? u.theme.brand) : 'rgb(var(--brand))';
-    const tag = <span className="mt-2 flex items-center gap-2 text-[14px] font-semibold" style={{ color: textColor }}><span className="h-2 w-2 flex-none rounded-full" style={{ background: textColor }} />{u?.name ?? 'Yayasan'}</span>;
-
-    return (
-        <a href={postPath(n.slug)} className={`group ${utama ? 'block' : 'grid grid-cols-[104px_minmax(0,1fr)] items-center gap-4 sm:grid-cols-[200px_minmax(0,1fr)] sm:gap-6'}`}>
-            <Photo image={n.image} sizes={utama ? '(min-width: 1024px) 660px, 90vw' : '200px'} alt={n.t} theme={u?.theme ?? T} shape="soft" className={`w-full ${utama ? 'aspect-[16/11]' : 'aspect-square'}`} />
-            <div>
-                <h3 className={`font-display leading-snug text-head decoration-brand underline-offset-4 group-hover:underline ${utama ? 'mt-5 text-[clamp(22px,2.6vw,36px)]' : 'text-[17px] sm:text-[20px]'}`}>{judul(n.t)}</h3>
-                {utama && <p className="mt-2 max-w-[58ch] text-[15px] text-ink/70">{n.d}</p>}
-                {tag}
-            </div>
-        </a>
-    );
-}
-
 function Berita() {
-    const [utama, ...lainnya] = site.news;
     const head = section('berita');
-    if (!head || !utama) return null;
+    if (!head || site.news.length === 0) return null;
 
     return (
-        <section id="berita" className="band">
+        <section id="berita" className="band overflow-hidden">
             <div className="wrap">
                 <SectionHead title={head.title} lead={head.lead} />
-                <Stagger className={`grid gap-10 ${lainnya.length > 0 ? 'lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-12' : ''}`}>
-                    <Rise><Kabar n={utama} utama /></Rise>
-                    {lainnya.length > 0 && (
-                        <Rise className="grid content-start gap-8">
-                            {lainnya.map((n, i) => <Kabar key={i} n={n} utama={false} />)}
-                        </Rise>
-                    )}
-                </Stagger>
+                <NewsCarousel news={site.news} />
                 <MoreLink href={newsPath(null, 1)}>Lihat semua berita</MoreLink>
             </div>
         </section>
@@ -569,8 +532,8 @@ export function Portal() {
                 <Jenjang />
                 <Pimpinan />
                 <Tentang />
-                <PointList id="alasan" sectionKey="alasan" items={site.reasons} icon={Star} />
-                <PointList id="kurikulum" sectionKey="kurikulum" items={site.curriculum} icon={BookOpen} more={hasPage('kurikulum') ? { href: '/kurikulum', label: 'Lihat kurikulum lengkap' } : undefined} />
+                <PointList id="alasan" sectionKey="alasan" items={site.reasons} />
+                <PointList id="kurikulum" sectionKey="kurikulum" items={site.curriculum} more={hasPage('kurikulum') ? { href: '/kurikulum', label: 'Lihat kurikulum lengkap' } : undefined} />
                 <Fasilitas />
                 <Prestasi />
                 <Kehidupan />

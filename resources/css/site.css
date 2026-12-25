@@ -202,7 +202,7 @@ Hero slider: teks slide aktif naik per kata (animasi diputar ulang tiap kali
 /* Rel yang bisa digeser dengan tetikus (`useDragScroll`). */
 .drag-row { cursor: grab; }
 .drag-row:active { cursor: grabbing; }
-.drag-row img { -webkit-user-drag: none; user-select: none; }
+.drag-row img, .drag-row a { -webkit-user-drag: none; user-select: none; }
 
 /* Lengkung sepusat mengembang dari dasar, bintang berputar masuk; sekali saat dimuat. */
 @keyframes gate-ring { from { opacity: 0; transform: scale(.93); } }

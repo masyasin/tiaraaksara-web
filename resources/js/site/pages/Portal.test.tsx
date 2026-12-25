@@ -1,5 +1,5 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { site } from '@/data/site';
 import { units } from '@/data/units';
 import { responsiveImage, restoreData, setSpmb } from '@/test/data';
@@ -124,6 +124,88 @@ describe('Portal — berita dari data', () => {
 
         expect(section('berita')).toBeNull();
         expect(navButton('Berita')).toHaveLength(0);
+    });
+});
+
+describe('Portal — ikon butir', () => {
+    it.each(['alasan', 'kurikulum'])('seksi %s: tiap butir punya ikonnya sendiri', (id) => {
+        render(<Portal />);
+
+        const icons = Array.from(section(id)!.querySelectorAll('li svg'), (svg) => svg.getAttribute('class'));
+        expect(icons.length).toBe(section(id)!.querySelectorAll('li').length);
+        expect(new Set(icons).size).toBe(icons.length);
+    });
+
+    it.each(['alasan', 'kurikulum'])('seksi %s: ikon tanpa pembungkus', (id) => {
+        render(<Portal />);
+
+        section(id)!.querySelectorAll('li').forEach((card) => expect(card.querySelector('svg')!.parentElement).toBe(card));
+    });
+
+    it('warna kartu bergiliran: yang bersebelahan maupun yang di bawahnya tidak sama', () => {
+        render(<Portal />);
+        const warna = Array.from(section('alasan')!.querySelectorAll<HTMLElement>('li'), (card) => card.style.getPropertyValue('--soft-light'));
+
+        expect(new Set(warna).size).toBeGreaterThanOrEqual(4);
+        warna.forEach((satu, i) => {
+            expect(satu).not.toBe(warna[i + 1]);
+            expect(satu).not.toBe(warna[i + 5]);
+        });
+    });
+});
+
+describe('Portal — berita bisa digeser', () => {
+    const banyak = () => Array.from({ length: 9 }, (_, i) => ({ slug: `kabar-${i}`, unit: null, t: `Kabar ${i}`, d: 'Ringkasan', image: null }));
+    const originalMatchMedia = window.matchMedia;
+    const originalScrollTo = HTMLElement.prototype.scrollTo;
+
+    afterEach(() => {
+        window.matchMedia = originalMatchMedia;
+        HTMLElement.prototype.scrollTo = originalScrollTo;
+        vi.useRealTimers();
+    });
+
+    it('semua berita dari server tampil, dengan tombol sebelumnya dan berikutnya', () => {
+        site.news = banyak();
+        render(<Portal />);
+
+        const news = within(section('berita')!);
+        expect(news.getByRole('button', { name: 'Berita sebelumnya' })).toBeInTheDocument();
+        expect(news.getByRole('button', { name: 'Berita berikutnya' })).toBeInTheDocument();
+        expect(news.getAllByRole('link').map((a) => a.getAttribute('href')))
+            .toEqual([...site.news.map((n) => `/berita/${n.slug}`), '/berita']);
+    });
+
+    it('bergeser sendiri, dan berhenti selagi disorot', () => {
+        const scrollTo = vi.fn();
+        HTMLElement.prototype.scrollTo = scrollTo;
+        vi.useFakeTimers();
+        site.news = banyak();
+        site.facilities = [];
+        render(<Portal />);
+        const row = within(section('berita')!).getByLabelText('Daftar berita terbaru');
+
+        act(() => { vi.advanceTimersByTime(4000); });
+        expect(scrollTo).toHaveBeenCalled();
+
+        scrollTo.mockClear();
+        fireEvent.pointerEnter(row);
+        act(() => { vi.advanceTimersByTime(12000); });
+        expect(scrollTo).not.toHaveBeenCalled();
+    });
+
+    it('gerak dikurangi: tidak bergeser sendiri', () => {
+        window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+            matches: query.includes('prefers-reduced-motion'), media: query, addEventListener: vi.fn(), removeEventListener: vi.fn(),
+        }));
+        const scrollTo = vi.fn();
+        HTMLElement.prototype.scrollTo = scrollTo;
+        vi.useFakeTimers();
+        site.news = banyak();
+        render(<Portal />);
+
+        act(() => { vi.advanceTimersByTime(12000); });
+        expect(scrollTo).not.toHaveBeenCalled();
     });
 });
 
