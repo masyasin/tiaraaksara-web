@@ -199,7 +199,8 @@ test.describe('T-024 — navbar portal', () => {
         await expect(mark).toHaveCSS('opacity', '0');
 
         for (const label of ['Profil', 'Fasilitas']) {
-            const item = nav.getByRole('button', { name: label });
+            // Tombol gulir selama seksinya di beranda, tautan setelah halamannya terbit.
+            const item = nav.locator('a, button').filter({ hasText: new RegExp(`^${label}$`) });
             await item.hover();
             await expect(mark).toHaveCSS('opacity', '1');
             const target = (await item.boundingBox())!;

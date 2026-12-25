@@ -49,7 +49,8 @@ function TextPage({ page }: { page: Of<'text'> | Of<'profile'> }) {
             <article className="pb-16">
                 <Header title={page.title} lead={page.lead} narrow />
                 <div className={NARROW}>
-                    {page.image && <MediaImage image={page.image} sizes="(min-width: 920px) 832px, 90vw" className="mb-9 aspect-[16/9] w-full rounded-[28px] object-cover" />}
+                    {/* Rasio asli: gambar halaman sering berupa poster bertulisan, jangan dipotong. */}
+                    {page.image && <MediaImage image={page.image} sizes="(min-width: 920px) 832px, 90vw" className="mb-9 h-auto w-full rounded-[28px]" />}
                     <SafeHtml html={page.html} className={PROSE} />
                 </div>
             </article>

@@ -212,6 +212,26 @@ test.describe('T-024 — header dan menu di ponsel', () => {
     });
 });
 
+test.describe('T-026 — gambar halaman tampil utuh', () => {
+    for (const width of [390, 1440]) {
+        test(`${width}px: poster ambulans tidak terpotong`, async ({ page }) => {
+            await page.setViewportSize({ width, height: 900 });
+            await page.goto('http://tiara.test/ambulans', { waitUntil: 'load' });
+            const image = page.locator('main article img').first();
+            await expect(image).toBeVisible();
+
+            const ratio = await image.evaluate(async (element: HTMLImageElement) => {
+                await element.decode();
+                const box = element.getBoundingClientRect();
+
+                return { shown: box.width / box.height, natural: element.naturalWidth / element.naturalHeight };
+            });
+
+            expect(Math.abs(ratio.shown - ratio.natural)).toBeLessThan(0.02);
+        });
+    }
+});
+
 test.describe('Informasi SPMB — satu tautan, halaman di tab baru', () => {
     for (const { width, height, mobile } of [
         { width: 390, height: 844, mobile: true },
@@ -226,7 +246,8 @@ test.describe('Informasi SPMB — satu tautan, halaman di tab baru', () => {
             const link = scope.getByRole('link', { name: /Informasi SPMB/ });
             await expect(link).toHaveCount(1);
             await expect(link).toBeInViewport({ ratio: 1 });
-            if (mobile) await expect(scope.locator('a')).toHaveCount(1);
+            // Menu juga memuat tautan halaman yang sudah terbit; jalan ke pendaftaran tetap satu.
+            if (mobile) await expect(scope.locator('a[href$="/spmb"], a[href*="/daftar"]')).toHaveCount(1);
             // Menu terbuka sudah punya tombolnya; tombol yang sama di header disembunyikan.
             if (mobile) await expect(page.locator('header nav + div').getByRole('link', { name: /Informasi SPMB/ })).toHaveCount(0);
 

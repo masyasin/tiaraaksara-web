@@ -120,6 +120,8 @@ it('mengisi seluruh teks dan gambar yang sekarang tampil, terbit, saat dijalanka
         ->and($ambulans->is_system)->toBeTrue()
         ->and($ambulans->body_html)->toContain('Biaya steam mobil Rp 60.000 ditanggung pengguna.')
         ->and($ambulans->getFirstMedia(MediaCollection::PAGE_COVER))->not->toBeNull()
+        // Poster tampil selebar kolom baca (832 px); thumbnail 300 px jadi buram.
+        ->and(getimagesize($ambulans->getFirstMedia(MediaCollection::PAGE_COVER)->getPath())[0])->toBeGreaterThanOrEqual(832)
         // Halaman profil dan kurikulum milik seeder konten lama.
         ->and(Page::query()->whereIn('slug', ['profil', 'kurikulum'])->count())->toBe(0);
 
