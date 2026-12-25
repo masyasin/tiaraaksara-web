@@ -150,7 +150,7 @@ export type NewsArticle = NewsCard & { units: UnitId[]; html: string };
 /** Data khusus `/berita` dan `/berita/{slug}` (FR-004). */
 export type NewsPage =
     | { view: 'index'; posts: NewsCard[]; meta: { page: number; lastPage: number; total: number }; filter: { unit: UnitId | null } }
-    | { view: 'show'; post: NewsArticle; related: NewsCard[] };
+    | { view: 'show'; post: NewsArticle; related: NewsCard[]; latest: NewsCard[] };
 
 export type Ambulance = { enabled: boolean; phone: string; phoneLabel: string; text: string };
 

@@ -40,7 +40,7 @@ export default function App() {
             );
         }
         if (news?.view === 'index') return <NewsIndex view={view} data={news} />;
-        if (news?.view === 'show') return <NewsShow view={view} post={news.post} related={news.related} />;
+        if (news?.view === 'show') return <NewsShow view={view} post={news.post} related={news.related} latest={news.latest} />;
         if (unit) return <UnitPage u={unitById[unit]} extra={content?.view === 'unit' ? content : undefined} />;
 
         return isSpmbPage() ? <SpmbPage /> : <Portal />;

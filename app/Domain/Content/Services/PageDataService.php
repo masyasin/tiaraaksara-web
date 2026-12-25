@@ -111,10 +111,11 @@ final class PageDataService
     }
 
     /**
-     * Detail + 3 berita terkait: yang berbagi unit lebih dulu, sisanya
-     * terbaru. HTML disanitasi ulang saat render (SEC-009).
+     * Detail + 3 berita terkait (yang berbagi unit lebih dulu, sisanya
+     * terbaru) + 5 terbaru lain untuk kolom samping. HTML disanitasi ulang
+     * saat render (SEC-009).
      *
-     * @return array{view: 'show', post: array<string, mixed>, related: list<array<string, mixed>>}
+     * @return array{view: 'show', post: array<string, mixed>, related: list<array<string, mixed>>, latest: list<array<string, mixed>>}
      */
     public function newsShow(Post $post, ?string $unit): array
     {
@@ -130,6 +131,11 @@ final class PageDataService
             ->take(3)
             ->get();
 
+        $latest = $this->latestPosts($unit)
+            ->whereKeyNot([$post->getKey(), ...$related->modelKeys()])
+            ->take(5)
+            ->get();
+
         return [
             'view' => 'show',
             'post' => [
@@ -138,6 +144,7 @@ final class PageDataService
                 'html' => app(HtmlSanitizer::class)->clean((string) $post->body_html),
             ],
             'related' => $this->newsCards($related, $unit),
+            'latest' => $this->newsCards($latest, $unit),
         ];
     }
 
@@ -815,15 +822,16 @@ final class PageDataService
     }
 
     /**
-     * Tiga berita tayang terbaru (08 §4). Penyaringan dilakukan di query agar
-     * `take(3)` menghitung baris yang benar-benar tampil.
+     * Sembilan berita tayang terbaru untuk penggeser beranda (08 §4).
+     * Penyaringan dilakukan di query agar `take` menghitung baris yang
+     * benar-benar tampil.
      *
      * @return list<array{slug: string, unit: string|null, t: string, d: string, image: array<string, mixed>|null}>
      */
     private function news(?string $unit): array
     {
         return $this->latestPosts($unit)
-            ->take(3)
+            ->take(9)
             ->get()
             ->map(fn (Post $post): array => [
                 'unit' => $unit ?? $post->units->first()?->slug,

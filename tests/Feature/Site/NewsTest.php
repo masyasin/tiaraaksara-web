@@ -213,6 +213,9 @@ it('menyajikan detail berita beserta tiga berita terkait', function (): void {
     newsPost('Lain terbaru', 1, $tkit);
     newsPost('Lain kedua', 2);
     newsPost('Lain ketiga', 3);
+    foreach (range(4, 8) as $hours) {
+        newsPost("Lain $hours", $hours);
+    }
     Post::factory()->forUnits($sdit)->create(['title' => 'Draf SDIT']);
 
     $response = $this->get(newsUrl('/berita/lomba-sains'))->assertOk();
@@ -223,7 +226,9 @@ it('menyajikan detail berita beserta tiga berita terkait', function (): void {
         ->and($news['post']['slug'])->toBe($post->slug)
         ->and($news['post']['units'])->toBe(['sdit'])
         ->and($news['post']['html'])->toBe('<p>Isi <strong>lomba</strong>.</p>')
-        ->and(array_column($news['related'], 'title'))->toBe(['Terkait lama', 'Lain terbaru', 'Lain kedua']);
+        ->and(array_column($news['related'], 'title'))->toBe(['Terkait lama', 'Lain terbaru', 'Lain kedua'])
+        // Kolom samping: lima terbaru yang belum tampil di halaman ini.
+        ->and(array_column($news['latest'], 'title'))->toBe(['Lain ketiga', 'Lain 4', 'Lain 5', 'Lain 6', 'Lain 7']);
 });
 
 it('membatasi berita terkait pada jenjang itu di subdomain unit', function (): void {
@@ -237,7 +242,8 @@ it('membatasi berita terkait pada jenjang itu di subdomain unit', function (): v
 
     $news = newsPayload((string) $this->get(newsUrl('/berita/utama', 'sdit'))->assertOk()->getContent())['newsPage'];
 
-    expect(array_column($news['related'], 'title'))->toBe(['SDIT lain']);
+    expect(array_column($news['related'], 'title'))->toBe(['SDIT lain'])
+        ->and($news['latest'])->toBe([]);
 });
 
 it('menjawab 404 untuk berita yang belum tayang atau tidak ada', function (Closure $make): void {

@@ -92,7 +92,10 @@ describe('Daftar berita', () => {
         expect(screen.queryByRole('navigation', { name: 'Saring berita per jenjang' })).not.toBeInTheDocument();
         expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Berita SDIT');
         expect(screen.getByRole('link', { name: 'Lihat berita semua jenjang' }).getAttribute('href')).toMatch(/\/berita$/);
-        expect(screen.getByRole('link', { name: 'Beranda' }).getAttribute('href')).toMatch(/\/\/sdit\./);
+        // "Beranda" ada di menu atas dan di menu ponsel; keduanya ke beranda jenjang ini.
+        for (const home of screen.getAllByRole('link', { name: 'Beranda' })) {
+            expect(home.getAttribute('href')).toMatch(/\/\/sdit\./);
+        }
     });
 
     it('paginasi mempertahankan saringan', () => {
@@ -126,7 +129,7 @@ describe('Daftar berita', () => {
 
 describe('Detail berita', () => {
     it('judul, tanggal, jenjang, isi, dan berita terkait', () => {
-        render(<NewsShow view="portal" post={article} related={[card('lain')]} />);
+        render(<NewsShow view="portal" post={article} related={[card('lain')]} latest={[]} />);
 
         expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Kabar Lomba Sains');
         expect(screen.getByText('25 Desember 2026', { selector: 'article time' })).toHaveAttribute('datetime', article.publishedAt);
@@ -139,9 +142,43 @@ describe('Detail berita', () => {
     });
 
     it('tanpa berita terkait: seksinya hilang', () => {
-        render(<NewsShow view="portal" post={article} related={[]} />);
+        render(<NewsShow view="portal" post={article} related={[]} latest={[]} />);
 
         expect(screen.queryByRole('heading', { name: 'Berita Lainnya' })).not.toBeInTheDocument();
+    });
+
+    it('berita terbaru ada di samping, berita lainnya di bawah', () => {
+        render(<NewsShow view="portal" post={article} latest={[card('baru-a'), card('baru-b')]} related={[card('lain')]} />);
+
+        const aside = screen.getByRole('complementary', { name: 'Berita Terbaru' });
+        expect(hrefs(aside)).toEqual(['/berita/baru-a', '/berita/baru-b']);
+        expect(within(aside).getByRole('link', { name: /Kabar Baru A/ })).toHaveTextContent('25 Desember 2026');
+        expect(screen.getByRole('heading', { name: 'Berita Lainnya' })).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: /Kabar Lain/ })).toHaveAttribute('href', '/berita/lain');
+    });
+
+    it('tanpa berita terbaru: kolom sampingnya hilang', () => {
+        render(<NewsShow view="portal" post={article} related={[]} latest={[]} />);
+
+        expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
+    });
+});
+
+describe('Menu atas di halaman berita', () => {
+    const nav = () => document.querySelector<HTMLElement>('header nav')!;
+
+    it('portal: menu situs tampil, "Berita" ditandai, dan ada tombol menu untuk ponsel', () => {
+        render(<NewsShow view="portal" post={article} related={[]} latest={[]} />);
+
+        expect(hrefs(nav())).toEqual(expect.arrayContaining(['/#jenjang', '/berita']));
+        expect(within(nav()).getByRole('link', { name: 'Berita' })).toHaveAttribute('aria-current', 'page');
+        expect(screen.getByRole('button', { name: 'Buka menu' })).toBeInTheDocument();
+    });
+
+    it('subdomain jenjang: menunya menuju bagian halaman jenjang itu', () => {
+        render(<NewsIndex view="sdit" data={index({ filter: { unit: 'sdit' } })} />);
+
+        expect(hrefs(nav())).toEqual(expect.arrayContaining(['/#profil', '/#program', '/berita']));
     });
 });
 
@@ -154,7 +191,7 @@ describe('App — halaman berita dipilih dari data halaman', () => {
     });
 
     it('detail', () => {
-        window.__PAGE_DATA__ = { site, units, newsPage: { view: 'show', post: article, related: [] } } satisfies PageData;
+        window.__PAGE_DATA__ = { site, units, newsPage: { view: 'show', post: article, related: [], latest: [] } } satisfies PageData;
         render(<App />);
 
         expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Kabar Lomba Sains');

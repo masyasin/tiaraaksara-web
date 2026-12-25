@@ -80,7 +80,7 @@ function Brand({ title, sub, light, subClassName = 'max-w-[220px] truncate' }: {
             {/* Namanya tertulis di sebelahnya, jadi gambarnya dekoratif. */}
             <Logo size={44} alt="" />
             <span className="leading-tight">
-                <span className={`block font-display text-[16px] font-bold tracking-tight min-[420px]:text-[18px] xl:text-[20px] ${light ? 'text-white' : 'text-head'}`}>{title}</span>
+                <span className={`block font-display text-[16px] font-bold tracking-tight min-[420px]:text-[18px] lg:max-xl:!text-[16px] xl:text-[20px] ${light ? 'text-white' : 'text-head'}`}>{title}</span>
                 <span className={`hidden text-[13px] sm:block ${subClassName} ${light ? 'text-white/70' : 'text-ink/70'}`}>{sub}</span>
             </span>
         </span>
@@ -123,8 +123,8 @@ function ThemeToggle({ mode, onCycle, light = false, className = '' }: { mode: T
 
 /** Butir tanpa `href` menggulir ke seksi di halaman ini; dengan `href` berupa tautan. */
 export function Navbar({ links, title, sub, view, onDark, current }: { links: NavItem[]; title?: string; sub?: string; view: View; onDark?: boolean; current?: 'spmb' | 'berita' }) {
-    // Halaman SPMB dan berita tak punya jangkar beranda: cukup jalan pulang.
-    const standalone = current !== undefined;
+    // Halaman SPMB dibuka di tab baru, jadi cukup jalan pulang tanpa menu.
+    const standalone = current === 'spmb';
     const [open, setOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
     const unitId = view === 'portal' ? undefined : (view as UnitId);
@@ -161,19 +161,21 @@ export function Navbar({ links, title, sub, view, onDark, current }: { links: Na
 
     return (
         <header data-solid={solid} className={`sticky top-0 z-40 transition-[background-color,box-shadow] duration-300 ${solid ? 'bg-paper shadow-[0_10px_30px_-20px_rgba(9,40,52,.35)]' : 'bg-paper/0'}`}>
-            <div className="wrap flex h-[80px] items-center justify-between gap-2 min-[420px]:gap-4">
+            <div className="wrap flex h-[80px] items-center justify-between gap-2 min-[420px]:gap-4 lg:max-xl:!gap-2">
                 {/* Nama tautan = teks yang terlihat + tujuannya (WCAG 2.5.3). */}
                 <a href={hrefFor('portal')}>
                     <Brand title={title} sub={sub} light={light} />
                     <span className="sr-only">, ke beranda</span>
                 </a>
                 {/* Menu dan tombol tidak menyusut; bila header penuh, judul yang turun baris. */}
-                <nav className="relative hidden shrink-0 items-center gap-1 lg:flex" onPointerLeave={unpoint} onBlur={unpoint}>
+                <nav className="relative hidden shrink-0 items-center gap-1 lg:flex lg:max-xl:gap-0" onPointerLeave={unpoint} onBlur={unpoint}>
                     {links.map((l) => {
+                        const active = l.id === current;
                         const item = {
                             onPointerEnter: (e: { currentTarget: HTMLElement }) => pointAt(e.currentTarget),
                             onFocus: (e: { currentTarget: HTMLElement }) => pointAt(e.currentTarget),
-                            className: `inline-flex min-h-[44px] items-center whitespace-nowrap rounded-full px-2 text-[15px] font-medium transition-colors xl:px-3.5 ${light ? 'text-white/80 hover:bg-white/10 hover:text-white' : 'text-ink/70 hover:bg-soft hover:text-head'}`,
+                            'aria-current': active ? ('page' as const) : undefined,
+                            className: `inline-flex min-h-[44px] items-center whitespace-nowrap rounded-full px-2 text-[15px] font-medium transition-colors lg:max-xl:px-1.5 xl:px-3.5 ${active ? 'bg-soft !text-head' : ''} ${light ? 'text-white/80 hover:bg-white/10 hover:text-white' : 'text-ink/70 hover:bg-soft hover:text-head'}`,
                         };
 
                         return l.href

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { site } from '@/data/site';
 import { unitById } from '@/data/units';
+import { newsNav } from '@/lib/pages';
 import type { View } from '@/lib/routing';
 import { Footer, Navbar, ThemeScope } from './layout';
 
@@ -11,7 +12,7 @@ export function NewsShell({ view, children }: { view: View; children: ReactNode 
 
     return (
         <ThemeScope theme={theme}>
-            <Navbar links={[]}view={view} current="berita" title={u?.name} sub={u?.full} />
+            <Navbar links={newsNav(view)} view={view} current="berita" title={u?.name} sub={u?.full} />
             <main>{children}</main>
             <Footer theme={theme} view={view} />
         </ThemeScope>

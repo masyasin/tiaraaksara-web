@@ -203,11 +203,11 @@ it('tidak mengirim foto tanpa alt, kecuali ditandai dekoratif', function (): voi
         ->and($facilities[1]['image']['alt'])->toBe('');
 });
 
-it('mengirim tiga berita terbaru setelah penyaringan, termasuk berita yayasan', function (): void {
+it('mengirim sembilan berita terbaru setelah penyaringan, termasuk berita yayasan', function (): void {
     $sdit = Unit::factory()->create(['slug' => 'sdit']);
     $tutup = Unit::factory()->create(['slug' => 'smpit', 'is_active' => false]);
 
-    // Empat baris terbaru tidak boleh tampil; tidak boleh ikut menghabiskan kuota tiga.
+    // Empat baris terbaru tidak boleh tampil; tidak boleh ikut menghabiskan kuota sembilan.
     Post::factory()->create(['title' => 'Draf', 'published_at' => now()]);
     Post::factory()->published(now()->addDay())->create(['title' => 'Belum waktunya']);
     Post::factory()->published(now()->subMinute())->forUnits($tutup)->create(['title' => 'Unit nonaktif']);
@@ -217,13 +217,15 @@ it('mengirim tiga berita terbaru setelah penyaringan, termasuk berita yayasan', 
     $foundation = Post::factory()->published(now()->subHours(1))->create(['title' => 'Berita yayasan', 'excerpt' => 'Ringkas yayasan.']);
     Post::factory()->published(now()->subHours(2))->forUnits($sdit)->create(['title' => 'Berita SDIT']);
     Post::factory()->published(now()->subHours(3))->forUnits($tutup, $sdit)->create(['title' => 'Berita gabungan']);
-    Post::factory()->published(now()->subHours(4))->create(['title' => 'Keempat']);
+    foreach (range(4, 10) as $hours) {
+        Post::factory()->published(now()->subHours($hours))->create(['title' => "Ke-$hours"]);
+    }
     pdPhoto($foundation, MediaCollection::POST_COVER, 'Sampul yayasan');
 
     $news = pdSite()['news'];
 
-    expect(array_column($news, 't'))->toBe(['Berita yayasan', 'Berita SDIT', 'Berita gabungan'])
-        ->and(array_column($news, 'unit'))->toBe([null, 'sdit', 'sdit'])
+    expect(array_column($news, 't'))->toBe(['Berita yayasan', 'Berita SDIT', 'Berita gabungan', 'Ke-4', 'Ke-5', 'Ke-6', 'Ke-7', 'Ke-8', 'Ke-9'])
+        ->and(array_column(array_slice($news, 0, 3), 'unit'))->toBe([null, 'sdit', 'sdit'])
         ->and(array_keys($news[0]))->toBe(['unit', 't', 'd', 'image', 'slug'])
         ->and($news[0]['d'])->toBe('Ringkas yayasan.')
         ->and($news[1]['image'])->toBeNull();

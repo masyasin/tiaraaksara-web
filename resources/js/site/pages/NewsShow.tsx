@@ -7,17 +7,40 @@ import { at } from '@/components/motion';
 import { site } from '@/data/site';
 import { unitById } from '@/data/units';
 import { judul } from '@/lib/judul';
-import { newsPath } from '@/lib/news';
+import { newsPath, postPath } from '@/lib/news';
 import { PROSE } from '@/lib/prose';
 import { hrefFor, type View } from '@/lib/routing';
 import type { NewsArticle, NewsCard } from '@/types/page-data';
 
-export function NewsShow({ view, post, related }: { view: View; post: NewsArticle; related: NewsCard[] }) {
+/** Daftar ringkas di samping isi (di ponsel: di bawahnya). */
+function Terbaru({ items }: { items: NewsCard[] }) {
+    return (
+        <aside aria-labelledby="berita-terbaru" className="lg:sticky lg:top-28 lg:self-start">
+            <h2 id="berita-terbaru" className="font-display text-[22px] text-head">Berita Terbaru</h2>
+            <ul className="mt-5 grid gap-5">
+                {items.map((item) => (
+                    <li key={item.slug}>
+                        <a href={postPath(item.slug)} className="group grid grid-cols-[96px_minmax(0,1fr)] items-start gap-4">
+                            <Photo image={item.image} sizes="96px" alt={item.title} theme={(item.unit ? unitById[item.unit]?.theme : undefined) ?? site.portalTheme} shape="soft" className="aspect-square w-full" />
+                            <span>
+                                <h3 className="line-clamp-3 font-display text-[16px] font-bold leading-snug text-head decoration-brand underline-offset-4 group-hover:underline">{judul(item.title)}</h3>
+                                <time dateTime={item.publishedAt} className="mt-1.5 block text-[13px] text-ink/70">{item.dateLabel}</time>
+                            </span>
+                        </a>
+                    </li>
+                ))}
+            </ul>
+        </aside>
+    );
+}
+
+export function NewsShow({ view, post, related, latest }: { view: View; post: NewsArticle; related: NewsCard[]; latest: NewsCard[] }) {
     const theme = (post.unit ? unitById[post.unit]?.theme : undefined) ?? site.portalTheme;
 
     return (
         <NewsShell view={view}>
-            <article className="wrap !max-w-[880px] pb-16 pt-8 md:pt-12">
+            <div className={`wrap grid gap-14 pb-16 pt-8 md:pt-12 ${latest.length > 0 ? 'lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-16' : '!max-w-[880px]'}`}>
+            <article className="min-w-0">
                 <a href={newsPath(null, 1)} className="inline-flex min-h-[44px] items-center gap-1 text-[15px] font-semibold text-tint">
                     <ChevronLeft size={18} aria-hidden />Semua berita
                 </a>
@@ -38,6 +61,8 @@ export function NewsShow({ view, post, related }: { view: View; post: NewsArticl
                 {post.image && <Photo image={post.image} sizes="(min-width: 920px) 820px, 90vw" alt={post.title} theme={theme} className="mt-8 aspect-[16/10] w-full" eager />}
                 <SafeHtml html={post.html} className={`mt-9 ${PROSE}`} />
             </article>
+            {latest.length > 0 && <Terbaru items={latest} />}
+            </div>
 
             {related.length > 0 && (
                 <section className="band bg-soft" aria-labelledby="berita-lain">
