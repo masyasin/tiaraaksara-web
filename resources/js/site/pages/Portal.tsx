@@ -303,7 +303,8 @@ function Fasilitas() {
             <div className="wrap">
                 <div className="flex flex-wrap items-end justify-between gap-6">
                     <SectionHead title={head.title} lead={head.lead} className="!mb-0" align="left" />
-                    <RowArrows label="Fasilitas" onMove={move} className="reveal" />
+                    {/* Di layar lebar empat kartu muat sekaligus; tombol tanpa guna disembunyikan. */}
+                    <RowArrows label="Fasilitas" onMove={move} className={`reveal ${site.facilities.length > 4 ? '' : 'lg:hidden'}`} />
                 </div>
                 <div ref={row} className="snap-x-row drag-row mt-8" aria-label="Galeri fasilitas" {...rowProps}>
                     {site.facilities.map((f, i) => (

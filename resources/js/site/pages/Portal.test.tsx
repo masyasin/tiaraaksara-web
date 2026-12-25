@@ -154,6 +154,25 @@ describe('Portal — ikon butir', () => {
     });
 });
 
+describe('Portal — tombol geser fasilitas', () => {
+    const kotak = () => within(section('fasilitas')!).getByRole('button', { name: 'Fasilitas berikutnya' }).parentElement!;
+    const fasilitas = (n: number) => Array.from({ length: n }, (_, i) => ({ name: `Ruang ${i}`, image: null }));
+
+    it('disembunyikan di layar lebar bila semua kartu sudah terlihat', () => {
+        site.facilities = fasilitas(4);
+        render(<Portal />);
+
+        expect(kotak()).toHaveClass('lg:hidden');
+    });
+
+    it('tampil bila ada yang bisa digeser', () => {
+        site.facilities = fasilitas(5);
+        render(<Portal />);
+
+        expect(kotak()).not.toHaveClass('lg:hidden');
+    });
+});
+
 describe('Portal — berita bisa digeser', () => {
     const banyak = () => Array.from({ length: 9 }, (_, i) => ({ slug: `kabar-${i}`, unit: null, t: `Kabar ${i}`, d: 'Ringkasan', image: null }));
     const originalMatchMedia = window.matchMedia;
