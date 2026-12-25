@@ -97,6 +97,21 @@ it('halaman situs menautkan manifest, ikon iOS, dan warna sesuai host', function
     }
 });
 
+it('halaman publik memasang favicon yayasan', function (): void {
+    /** @var TestCase $this */
+    $domain = (string) config('tiara.domain');
+    Unit::factory()->create(['slug' => 'sdit', 'name' => 'SDIT Tiara Aksara', 'is_active' => true, 'sort_order' => 0]);
+
+    foreach (['http://'.$domain.'/', 'http://sdit.'.$domain.'/', 'http://'.$domain.'/halaman-yang-tidak-ada'] as $url) {
+        expect((string) $this->get($url)->getContent())
+            ->toContain('<link rel="icon" type="image/png" sizes="64x64" href="/images/brand/favicon-64.png">')
+            ->toContain('<link rel="icon" type="image/png" sizes="192x192" href="/images/pwa/icon-192.png">');
+    }
+
+    // Peramban dan perayap juga meminta /favicon.ico langsung; berkas kosong = tanpa ikon.
+    expect((string) file_get_contents(public_path('favicon.ico')))->toStartWith("\x00\x00\x01\x00");
+});
+
 it('host admin tidak bisa dipasang: tanpa manifest dan halaman luring', function (): void {
     /** @var TestCase $this */
     $admin = 'http://admin.'.(string) config('tiara.domain');

@@ -4,6 +4,7 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>{{ $title ?? 'Yayasan Sekolah Islam Tiara Aksara' }}</title>
+        @include('partials.favicon')
         @isset($description)
             <meta name="description" content="{{ $description }}">
         @endisset
