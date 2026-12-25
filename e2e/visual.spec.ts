@@ -34,6 +34,23 @@ async function openLight(page: Page, url: string) {
     await forceSpmbStatus(page, 'open');
     await page.goto(url, { waitUntil: 'load' });
     await page.waitForTimeout(1800);
+    await relayoutAfterFonts(page);
+}
+
+/**
+ * Bila font web datang sesudah tata letak pertama, Chromium mempertahankan lipatan
+ * `text-wrap: pretty` yang dihitung untuk font cadangan, sehingga potret berubah-ubah
+ * menurut kecepatan font. Tata ulang sekali sesudah font siap agar potretnya tetap.
+ */
+async function relayoutAfterFonts(page: Page) {
+    await page.evaluate(async () => {
+        await document.fonts.ready;
+        const main = document.querySelector('main');
+        if (!main) return;
+        main.style.display = 'none';
+        void main.offsetHeight;
+        main.style.display = '';
+    });
 }
 
 /**
