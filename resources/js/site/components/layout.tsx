@@ -56,7 +56,7 @@ export function SectionHead({ title, lead, id, className = '', align = 'center' 
                 <Star size={12} />
                 <i className="h-px w-10 bg-current opacity-30" />
             </span>
-            {lead && <p className={`reveal lead mt-3 max-w-[58ch] text-ink/65 ${center ? 'mx-auto' : ''}`} style={{ '--d': 260 } as CSSProperties}>{lead}</p>}
+            {lead && <p className={`reveal lead mt-3 max-w-[58ch] text-ink/70 ${center ? 'mx-auto' : ''}`} style={{ '--d': 260 } as CSSProperties}>{lead}</p>}
         </div>
     );
 }
@@ -77,10 +77,11 @@ function Brand({ title, sub, light, subClassName = 'max-w-[220px] truncate' }: {
 
     return (
         <span className="flex items-center min-h-[44px] gap-2 min-[420px]:gap-3 max-[419px]:[&>img]:!h-9 max-[419px]:[&>img]:!w-9">
-            <Logo size={44} />
+            {/* Namanya tertulis di sebelahnya, jadi gambarnya dekoratif. */}
+            <Logo size={44} alt="" />
             <span className="leading-tight">
                 <span className={`block font-display text-[16px] font-bold tracking-tight min-[420px]:text-[18px] xl:text-[20px] ${light ? 'text-white' : 'text-head'}`}>{title}</span>
-                <span className={`hidden text-[13px] sm:block ${subClassName} ${light ? 'text-white/70' : 'text-ink/55'}`}>{sub}</span>
+                <span className={`hidden text-[13px] sm:block ${subClassName} ${light ? 'text-white/70' : 'text-ink/70'}`}>{sub}</span>
             </span>
         </span>
     );
@@ -161,8 +162,10 @@ export function Navbar({ links, title, sub, view, onDark, current }: { links: Na
     return (
         <header data-solid={solid} className={`sticky top-0 z-40 transition-[background-color,box-shadow] duration-300 ${solid ? 'bg-paper shadow-[0_10px_30px_-20px_rgba(9,40,52,.35)]' : 'bg-paper/0'}`}>
             <div className="wrap flex h-[80px] items-center justify-between gap-2 min-[420px]:gap-4">
-                <a href={hrefFor('portal')} aria-label="Ke beranda">
+                {/* Nama tautan = teks yang terlihat + tujuannya (WCAG 2.5.3). */}
+                <a href={hrefFor('portal')}>
                     <Brand title={title} sub={sub} light={light} />
+                    <span className="sr-only">, ke beranda</span>
                 </a>
                 {/* Menu dan tombol tidak menyusut; bila header penuh, judul yang turun baris. */}
                 <nav className="relative hidden shrink-0 items-center gap-1 lg:flex" onPointerLeave={unpoint} onBlur={unpoint}>
@@ -187,7 +190,7 @@ export function Navbar({ links, title, sub, view, onDark, current }: { links: Na
                 </nav>
                 <div className="flex shrink-0 items-center gap-1.5 min-[420px]:gap-2 lg:max-xl:gap-1">
                     {view !== 'portal' && (
-                        <a href={hrefFor('portal')} className={`hidden min-h-[44px] items-center whitespace-nowrap px-3 text-[14px] font-medium 2xl:flex ${light ? 'text-white/70 hover:text-white' : 'text-ink/60 hover:text-head'}`}>Semua Jenjang</a>
+                        <a href={hrefFor('portal')} className={`hidden min-h-[44px] items-center whitespace-nowrap px-3 text-[14px] font-medium 2xl:flex ${light ? 'text-white/70 hover:text-white' : 'text-ink/70 hover:text-head'}`}>Semua Jenjang</a>
                     )}
                     <SiteSearch light={light} onOpen={closeMenu} />
                     <ThemeToggle mode={mode} onCycle={cycleTheme} light={light} className={standalone ? '' : 'hidden min-[420px]:grid'} />
@@ -269,7 +272,7 @@ export function Testimonials({ items }: { items: Testimonial[] }) {
                         <blockquote className="mt-6 max-w-[30ch] font-display text-[clamp(26px,3.2vw,40px)] leading-[1.25] text-head">{t.summary}</blockquote>
                         <figcaption className="mt-8">
                             <span className="block font-semibold text-head">{t.name}</span>
-                            <span className="text-[15px] text-ink/60">{t.role}</span>
+                            <span className="text-[15px] text-ink/70">{t.role}</span>
                         </figcaption>
                     </figure>
                 ))}
@@ -278,7 +281,7 @@ export function Testimonials({ items }: { items: Testimonial[] }) {
                 <span className="relative block h-[2px] w-20 overflow-hidden rounded-full bg-brand/20" aria-hidden>
                     <span key={i} className={`autoplay-bar absolute inset-0 sheen ${paused ? 'paused' : ''}`} style={{ '--dur': `${AUTOPLAY_MS}ms` } as CSSProperties} />
                 </span>
-                <span className="text-[14px] tabular-nums text-ink/50">{i + 1} / {n}</span>
+                <span className="text-[14px] tabular-nums text-ink/70">{i + 1} / {n}</span>
                 <button aria-label="Testimoni sebelumnya" onClick={() => go(-1)} className="grid h-12 w-12 place-items-center rounded-full bg-white text-deep shadow-[0_8px_24px_-12px_rgba(9,40,52,.4)] transition-transform hover:-translate-y-0.5"><ChevronLeft size={20} /></button>
                 <button aria-label="Testimoni berikutnya" onClick={() => go(1)} className="grid h-12 w-12 place-items-center rounded-full bg-white text-deep shadow-[0_8px_24px_-12px_rgba(9,40,52,.4)] transition-transform hover:-translate-y-0.5"><ChevronRight size={20} /></button>
             </div>
@@ -382,13 +385,11 @@ export function Footer({ theme, view }: { theme: Theme; view: View }) {
                 <div className="lg:border-l lg:border-white/10 lg:pl-10">
                     <FooterHeading>Hubungi Kami</FooterHeading>
                     <dl className="mt-5 grid gap-4 text-[15px]">
+                        {/* `dt`/`dd` anak langsung pembungkus `dl`; ikon diletakkan di dalam `dt`. */}
                         {CONTACT_ROWS.map(({ k, v, Icon }) => (
-                            <div key={k} className="flex items-start gap-2.5">
-                                <Icon size={17} className="mt-0.5 flex-none text-glow/70" aria-hidden />
-                                <div>
-                                    <dt className="text-[12px] uppercase tracking-wider text-white/45">{k}</dt>
-                                    <dd className="text-balance break-words text-white/90">{k === 'Email' ? <>{v.split('@')[0]}@<wbr />{v.split('@')[1]}</> : v}</dd>
-                                </div>
+                            <div key={k} className="relative pl-[27px]">
+                                <dt className="text-[12px] uppercase tracking-wider text-white/70"><Icon size={17} className="absolute left-0 top-0.5 text-glow/70" aria-hidden />{k}</dt>
+                                <dd className="text-balance break-words text-white/90">{k === 'Email' ? <>{v.split('@')[0]}@<wbr />{v.split('@')[1]}</> : v}</dd>
                             </div>
                         ))}
                     </dl>
@@ -404,7 +405,7 @@ export function Footer({ theme, view }: { theme: Theme; view: View }) {
                 </nav>
             )}
             <div className="border-t border-white/10">
-                <div className="wrap flex flex-wrap items-center justify-between gap-3 py-6 text-[13px] text-white/50">
+                <div className="wrap flex flex-wrap items-center justify-between gap-3 py-6 text-[13px] text-white/70">
                     <span>© {new Date().getFullYear()} {site.contact.yayasan}</span>
                     <span>{domainFor(view)}</span>
                 </div>

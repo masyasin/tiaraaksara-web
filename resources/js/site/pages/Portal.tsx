@@ -111,7 +111,7 @@ function Pintu({ u }: { u: Unit }) {
                 <h3 className="mt-4 font-display text-[18px] leading-snug text-head">
                     {rest ? <><span className="block">{u.short}</span> <span className="block">{rest}</span></> : u.name}
                 </h3>
-                <p className="mt-1 text-[14px] text-ink/60">{u.age}</p>
+                <p className="mt-1 text-[14px] text-ink/70">{u.age}</p>
                 {u.spmb.status === 'open' && <p className="chip mt-2 !min-h-[28px] !px-3 text-[12px] font-semibold">SPMB dibuka</p>}
             </a>
         </Rise>
@@ -186,7 +186,7 @@ function Tentang() {
                             <blockquote key={quote} className="font-display text-[20px] leading-snug text-head sm:text-[24px]">{quote}</blockquote>
                         ))}
                         {chairman && (
-                            <figcaption className="mt-5 flex items-center gap-4 text-[14px] text-ink/60">
+                            <figcaption className="mt-5 flex items-center gap-4 text-[14px] text-ink/70">
                                 {chairman.image && <MediaImage image={chairman.image} alt={chairman.name} sizes="72px" className="h-[72px] w-[72px] flex-none rounded-full object-cover" />}
                                 <span><span className="block font-display text-[18px] text-head">{chairman.name}</span>{chairman.position}</span>
                             </figcaption>
@@ -258,7 +258,7 @@ function PointList({ id, sectionKey, items, icon: Icon, more }: {
             <div className="wrap grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20">
                 <div className="reveal lg:sticky lg:top-28 lg:self-start">
                     {head.title && <h2 className="h-section text-head">{judul(head.title)}</h2>}
-                    {head.lead && <p className="lead mt-5 max-w-[40ch] text-ink/65">{head.lead}</p>}
+                    {head.lead && <p className="lead mt-5 max-w-[40ch] text-ink/70">{head.lead}</p>}
                     {more && <a href={more.href} className="btn btn-line mt-6">{more.label}</a>}
                 </div>
                 <ul className="grid gap-x-10 gap-y-7 sm:grid-cols-2">
@@ -267,7 +267,7 @@ function PointList({ id, sectionKey, items, icon: Icon, more }: {
                             <span className="mt-1 grid h-9 w-9 flex-none place-items-center rounded-full bg-soft"><Icon size={14} className="text-tint" /></span>
                             <span>
                                 <span className="block font-display text-[19px] leading-snug text-head sm:text-[21px]">{judul(r.t)}</span>
-                                <span className="mt-1 block text-[15px] text-ink/60">{r.d}</span>
+                                <span className="mt-1 block text-[15px] text-ink/70">{r.d}</span>
                             </span>
                         </li>
                     ))}
@@ -435,13 +435,13 @@ function Ambulans() {
                     <span className="grid h-14 w-14 flex-none place-items-center rounded-full bg-white text-deep"><Ambulance size={26} aria-hidden /></span>
                     <div className="flex-1">
                         <h2 className="font-display text-[21px] text-head sm:text-[24px]">{judul(head.title || 'Ambulans Gratis')}</h2>
-                        {head.lead && <p className="mt-1 max-w-[52ch] text-[15px] text-ink/65">{head.lead}</p>}
+                        {head.lead && <p className="mt-1 max-w-[52ch] text-[15px] text-ink/70">{head.lead}</p>}
                         {hasPage('ambulans') && <a href="/ambulans" className="inline-flex min-h-[44px] items-center text-[15px] font-semibold text-tint underline underline-offset-4">Syarat dan ketentuan peminjaman</a>}
                     </div>
                     {head.image && <MediaImage image={head.image} sizes="180px" flat className="hidden h-[84px] w-auto flex-none object-contain lg:block" />}
                     <div className="flex flex-none flex-col items-center gap-2 md:max-w-[240px]">
                         <a href={waLink("Assalamu'alaikum, saya membutuhkan layanan ambulans gratis Tiara Aksara.", number)} target="_blank" rel="noreferrer" className="btn btn-line !whitespace-normal py-2 text-center">{text || `Hubungi ${phoneLabel}`}</a>
-                        {text && <span className="text-[13px] text-ink/60">{phoneLabel}</span>}
+                        {text && <span className="text-[13px] text-ink/70">{phoneLabel}</span>}
                     </div>
                 </div>
             </div>
@@ -462,7 +462,7 @@ function Kabar({ n, utama }: { n: NewsTeaser; utama: boolean }) {
             <Photo image={n.image} sizes={utama ? '(min-width: 1024px) 660px, 90vw' : '200px'} alt={n.t} theme={u?.theme ?? T} shape="soft" className={`w-full ${utama ? 'aspect-[16/11]' : 'aspect-square'}`} />
             <div>
                 <h3 className={`font-display leading-snug text-head decoration-brand underline-offset-4 group-hover:underline ${utama ? 'mt-5 text-[clamp(22px,2.6vw,36px)]' : 'text-[17px] sm:text-[20px]'}`}>{judul(n.t)}</h3>
-                {utama && <p className="mt-2 max-w-[58ch] text-[15px] text-ink/65">{n.d}</p>}
+                {utama && <p className="mt-2 max-w-[58ch] text-[15px] text-ink/70">{n.d}</p>}
                 {tag}
             </div>
         </a>
@@ -522,7 +522,7 @@ function LogoStrip({ id, sectionKey, partners, soft }: { id?: string; sectionKey
         <section id={id} className={`band ${soft ? 'bg-soft' : ''}`}>
             <div className="wrap text-center">
                 {head.title && <h2 className="h-section text-head">{judul(head.title)}</h2>}
-                {head.lead && <p className="lead mx-auto mt-5 max-w-[58ch] text-ink/65">{head.lead}</p>}
+                {head.lead && <p className="lead mx-auto mt-5 max-w-[58ch] text-ink/70">{head.lead}</p>}
                 <ul className={`reveal mt-10 grid items-center gap-x-8 gap-y-8 ${columns}`}>
                     {partners.map((partner, i) => {
                         const logo = partner.image

@@ -37,7 +37,10 @@ function Hero({ u }: { u: Unit }) {
     const night = !!t.night;
     const H = heroTiming(u.name.split(' ').length, 140);
     // TKIT: teks kecil (tagline) memakai accentText (bukan brand) — 07 §2.3, kontras ≥ 4,5:1.
-    const taglineColor = night ? rgb(t.soft) : rgb(t.accentText ?? t.brand);
+    // Warna unit untuk teks kecil: hero malam memakai `soft`; di latar terang
+    // lewat kelas, bukan inline style, supaya `.dark` bisa menggantinya (07 §2.3).
+    const unitText = night ? '' : 'text-[rgb(var(--cta))] dark:text-tint';
+    const unitTextStyle = night ? { color: rgb(t.soft) } : undefined;
     // Ornamen: warna unit di latar terang, tint mudanya di hero malam.
     const ornament = night ? 'text-glow' : 'text-tint';
     const { model, hero2 } = u.images;
@@ -50,13 +53,13 @@ function Hero({ u }: { u: Unit }) {
             )}
             <div className="wrap relative grid items-center gap-14 pb-20 pt-8 md:pt-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-12 lg:pb-28">
                 <div>
-                    <a href={hrefFor('portal')} className={`enter inline-flex min-h-[40px] items-center text-[14px] ${night ? 'text-white/60 hover:text-white' : 'text-ink/50 hover:text-head'}`} style={at(40)}>
-                        {domainFor('portal')}<span className="px-1.5 opacity-50">/</span><span style={{ color: night ? rgb(t.soft) : rgb(t.brand) }}>{u.id}</span>
+                    <a href={hrefFor('portal')} className={`enter inline-flex min-h-[40px] items-center text-[14px] ${night ? 'text-white/60 hover:text-white' : 'text-ink/70 hover:text-head'}`} style={at(40)}>
+                        {domainFor('portal')}<span className="px-1.5 opacity-50">/</span><span className={unitText} style={unitTextStyle}>{u.id}</span>
                     </a>
                     <p className={`enter mt-3 font-arabic text-[clamp(26px,3vw,34px)] ${ornament}`} dir="rtl" lang="ar" style={at(90)}>{u.arabic}</p>
                     <h1 className={`h-display mt-2 text-[clamp(44px,6vw,76px)] ${night ? '' : 'text-head'}`}><Words text={u.name} start={H.title} /></h1>
-                    <p className="enter mt-4 font-display text-[clamp(21px,2.2vw,28px)]" style={{ ...at(H.body), color: taglineColor }}>{u.tagline}</p>
-                    <p className={`lead enter mt-6 max-w-[50ch] ${night ? 'text-white/75' : 'text-ink/65'}`} style={at(H.body + 60)}>{u.intro}</p>
+                    <p className={`enter mt-4 font-display text-[clamp(21px,2.2vw,28px)] ${unitText}`} style={{ ...at(H.body), ...unitTextStyle }}>{u.tagline}</p>
+                    <p className={`lead enter mt-6 max-w-[50ch] ${night ? 'text-white/75' : 'text-ink/70'}`} style={at(H.body + 60)}>{u.intro}</p>
                     <div className="enter mt-9 flex flex-wrap gap-3" style={at(H.actions)}>
                         <RegisterButton unit={u.id} src="hero" className={`btn ${night ? 'btn-light' : 'btn-primary'}`}>Daftar ke {u.short}</RegisterButton>
                         <a href={waLink(`Assalamu'alaikum, saya ingin informasi ${u.name}.`)} target="_blank" rel="noreferrer" className={night ? 'btn border border-white/30 text-white hover:bg-white/10' : 'btn btn-line'}>Konsultasi lewat WhatsApp</a>
@@ -64,7 +67,7 @@ function Hero({ u }: { u: Unit }) {
                     <dl className="enter mt-10 flex flex-wrap gap-2.5" style={at(H.extra)}>
                         {u.facts.map((f) => (
                             <div key={f.k} className={`rounded-2xl px-4 py-2.5 ${night ? 'bg-white/10' : 'bg-soft'}`}>
-                                <dt className={`text-[12px] ${night ? 'text-white/55' : 'text-ink/50'}`}>{f.k}</dt>
+                                <dt className={`text-[12px] ${night ? 'text-white/55' : 'text-ink/70'}`}>{f.k}</dt>
                                 <dd className={`text-[15px] font-semibold ${night ? 'text-white' : 'text-head'}`}>{f.v}</dd>
                             </div>
                         ))}
@@ -99,7 +102,7 @@ function Pillars({ u }: { u: Unit }) {
                         <div key={p.t} className="reveal" style={at(i * 90)}>
                             <span className="grid h-14 w-14 place-items-center rounded-t-full rounded-b-2xl bg-soft"><Star size={18} className="text-tint" /></span>
                             <h3 className="mt-6 font-display text-[23px] leading-snug text-head">{judul(p.t)}</h3>
-                            <p className="mt-2 text-[16px] text-ink/65">{p.d}</p>
+                            <p className="mt-2 text-[16px] text-ink/70">{p.d}</p>
                         </div>
                     ))}
                 </div>
@@ -118,7 +121,7 @@ function Programs({ u }: { u: Unit }) {
             <div className="wrap grid gap-14 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-20">
                 <div className="reveal lg:sticky lg:top-28 lg:self-start">
                     {head.title && <h2 className="h-section text-head">{judul(head.title)}</h2>}
-                    {head.lead && <p className="lead mt-5 max-w-[40ch] text-ink/65">{head.lead}</p>}
+                    {head.lead && <p className="lead mt-5 max-w-[40ch] text-ink/70">{head.lead}</p>}
                     <Photo image={u.images.hero3} sizes="380px" alt={`Kegiatan ${u.name}`} theme={u.theme} shape="arch" frame className="mt-10 hidden aspect-[4/5] w-full max-w-[380px] lg:block" />
                 </div>
                 <div className="grid gap-5">
@@ -129,7 +132,7 @@ function Programs({ u }: { u: Unit }) {
                             </span>
                             <div>
                                 <h3 className="font-display text-[24px] leading-snug text-head">{judul(p.t)}</h3>
-                                <p className="mt-2 text-[16px] text-ink/65">{p.d}</p>
+                                <p className="mt-2 text-[16px] text-ink/70">{p.d}</p>
                             </div>
                         </article>
                     ))}
@@ -152,8 +155,8 @@ function Day({ u }: { u: Unit }) {
             <div className="wrap grid gap-12 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-20">
                 <div className="reveal">
                     <h2 className="h-section text-head">{judul(u.dayTitle)}</h2>
-                    {lead && <p className="lead mt-5 max-w-[42ch] text-ink/65">{lead}</p>}
-                    {notes.map((note) => <p key={note} className="mt-5 text-[13px] text-ink/60">{note}</p>)}
+                    {lead && <p className="lead mt-5 max-w-[42ch] text-ink/70">{lead}</p>}
+                    {notes.map((note) => <p key={note} className="mt-5 text-[13px] text-ink/70">{note}</p>)}
                     <div className="mt-8 flex flex-wrap gap-2">
                         {u.facilities.map((f) => <span key={f} className="chip">{f}</span>)}
                     </div>
@@ -182,7 +185,7 @@ function Faq({ u }: { u: Unit }) {
             <div className="wrap grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20">
                 <div className="reveal">
                     {head.title && <h2 className="h-section text-head">{judul(head.title)}</h2>}
-                    {head.lead && <p className="lead mt-5 text-ink/65">{head.lead.replace('{jam}', site.contact.hours)}</p>}
+                    {head.lead && <p className="lead mt-5 text-ink/70">{head.lead.replace('{jam}', site.contact.hours)}</p>}
                     <a href={waLink(`Assalamu'alaikum, saya punya pertanyaan tentang ${u.name}.`)} target="_blank" rel="noreferrer" className="btn btn-line mt-7">Tanya lewat WhatsApp</a>
                 </div>
                 {/* Tanpa `split`: judulnya sudah mengisi kolom kiri. */}
@@ -200,7 +203,7 @@ function MiniCard({ x, i }: { x: Unit; i: number }) {
                 <Photo image={x.images.model ?? x.images.hero2} sizes="(min-width: 1024px) 220px, (min-width: 640px) 30vw, 45vw" alt={`Siswa ${x.name}`} theme={x.theme} shape="arch" cutout={x.id !== 'pesantren' && !!x.images.model} position="center 30%" className="aspect-[4/5] w-full" />
             </div>
             <span className="mt-3 block font-display text-[19px] text-head">{x.name}</span>
-            <span className="block text-[13px] text-ink/55">{x.age}</span>
+            <span className="block text-[13px] text-ink/70">{x.age}</span>
         </a>
     );
 }

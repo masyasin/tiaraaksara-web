@@ -37,7 +37,7 @@ export function SpmbPage() {
                 <section className="wrap pb-12 pt-10 md:pt-16">
                     <h1 className="h-display text-[clamp(38px,5vw,60px)] text-head">{judul(head?.title || 'Informasi SPMB')}</h1>
                     <p className="chip mt-6 font-semibold">{headline()}</p>
-                    {head?.lead && <p className="lead mt-5 max-w-[58ch] text-ink/65">{head.lead}</p>}
+                    {head?.lead && <p className="lead mt-5 max-w-[58ch] text-ink/70">{head.lead}</p>}
                     <div className="mt-8 flex flex-wrap gap-3">
                         <a href={waLink("Assalamu'alaikum, saya ingin informasi SPMB Tiara Aksara.")} target="_blank" rel="noreferrer" className="btn btn-primary">Tanya panitia lewat WhatsApp</a>
                         {file && <a href={file.href} target={file.external ? '_blank' : undefined} rel={file.external ? 'noreferrer' : undefined} className="btn btn-line">Brosur dan biaya</a>}
@@ -50,7 +50,7 @@ export function SpmbPage() {
                         {units.map((u) => (
                             <li key={u.id} className="flex flex-col items-start rounded-3xl border border-ink/10 p-6">
                                 <h3 className="font-display text-[21px] text-head">{u.name}</h3>
-                                <p className="mt-1 text-[14px] text-ink/60">{u.age}</p>
+                                <p className="mt-1 text-[14px] text-ink/70">{u.age}</p>
                                 <p className="chip mt-4">
                                     {STATUS_LABEL[u.spmb.status]}
                                     {u.spmb.periodLabel && ` · ${u.spmb.periodLabel}`}

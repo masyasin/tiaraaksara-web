@@ -118,8 +118,10 @@ memutuskan `--brand`/`--soft` aktif dari keduanya, murni lewat stylesheet.
     .btn-primary:hover::after, .btn-primary:focus-visible::after { left: 120%; }
     /* Tombol utama di atas bidang gelap. */
     .btn-light { color: rgb(var(--deep)); background: #fff; box-shadow: 0 10px 30px -14px rgb(0 0 0 / .6); }
-    .btn-line { border: 1px solid rgb(var(--brand) / .25); color: rgb(var(--brand)); background: rgb(var(--paper)); }
+    /* Terang: teks memakai `--cta` (TKIT = accentText demi kontras); gelap: brand versi gelap. */
+    .btn-line { border: 1px solid rgb(var(--brand) / .25); color: rgb(var(--cta, var(--brand))); background: rgb(var(--paper)); }
     .btn-line:hover { border-color: rgb(var(--brand) / .7); }
+    .dark .btn-line { color: rgb(var(--brand)); }
     /* Di atas bidang malam: isian teal muda, atau garis putih. */
     .btn-glow { color: rgb(var(--night)); background: rgb(var(--brand-dark)); }
     .btn-ghost { border: 1px solid rgb(255 255 255 / .45); color: #fff; }

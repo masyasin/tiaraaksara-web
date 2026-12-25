@@ -37,7 +37,7 @@ export function NewsCardLink({ slug, title, unit, image, dateLabel, publishedAt,
             <Heading className="mt-4 font-display text-[20px] font-bold leading-snug text-head decoration-brand underline-offset-4 group-hover:underline">{judul(title)}</Heading>
             <span className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
                 <UnitTag unit={unit} />
-                {dateLabel && <time dateTime={publishedAt} className="text-[14px] text-ink/60">{dateLabel}</time>}
+                {dateLabel && <time dateTime={publishedAt} className="text-[14px] text-ink/70">{dateLabel}</time>}
             </span>
         </a>
     );

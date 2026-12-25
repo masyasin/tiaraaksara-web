@@ -22,7 +22,7 @@ export function NewsShow({ view, post, related }: { view: View; post: NewsArticl
                     <ChevronLeft size={18} aria-hidden />Semua berita
                 </a>
                 <h1 className="h-display mt-4 break-words text-[clamp(30px,4.4vw,48px)] text-head">{judul(post.title)}</h1>
-                <p className="mt-4 text-[14px] text-ink/60"><time dateTime={post.publishedAt}>{post.dateLabel}</time></p>
+                <p className="mt-4 text-[14px] text-ink/70"><time dateTime={post.publishedAt}>{post.dateLabel}</time></p>
                 {post.units.length === 0 ? (
                     <p className="mt-3"><UnitTag unit={null} /></p>
                 ) : (

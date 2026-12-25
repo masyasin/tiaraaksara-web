@@ -164,6 +164,8 @@ Dialog 4 langkah di prototipe (`Registration.tsx`) **dihapus**. Komponen `Regist
 - Karena halaman di-cache penuh (BR-010), kelas `dark` diterapkan oleh skrip inline kecil ber-nonce di `<head>` (bukan oleh server), sehingga satu salinan cache melayani kedua tema tanpa kedip.
 - Foto tidak diubah; overlay hero menyesuaikan token; cutout model memakai latar `--soft-dark`.
 - Uji: axe-core + kontras di kedua tema untuk 7 host publik (T-035).
+- Teks redup minimal `ink/70` (footer: `white/70`); opasitas di bawahnya tidak mencapai 4,5:1.
+- Warna unit untuk teks kecil dipasang lewat kelas (`--cta` di terang, `--tint` di gelap), bukan inline style yang mengalahkan `.dark`.
 
 ## 6. Motion
 

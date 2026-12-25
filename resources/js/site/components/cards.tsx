@@ -32,7 +32,7 @@ export function PersonCard({ person }: { person: Person }) {
                 : <span aria-hidden className={`${PORTRAIT} grid place-items-center text-tint`}><Star size={30} /></span>}
             <figcaption className="mt-4">
                 <span className="block font-display text-[17px] leading-snug text-head">{person.name}</span>
-                <span className="mt-1 block text-[13px] text-ink/60">{person.position}</span>
+                <span className="mt-1 block text-[13px] text-ink/70">{person.position}</span>
             </figcaption>
         </figure>
     );
@@ -47,7 +47,7 @@ export function AchievementCard({ item, level: Heading = 'h3' }: { item: Achieve
             <div className="flex-1 p-6">
                 <p className="text-[13px] font-semibold text-tint">{[unitLabel(item.unit), item.level, item.year].filter(Boolean).join(' · ')}</p>
                 <Heading className="mt-2 font-display text-[20px] font-bold leading-snug text-head">{judul(item.title)}</Heading>
-                {item.description && <p className="mt-2 text-[15px] text-ink/65">{item.description}</p>}
+                {item.description && <p className="mt-2 text-[15px] text-ink/70">{item.description}</p>}
             </div>
         </article>
     );
@@ -58,7 +58,7 @@ export function EventRow({ item, level: Heading = 'h3' }: { item: EventItem; lev
         <article className="flex h-full flex-col rounded-3xl bg-soft p-6">
             <p className="font-display text-[15px] font-semibold text-tint">{item.dateLabel}</p>
             <Heading className="mt-2 font-display text-[20px] font-bold leading-snug text-head">{judul(item.title)}</Heading>
-            <p className="mt-1 text-[14px] text-ink/60">{[unitLabel(item.unit), item.location].filter(Boolean).join(' · ')}</p>
+            <p className="mt-1 text-[14px] text-ink/70">{[unitLabel(item.unit), item.location].filter(Boolean).join(' · ')}</p>
             {item.description && <p className="mt-2 text-[15px] text-ink/70">{item.description}</p>}
         </article>
     );

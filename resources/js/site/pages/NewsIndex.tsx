@@ -35,7 +35,7 @@ export function NewsIndex({ view, data }: { view: View; data: IndexData }) {
         <NewsShell view={view}>
             <section className="wrap pb-10 pt-10 md:pt-16">
                 <h1 className="h-display text-[clamp(36px,5vw,56px)] text-head">{unit ? `Berita ${unit.short}` : 'Berita'}</h1>
-                <p className="lead mt-4 max-w-[58ch] text-ink/65">Kabar dan kegiatan terbaru {unit?.name ?? 'Tiara Aksara'}.</p>
+                <p className="lead mt-4 max-w-[58ch] text-ink/70">Kabar dan kegiatan terbaru {unit?.name ?? 'Tiara Aksara'}.</p>
                 {view === 'portal' ? (
                     <UnitFilter active={filter.unit} />
                 ) : (
@@ -66,7 +66,7 @@ export function NewsIndex({ view, data }: { view: View; data: IndexData }) {
                         {meta.page > 1 && (
                             <a href={newsPath(pathUnit, meta.page - 1)} rel="prev" className="btn btn-line gap-2"><ChevronLeft size={18} aria-hidden />Lebih baru</a>
                         )}
-                        <span className="px-2 text-[14px] tabular-nums text-ink/60">Halaman {meta.page} dari {meta.lastPage}</span>
+                        <span className="px-2 text-[14px] tabular-nums text-ink/70">Halaman {meta.page} dari {meta.lastPage}</span>
                         {meta.page < meta.lastPage && (
                             <a href={newsPath(pathUnit, meta.page + 1)} rel="next" className="btn btn-line gap-2">Lebih lama<ChevronRight size={18} aria-hidden /></a>
                         )}

@@ -76,7 +76,8 @@ describe('ContentPage — daftar', () => {
     it('unduhan membuka berkas di tab baru', () => {
         render(<ContentPage page={{ view: 'downloads', items: [{ title: 'Brosur SDIT', period: '2027/2028', url: 'https://drive.google.com/x', unit: 'sdit' }] }} />);
 
-        const link = screen.getByRole('link', { name: 'Buka Brosur SDIT' });
+        // Nama aksesibel memuat teks yang terlihat (WCAG 2.5.3).
+        const link = screen.getByRole('link', { name: 'Buka berkas Brosur SDIT' });
         expect(link).toHaveAttribute('href', 'https://drive.google.com/x');
         expect(link).toHaveAttribute('target', '_blank');
         expect(screen.getByText('SDIT · 2027/2028')).toBeInTheDocument();

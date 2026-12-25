@@ -33,8 +33,8 @@ function Header({ title, lead, meta, back, narrow = false }: { title: string; le
                 </a>
             )}
             <h1 className="h-display break-words text-[clamp(30px,5vw,56px)] text-head">{judul(title)}</h1>
-            {meta && <p className="mt-3 text-[14px] text-ink/60">{meta}</p>}
-            {lead && <p className="lead mt-4 max-w-[58ch] text-ink/65">{lead}</p>}
+            {meta && <p className="mt-3 text-[14px] text-ink/70">{meta}</p>}
+            {lead && <p className="lead mt-4 max-w-[58ch] text-ink/70">{lead}</p>}
         </header>
     );
 }
@@ -97,7 +97,7 @@ function Facilities({ page }: { page: Of<'facilities'> }) {
                                     </span>
                                     <h2 className="mt-4 font-display text-[21px] font-bold leading-snug text-head decoration-brand underline-offset-4 group-hover:underline">{judul(item.name)}</h2>
                                 </a>
-                                {item.description && <p className="mt-2 line-clamp-3 text-[15px] text-ink/65">{item.description}</p>}
+                                {item.description && <p className="mt-2 line-clamp-3 text-[15px] text-ink/70">{item.description}</p>}
                                 <div className="mt-3"><UnitChips units={item.units} /></div>
                             </li>
                         ))}
@@ -158,7 +158,7 @@ function Albums({ page }: { page: Of<'albums'> }) {
                                 <a href={`/galeri/${album.slug}`} className="group block">
                                     <MediaImage image={album.cover} sizes="(min-width: 1024px) 400px, (min-width: 640px) 45vw, 90vw" className="aspect-[4/3] w-full rounded-[28px] object-cover" />
                                     <h2 className="mt-4 font-display text-[21px] font-bold leading-snug text-head decoration-brand underline-offset-4 group-hover:underline">{judul(album.title)}</h2>
-                                    <p className="mt-1 text-[14px] text-ink/60">{albumMeta(album, `${album.count} foto`)}</p>
+                                    <p className="mt-1 text-[14px] text-ink/70">{albumMeta(album, `${album.count} foto`)}</p>
                                 </a>
                             </li>
                         ))}
@@ -221,9 +221,9 @@ function Downloads({ page }: { page: Of<'downloads'> }) {
                             <li key={item.url} className="flex flex-col items-start gap-4 rounded-3xl border border-ink/10 p-6 sm:flex-row sm:items-center sm:justify-between">
                                 <div>
                                     <h2 className="font-display text-[20px] font-bold leading-snug text-head">{judul(item.title)}</h2>
-                                    <p className="mt-1 text-[14px] text-ink/60">{[unitLabel(item.unit), item.period].filter(Boolean).join(' · ')}</p>
+                                    <p className="mt-1 text-[14px] text-ink/70">{[unitLabel(item.unit), item.period].filter(Boolean).join(' · ')}</p>
                                 </div>
-                                <a href={item.url} target="_blank" rel="noreferrer" aria-label={`Buka ${item.title}`} className="btn btn-line flex-none gap-2">Buka berkas<ExternalLink size={16} aria-hidden /></a>
+                                <a href={item.url} target="_blank" rel="noreferrer" aria-label={`Buka berkas ${item.title}`} className="btn btn-line flex-none gap-2">Buka berkas<ExternalLink size={16} aria-hidden /></a>
                             </li>
                         ))}
                     </ul>

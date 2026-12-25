@@ -52,7 +52,7 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
                     aria-label="Cari di situs"
                     placeholder="Cari jenjang, program, fasilitas…"
                     autoComplete="off"
-                    className="min-h-[48px] w-full bg-transparent text-[17px] text-ink outline-none placeholder:text-ink/45 [&::-webkit-search-cancel-button]:hidden"
+                    className="min-h-[48px] w-full bg-transparent text-[17px] text-ink outline-none placeholder:text-ink/70 [&::-webkit-search-cancel-button]:hidden"
                 />
                 <button type="button" onClick={close} aria-label="Tutup pencarian" className="grid h-11 w-11 flex-none place-items-center rounded-full bg-soft text-head">
                     <X size={18} aria-hidden />
@@ -60,7 +60,7 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
             </div>
 
             <div ref={results} className="cari-hasil px-3 pb-3">
-                <p role="status" className={found.length === 0 ? 'px-2 py-8 text-center text-ink/60' : 'sr-only'}>
+                <p role="status" className={found.length === 0 ? 'px-2 py-8 text-center text-ink/70' : 'sr-only'}>
                     {found.length === 0 ? `Tidak ada hasil untuk "${query.trim()}"` : `${found.length} hasil`}
                 </p>
                 {SEARCH_GROUPS.map((group) => {
@@ -75,7 +75,7 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
                                     <li key={item.id}>
                                         <a href={item.href} onClick={close} className="group flex min-h-[48px] items-center gap-3 rounded-2xl px-3 py-2 hover:bg-soft focus-visible:bg-soft">
                                             <span className="flex-1 text-[15px] font-medium text-head">{item.title}</span>
-                                            {item.hint && <span className="flex-none text-[13px] text-ink/55">{item.hint}</span>}
+                                            {item.hint && <span className="flex-none text-[13px] text-ink/70">{item.hint}</span>}
                                             <ArrowRight size={16} className="flex-none text-tint opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100" aria-hidden />
                                         </a>
                                     </li>
