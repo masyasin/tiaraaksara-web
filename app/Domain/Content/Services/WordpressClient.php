@@ -24,6 +24,8 @@ final class WordpressClient
 
     private const MAX_REDIRECTS = 3;
 
+    private const MAX_JSON_BYTES = 33_554_432;
+
     private string $host = self::CANONICAL_HOST;
 
     /**
@@ -112,10 +114,9 @@ final class WordpressClient
     public function download(string $url, int $maxBytes): string
     {
         $safe = $this->allowedUrl($url) ?? throw new WordpressException('Host tidak diizinkan: '.$url);
-        $response = $this->get($safe, ['curl' => [CURLOPT_MAXFILESIZE => $maxBytes]]);
-        $body = $response->body();
+        $body = $this->read($this->get($safe), $maxBytes, $url);
 
-        if ($body === '' || strlen($body) > $maxBytes) {
+        if ($body === '') {
             throw new WordpressException('Ukuran berkas di luar batas: '.$url);
         }
 
@@ -141,7 +142,7 @@ final class WordpressClient
      */
     private function decode(Response $response): array
     {
-        $data = $response->json();
+        $data = json_decode($this->read($response, self::MAX_JSON_BYTES, 'REST API'), true);
 
         if (! is_array($data)) {
             throw new WordpressException('Balasan situs lama bukan JSON.', true);
@@ -151,18 +152,49 @@ final class WordpressClient
     }
 
     /**
-     * @param  array<string, mixed>  $options
+     * Baca isi sedikit demi sedikit dan berhenti begitu melewati batas,
+     * sebelum balasan raksasa memenuhi memori.
      */
-    private function get(string $url, array $options = []): Response
+    private function read(Response $response, int $maxBytes, string $url): string
+    {
+        $tooLarge = new WordpressException('Ukuran berkas di luar batas: '.$url);
+        $declared = (int) $response->header('Content-Length');
+
+        if ($declared > $maxBytes) {
+            throw $tooLarge;
+        }
+
+        $stream = $response->toPsrResponse()->getBody();
+        $body = '';
+
+        while (! $stream->eof()) {
+            $chunk = $stream->read(65536);
+
+            if ($chunk === '') {
+                break;
+            }
+
+            $body .= $chunk;
+
+            if (strlen($body) > $maxBytes) {
+                throw $tooLarge;
+            }
+        }
+
+        if (strlen($body) < $declared) {
+            throw new WordpressException('Unduhan terputus: '.$url, true);
+        }
+
+        return $body;
+    }
+
+    private function get(string $url): Response
     {
         for ($hop = 0; $hop <= self::MAX_REDIRECTS; $hop++) {
             try {
-                $response = $this->request()->withOptions($options)->get($url);
+                $response = $this->request()->get($url);
             } catch (ConnectionException $exception) {
-                // cURL 63: berkas melampaui CURLOPT_MAXFILESIZE, bukan gangguan jaringan.
-                $tooLarge = str_contains($exception->getMessage(), 'cURL error 63');
-
-                throw new WordpressException('Gagal mengambil '.$url.': '.$exception->getMessage(), ! $tooLarge);
+                throw new WordpressException('Gagal mengambil '.$url.': '.$exception->getMessage(), true);
             }
 
             if ($response->successful()) {
@@ -184,7 +216,11 @@ final class WordpressClient
 
     private function request(): PendingRequest
     {
+        // Isi dialirkan dan tidak didekompresi: batas ukuran di `read()` berlaku
+        // atas byte yang benar-benar diterima.
         return Http::withUserAgent(self::USER_AGENT)
+            ->withHeaders(['Accept-Encoding' => 'identity'])
+            ->withOptions(['stream' => true, 'decode_content' => false, 'read_timeout' => 60])
             ->connectTimeout(15)
             ->timeout(60)
             ->withoutRedirecting()

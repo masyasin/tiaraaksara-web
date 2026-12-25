@@ -694,7 +694,7 @@ final class WordpressImporter
      */
     private function text(string $html, int $limit): string
     {
-        $text = WordpressPersonalData::scrub($this->html->plainText($html));
+        $text = WordpressPersonalData::scrub($this->html->plainText($this->html->withoutPersonalData($html)));
 
         return mb_strlen($text) <= $limit ? $text : mb_substr($text, 0, $limit - 1).'…';
     }

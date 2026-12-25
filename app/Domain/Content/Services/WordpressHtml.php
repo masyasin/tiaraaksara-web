@@ -30,8 +30,12 @@ final class WordpressHtml
         'table', 'thead', 'tbody', 'tfoot', 'tr', 'td', 'th', 'center', 'dl', 'dt', 'dd', 'pre', 'address',
     ];
 
-    /** Blok sebelumnya hanya label data pribadi: nilainya ada di blok ini. */
-    private bool $dropNext = false;
+    /**
+     * Elemen yang memulai dan mengakhiri satu baris teks, selain `CONTAINERS`.
+     *
+     * @var list<string>
+     */
+    private const LINE_BREAKS = ['p', 'li', 'ul', 'ol', 'blockquote', 'caption', 'br', 'hr', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'];
 
     /**
      * Gambar yang dirujuk isi, berurutan.
@@ -58,11 +62,15 @@ final class WordpressHtml
      */
     public function convert(string $html, Closure $image): string
     {
-        $this->dropNext = false;
-
         $blocks = $this->assemble($this->children($this->load($html), $image), 'p');
 
         return implode("\n", array_column($blocks, 1));
+    }
+
+    /** HTML tanpa baris berdata pribadi, untuk judul dan ringkasan. */
+    public function withoutPersonalData(string $html): string
+    {
+        return $this->load($html)->innerHTML;
     }
 
     public function plainText(string $html): string
@@ -123,7 +131,76 @@ final class WordpressHtml
             $anchor->replaceWith($image);
         }
 
+        $this->removePersonalLines($body);
+
         return $body;
+    }
+
+    /**
+     * Satu lintasan menurut urutan dokumen: teks dikelompokkan per baris,
+     * sehingga label dan nilainya tetap berurutan apa pun elemen pembungkusnya.
+     * Tiap baris diperiksa tersambung (kata terpecah tag) dan berspasi.
+     */
+    private function removePersonalLines(Element $body): void
+    {
+        $lines = [[]];
+        $this->collectLines($body, $lines);
+        $dropNext = false;
+
+        foreach ($lines as $nodes) {
+            $data = array_map(static fn (Text $node): string => $node->data, $nodes);
+            $joined = implode('', $data);
+
+            // Baris kosong atau tanda baca saja tidak memakan giliran "nilai".
+            if (preg_match('/[\p{L}\p{N}]/u', $joined) !== 1) {
+                continue;
+            }
+
+            $personal = WordpressPersonalData::contains($joined)
+                || WordpressPersonalData::contains(implode(' ', $data));
+
+            if ($personal || $dropNext) {
+                foreach ($nodes as $node) {
+                    $node->data = '';
+                }
+            }
+
+            // Label tanpa angka: nilainya ada di baris berikutnya.
+            $dropNext = $personal && preg_match('/\d/', $joined) !== 1;
+        }
+    }
+
+    /**
+     * @param  non-empty-list<list<Text>>  $lines
+     *
+     * @param-out non-empty-list<list<Text>>  $lines
+     */
+    private function collectLines(Node $node, array &$lines): void
+    {
+        foreach ($node->childNodes as $child) {
+            if ($child instanceof Text) {
+                $lines[count($lines) - 1][] = $child;
+
+                continue;
+            }
+
+            if (! $child instanceof Element) {
+                continue;
+            }
+
+            $breaks = in_array($child->localName, self::LINE_BREAKS, true)
+                || in_array($child->localName, self::CONTAINERS, true);
+
+            if ($breaks) {
+                $lines[] = [];
+            }
+
+            $this->collectLines($child, $lines);
+
+            if ($breaks) {
+                $lines[] = [];
+            }
+        }
     }
 
     private function cellText(Element $table): string
@@ -359,7 +436,7 @@ final class WordpressHtml
 
     /**
      * Gabungkan potongan inline yang berurutan menjadi blok, buang yang
-     * kosong dan yang memuat data pribadi.
+     * kosong. Data pribadi sudah dibuang `load()`.
      *
      * @param  list<array{0: string, 1: string}>  $segments
      * @return list<array{0: string, 1: string}> `text` = hasil gabungan inline
@@ -379,7 +456,7 @@ final class WordpressHtml
             $content = (string) preg_replace('/^(?:\s|\x{A0}|<br>)+|(?:\s|\x{A0}|<br>)+$/u', '', $run);
             $run = '';
 
-            if (trim(strip_tags($content, '<img>')) !== '' && ! $this->isPersonal($content)) {
+            if (trim(strip_tags($content, '<img>')) !== '') {
                 $blocks[] = $tag === null ? ['text', $content] : ['block', '<'.$tag.'>'.$content.'</'.$tag.'>'];
             }
 
@@ -389,25 +466,6 @@ final class WordpressHtml
         }
 
         return $blocks;
-    }
-
-    private function isPersonal(string $content): bool
-    {
-        $text = $this->plainText($content);
-
-        if ($this->dropNext) {
-            $this->dropNext = false;
-
-            return true;
-        }
-
-        if (! WordpressPersonalData::contains($text)) {
-            return false;
-        }
-
-        $this->dropNext = preg_match('/\d/', $text) !== 1;
-
-        return true;
     }
 
     private function escape(string $text): string
