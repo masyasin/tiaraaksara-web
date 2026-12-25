@@ -7,6 +7,7 @@ namespace App\Domain\Content\Models;
 use App\Domain\Access\Concerns\HasMultiUnitScope;
 use App\Domain\Access\Contracts\MultiUnitContent;
 use App\Domain\Content\Concerns\BumpsPageCacheOnPublish;
+use App\Domain\Content\Concerns\HasSlug;
 use App\Domain\Content\Concerns\Revisionable;
 use App\Domain\Content\Contracts\RevisionableModel;
 use App\Domain\Content\Enums\PublishStatus;
@@ -25,6 +26,7 @@ use Spatie\MediaLibrary\HasMedia;
  */
 #[Fillable([
     'name',
+    'slug',
     'description',
     'is_featured',
     'status',
@@ -37,17 +39,28 @@ final class Facility extends Model implements HasMedia, MultiUnitContent, Revisi
 {
     use BumpsPageCacheOnPublish;
     use HasMultiUnitScope;
+    use HasSlug;
     use Revisionable;
     use UsesPhotoCollections;
 
+    protected function slugSource(): string
+    {
+        return 'name';
+    }
+
+    protected function slugMaxLength(): int
+    {
+        return 100;
+    }
+
     /**
-     * Koleksi foto fasilitas (05 §3.3).
+     * Sampul dan galeri fasilitas (05 §3.3).
      *
      * @return list<string>
      */
     protected function photoCollections(): array
     {
-        return [MediaCollection::FACILITY_PHOTO];
+        return [MediaCollection::FACILITY_PHOTO, MediaCollection::FACILITY_GALLERY];
     }
 
     /**
@@ -63,7 +76,7 @@ final class Facility extends Model implements HasMedia, MultiUnitContent, Revisi
      */
     protected function revisionMediaRelations(): array
     {
-        return [MediaCollection::FACILITY_PHOTO];
+        return [MediaCollection::FACILITY_PHOTO, MediaCollection::FACILITY_GALLERY];
     }
 
     public static function revisionAlias(): string

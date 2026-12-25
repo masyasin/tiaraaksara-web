@@ -198,6 +198,7 @@ function parityExpectedType(array $column): string
 function parityTables(): array
 {
     return [
+        'units',
         'unit_programs',
         'content_blocks',
         'faqs',
@@ -211,6 +212,13 @@ function parityTables(): array
         'site_settings',
         'redirects',
         'spmb_clicks',
+        'pages',
+        'albums',
+        'staff',
+        'staff_units',
+        'achievements',
+        'events',
+        'downloads',
     ];
 }
 
@@ -344,7 +352,7 @@ it('memakai nama index dan unique key sesuai DDL', function (string $table): voi
  */
 function parityCheckedTables(): array
 {
-    return ['testimonials', 'posts', 'redirects'];
+    return ['testimonials', 'posts', 'redirects', 'events'];
 }
 
 it('memakai nama CHECK constraint sesuai DDL', function (string $table): void {

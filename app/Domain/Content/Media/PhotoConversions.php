@@ -35,6 +35,7 @@ trait PhotoConversions
         'photo' => [480, 960, 1600],
         'cover' => [480, 960, 1600],
         'inline' => [480, 960, 1600],
+        'gallery' => [480, 960, 1600],
         'pending' => [480, 960, 1600],
     ];
 
@@ -59,7 +60,7 @@ trait PhotoConversions
      */
     protected function photoCollectionLimit(string $collection): ?int
     {
-        return $collection === MediaCollection::POST_INLINE ? null : 1;
+        return in_array($collection, [MediaCollection::POST_INLINE, MediaCollection::ALBUM_GALLERY], true) ? null : 1;
     }
 
     /**

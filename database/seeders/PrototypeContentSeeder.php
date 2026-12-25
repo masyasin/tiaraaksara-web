@@ -195,15 +195,20 @@ final class PrototypeContentSeeder extends Seeder
                 continue;
             }
 
-            $facility = Facility::query()->updateOrCreate(
-                ['name' => Str::limit($name, 80, '')],
-                [
-                    'description' => null,
-                    'is_featured' => in_array($name, self::FEATURED_FACILITIES, true),
-                    'status' => 'published',
-                    'sort_order' => (int) $index,
-                ],
-            );
+            $facility = Facility::query()->firstOrNew(['name' => Str::limit($name, 80, '')]);
+            $facility->fill([
+                'description' => null,
+                'is_featured' => in_array($name, self::FEATURED_FACILITIES, true),
+                'status' => 'published',
+                'sort_order' => (int) $index,
+            ]);
+
+            // DatabaseSeeder memakai WithoutModelEvents, jadi slug diisi di sini.
+            if (! $facility->exists) {
+                $facility->setAttribute('slug', Str::slug($facility->name));
+            }
+
+            $facility->save();
 
             $attached = [];
 

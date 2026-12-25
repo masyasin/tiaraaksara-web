@@ -62,6 +62,12 @@ final class ContentRevision extends Model
         'facility' => Facility::class,
         'testimonial' => Testimonial::class,
         'post' => Post::class,
+        'page' => Page::class,
+        'album' => Album::class,
+        'staff' => Staff::class,
+        'achievement' => Achievement::class,
+        'event' => Event::class,
+        'download' => Download::class,
     ];
 
     /**

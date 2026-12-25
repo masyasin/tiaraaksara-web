@@ -16,11 +16,13 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Validation\ValidationException;
 use Spatie\MediaLibrary\HasMedia;
 
 /**
  * Blok halaman portal yayasan (04 §5.2 `content_blocks`).
- * `unit_id` NULL = blok portal.
+ * `unit_id` NULL = blok portal. Blok `section` boleh ber-`unit_id` (teks
+ * khusus satu jenjang), tetapi tetap konten yayasan: hanya `all_units`.
  */
 #[Fillable([
     'unit_id',
@@ -30,6 +32,8 @@ use Spatie\MediaLibrary\HasMedia;
     'value_num',
     'value_suffix',
     'label_small',
+    'link_url',
+    'link_label',
     'status',
     'sort_order',
     'lock_version',
@@ -67,16 +71,66 @@ final class ContentBlock extends Model implements HasMedia, RevisionableModel
         return [MediaCollection::BLOCK_IMAGE];
     }
 
+    public const TYPE_SECTION = 'section';
+
     /**
      * Nilai `block_type` 04 §5.2.
      *
      * @var list<string>
      */
-    public const TYPES = ['hero', 'ribbon', 'stat', 'milestone', 'activity', 'reason'];
+    public const TYPES = [
+        'hero', 'ribbon', 'stat', 'milestone', 'activity', 'reason',
+        self::TYPE_SECTION, 'partner', 'curriculum', 'video',
+    ];
 
     public static function revisionAlias(): string
     {
         return 'content_block';
+    }
+
+    /**
+     * Revisi blok hanya ditinjau pemegang `all_units`, termasuk teks seksi
+     * satu jenjang.
+     */
+    public function revisionUnitId(): ?int
+    {
+        return null;
+    }
+
+    /**
+     * `link_url` menjadi `href` di situs: hanya path internal atau `https`,
+     * agar skema `javascript:` dan `data:` tidak pernah tersimpan.
+     */
+    public static function isAllowedLink(string $url): bool
+    {
+        if (preg_match('/[\x00-\x20\\\\]/', $url) === 1) {
+            return false;
+        }
+
+        if (str_starts_with($url, '/')) {
+            return ! str_starts_with($url, '//');
+        }
+
+        $parts = parse_url($url);
+
+        return $parts !== false
+            && ($parts['scheme'] ?? '') === 'https'
+            && ($parts['host'] ?? '') !== ''
+            && ! isset($parts['user'])
+            && ! isset($parts['pass']);
+    }
+
+    protected static function booted(): void
+    {
+        self::saving(function (ContentBlock $block): void {
+            $url = (string) $block->getAttribute('link_url');
+
+            if ($url !== '' && ! self::isAllowedLink($url)) {
+                throw ValidationException::withMessages([
+                    'data.link_url' => 'Tautan harus diawali "/" atau "https://".',
+                ]);
+            }
+        });
     }
 
     /**

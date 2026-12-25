@@ -9,8 +9,13 @@ use App\Domain\Content\Concerns\Revisionable;
 use App\Domain\Content\Contracts\RevisionableModel;
 use App\Domain\Content\Media\MediaCollection;
 use App\Domain\Content\Media\UsesPhotoCollections;
+use App\Domain\Content\Models\Achievement;
+use App\Domain\Content\Models\Album;
+use App\Domain\Content\Models\Download;
+use App\Domain\Content\Models\Event;
 use App\Domain\Content\Models\Facility;
 use App\Domain\Content\Models\Faq;
+use App\Domain\Content\Models\Staff;
 use App\Domain\Content\Models\UnitProgram;
 use Database\Factories\UnitFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -20,6 +25,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\MediaLibrary\HasMedia;
 
+/**
+ * @property string|null $head_greeting
+ * @property string|null $vision
+ * @property list<string>|null $missions
+ * @property list<string>|null $graduate_profile
+ * @property list<string>|null $subjects
+ * @property list<array{name: string, type: string}>|null $extracurriculars
+ */
 #[Fillable([
     'slug',
     'short_name',
@@ -36,6 +49,12 @@ use Spatie\MediaLibrary\HasMedia;
     'facts',
     'pillars',
     'schedule',
+    'head_greeting',
+    'vision',
+    'missions',
+    'graduate_profile',
+    'subjects',
+    'extracurriculars',
     'whatsapp_e164',
     'spmb_status',
     'spmb_period_label',
@@ -134,6 +153,51 @@ class Unit extends Model implements HasMedia, RevisionableModel
     }
 
     /**
+     * Guru dan staf terbit jenjang ini; `is_leader` = kepala jenjang.
+     *
+     * @return BelongsToMany<Staff, $this>
+     */
+    public function staff(): BelongsToMany
+    {
+        return $this->belongsToMany(Staff::class, 'staff_units')
+            ->published()
+            ->orderBy('staff.sort_order')
+            ->orderBy('staff.id');
+    }
+
+    /**
+     * @return HasMany<Album, $this>
+     */
+    public function albums(): HasMany
+    {
+        return $this->hasMany(Album::class)->published()->orderByDesc('event_date')->orderByDesc('id');
+    }
+
+    /**
+     * @return HasMany<Achievement, $this>
+     */
+    public function achievements(): HasMany
+    {
+        return $this->hasMany(Achievement::class)->published()->orderByDesc('year')->orderBy('sort_order')->orderByDesc('id');
+    }
+
+    /**
+     * @return HasMany<Event, $this>
+     */
+    public function events(): HasMany
+    {
+        return $this->hasMany(Event::class)->published()->orderBy('starts_on');
+    }
+
+    /**
+     * @return HasMany<Download, $this>
+     */
+    public function downloads(): HasMany
+    {
+        return $this->hasMany(Download::class)->published()->orderBy('sort_order')->orderBy('id');
+    }
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array
@@ -143,6 +207,10 @@ class Unit extends Model implements HasMedia, RevisionableModel
             'facts' => 'array',
             'pillars' => 'array',
             'schedule' => 'array',
+            'missions' => 'array',
+            'graduate_profile' => 'array',
+            'subjects' => 'array',
+            'extracurriculars' => 'array',
             'is_active' => 'boolean',
             'sort_order' => 'integer',
             'lock_version' => 'integer',

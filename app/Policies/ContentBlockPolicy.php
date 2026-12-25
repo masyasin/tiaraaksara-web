@@ -10,7 +10,8 @@ use App\Models\User;
 
 /**
  * Blok portal (`content_blocks.unit_id` NULL) adalah konten yayasan, jadi
- * seluruh aksi mensyaratkan `all_units` (05 §3.1, 06 §1.4). Admin unit tidak
+ * seluruh aksi mensyaratkan `all_units` (05 §3.1, 06 §1.4), juga untuk teks
+ * seksi (`section`) yang ber-`unit_id`. Admin unit tidak
  * melihat menu maupun URL resource ini.
  *
  * Tanpa `content.publish`, perubahan hanya diajukan sebagai revisi (06 §4
@@ -26,7 +27,7 @@ final class ContentBlockPolicy
 
     public function view(User $user, ContentBlock $block): bool
     {
-        return $this->viewAny($user) && $block->getAttribute('unit_id') === null;
+        return $this->viewAny($user) && $this->editable($block);
     }
 
     public function create(User $user): bool
@@ -38,12 +39,12 @@ final class ContentBlockPolicy
     {
         return $user->can(Permission::ContentUpdate->value)
             && $user->all_units
-            && $block->getAttribute('unit_id') === null;
+            && $this->editable($block);
     }
 
     public function delete(User $user, ContentBlock $block): bool
     {
-        return $this->deleteAny($user) && $block->getAttribute('unit_id') === null;
+        return $this->deleteAny($user) && $this->editable($block);
     }
 
     public function deleteAny(User $user): bool
@@ -57,11 +58,21 @@ final class ContentBlockPolicy
     {
         return $user->can(Permission::ContentPublish->value)
             && $user->all_units
-            && $block->getAttribute('unit_id') === null;
+            && $this->editable($block);
     }
 
     public function reorder(User $user): bool
     {
         return $user->can(Permission::ContentPublish->value) && $user->all_units;
+    }
+
+    /**
+     * Blok portal, atau teks seksi khusus satu jenjang. Syarat `all_units`
+     * diperiksa di tiap aksi.
+     */
+    private function editable(ContentBlock $block): bool
+    {
+        return $block->getAttribute('unit_id') === null
+            || $block->getAttribute('block_type') === ContentBlock::TYPE_SECTION;
     }
 }

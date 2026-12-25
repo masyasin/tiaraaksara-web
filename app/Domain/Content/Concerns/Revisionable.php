@@ -285,6 +285,14 @@ trait Revisionable
 
         if (is_array($attributes)) {
             /** @var array<string, mixed> $attributes */
+            foreach ($attributes as $key => $value) {
+                // Snapshot memuat nilai mentah; string JSON yang diisikan lagi
+                // ke kolom ber-cast array akan ter-encode dua kali.
+                if (is_string($value) && $this->isJsonCastable($key) && is_array($decoded = json_decode($value, true))) {
+                    $attributes[$key] = $decoded;
+                }
+            }
+
             $this->fill($attributes);
         }
 

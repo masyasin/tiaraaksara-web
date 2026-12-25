@@ -37,6 +37,27 @@ final class MediaCollection
     /** Gambar di dalam isi berita — `Post`. */
     public const POST_INLINE = 'inline';
 
+    /** Sampul halaman (1 file) — `Page`. */
+    public const PAGE_COVER = 'cover';
+
+    /** Gambar di dalam isi halaman — `Page`. */
+    public const PAGE_INLINE = 'inline';
+
+    /** Foto album (banyak) — `Album`. */
+    public const ALBUM_GALLERY = 'gallery';
+
+    /** Galeri foto fasilitas (banyak) — `Facility`. */
+    public const FACILITY_GALLERY = 'gallery';
+
+    /** Foto guru dan staf — `Staff`. */
+    public const STAFF_PHOTO = 'photo';
+
+    /** Foto prestasi — `Achievement`. */
+    public const ACHIEVEMENT_PHOTO = 'photo';
+
+    /** Foto agenda — `Event`. */
+    public const EVENT_PHOTO = 'photo';
+
     /** Foto dari revisi yang belum disetujui (ADR-005). */
     public const PENDING = 'pending';
 
@@ -58,6 +79,7 @@ final class MediaCollection
         self::TESTIMONIAL_PHOTO,
         self::POST_COVER,
         self::POST_INLINE,
+        self::ALBUM_GALLERY,
     ];
 
     public static function requiresAlpha(string $collection): bool

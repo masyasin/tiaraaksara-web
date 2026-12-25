@@ -2,7 +2,7 @@
 
 ## 1. Ringkasan
 
-17 tabel aplikasi + tabel paket (Spatie permission 5, Spatie media library 1) + tabel bawaan Laravel, di **MariaDB ≥ 10.11 LTS** (InnoDB, `utf8mb4`, `utf8mb4_unicode_ci`). DDL di dokumen ini adalah sumber kebenaran; migrasi wajib menghasilkan skema identik (diuji `SchemaParityTest` di T-011). Situs **tidak menyimpan data pendaftar** (SPMB terpisah).
+24 tabel aplikasi + tabel paket (Spatie permission 5, Spatie media library 1) + tabel bawaan Laravel, di **MariaDB ≥ 10.11 LTS** (InnoDB, `utf8mb4`, `utf8mb4_unicode_ci`). DDL di dokumen ini adalah sumber kebenaran; migrasi wajib menghasilkan skema identik (diuji `SchemaParityTest` di T-011). Situs **tidak menyimpan data pendaftar** (SPMB terpisah).
 
 ## 2. Konvensi
 
@@ -51,11 +51,19 @@ erDiagram
   testimonials ||--o{ testimonial_units : ""
   units ||--o{ post_units : ""
   posts ||--o{ post_units : ""
+  units |o--o{ albums : "NULL = yayasan"
+  units |o--o{ achievements : "NULL = yayasan"
+  units |o--o{ events : "NULL = yayasan"
+  units |o--o{ downloads : "NULL = yayasan"
+  units ||--o{ staff_units : ""
+  staff ||--o{ staff_units : ""
   units |o--o{ content_revisions : "scope"
   media }o--|| units : "polimorfik: model, hero2, hero3"
+  media }o--o| pages : "cover, inline"
+  media }o--o| albums : "gallery"
 ```
 
-`content_revisions.revisable_type/revisable_id` menunjuk entitas konten mana pun (polimorfik); `media` menempel ke `units`, `unit_programs`, `content_blocks`, `facilities`, `testimonials`, `posts`.
+`content_revisions.revisable_type/revisable_id` menunjuk entitas konten mana pun (polimorfik); `media` menempel ke `units`, `unit_programs`, `content_blocks`, `facilities`, `testimonials`, `posts`, `pages`, `albums`, `staff`, `achievements`, `events`. `pages` tidak punya unit (selalu konten yayasan).
 
 ## 4. Daftar Tabel
 
@@ -63,7 +71,7 @@ erDiagram
 |---|---|
 | Akses | `users`, `user_units`, `roles`, `permissions`, `model_has_roles`, `model_has_permissions`, `role_has_permissions` (Spatie) |
 | Audit | `audit_logs` |
-| Konten | `units`, `unit_programs`, `content_blocks`, `faqs`, `facilities`, `unit_facilities`, `testimonials`, `testimonial_units`, `posts`, `post_units`, `content_revisions`, `site_settings`, `redirects` |
+| Konten | `units`, `unit_programs`, `content_blocks`, `faqs`, `facilities`, `unit_facilities`, `testimonials`, `testimonial_units`, `posts`, `post_units`, `content_revisions`, `site_settings`, `redirects`, `pages`, `albums`, `staff`, `staff_units`, `achievements`, `events`, `downloads` |
 | Statistik | `spmb_clicks` |
 | Media | `media` (Spatie media library) |
 | Framework | `sessions`, `password_reset_tokens`, `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`, `notifications` |
@@ -93,6 +101,12 @@ CREATE TABLE units (
   facts             JSON NOT NULL CHECK (JSON_VALID(facts)),      -- [{"label":"Usia","value":"6–12 tahun"}]
   pillars           JSON NOT NULL CHECK (JSON_VALID(pillars)),    -- [{"title":…,"description":…}]
   schedule          JSON NOT NULL CHECK (JSON_VALID(schedule)),   -- [{"time":"07.00","label":…}] waktu WIB
+  head_greeting     TEXT NULL,                      -- sambutan kepala; nama & foto dari staff.is_leader
+  vision            TEXT NULL,
+  missions          JSON NULL CHECK (missions IS NULL OR JSON_VALID(missions)),                     -- ["…"]
+  graduate_profile  JSON NULL CHECK (graduate_profile IS NULL OR JSON_VALID(graduate_profile)),     -- ["…"]
+  subjects          JSON NULL CHECK (subjects IS NULL OR JSON_VALID(subjects)),                     -- ["…"]
+  extracurriculars  JSON NULL CHECK (extracurriculars IS NULL OR JSON_VALID(extracurriculars)),     -- [{"name":…,"type":"wajib"|"pilihan"}]
   whatsapp_e164     VARCHAR(16)  NULL,              -- NULL = pakai kontak global
   spmb_status       ENUM('open','soon','closed') NOT NULL DEFAULT 'closed',
   spmb_period_label VARCHAR(80)  NULL,              -- "SPMB 2027/2028 Gelombang 1"
@@ -188,12 +202,14 @@ CREATE TABLE unit_programs (
 CREATE TABLE content_blocks (
   id            BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   unit_id       SMALLINT UNSIGNED NULL,            -- NULL = portal yayasan
-  block_type    ENUM('hero','ribbon','stat','milestone','activity','reason') NOT NULL,
+  block_type    ENUM('hero','ribbon','stat','milestone','activity','reason','section','partner','curriculum','video') NOT NULL,
   title         VARCHAR(120) NOT NULL,
   body          VARCHAR(600) NULL,
   value_num     INT NULL,                          -- stat: 1039
   value_suffix  VARCHAR(10)  NULL,                 -- stat: "+"
-  label_small   VARCHAR(40)  NULL,                 -- milestone: "1997"
+  label_small   VARCHAR(40)  NULL,                 -- milestone: "1997"; section: kunci seksi; partner: ptn|industri|strategis; video: ID YouTube
+  link_url      VARCHAR(255) NULL,                 -- tombol hero, tautan logo: path "/…" atau https
+  link_label    VARCHAR(40)  NULL,
   status        ENUM('draft','published') NOT NULL DEFAULT 'draft',
   sort_order    SMALLINT NOT NULL DEFAULT 0,
   lock_version  INT UNSIGNED NOT NULL DEFAULT 1,
@@ -224,6 +240,7 @@ CREATE TABLE faqs (
 CREATE TABLE facilities (
   id           BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   name         VARCHAR(80)  NOT NULL,
+  slug         VARCHAR(100) NOT NULL,              -- /fasilitas/{slug}
   description  VARCHAR(300) NULL,
   is_featured  TINYINT(1)   NOT NULL DEFAULT 0,    -- tampil di galeri portal
   status       ENUM('draft','published') NOT NULL DEFAULT 'draft',
@@ -233,6 +250,7 @@ CREATE TABLE facilities (
   updated_by   BIGINT UNSIGNED NULL,
   created_at   DATETIME NOT NULL,
   updated_at   DATETIME NOT NULL,
+  UNIQUE KEY uq_facilities_slug (slug),
   KEY idx_facilities_featured (status, is_featured, sort_order)
 ) /* tbl */;
 
@@ -309,7 +327,7 @@ CREATE TABLE post_units (
 
 CREATE TABLE content_revisions (
   id                BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  revisable_type    VARCHAR(40)  NOT NULL,         -- unit|unit_program|content_block|faq|facility|testimonial|post
+  revisable_type    VARCHAR(40)  NOT NULL,         -- unit|unit_program|content_block|faq|facility|testimonial|post|page|album|staff|achievement|event|download
   revisable_id      BIGINT UNSIGNED NULL,          -- NULL = usulan item baru sebelum dibuat
   unit_id           SMALLINT UNSIGNED NULL,        -- scope penampil/peninjau — NULL = konten yayasan
   scope_unit_id     SMALLINT UNSIGNED AS (IFNULL(unit_id, 0)) STORED,
@@ -355,6 +373,128 @@ CREATE TABLE redirects (
   UNIQUE KEY uq_redirects_from (from_host, from_path),
   CONSTRAINT ck_redirects_code CHECK (status_code IN (301, 302, 410))
 ) /* tbl */;
+
+CREATE TABLE pages (
+  id              BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  slug            VARCHAR(80)  NOT NULL,
+  title           VARCHAR(120) NOT NULL,
+  lead            VARCHAR(300) NULL,
+  body_html       MEDIUMTEXT   NOT NULL,           -- disanitasi saat simpan & render (SEC-009)
+  is_system       TINYINT(1)   NOT NULL DEFAULT 0, -- 1 = dipakai rute tetap: tak bisa dihapus / ganti slug
+  seo_title       VARCHAR(70)  NULL,
+  seo_description VARCHAR(170) NULL,
+  status          ENUM('draft','published') NOT NULL DEFAULT 'draft',
+  sort_order      SMALLINT NOT NULL DEFAULT 0,
+  lock_version    INT UNSIGNED NOT NULL DEFAULT 1,
+  created_by      BIGINT UNSIGNED NULL,
+  updated_by      BIGINT UNSIGNED NULL,
+  created_at      DATETIME NOT NULL,
+  updated_at      DATETIME NOT NULL,
+  UNIQUE KEY uq_pages_slug (slug),
+  KEY idx_pages_status (status, sort_order)
+) /* tbl */;
+
+CREATE TABLE albums (
+  id           BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  unit_id      SMALLINT UNSIGNED NULL,             -- NULL = yayasan
+  slug         VARCHAR(160) NOT NULL,
+  title        VARCHAR(160) NOT NULL,
+  description  VARCHAR(600) NULL,
+  category     ENUM('kbm','munaqosyah','ekskul','upacara','outing','siswa','guru','lainnya') NOT NULL DEFAULT 'lainnya',
+  event_date   DATE NULL,
+  status       ENUM('draft','published') NOT NULL DEFAULT 'draft',
+  sort_order   SMALLINT NOT NULL DEFAULT 0,
+  lock_version INT UNSIGNED NOT NULL DEFAULT 1,
+  created_by   BIGINT UNSIGNED NULL,
+  updated_by   BIGINT UNSIGNED NULL,
+  created_at   DATETIME NOT NULL,
+  updated_at   DATETIME NOT NULL,
+  UNIQUE KEY uq_albums_slug (slug),
+  KEY idx_albums_scope (unit_id, status, event_date),
+  KEY idx_albums_feed (status, event_date),
+  CONSTRAINT fk_albums_unit FOREIGN KEY (unit_id) REFERENCES units(id) ON DELETE CASCADE
+) /* tbl */;
+
+CREATE TABLE staff (
+  id           BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name         VARCHAR(100) NOT NULL,              -- tanpa NUPTK, tempat & tanggal lahir
+  position     VARCHAR(100) NOT NULL,
+  is_leader    TINYINT(1) NOT NULL DEFAULT 0,      -- kepala jenjang / ketua yayasan
+  status       ENUM('draft','published') NOT NULL DEFAULT 'draft',
+  sort_order   SMALLINT NOT NULL DEFAULT 0,
+  lock_version INT UNSIGNED NOT NULL DEFAULT 1,
+  created_by   BIGINT UNSIGNED NULL,
+  updated_by   BIGINT UNSIGNED NULL,
+  created_at   DATETIME NOT NULL,
+  updated_at   DATETIME NOT NULL,
+  KEY idx_staff_status (status, sort_order)
+) /* tbl */;
+
+CREATE TABLE staff_units (
+  staff_id BIGINT UNSIGNED   NOT NULL,
+  unit_id  SMALLINT UNSIGNED NOT NULL,
+  PRIMARY KEY (staff_id, unit_id),
+  KEY idx_su_unit (unit_id),
+  CONSTRAINT fk_su_staff FOREIGN KEY (staff_id) REFERENCES staff(id) ON DELETE CASCADE,
+  CONSTRAINT fk_su_unit FOREIGN KEY (unit_id) REFERENCES units(id) ON DELETE CASCADE
+) /* tbl */;
+
+CREATE TABLE achievements (
+  id           BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  unit_id      SMALLINT UNSIGNED NULL,
+  title        VARCHAR(160) NOT NULL,
+  description  VARCHAR(600) NULL,
+  level        VARCHAR(40)  NULL,                  -- teks bebas: "Tingkat kota"
+  year         SMALLINT UNSIGNED NULL,
+  status       ENUM('draft','published') NOT NULL DEFAULT 'draft',
+  sort_order   SMALLINT NOT NULL DEFAULT 0,
+  lock_version INT UNSIGNED NOT NULL DEFAULT 1,
+  created_by   BIGINT UNSIGNED NULL,
+  updated_by   BIGINT UNSIGNED NULL,
+  created_at   DATETIME NOT NULL,
+  updated_at   DATETIME NOT NULL,
+  KEY idx_achievements_scope (unit_id, status, year),
+  KEY idx_achievements_feed (status, year),
+  CONSTRAINT fk_achievements_unit FOREIGN KEY (unit_id) REFERENCES units(id) ON DELETE CASCADE
+) /* tbl */;
+
+CREATE TABLE events (
+  id           BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  unit_id      SMALLINT UNSIGNED NULL,
+  title        VARCHAR(160) NOT NULL,
+  description  VARCHAR(600) NULL,
+  starts_on    DATE NOT NULL,                      -- tanggal kalender WIB
+  ends_on      DATE NULL,                          -- NULL = satu hari
+  location     VARCHAR(120) NULL,
+  status       ENUM('draft','published') NOT NULL DEFAULT 'draft',
+  sort_order   SMALLINT NOT NULL DEFAULT 0,
+  lock_version INT UNSIGNED NOT NULL DEFAULT 1,
+  created_by   BIGINT UNSIGNED NULL,
+  updated_by   BIGINT UNSIGNED NULL,
+  created_at   DATETIME NOT NULL,
+  updated_at   DATETIME NOT NULL,
+  KEY idx_events_scope (unit_id, status, starts_on),
+  KEY idx_events_feed (status, starts_on),
+  CONSTRAINT fk_events_unit FOREIGN KEY (unit_id) REFERENCES units(id) ON DELETE CASCADE,
+  CONSTRAINT ck_events_dates CHECK (ends_on IS NULL OR ends_on >= starts_on)
+) /* tbl */;
+
+CREATE TABLE downloads (
+  id           BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  unit_id      SMALLINT UNSIGNED NULL,
+  title        VARCHAR(120) NOT NULL,
+  period_label VARCHAR(40)  NULL,                  -- "2027/2028"
+  url          VARCHAR(500) NOT NULL,              -- https: Google Drive/Docs atau *.TIARA_DOMAIN
+  status       ENUM('draft','published') NOT NULL DEFAULT 'draft',
+  sort_order   SMALLINT NOT NULL DEFAULT 0,
+  lock_version INT UNSIGNED NOT NULL DEFAULT 1,
+  created_by   BIGINT UNSIGNED NULL,
+  updated_by   BIGINT UNSIGNED NULL,
+  created_at   DATETIME NOT NULL,
+  updated_at   DATETIME NOT NULL,
+  KEY idx_downloads_scope (unit_id, status, sort_order),
+  CONSTRAINT fk_downloads_unit FOREIGN KEY (unit_id) REFERENCES units(id) ON DELETE CASCADE
+) /* tbl */;
 ```
 
 ### 5.3 Statistik Klik Daftar
@@ -391,6 +531,9 @@ CREATE TABLE spmb_clicks (
 | `idx_facilities_featured`, `idx_uf_facility`, `idx_tu_unit` | Galeri fasilitas & testimoni per unit/portal |
 | `idx_posts_feed` + `idx_post_units_unit` | Berita terbit terbaru (portal / per unit); `tiara:publish-scheduled` |
 | `uq_redirects_from` | Middleware redirect: lookup (host, path) |
+| `uq_pages_slug`, `uq_albums_slug`, `uq_facilities_slug` | Halaman teks, album, dan fasilitas per alamat |
+| `idx_albums_*`, `idx_achievements_*`, `idx_events_*`, `idx_downloads_scope` | Daftar terbit portal dan per jenjang |
+| `idx_staff_status`, `idx_su_unit` | Guru & staf yayasan dan per jenjang |
 | `idx_revisions_queue` | Antrean persetujuan per scope: `WHERE status='submitted' AND scope_unit_id IN (...)` |
 | `idx_revisions_entity` | Riwayat revisi & rollback per entitas |
 | `uq_clicks_bucket`, `idx_clicks_unit_day` | Upsert klik; grafik 30 hari per unit |

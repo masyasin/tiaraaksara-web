@@ -21,7 +21,10 @@ it('memberi setiap model konten alias morph yang tetap, apa pun urutan boot-nya'
 });
 
 it('menyeragamkan model_type media lama dari nama kelas menjadi alias', function (): void {
-    $types = [...array_values(ContentRevision::MORPH_MAP), 'post', 'App\\Models\\User'];
+    // Hanya alias yang sudah ada saat migrasi itu dirilis; jenis konten yang
+    // ditambahkan kemudian tidak pernah tersimpan sebagai nama kelas.
+    $legacy = array_slice(ContentRevision::MORPH_MAP, 0, 7, true);
+    $types = [...array_values($legacy), 'post', 'App\\Models\\User'];
 
     foreach ($types as $position => $type) {
         DB::table('media')->insert([
@@ -43,5 +46,5 @@ it('menyeragamkan model_type media lama dari nama kelas menjadi alias', function
     $migration->up();
 
     expect(DB::table('media')->orderBy('model_id')->pluck('model_type')->all())
-        ->toBe([...array_keys(ContentRevision::MORPH_MAP), 'post', 'App\\Models\\User']);
+        ->toBe([...array_keys($legacy), 'post', 'App\\Models\\User']);
 });
