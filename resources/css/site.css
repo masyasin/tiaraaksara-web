@@ -153,6 +153,26 @@ memutuskan `--brand`/`--soft` aktif dari keduanya, murni lewat stylesheet.
     .lightbox[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); animation: fade-only 200ms var(--ease-out); }
     .lightbox::backdrop { background: rgb(var(--night, 7 48 58) / .96); }
     :root:has(.lightbox[open]) { overflow: hidden; }
+
+    /* Popup pengumuman (`Announcements`). */
+    .popup {
+        width: min(512px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 32px);
+        margin: auto; padding: 0; border: 0; border-radius: 28px; overflow-y: auto; overscroll-behavior: contain;
+        background: rgb(var(--paper)); color: rgb(var(--ink)); box-shadow: 0 30px 70px -24px rgb(0 0 0 / .55);
+    }
+    .popup[open] { animation: enter 260ms var(--ease-out); }
+    .popup::backdrop { background: rgb(var(--night, 7 48 58) / .65); }
+    .popup-isi { position: relative; }
+    /* Poster tidak dipotong. */
+    .popup-gambar { display: block; width: 100%; height: auto; max-height: 62dvh; object-fit: contain; background: rgb(var(--soft)); }
+    .popup-tutup { position: absolute; top: 10px; right: 10px; display: grid; width: 44px; height: 44px; place-items: center; border-radius: 999px; background: rgb(0 0 0 / .55); color: #fff; }
+    :root:has(.popup[open]) { overflow: hidden; }
+
+    /* Teks berjalan di bawah slider. */
+    .ticker { background: rgb(var(--deep)); color: #fff; padding-block: 6px; font-size: 15px; }
+    .ticker-label { display: inline-flex; flex: none; align-items: center; gap: 8px; font-weight: 700; }
+    .ticker-clip { min-width: 0; flex: 1; overflow: hidden; container-type: inline-size; }
+    .ticker-jeda { display: grid; flex: none; width: 44px; height: 44px; place-items: center; border-radius: 999px; background: rgb(255 255 255 / .14); }
 }
 
 /*
@@ -247,6 +267,13 @@ Hero slider: teks slide aktif naik per kata (animasi diputar ulang tiap kali
 .ribbon { display: flex; width: max-content; animation: ribbon 46s linear infinite; }
 .ribbon-wrap:hover .ribbon { animation-play-state: paused; }
 
+/* Teks berjalan: dua baris kembar selebar minimal bidangnya, digeser setengah lintasan. */
+.ticker-track { display: flex; width: max-content; animation: ribbon var(--dur, 30s) linear infinite; }
+.ticker-row { display: flex; flex: none; min-width: 100cqw; gap: 48px; padding-right: 48px; white-space: nowrap; }
+.ticker-clip:hover .ticker-track, .ticker-track[data-paused="true"] { animation-play-state: paused; }
+/* Fokus keyboard pada tautan: lintasan diam di awal agar peramban bisa menggulir ke tautannya. */
+.ticker-clip:focus-within .ticker-track { animation: none; }
+
 /* Tilt cards (set by pointer) */
 .tilt { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--ty, 0px)); transition: transform 500ms var(--ease-out); will-change: auto; }
 .tilt.is-tilting { transition: transform 120ms linear; }
@@ -273,7 +300,11 @@ mengambang, berputar, bergeser, dan pita berjalan.
 @keyframes fade-pulse { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
-    .enter, .cari[open] { animation-name: fade-only; }
+    .enter, .cari[open], .popup[open] { animation-name: fade-only; }
+    /* Teks berjalan diam dan membungkus; salinan serta tombol jedanya tidak diperlukan. */
+    .ticker-track { animation: none; width: auto; }
+    .ticker-row { flex-wrap: wrap; min-width: 0; width: 100%; gap: 4px 32px; padding-right: 0; white-space: normal; }
+    .ticker-row[aria-hidden="true"], .ticker-jeda { display: none; }
     .hero-slide[data-on="true"] .hero-rise, .hero-shot[data-state="active"] { animation-name: fade-only; }
     .js .reveal { transform: none; transition: opacity 700ms var(--ease-out); transition-delay: calc(var(--d, 0) * 1ms); }
     .js .reveal-words .rw { transform: none; transition: opacity 700ms var(--ease-out); transition-delay: calc(var(--w) * 70ms); }

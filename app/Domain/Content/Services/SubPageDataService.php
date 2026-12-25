@@ -9,6 +9,7 @@ use App\Domain\Content\Enums\RevisionAction;
 use App\Domain\Content\Media\MediaCollection;
 use App\Domain\Content\Models\Achievement;
 use App\Domain\Content\Models\Album;
+use App\Domain\Content\Models\Announcement;
 use App\Domain\Content\Models\ContentBlock;
 use App\Domain\Content\Models\ContentRevision;
 use App\Domain\Content\Models\Download;
@@ -349,7 +350,7 @@ final class SubPageDataService
     {
         $unitId = match (true) {
             $entity instanceof Unit => (int) $entity->getKey(),
-            $entity instanceof UnitProgram, $entity instanceof ContentBlock, $entity instanceof Faq => (int) $entity->getAttribute('unit_id'),
+            $entity instanceof UnitProgram, $entity instanceof ContentBlock, $entity instanceof Faq, $entity instanceof Announcement => (int) $entity->getAttribute('unit_id'),
             $entity instanceof Staff => $entity->unitIds()[0] ?? 0,
             default => 0,
         };

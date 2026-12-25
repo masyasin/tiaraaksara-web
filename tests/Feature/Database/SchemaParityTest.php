@@ -219,6 +219,7 @@ function parityTables(): array
         'achievements',
         'events',
         'downloads',
+        'announcements',
     ];
 }
 
@@ -352,7 +353,7 @@ it('memakai nama index dan unique key sesuai DDL', function (string $table): voi
  */
 function parityCheckedTables(): array
 {
-    return ['testimonials', 'posts', 'redirects', 'events'];
+    return ['testimonials', 'posts', 'redirects', 'events', 'announcements'];
 }
 
 it('memakai nama CHECK constraint sesuai DDL', function (string $table): void {

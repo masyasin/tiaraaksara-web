@@ -74,7 +74,7 @@ function pageDataWithStatus(status: 'soon' | 'closed'): PageData {
             },
             portalTheme: { paper: '255 255 255', ink: '0 0 0', brand: '0 0 0', deep: '0 0 0', accent: '0 0 0', soft: '0 0 0', brandDark: '0 0 0', softDark: '0 0 0' },
             stats: [], reasons: [], programs: [], testimonials: [], news: [], faqs: [],
-            heroSlides: [], facilities: [], spmbSteps: [], ambulance: { enabled: false, phone: '', phoneLabel: '', text: '' },
+            heroSlides: [], facilities: [], spmbSteps: [], ambulance: { enabled: false, phone: '', phoneLabel: '', text: '' }, popups: [], ticker: [],
             sections: {}, ribbon: [], curriculum: [], videos: [], partners: { ptn: [], industri: [], strategis: [] },
             leaders: [], chairman: null, sambutanPhoto: null, achievements: [], gallery: [], events: [], downloads: [],
             pages: [], nav: { profil: false, fasilitas: false, galeri: false },

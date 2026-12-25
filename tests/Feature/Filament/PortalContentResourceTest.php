@@ -10,6 +10,7 @@ use App\Domain\Content\Media\MediaCollection;
 use App\Domain\Content\Media\MediaValidator;
 use App\Domain\Content\Models\Achievement;
 use App\Domain\Content\Models\Album;
+use App\Domain\Content\Models\Announcement;
 use App\Domain\Content\Models\ContentRevision;
 use App\Domain\Content\Models\Download;
 use App\Domain\Content\Models\Event;
@@ -26,6 +27,7 @@ use App\Filament\Resources\Albums\AlbumResource;
 use App\Filament\Resources\Albums\Pages\CreateAlbum;
 use App\Filament\Resources\Albums\Pages\EditAlbum;
 use App\Filament\Resources\Albums\Pages\ListAlbums;
+use App\Filament\Resources\Announcements\Pages\ListAnnouncements;
 use App\Filament\Resources\Downloads\DownloadResource;
 use App\Filament\Resources\Downloads\Pages\CreateDownload;
 use App\Filament\Resources\Downloads\Pages\EditDownload;
@@ -641,4 +643,5 @@ it('urut-tarik oleh penerbit menaikkan versi konten', function (string $list, Cl
     'prestasi' => [ListAchievements::class, fn (int $order) => Achievement::factory()->create(['status' => 'published', 'sort_order' => $order])],
     'agenda' => [ListEvents::class, fn (int $order) => Event::factory()->create(['status' => 'published', 'sort_order' => $order])],
     'unduhan' => [ListDownloads::class, fn (int $order) => Download::factory()->create(['status' => 'published', 'sort_order' => $order])],
+    'pengumuman' => [ListAnnouncements::class, fn (int $order) => Announcement::factory()->ticker()->published()->create(['sort_order' => $order])],
 ]);

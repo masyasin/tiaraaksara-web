@@ -636,6 +636,8 @@ final class PageDataService
             'faqs' => $this->portalFaqs(),
             'spmbSteps' => $this->spmbSteps(),
             'ambulance' => $this->ambulance(),
+            'popups' => app(Announcements::class)->popups($unit),
+            'ticker' => app(Announcements::class)->ticker($unit),
         ];
     }
 

@@ -19,6 +19,7 @@ import { Photo } from '@/components/Photo';
 import { Counter, at } from '@/components/motion';
 import { Rise, Stagger } from '@/components/motion-root';
 import { HeroSlider } from '@/components/HeroSlider';
+import { AnnouncementTicker } from '@/components/Announcements';
 import { Footer, MoreLink, Navbar, SectionHead, Testimonials, ThemeScope, themeVars } from '@/components/layout';
 import { FaqList } from '@/components/FaqList';
 import type { Partner, SectionKey, Unit } from '@/types/page-data';
@@ -538,6 +539,7 @@ export function Portal() {
             {/* Urutan tetap (rancangan §5.1); seksi kosong atau draf tidak dirender. */}
             <main>
                 <HeroSlider />
+                <AnnouncementTicker />
                 <Ribbon />
                 <Angka />
                 <Jenjang />

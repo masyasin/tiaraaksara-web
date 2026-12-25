@@ -171,7 +171,24 @@ export type Contact = {
     appUrl: string;
 };
 
+/** Jendela tampil, tanggal WIB `YYYY-MM-DD`; kosong = tanpa batas. */
+export type Schedule = { startsOn: string; endsOn: string };
+
+/** Popup pengumuman; `version` berubah bila isinya berubah. */
+export type Popup = Schedule & {
+    title: string;
+    text: string;
+    link: { label: string; href: string } | null;
+    image: ResponsiveImage | null;
+    version: string;
+};
+
+export type TickerItem = Schedule & { text: string; href: string };
+
 export type SiteData = {
+    /** Terurut dari tanggal mulai terbaru; situs menampilkan yang pertama berlaku. */
+    popups: Popup[];
+    ticker: TickerItem[];
     rootDomain: string;
     contact: Contact;
     portalTheme: Theme;

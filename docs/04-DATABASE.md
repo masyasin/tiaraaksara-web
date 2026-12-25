@@ -55,6 +55,7 @@ erDiagram
   units |o--o{ achievements : "NULL = yayasan"
   units |o--o{ events : "NULL = yayasan"
   units |o--o{ downloads : "NULL = yayasan"
+  units |o--o{ announcements : "NULL = semua situs"
   units ||--o{ staff_units : ""
   staff ||--o{ staff_units : ""
   units |o--o{ content_revisions : "scope"
@@ -63,7 +64,7 @@ erDiagram
   media }o--o| albums : "gallery"
 ```
 
-`content_revisions.revisable_type/revisable_id` menunjuk entitas konten mana pun (polimorfik); `media` menempel ke `units`, `unit_programs`, `content_blocks`, `facilities`, `testimonials`, `posts`, `pages`, `albums`, `staff`, `achievements`, `events`. `pages` tidak punya unit (selalu konten yayasan).
+`content_revisions.revisable_type/revisable_id` menunjuk entitas konten mana pun (polimorfik); `media` menempel ke `units`, `unit_programs`, `content_blocks`, `facilities`, `testimonials`, `posts`, `pages`, `albums`, `staff`, `achievements`, `events`, `announcements`. `pages` tidak punya unit (selalu konten yayasan).
 
 ## 4. Daftar Tabel
 
@@ -71,7 +72,7 @@ erDiagram
 |---|---|
 | Akses | `users`, `user_units`, `roles`, `permissions`, `model_has_roles`, `model_has_permissions`, `role_has_permissions` (Spatie) |
 | Audit | `audit_logs` |
-| Konten | `units`, `unit_programs`, `content_blocks`, `faqs`, `facilities`, `unit_facilities`, `testimonials`, `testimonial_units`, `posts`, `post_units`, `content_revisions`, `site_settings`, `redirects`, `pages`, `albums`, `staff`, `staff_units`, `achievements`, `events`, `downloads` |
+| Konten | `units`, `unit_programs`, `content_blocks`, `faqs`, `facilities`, `unit_facilities`, `testimonials`, `testimonial_units`, `posts`, `post_units`, `content_revisions`, `site_settings`, `redirects`, `pages`, `albums`, `staff`, `staff_units`, `achievements`, `events`, `downloads`, `announcements` |
 | Statistik | `spmb_clicks` |
 | Media | `media` (Spatie media library) |
 | Framework | `sessions`, `password_reset_tokens`, `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`, `notifications` |
@@ -327,7 +328,7 @@ CREATE TABLE post_units (
 
 CREATE TABLE content_revisions (
   id                BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  revisable_type    VARCHAR(40)  NOT NULL,         -- unit|unit_program|content_block|faq|facility|testimonial|post|page|album|staff|achievement|event|download
+  revisable_type    VARCHAR(40)  NOT NULL,         -- unit|unit_program|content_block|faq|facility|testimonial|post|page|album|staff|achievement|event|download|announcement
   revisable_id      BIGINT UNSIGNED NULL,          -- NULL = usulan item baru sebelum dibuat
   unit_id           SMALLINT UNSIGNED NULL,        -- scope penampil/peninjau — NULL = konten yayasan
   scope_unit_id     SMALLINT UNSIGNED AS (IFNULL(unit_id, 0)) STORED,
@@ -495,6 +496,31 @@ CREATE TABLE downloads (
   KEY idx_downloads_scope (unit_id, status, sort_order),
   CONSTRAINT fk_downloads_unit FOREIGN KEY (unit_id) REFERENCES units(id) ON DELETE CASCADE
 ) /* tbl */;
+
+CREATE TABLE announcements (
+  id           BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  unit_id      SMALLINT UNSIGNED NULL,              -- NULL = tampil di semua situs
+  type         ENUM('popup','ticker') NOT NULL,     -- popup | teks berjalan
+  title        VARCHAR(140) NOT NULL,               -- judul popup / isi teks berjalan
+  body         VARCHAR(300) NULL,                   -- isi singkat popup
+  link_label   VARCHAR(30)  NULL,                   -- teks tombol popup
+  link_url     VARCHAR(255) NULL,                   -- "/..." atau https
+  starts_on    DATE         NULL,                   -- tanggal WIB; NULL = langsung
+  ends_on      DATE         NULL,                   -- NULL = tanpa batas akhir
+  is_active    TINYINT(1)   NOT NULL DEFAULT 1,     -- saklar "Aktif", terpisah dari status terbit
+  status       ENUM('draft','published') NOT NULL DEFAULT 'draft',
+  sort_order   SMALLINT NOT NULL DEFAULT 0,
+  lock_version INT UNSIGNED NOT NULL DEFAULT 1,
+  created_by   BIGINT UNSIGNED NULL,
+  updated_by   BIGINT UNSIGNED NULL,
+  created_at   DATETIME NOT NULL,
+  updated_at   DATETIME NOT NULL,
+  deleted_at   DATETIME NULL,                       -- dihapus = disembunyikan, histori tetap ada
+  KEY idx_announcements_scope (unit_id, type, status),
+  KEY idx_announcements_feed (type, status, is_active, ends_on),
+  CONSTRAINT fk_announcements_unit FOREIGN KEY (unit_id) REFERENCES units(id) ON DELETE CASCADE,
+  CONSTRAINT ck_announcements_dates CHECK (ends_on IS NULL OR starts_on IS NULL OR ends_on >= starts_on)
+) /* tbl */;
 ```
 
 ### 5.3 Statistik Klik Daftar
@@ -534,6 +560,7 @@ CREATE TABLE spmb_clicks (
 | `uq_pages_slug`, `uq_albums_slug`, `uq_facilities_slug` | Halaman teks, album, dan fasilitas per alamat |
 | `idx_albums_*`, `idx_achievements_*`, `idx_events_*`, `idx_downloads_scope` | Daftar terbit portal dan per jenjang |
 | `idx_staff_status`, `idx_su_unit` | Guru & staf yayasan dan per jenjang |
+| `idx_announcements_*` | Popup dan teks berjalan per situs; daftar panel per unit |
 | `idx_revisions_queue` | Antrean persetujuan per scope: `WHERE status='submitted' AND scope_unit_id IN (...)` |
 | `idx_revisions_entity` | Riwayat revisi & rollback per entitas |
 | `uq_clicks_bucket`, `idx_clicks_unit_day` | Upsert klik; grafik 30 hari per unit |

@@ -172,6 +172,13 @@ Semua petak foto (beranda, halaman jenjang, album, galeri halaman) membuka foto 
 - Petak di beranda dan halaman jenjang menyertakan tautan "Lihat album {judul}".
 - Foto tetap tautan biasa: Ctrl/⌘+klik membuka tab baru. Kartu album di `/galeri` membuka halaman albumnya.
 
+### 3.8 Popup Pengumuman & Teks Berjalan
+
+Diisi dari menu admin Konten → Pengumuman (permintaan engineer, 26 Des 2026), untuk semua situs atau satu unit (BR-015). Jadwal memakai tanggal WIB dan diperiksa di peramban karena halaman di-cache.
+
+- **Popup:** `<dialog>` di tengah layar: gambar utuh (tidak dipotong, alt wajib), judul, isi singkat, satu tombol tautan. Muncul di halaman publik mana pun yang pertama dibuka, sekali sehari per pengunjung (tanda dibagi lintas subdomain lewat cookie `tiara_popup`); isi yang diubah muncul lagi. Ditutup dengan tombol, `Esc`, atau klik di luar.
+- **Teks berjalan:** baris "Pengumuman" tepat di bawah slider portal dan hero unit, di atas pita keunggulan. Semua pengumuman yang berlaku tampil berurutan, masing-masing boleh bertautan dan bertanggal. Berhenti saat disorot, punya tombol jeda; dengan `prefers-reduced-motion` teksnya diam dan membungkus. Tersembunyi bila tidak ada yang berlaku.
+
 ## 4. Tombol Daftar & Panel SPMB
 
 Dialog 4 langkah di prototipe (`Registration.tsx`) **dihapus**. Komponen `RegisterButton` menjadi tautan biasa `<a href="/daftar?unit={slug}&src={posisi}">` (bukan `target="_blank"`, agar tombol Kembali berfungsi).

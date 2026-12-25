@@ -14,6 +14,7 @@ import { NewsCarousel } from '@/components/NewsCarousel';
 import { Photo } from '@/components/Photo';
 import { Words, at, heroTiming, useTilt } from '@/components/motion';
 import { RegisterButton } from '@/components/RegisterButton';
+import { AnnouncementTicker } from '@/components/Announcements';
 import { EnrollPanel, Footer, Navbar, SectionHead, Testimonials, ThemeScope, themeVars } from '@/components/layout';
 import { Achievements, Gallery, GraduateProfile, Greeting, Staff, SubjectsAndActivities, VisionMission } from '@/components/UnitExtras';
 import type { SectionKey, Unit, UnitExtra } from '@/types/page-data';
@@ -250,6 +251,7 @@ export function UnitPage({ u, extra }: { u: Unit; extra?: UnitExtra }) {
             <Navbar links={unitNav(u)} view={u.id} title={u.name} sub={u.full} onDark={!!u.theme.night} />
             <main>
                 <Hero u={u} />
+                <AnnouncementTicker />
                 {extra && <Greeting u={u} extra={extra} />}
                 {extra && <VisionMission extra={extra} />}
                 <Pillars u={u} />

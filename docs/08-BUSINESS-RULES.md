@@ -58,6 +58,14 @@ Klik dicatat sebagai agregat harian (`spmb_clicks`) per unit, posisi tombol, dan
 
 **BR-014 — Scope konten.** Konten ber-unit tunggal mengikuti `unit_id`; konten multi-unit (fasilitas, testimoni, berita) dapat diubah bila semua unit relasinya dalam scope pengguna; tanpa unit = konten yayasan (`all_units`). Editor/admin unit yang membuat konten multi-unit hanya bisa memilih unit dalam scope-nya.
 
+**BR-015 — Pengumuman (popup & teks berjalan).**
+- `unit_id` kosong = tampil di semua situs (hanya `all_units`); berunit = hanya di situs unit itu. Portal hanya menampilkan yang semua situs.
+- Tampil bila terbit, saklar **Aktif** menyala, tidak dihapus, dan tanggal WIB di antara `starts_on` dan `ends_on` (kosong = tanpa batas).
+- Satu situs menampilkan **satu** popup: yang tanggal mulainya paling baru (tanpa tanggal mulai: tanggal dibuat); sama → yang paling akhir dibuat.
+- Bila dua popup aktif bertumpuk waktunya di situs yang sama, panel admin memberi peringatan di form dan di daftar, menyebut popup mana yang muncul. Popup yang kalah di semua situsnya berlabel **Tertimpa**.
+- Teks berjalan menampilkan semua yang berlaku, mengikuti urutan.
+- Hapus bersifat soft delete (histori tetap ada). Persetujuan dan riwayat mengikuti BR-003.
+
 ## 4. Status Konten di Situs
 
 | Entitas | Tampil di situs bila |
@@ -66,6 +74,7 @@ Klik dicatat sebagai agregat harian (`spmb_clicks`) per unit, posisi tombol, dan
 | Blok, FAQ, fasilitas, testimoni | `status = published` |
 | Berita | `status = published` dan `published_at ≤ sekarang`, tidak terhapus |
 | Halaman, album, guru & staf, prestasi, agenda, unduhan | `status = published`; yang berunit hanya bila unitnya aktif. Album tanpa foto tidak didaftar |
+| Pengumuman | BR-015 |
 
 ## 5. Konstanta
 

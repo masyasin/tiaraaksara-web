@@ -68,6 +68,7 @@ final class ContentRevision extends Model
         'achievement' => Achievement::class,
         'event' => Event::class,
         'download' => Download::class,
+        'announcement' => Announcement::class,
     ];
 
     /**

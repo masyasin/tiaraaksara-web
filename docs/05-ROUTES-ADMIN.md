@@ -109,6 +109,7 @@ Middleware `CachePublicPage` untuk GET publik (kecuali `/daftar`, `/pratinjau/*`
 | `StaffResource` ("Guru & staf") | `Staff` | Nama, jabatan, unit (multi), pimpinan, foto | Filter unit, status; urut drag (`all_units`) | `content.*` | — |
 | `AchievementResource` ("Prestasi") | `Achievement` | Judul, unit, tingkat, tahun, deskripsi, foto | Filter unit, status; urut drag | `content.*` | — |
 | `EventResource` ("Agenda") | `Event` | Nama, unit, tempat, mulai, selesai (≥ mulai), deskripsi, foto | Filter unit, status; urut drag | `content.*` | — |
+| `AnnouncementResource` ("Pengumuman") | `Announcement` | Jenis (popup / teks berjalan), unit (kosong = semua situs), judul/isi, isi singkat, gambar, tombol/tautan, mulai, sampai, saklar Aktif, status | Filter jenis, unit, status; kolom Keadaan (Draf, Nonaktif, Terjadwal, Tayang, Tertimpa, Berakhir); peringatan di form dan daftar bila dua popup aktif bersamaan; urut drag; hapus = soft delete | `content.*` | — |
 | `DownloadResource` ("Unduhan") | `Download` | Judul, periode, unit, tautan `https` (Google Drive/Docs atau domain sendiri); tanpa unggah berkas | Filter unit, status; urut drag | `content.*` | — |
 | `FaqResource` | `Faq` | Unit (atau Umum), pertanyaan, jawaban | Filter unit, status; urut drag | `content.*` | FR-017 |
 | `FacilityResource` | `Facility` | Nama, slug, deskripsi, foto utama, galeri (alt per foto), unit (multi), unggulan | Filter unit, unggulan | `content.*` | FR-018 |

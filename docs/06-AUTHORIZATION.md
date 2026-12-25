@@ -92,6 +92,7 @@ Catatan:
 | Konten | Galeri | `AlbumResource` | `content.view` |
 | Konten | Guru & staf | `StaffResource` | `content.view` |
 | Konten | Prestasi | `AchievementResource` | `content.view` |
+| Konten | Pengumuman | `AnnouncementResource` | `content.view` |
 | Konten | Agenda | `EventResource` | `content.view` |
 | Konten | Unduhan | `DownloadResource` | `content.view` |
 | Persetujuan | Perubahan menunggu (badge jumlah) | `RevisionResource` | `content.view` (editor: hanya miliknya) |

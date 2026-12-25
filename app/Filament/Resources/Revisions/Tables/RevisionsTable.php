@@ -40,6 +40,7 @@ final class RevisionsTable
             'achievement' => 'Prestasi',
             'event' => 'Agenda',
             'download' => 'Unduhan',
+            'announcement' => 'Pengumuman',
         ];
     }
 

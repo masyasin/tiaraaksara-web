@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { RevealWords } from './motion';
 import { FloatingActions } from './FloatingActions';
+import { AnnouncementPopup } from './Announcements';
 import { useScrollProgress } from '@/lib/reveal';
 import { ChevronLeft, ChevronRight, Clock, House, Mail,MapPin, Menu, MessageCircle, Monitor, Moon, Phone, Sun, X } from 'lucide-react';
 import { site, waLink } from '@/data/site';
@@ -47,6 +48,7 @@ export function ThemeScope({ theme, children, about }: { theme: Theme; children:
         <div style={themeVars(theme)} className="theme-scope min-h-screen bg-paper text-ink">
             {children}
             <FloatingActions about={about} />
+            <AnnouncementPopup />
         </div>
     );
 }

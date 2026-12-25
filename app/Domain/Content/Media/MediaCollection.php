@@ -58,6 +58,9 @@ final class MediaCollection
     /** Foto agenda — `Event`. */
     public const EVENT_PHOTO = 'photo';
 
+    /** Gambar popup — `Announcement`. */
+    public const POPUP_IMAGE = 'popup';
+
     /** Foto dari revisi yang belum disetujui (ADR-005). */
     public const PENDING = 'pending';
 
@@ -80,6 +83,7 @@ final class MediaCollection
         self::POST_COVER,
         self::POST_INLINE,
         self::ALBUM_GALLERY,
+        self::POPUP_IMAGE,
     ];
 
     public static function requiresAlpha(string $collection): bool

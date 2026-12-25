@@ -138,6 +138,8 @@ const fixtureSite: SiteData = {
     ],
     spmbSteps: ['Isi formulir pendaftaran', 'Tim SPMB menghubungi Anda', 'Kunjungi sekolah', 'Selesaikan administrasi'],
     ambulance: { enabled: true, phone: '6281287814227', phoneLabel: '0812 8781 4227', text: '' },
+    popups: [],
+    ticker: [],
     testimonials: [
         { name: 'Ibu Ayugumay', role: 'Wali murid SDIT & TKIT', units: ['sdit', 'tkit'], summary: 'Melihat nilai, rasa percaya diri, dan tanggung jawab kedua anaknya terus tumbuh sejak bersekolah di Tiara Aksara.' },
         { name: 'Siti Saadah, S.Pd', role: 'Guru Kelas 1 SDIT', units: ['sdit'], summary: 'Mendampingi siswa yang cerdas, berkarakter, dan penuh potensi untuk tumbuh setiap hari.' },
