@@ -22,6 +22,14 @@ describe('RegisterButton', () => {
 
         expect(screen.getByRole('link')).toHaveAccessibleName(expect.stringMatching(/membuka aplikasi pendaftaran/i));
     });
+
+    // WCAG 2.5.3 (label di dalam nama): pengguna perintah suara mengucapkan teks
+    // yang mereka lihat, jadi nama aksesibel harus diawali teks itu.
+    it('nama aksesibel diawali teks yang terlihat, lalu menyebut aplikasi pendaftaran', () => {
+        render(<RegisterButton unit="sdit" src="hero">Daftar ke SDIT</RegisterButton>);
+
+        expect(screen.getByRole('link')).toHaveAccessibleName(/^Daftar ke SDIT\s*, membuka aplikasi pendaftaran SDIT/);
+    });
 });
 
 describe('RegisterButton — status spmb "soon"/"closed" (07 §4)', () => {

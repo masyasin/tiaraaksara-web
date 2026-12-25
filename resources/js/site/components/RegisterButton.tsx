@@ -29,12 +29,10 @@ export function RegisterButton({ unit, src, className = 'btn btn-primary', child
     const label = children ?? (u ? `Daftar di ${u.short}` : 'Daftar sekarang');
 
     return (
-        <a
-            href={registerHref(unit, src)}
-            className={`${className} inline-flex items-center gap-1.5`}
-            aria-label={`Membuka aplikasi pendaftaran${u ? ` ${u.name}` : ''}`}
-        >
+        <a href={registerHref(unit, src)} className={`${className} inline-flex items-center gap-1.5`}>
             {label}
+            {/* Tambahan, bukan `aria-label`: nama aksesibel harus memuat teks yang terlihat (WCAG 2.5.3). */}
+            <span className="sr-only">{`, membuka aplikasi pendaftaran${u ? ` ${u.name}` : ''}`}</span>
             <ArrowUpRight size={16} aria-hidden />
         </a>
     );
