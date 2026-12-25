@@ -7,6 +7,7 @@ import { unitById, units } from '@/data/units';
 import { judul } from '@/lib/judul';
 import { brochure, portalPath, sitePages, type NavItem } from '@/lib/pages';
 import { domainFor, hrefFor, scrollToId, type View } from '@/lib/routing';
+import { warnaTerbaca } from '@/lib/contrast';
 import { sectionOf } from '@/lib/sections';
 import { periodYear, spmbAnnouncement } from '@/lib/spmb';
 import { isDarkFor, readStoredMode, setMode, watchSystemPreference, type ThemeMode } from '@/lib/theme';
@@ -34,6 +35,9 @@ export function themeVars(theme: Theme): CSSProperties {
         '--brand-dark': theme.brandDark, '--soft-dark': theme.softDark,
         // `--cta` = ujung terang tombol utama; TKIT memakai `accentText` demi kontras tulisan putih.
         '--deep': theme.deep, '--cta': theme.accentText ?? theme.brand,
+        // Teks sorot kecil berdiri di atas kertas dan latar lembut kartu; dijamin ≥ 4,5:1 di keduanya.
+        '--tint-light': warnaTerbaca(theme.brand, theme.soft, theme.deep),
+        '--tint-dark': warnaTerbaca(theme.brandDark, theme.softDark, '255 255 255'),
     } as CSSProperties;
 }
 

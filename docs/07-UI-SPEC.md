@@ -43,10 +43,13 @@ Semua warna diekspos sebagai triplet RGB agar bisa dipakai Tailwind `rgb(var(--b
 }
 .theme-scope {               /* per unit, §2.3 */
   --brand: var(--brand-light); --soft: var(--soft-light);
+  --tint: var(--tint-light);   /* teks sorot kecil */
   --glow: var(--soft-light);   /* sorotan & fokus di bidang gelap */
 }
-.dark .theme-scope { --brand: var(--brand-dark); --soft: var(--soft-dark); }
+.dark .theme-scope { --brand: var(--brand-dark); --soft: var(--soft-dark); --tint: var(--tint-dark); }
 ```
+
+`--tint-light/-dark` dihitung `ThemeScope`: sama dengan `brand`/`brandDark` bila sudah ≥ 4,5:1 di atas `soft`/`softDark`, selain itu digeser bertahap menuju `deep` (terang) atau putih (gelap). Kertas lebih kontras daripada `soft`, jadi satu nilai aman di keduanya (NFR-007).
 
 `ThemeScope` menulis `--brand-light/-dark`, `--soft-light/-dark`, `--deep`, dan `--cta` (ujung terang tombol utama: `accentText` bila ada, selain itu `brand`) ke elemen pembungkus. Netralnya bernada teal. Token ini hanya untuk bundle situs; admin memakai tema Filament (§8).
 

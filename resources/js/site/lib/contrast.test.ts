@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { contrastRatio } from './contrast';
 import { units } from '@/data/units';
 import { site } from '@/data/site';
+import { themeVars } from '@/components/layout';
 
 const PAPER_LIGHT = '255 255 255';
 const PAPER_DARK = '11 23 28';
@@ -41,6 +42,30 @@ describe('kontras token unit vs NFR-007 (≥ 4,5:1 teks normal)', () => {
 
     it('portal: brandDark di atas paper gelap memenuhi 5:1', () => {
         expect(contrastRatio(site.portalTheme.brandDark, PAPER_DARK)).toBeGreaterThanOrEqual(5);
+    });
+});
+
+describe('teks sorot kecil (--tint) di atas latar lembut kartu', () => {
+    const themes = [['Portal', site.portalTheme] as const, ...units.map((u) => [u.short, u.theme] as const)];
+    const tintTerang = (theme: typeof site.portalTheme) => (themeVars(theme) as Record<string, string>)['--tint-light']!;
+    const tintGelap = (theme: typeof site.portalTheme) => (themeVars(theme) as Record<string, string>)['--tint-dark']!;
+
+    it.each(themes)('%s: tema terang ≥ 4,5:1 di atas soft dan paper', (_name, theme) => {
+        expect(contrastRatio(tintTerang(theme), theme.soft)).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(tintTerang(theme), PAPER_LIGHT)).toBeGreaterThanOrEqual(4.5);
+    });
+
+    it.each(themes)('%s: warna brand yang sudah terbaca tidak diubah', (_name, theme) => {
+        if (contrastRatio(theme.brand, theme.soft) >= 4.5) {
+            expect(tintTerang(theme)).toBe(theme.brand);
+        } else {
+            expect(tintTerang(theme)).not.toBe(theme.brand);
+        }
+    });
+
+    it.each(themes)('%s: tema gelap ≥ 4,5:1 di atas softDark', (_name, theme) => {
+        expect(contrastRatio(tintGelap(theme), theme.softDark)).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(tintGelap(theme), PAPER_DARK)).toBeGreaterThanOrEqual(4.5);
     });
 });
 

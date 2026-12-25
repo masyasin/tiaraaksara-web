@@ -48,7 +48,7 @@ memutuskan `--brand`/`--soft` aktif dari keduanya, murni lewat stylesheet.
     .theme-scope {
         --brand: var(--brand-light);
         --soft: var(--soft-light);
-        --tint: var(--brand);
+        --tint: var(--tint-light, var(--brand));
         --head: var(--deep);
         /* Sorotan di bidang gelap (footer, hero malam, panel SPMB): tint muda warna unit, sama di kedua tema. */
         --glow: var(--soft-light);
@@ -57,6 +57,7 @@ memutuskan `--brand`/`--soft` aktif dari keduanya, murni lewat stylesheet.
     .dark .theme-scope {
         --brand: var(--brand-dark);
         --soft: var(--soft-dark);
+        --tint: var(--tint-dark, var(--brand));
         --head: var(--ink);
     }
 
