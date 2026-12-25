@@ -464,8 +464,10 @@ it('menyerahkan alamat foto tersimpan yang satu asal dengan host admin', functio
     // foto beralamat apex diblokir dan kolom unggah tertahan di "Memuat".
     // `fake()` membuang `url` disk, jadi nilai dari konfigurasi dipasang kembali.
     Storage::fake('public', ['url' => config('filesystems.disks.public.url')]);
-    $admin = 'http://admin.'.config('tiara.domain');
+    $admin = 'https://admin.'.config('tiara.domain');
     URL::forceRootUrl($admin);
+    // Skema harus ikut dipaksa: tanpa ini ia diambil dari `APP_URL` mesin yang menjalankan uji.
+    URL::forceScheme('https');
 
     $staff = Staff::factory()->published()->create();
     adminPortalStorePhoto($staff, MediaCollection::STAFF_PHOTO, 'Foto');
