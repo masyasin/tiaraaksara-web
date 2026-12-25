@@ -93,6 +93,10 @@ Tema unit disimpan di `units.theme` (JSON hex) dan dikonversi ke triplet RGB di 
 └── Footer: kontak, peta, 6 unit, media sosial, privasi ───────────────────────────────────┘
 ```
 
+**Angka:** tiap angka berupa kartu berlatar lembut dengan bintang delapan kecil dan warna sendiri, bergiliran: teal portal, lalu TKIT, SDIT, SMPIT (permintaan engineer, 25 Des 2026). Dua kolom di ponsel, empat mulai 1024 px.
+
+**Pencarian** (permintaan engineer, 25 Des 2026): ikon kaca pembesar di header semua halaman, juga Ctrl+K / ⌘K, membuka popup (`<dialog>` bawaan). Mencari di data halaman yang sudah termuat (jenjang, halaman, program, fasilitas, berita, tanya jawab) tanpa rute server. Panah menelusuri hasil, Enter membuka yang teratas, Esc menutup. Di bawah 420 px tombol header portal diringkas menjadi "SPMB" agar ikon muat; nama aksesibelnya tetap "Informasi SPMB".
+
 Beranda **tidak** punya panel pendaftaran (keputusan engineer, 25 Des 2026; panel kubah dihapus). Pintu SPMB di beranda hanya tautan "Informasi SPMB" di header dan hero; alur dan brosur ada di `/spmb`.
 
 **Jarak tepi:** semua isi, termasuk rel geser dan pita, berada di dalam `.wrap` sehingga jarak kiri dan kanan sama. Hanya warna latar seksi yang selebar layar.

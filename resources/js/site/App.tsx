@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { site } from '@/data/site';
 import { unitById } from '@/data/units';
 import { isSpmbPage, resolveView } from '@/lib/routing';
@@ -22,6 +23,12 @@ export default function App() {
     const view = resolveView();
     useReveal(view);
     useParallax(view);
+    // Isi dirender sesudah dokumen dimuat, jadi `#bagian` dari alamat (mis. hasil
+    // pencarian ke subdomain lain) harus digulir ulang di sini.
+    useEffect(() => {
+        const id = window.location.hash.slice(1);
+        if (id) document.getElementById(id)?.scrollIntoView();
+    }, []);
     return (
         <MotionRoot>
             <ScrollProgress theme={view === 'portal' ? site.portalTheme : unitById[view].theme} />

@@ -28,6 +28,19 @@ describe('Portal — seksi testimoni', () => {
     });
 });
 
+describe('Portal — angka', () => {
+    it('memberi tiap angka warnanya sendiri', () => {
+        render(<Portal />);
+
+        const cards = within(section('angka')!).getAllByRole('term').map((term) => term.parentElement!);
+        const colors = cards.map((card) => card.style.getPropertyValue('--brand-light'));
+
+        expect(cards.length).toBeGreaterThan(1);
+        expect(colors).not.toContain('');
+        expect(new Set(colors).size).toBe(cards.length);
+    });
+});
+
 describe('Portal — fasilitas dari data', () => {
     it('merender nama dan foto fasilitas dari data', () => {
         site.facilities = [

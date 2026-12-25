@@ -131,6 +131,27 @@ memutuskan `--brand`/`--soft` aktif dari keduanya, murni lewat stylesheet.
     .snap-x-row { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 6px; margin-inline: -6px; scroll-padding-inline: 6px; scrollbar-width: none; }
     .snap-x-row::-webkit-scrollbar { display: none; }
     .snap-x-row > * { scroll-snap-align: start; }
+
+    /* Bintang delapan kecil di atas angka; pseudo-elemen agar isi <dl> tetap hanya dt/dd.
+       `order: 1` menaruhnya paling atas pada kartu yang `flex-col-reverse`. */
+    .angka-kartu::before {
+        content: ""; order: 1; flex: none; width: 18px; height: 18px; margin: 0 auto 12px;
+        background: rgb(var(--brand) / .55);
+        clip-path: polygon(50% 0, 64.6% 14.6%, 85.4% 14.6%, 85.4% 35.4%, 100% 50%, 85.4% 64.6%, 85.4% 85.4%, 64.6% 85.4%, 50% 100%, 35.4% 85.4%, 14.6% 85.4%, 14.6% 64.6%, 0 50%, 14.6% 35.4%, 14.6% 14.6%, 35.4% 14.6%);
+    }
+
+    /* Popup pencarian (`SiteSearch`). */
+    .cari {
+        width: min(640px, calc(100vw - 24px)); max-width: none; max-height: min(72dvh, 640px);
+        margin: clamp(12px, 10vh, 96px) auto auto; padding: 0; border: 1px solid rgb(var(--line)); border-radius: 28px;
+        background: rgb(var(--paper)); color: rgb(var(--ink));
+        box-shadow: 0 24px 60px -20px rgb(var(--deep) / .35);
+    }
+    .cari[open] { display: flex; flex-direction: column; animation: enter 220ms var(--ease-out); }
+    .cari::backdrop { background: rgb(var(--night, 7 48 58) / .55); }
+    .cari-hasil { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+    /* Halaman di belakang popup tidak ikut bergulir. */
+    :root:has(.cari[open]) { overflow: hidden; }
 }
 
 /*
@@ -249,7 +270,7 @@ mengambang, berputar, bergeser, dan pita berjalan.
 @keyframes fade-pulse { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
-    .enter { animation-name: fade-only; }
+    .enter, .cari[open] { animation-name: fade-only; }
     .hero-slide[data-on="true"] .hero-rise, .hero-shot[data-state="active"] { animation-name: fade-only; }
     .js .reveal { transform: none; transition: opacity 700ms var(--ease-out); transition-delay: calc(var(--d, 0) * 1ms); }
     .js .reveal-words .rw { transform: none; transition: opacity 700ms var(--ease-out); transition-delay: calc(var(--w) * 70ms); }

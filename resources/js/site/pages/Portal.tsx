@@ -12,7 +12,7 @@ import { Photo } from '@/components/Photo';
 import { Counter, at } from '@/components/motion';
 import { Rise, Stagger } from '@/components/motion-root';
 import { HeroSlider } from '@/components/HeroSlider';
-import { Footer, Navbar, SectionHead, Testimonials, ThemeScope } from '@/components/layout';
+import { Footer, Navbar, SectionHead, Testimonials, ThemeScope, themeVars } from '@/components/layout';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { FaqList } from '@/components/FaqList';
 import type { NewsTeaser, Unit } from '@/types/page-data';
@@ -100,13 +100,16 @@ function Ribbon() {
 function Angka() {
     if (site.stats.length === 0) return null;
 
+    // Warna bergiliran: portal lalu jenjang yang rona-nya paling jauh berbeda (07 §3.1).
+    const colors = [T, ...units.filter((u) => ['tkit', 'sdit', 'smpit'].includes(u.id)).map((u) => u.theme)];
+
     return (
         <section id="angka" className="pt-[clamp(36px,4.5vw,56px)]">
             <div className="wrap">
-                <Stagger as="dl" className="grid grid-cols-2 gap-x-8 gap-y-10 lg:grid-cols-4">
-                    {site.stats.map((x) => (
-                        <Rise key={x.label} className="flex flex-col-reverse justify-end text-center">
-                            <dt className="mt-3 text-[15px] leading-snug text-ink/60">{x.label}</dt>
+                <Stagger as="dl" className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+                    {site.stats.map((x, i) => (
+                        <Rise key={x.label} style={themeVars(colors[i % colors.length] ?? T)} className="theme-scope angka-kartu flex flex-col-reverse justify-end rounded-[28px] bg-soft px-3 py-7 text-center sm:py-8">
+                            <dt className="mt-3 text-[15px] leading-snug text-ink/70">{x.label}</dt>
                             <dd><Counter to={x.value} suffix={x.suffix} className="font-display text-[clamp(38px,5vw,68px)] font-bold leading-none tracking-tight text-tint" /></dd>
                         </Rise>
                     ))}

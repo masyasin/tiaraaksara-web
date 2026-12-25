@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { RevealWords } from './motion';
 import { useScrollProgress } from '@/lib/reveal';
 import { ChevronLeft, ChevronRight, Clock, Mail, MapPin, Menu, MessageCircle, Monitor, Moon, Phone, Sun, X } from 'lucide-react';
@@ -12,11 +12,13 @@ import { InstallApp } from './InstallApp';
 import { Star, rgb } from './ornaments';
 import { Logo, Photo } from './Photo';
 import { RegisterButton } from './RegisterButton';
+import { SiteSearch } from './SiteSearch';
 import { SocialIcon } from './SocialIcon';
 import { SpmbInfoLink } from './SpmbInfoLink';
 import type { ResponsiveImage, Testimonial, Theme, UnitId } from '@/types/page-data';
 
-export function ThemeScope({ theme, children }: { theme: Theme; children: ReactNode }) {
+/** Variabel warna satu tema; dipakai bersama kelas `.theme-scope`, juga untuk blok berwarna jenjang lain. */
+export function themeVars(theme: Theme): CSSProperties {
     // `--paper`/`--ink` SENGAJA tidak diisi di sini — keduanya global per
     // tema (terang/gelap), diatur `:root`/`.dark` di site.css.
     // `--brand`/`--soft` TIDAK diisi langsung (inline style menang mutlak
@@ -25,13 +27,16 @@ export function ThemeScope({ theme, children }: { theme: Theme; children: ReactN
     // di sini; `--brand`/`--soft` itu sendiri ditentukan murni oleh aturan
     // `.theme-scope`/`.dark .theme-scope` di site.css (07 §2.3), memilih
     // varian sesuai kelas `.dark` pada `<html>`.
-    const style = {
+    return {
         '--brand-light': theme.brand, '--soft-light': theme.soft,
         '--brand-dark': theme.brandDark, '--soft-dark': theme.softDark,
         // `--cta` = ujung terang tombol utama; TKIT memakai `accentText` demi kontras tulisan putih.
         '--deep': theme.deep, '--cta': theme.accentText ?? theme.brand,
     } as CSSProperties;
-    return <div style={style} className="theme-scope min-h-screen bg-paper text-ink">{children}</div>;
+}
+
+export function ThemeScope({ theme, children }: { theme: Theme; children: ReactNode }) {
+    return <div style={themeVars(theme)} className="theme-scope min-h-screen bg-paper text-ink">{children}</div>;
 }
 
 /** Judul seksi: di tengah dengan bintang delapan; `align="left"` bila berbagi baris dengan kendali. */
@@ -104,6 +109,7 @@ export function Navbar({ theme, links, title, sub, view, onDark, current }: { th
     const [scrolled, setScrolled] = useState(false);
     const unitId = view === 'portal' ? undefined : (view as UnitId);
     const go = (id: string) => { setOpen(false); scrollToId(id); };
+    const closeMenu = useCallback(() => setOpen(false), []);
     const solid = scrolled || open;
     // Di atas hero gelap header transparan bertulisan putih sampai digulir.
     const light = !!onDark && !solid;
@@ -154,20 +160,21 @@ export function Navbar({ theme, links, title, sub, view, onDark, current }: { th
                         style={{ transform: `translateX(${mark.x}px) scaleX(${mark.width / 100})` }}
                     />
                 </nav>
-                <div className="flex shrink-0 items-center gap-2">
+                <div className="flex shrink-0 items-center gap-1.5 min-[420px]:gap-2 lg:max-xl:gap-1">
                     {view !== 'portal' && (
                         <a href={hrefFor('portal')} className={`hidden min-h-[44px] items-center whitespace-nowrap px-3 text-[14px] font-medium 2xl:flex ${light ? 'text-white/70 hover:text-white' : 'text-ink/60 hover:text-head'}`}>Semua Jenjang</a>
                     )}
+                    <SiteSearch light={light} onOpen={closeMenu} />
                     <ThemeToggle mode={mode} onCycle={cycleTheme} light={light} className={standalone ? '' : 'hidden min-[420px]:grid'} />
                     {standalone ? (
                         <a href={hrefFor('portal')} className="btn btn-line">Beranda</a>
                     ) : view === 'portal' ? (
-                        <SpmbInfoLink className={`btn !min-h-[44px] !px-3 text-[13px] sm:!px-5 sm:text-[15px] ${light ? 'btn-glow' : 'btn-primary'}`} />
+                        <SpmbInfoLink compact className={`btn !min-h-[44px] !px-3 text-[13px] sm:!px-5 sm:text-[15px] ${light ? 'btn-glow' : 'btn-primary'}`} />
                     ) : (
                         // Status "soon" berisi dua tombol: di ponsel semuanya disembunyikan (ada di
                         // menu); di 1024–1279 px hanya label nonaktifnya, agar header muat.
                         <div className="hidden sm:flex lg:max-xl:[&_[aria-disabled]]:hidden">
-                            <RegisterButton unit={unitId} src="nav" className={`btn ${light ? 'btn-light' : 'btn-primary'}`} />
+                            <RegisterButton unit={unitId} src="nav" className={`btn lg:max-xl:!px-3.5 ${light ? 'btn-light' : 'btn-primary'}`} />
                         </div>
                     )}
                     {!standalone && (
