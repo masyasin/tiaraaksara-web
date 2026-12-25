@@ -144,7 +144,10 @@ Hero bertema unit (Pesantren: langit malam, bulan sabit, bintang berkedip) → f
 
 ### 3.3 Berita & Lainnya
 
-- Halaman domain utama (`/profil`, `/kurikulum`, `/ambulans`, `/halaman/{slug}`, `/fasilitas`, `/prestasi`, `/galeri`, `/agenda`, `/unduhan`): header berisi menu berupa tautan, satu H1, lalu isi; daftar kosong diberi satu kalimat penjelas. Kodenya dimuat terpisah dari beranda. Halaman teks: lebar baca 880 px.- Pratinjau revisi diberi penanda "Pratinjau — belum terbit" di kiri bawah.
+- Halaman domain utama (`/profil`, `/kurikulum`, `/ambulans`, `/halaman/{slug}`, `/fasilitas`, `/prestasi`, `/galeri`, `/agenda`, `/unduhan`): header berisi menu berupa tautan, satu H1, lalu isi; daftar kosong diberi satu kalimat penjelas. Kodenya dimuat terpisah dari beranda. Halaman teks: lebar baca 880 px.
+- `/profil` (engineer, 26 Des) yang isinya punya dua `h2` atau lebih: lebar 1160 px dengan daftar isi "Di halaman ini" (menempel di kiri pada ≥1024 px; deretan chip geser di bawahnya). Tampilan tiap bagian mengikuti bentuk isinya, bukan judulnya: ≥2 `h3` → petak kartu 2 kolom; hanya daftar → panel berbutir bintang; satu paragraf ≤320 huruf → panel pernyataan; selain itu teks biasa. Staf yayasan berderet rata tengah.
+- Potret orang tidak memakai latar LQIP (foto potongan tembus pandang jadi berbayang); bingkai lengkungnya bergradasi warna unit.
+- Pratinjau revisi diberi penanda "Pratinjau — belum terbit" di kiri bawah.
 
 - Daftar berita: grid 3 kolom (1 di mobile), sampul `soft`, filter unit sebagai chip.
 - Daftar dan detail berita memakai menu header yang sama dengan beranda hostnya, dengan "Berita" tertandai; di host jenjang ada "Beranda" untuk kembali. Pada 1024–1279 px jarak menu dirapatkan dan judul header 16 px agar nama jenjang tetap satu baris.

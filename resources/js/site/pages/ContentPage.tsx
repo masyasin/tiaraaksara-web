@@ -2,16 +2,18 @@
  * Halaman domain utama selain beranda, SPMB, dan berita (rancangan §5.2).
  * Dimuat terpisah (§8). Isinya seluruhnya dari `page` yang dikirim server.
  */
-import type { ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { ChevronLeft, ExternalLink } from 'lucide-react';
 import { AchievementCard, EventRow, MediaImage, PersonCard, PhotoGrid, unitLabel } from '@/components/cards';
 import { Footer, Navbar, ThemeScope } from '@/components/layout';
 import { at } from '@/components/motion';
 import { Star } from '@/components/ornaments';
+import { ProfileSections, TableOfContents } from '@/components/ProfileSections';
 import { SafeHtml } from '@/components/SafeHtml';
 import { site } from '@/data/site';
 import { judul } from '@/lib/judul';
 import { contentNav } from '@/lib/pages';
+import { bagiBagian } from '@/lib/profil';
 import { PROSE } from '@/lib/prose';
 import { useReveal } from '@/lib/reveal';
 import { paragraphs } from '@/lib/sections';
@@ -24,9 +26,9 @@ const T = site.portalTheme;
 
 const NARROW = 'wrap !max-w-[880px]';
 
-function Header({ title, lead, meta, back, narrow = false }: { title: string; lead?: string; meta?: string; back?: { href: string; label: string }; narrow?: boolean }) {
+function Header({ title, lead, meta, back, width = 'wrap' }: { title: string; lead?: string; meta?: string; back?: { href: string; label: string }; width?: string }) {
     return (
-        <header className={`${narrow ? NARROW : 'wrap'} pb-8 pt-8 md:pt-14`}>
+        <header className={`${width} pb-8 pt-8 md:pt-14`}>
             {back && (
                 <a href={back.href} className="inline-flex min-h-[44px] items-center gap-1 text-[15px] font-semibold text-tint">
                     <ChevronLeft size={18} aria-hidden />{back.label}
@@ -43,30 +45,56 @@ function Empty({ children }: { children: ReactNode }) {
     return <p className="rounded-3xl bg-soft p-8 text-center text-ink/75">{children}</p>;
 }
 
+const JUDUL_GURU = 'Guru dan Staf Yayasan';
+
+/** Flex, bukan grid: baris terakhir yang tidak penuh tetap di tengah. */
+function Staff({ people }: { people: Of<'profile'>['staff'] }) {
+    if (people.length === 0) return null;
+
+    return (
+        <section id="guru" className="band bg-soft" aria-labelledby="judul-guru">
+            <div className="wrap">
+                <h2 id="judul-guru" className="h-section text-center text-head">{JUDUL_GURU}</h2>
+                <ul className="mt-9 flex flex-wrap justify-center gap-x-4 gap-y-10 sm:gap-x-6">
+                    {people.map((person) => (
+                        <li key={person.name} className="reveal w-[calc(50%-8px)] sm:w-[184px]"><PersonCard person={person} /></li>
+                    ))}
+                </ul>
+            </div>
+        </section>
+    );
+}
+
 function TextPage({ page }: { page: Of<'text'> | Of<'profile'> }) {
+    const { pembuka, bagian } = useMemo(() => bagiBagian(page.html), [page.html]);
+    const staff = page.view === 'profile' ? page.staff : [];
+    const berbagian = page.view === 'profile' && bagian.length >= 2;
+    const width = berbagian ? 'wrap !max-w-[1160px]' : NARROW;
+    /* Rasio asli: gambar halaman sering berupa poster bertulisan, jangan dipotong. */
+    const image = page.image && <MediaImage image={page.image} sizes="(min-width: 920px) 832px, 90vw" className="mb-9 h-auto w-full rounded-[28px]" />;
+
     return (
         <>
             <article className="pb-16">
-                <Header title={page.title} lead={page.lead} narrow />
-                <div className={NARROW}>
-                    {/* Rasio asli: gambar halaman sering berupa poster bertulisan, jangan dipotong. */}
-                    {page.image && <MediaImage image={page.image} sizes="(min-width: 920px) 832px, 90vw" className="mb-9 h-auto w-full rounded-[28px]" />}
-                    <SafeHtml html={page.html} className={PROSE} />
-                </div>
+                <Header title={page.title} lead={page.lead} width={width} />
+                {berbagian ? (
+                    <div className={`${width} lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-14`}>
+                        <TableOfContents items={staff.length > 0 ? [...bagian, { id: 'guru', judul: JUDUL_GURU }] : bagian} />
+                        <div className="min-w-0">
+                            {image}
+                            {pembuka && <SafeHtml html={pembuka} className={`mb-10 ${PROSE}`} />}
+                            <ProfileSections bagian={bagian} />
+                        </div>
+                    </div>
+                ) : (
+                    <div className={width}>
+                        {image}
+                        <SafeHtml html={page.html} className={PROSE} />
+                    </div>
+                )}
             </article>
 
-            {page.view === 'profile' && page.staff.length > 0 && (
-                <section id="guru" className="band bg-soft" aria-labelledby="judul-guru">
-                    <div className="wrap">
-                        <h2 id="judul-guru" className="h-section text-center text-head">Guru dan Staf Yayasan</h2>
-                        <ul className="mt-9 grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-5">
-                            {page.staff.map((person) => (
-                                <li key={person.name} className="reveal"><PersonCard person={person} /></li>
-                            ))}
-                        </ul>
-                    </div>
-                </section>
-            )}
+            <Staff people={staff} />
         </>
     );
 }
@@ -214,7 +242,7 @@ function Events({ page }: { page: Of<'events'> }) {
 function Downloads({ page }: { page: Of<'downloads'> }) {
     return (
         <>
-            <Header title="Unduhan" narrow />
+            <Header title="Unduhan" width={NARROW} />
             <div className={`${NARROW} pb-20`}>
                 {page.items.length === 0 ? <Empty>Belum ada berkas untuk diunduh.</Empty> : (
                     <ul className="grid gap-4">

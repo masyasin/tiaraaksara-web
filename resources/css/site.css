@@ -269,11 +269,23 @@ Hero slider: teks slide aktif naik per kata (animasi diputar ulang tiap kali
 .kartu-angka { transition: translate 400ms var(--ease-out), box-shadow 400ms var(--ease-out); }
 .kartu-angka:hover { translate: 0 -8px; box-shadow: 0 22px 34px -26px rgb(var(--brand) / .7); }
 /* Bintang khatam di sudut kartu; titik-titiknya mengikuti `starPoints` (ornaments.tsx). */
-.kartu-angka::after, .kartu-butir::after, .kartu-testimoni::before, .kartu-testimoni::after {
+.kartu-angka::after, .kartu-butir::after, .kartu-testimoni::before, .kartu-testimoni::after, .panel-profil::after, .daftar-bintang ul > li::before {
     content: ""; position: absolute; z-index: -1; background: rgb(var(--brand) / .09);
     clip-path: polygon(50% 2.5%, 63.91% 16.43%, 83.59% 16.41%, 83.57% 36.09%, 97.5% 50%, 83.57% 63.91%, 83.59% 83.59%, 63.91% 83.57%, 50% 97.5%, 36.09% 83.57%, 16.41% 83.59%, 16.43% 63.91%, 2.5% 50%, 16.43% 36.09%, 16.41% 16.41%, 36.09% 16.43%);
 }
-.kartu-angka::after { top: -48px; right: -48px; width: 150px; height: 150px; animation: spin-slow 24s linear infinite; }
+.kartu-angka::after { top: -40px; right: -40px; width: 116px; height: 116px; animation: spin-slow 24s linear infinite; }
+
+/* Profil: pernyataan (visi, motto) dan daftar (misi) dalam panel bersudut daun. */
+.panel-profil {
+    position: relative; isolation: isolate; overflow: hidden; border-radius: 44px 16px;
+    border: 1px solid rgb(var(--brand) / .18);
+    background: linear-gradient(165deg, rgb(var(--brand) / .12), rgb(var(--brand) / .04) 55%, rgb(var(--brand) / .1));
+}
+.panel-profil::after { top: -30px; right: -30px; width: 124px; height: 124px; }
+.daftar-bintang li + li { margin-top: .6rem; }
+.daftar-bintang ol { list-style: decimal; padding-left: 1.5rem; }
+.daftar-bintang ul > li { position: relative; padding-left: 30px; }
+.daftar-bintang ul > li::before { z-index: auto; left: 0; top: .55em; width: 15px; height: 15px; background: rgb(var(--brand)); }
 
 /* Kartu alasan, kurikulum, dan keunggulan jenjang: sudut daun berselang, gradasi lembut. */
 .kartu-butir {

@@ -86,12 +86,12 @@ function Angka() {
 
                         return (
                             // Sudut "daun" berselang-seling agar deretannya tidak kaku.
-                            <Rise key={x.label} style={themeVars(warnaKartu(i))} className={`theme-scope kartu-angka relative isolate flex flex-col-reverse justify-end overflow-hidden px-3 py-8 text-center text-head sm:py-10 ${i % 2 ? 'rounded-[18px_56px]' : 'rounded-[56px_18px]'}`}>
-                                <dt className="mt-3 text-[15px] font-medium leading-snug text-ink">{x.label}</dt>
+                            <Rise key={x.label} style={themeVars(warnaKartu(i))} className={`theme-scope kartu-angka relative isolate flex flex-col-reverse justify-end overflow-hidden px-3 py-6 text-center text-head sm:py-7 ${i % 2 ? 'rounded-[14px_44px]' : 'rounded-[44px_14px]'}`}>
+                                <dt className="mt-2 text-[14px] font-medium leading-snug text-ink">{x.label}</dt>
                                 {/* Ikon di dalam `dd`: isi `<dl>` tetap hanya dt/dd. Bintang hiasnya digambar `.kartu-angka::after`. */}
                                 <dd>
-                                    <Icon size={34} strokeWidth={1.75} aria-hidden className="mx-auto mb-3 text-tint" />
-                                    <Counter to={x.value} suffix={x.suffix} className="font-display text-[clamp(38px,5vw,68px)] font-bold leading-none tracking-tight" />
+                                    <Icon size={28} strokeWidth={1.75} aria-hidden className="mx-auto mb-2 text-tint" />
+                                    <Counter to={x.value} suffix={x.suffix} className="font-display text-[clamp(32px,3.8vw,50px)] font-bold leading-none tracking-tight" />
                                 </dd>
                             </Rise>
                         );

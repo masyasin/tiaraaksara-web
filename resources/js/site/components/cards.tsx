@@ -23,14 +23,15 @@ export function MediaImage({ image, sizes, className = '', alt, flat = false }: 
     );
 }
 
-const PORTRAIT = 'mx-auto aspect-[3/4] w-full max-w-[220px] rounded-t-[999px] rounded-b-[22px] bg-soft';
+/* Gradasi warna unit: bentuk lengkungnya tetap terbaca di belakang foto potongan, juga di seksi `bg-soft`. */
+const PORTRAIT = 'mx-auto aspect-[3/4] w-full max-w-[220px] rounded-t-[999px] rounded-b-[22px] bg-paper bg-gradient-to-b from-brand/25 to-brand/5';
 
-/** Orang dalam bingkai lengkung; tanpa foto, bintang khatam. */
+/** Orang dalam bingkai lengkung; tanpa foto, bintang khatam. `flat`: banyak foto guru tembus pandang. */
 export function PersonCard({ person }: { person: Person }) {
     return (
         <figure className="text-center">
             {person.image
-                ? <MediaImage image={person.image} alt={person.name} sizes="220px" className={`${PORTRAIT} object-cover object-top`} />
+                ? <MediaImage image={person.image} alt={person.name} sizes="220px" flat className={`${PORTRAIT} object-cover object-top`} />
                 : <span aria-hidden className={`${PORTRAIT} grid place-items-center text-tint`}><Star size={30} /></span>}
             <figcaption className="mt-4">
                 <span className="block font-display text-[17px] leading-snug text-head">{person.name}</span>

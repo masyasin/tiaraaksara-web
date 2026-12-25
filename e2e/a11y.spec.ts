@@ -15,6 +15,7 @@ const PAGES = [
     'http://smpit.tiara.test/',
     'http://smkit.tiara.test/',
     'http://pesantren.tiara.test/',
+    'http://tiara.test/profil',
     'http://tiara.test/berita',
     'http://tiara.test/galeri',
     'http://tiara.test/fasilitas',

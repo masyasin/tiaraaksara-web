@@ -28,6 +28,36 @@ describe('ContentPage — halaman teks', () => {
         expect(screen.queryByRole('heading', { name: 'Guru dan Staf Yayasan' })).toBeNull();
     });
 
+    it('profil berbagian punya daftar isi yang menuju tiap bagian, termasuk guru', () => {
+        const html = '<h2>Visi</h2><p>Unggul.</p><h2>Nilai Kami</h2><h3>Mandiri</h3><p>a</p><h3>Santun</h3><p>b</p>';
+        render(<ContentPage page={{ view: 'profile', ...text, html, staff: [person] }} />);
+
+        const toc = within(screen.getByRole('navigation', { name: 'Di halaman ini' }));
+        expect(toc.getAllByRole('link').map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
+            ['Visi', '#visi'],
+            ['Nilai Kami', '#nilai-kami'],
+            ['Guru dan Staf Yayasan', '#guru'],
+        ]);
+
+        const values = within(screen.getByRole('region', { name: 'Nilai Kami' }));
+        expect(values.getAllByRole('listitem')).toHaveLength(2);
+        expect(values.getByRole('heading', { level: 3, name: 'Mandiri' })).toBeInTheDocument();
+    });
+
+    it('profil tanpa bagian tampil apa adanya, tanpa daftar isi', () => {
+        render(<ContentPage page={{ view: 'profile', ...text, html: '<p>Cerita singkat.</p>', staff: [] }} />);
+
+        expect(screen.queryByRole('navigation', { name: 'Di halaman ini' })).toBeNull();
+        expect(screen.getByText('Cerita singkat.')).toBeInTheDocument();
+    });
+
+    it('potret orang tanpa latar buram: potongan tembus pandang jadi berbayang', () => {
+        const image = { ...responsiveImage('guru'), lqip: 'data:image/webp;base64,AAAA' };
+        render(<ContentPage page={{ view: 'profile', ...text, staff: [{ ...person, image }] }} />);
+
+        expect(screen.getByRole('img', { name: 'Bu Guru' }).style.backgroundImage).toBe('');
+    });
+
     it('menu headernya berupa tautan, bukan tombol gulir', () => {
         render(<ContentPage page={{ view: 'text', ...text }} />);
 
