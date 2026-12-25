@@ -70,7 +70,7 @@ Yang dibutuhkan: arsip `.zip`, `BACKUP_ARCHIVE_PASSWORD`, **`APP_KEY` yang sama*
    cp -a ~/restore/storage/app/public/. ~/tiara-shared/storage/app/public/
    ```
 
-5. `php artisan optimize`, `php artisan tiara:clear-page-cache`, `php artisan up`.
+5. `php artisan optimize`, `php artisan filament:optimize`, `php artisan tiara:build-manifest --cache`, `php artisan tiara:clear-page-cache`, `php artisan up`.
 6. Periksa: `/up`, beranda dan satu halaman unit, foto tampil, login admin dengan MFA.
 7. Hapus `~/restore` (berisi data akun).
 

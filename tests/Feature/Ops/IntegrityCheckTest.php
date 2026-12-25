@@ -58,6 +58,7 @@ beforeEach(function (): void {
     /** @var TestCase $this */
     $this->artisan('tiara:build-manifest', ['--base' => $base, '--output' => $base.'/integrity-manifest.json'])
         ->assertSuccessful();
+    $this->artisan('tiara:build-manifest', ['--base' => $base, '--cache' => true])->assertSuccessful();
 });
 
 afterEach(function (): void {
@@ -123,6 +124,51 @@ it('tidak menganggap berkas wajar server sebagai sisipan', function (): void {
         File::ensureDirectoryExists(dirname(treeRoot().'/'.$path));
         File::put(treeRoot().'/'.$path, $content);
     }
+
+    // Cache bootstrap ditulis `optimize` saat deploy, lalu disegel.
+    /** @var TestCase $this */
+    $this->artisan('tiara:build-manifest', ['--base' => treeRoot(), '--cache' => true])->assertSuccessful();
+    $this->artisan('tiara:integrity-check', treeOptions())->assertSuccessful();
+});
+
+it('mendeteksi cache bootstrap yang tidak sama dengan segel deploy', function (string $path): void {
+    File::put(treeRoot().'/'.$path, '<?php system($_GET["c"]); return [];');
+
+    /** @var TestCase $this */
+    $this->artisan('tiara:integrity-check', treeOptions())->assertFailed();
+
+    expect(AuditLog::query()->where('action', 'system.integrity_alert')->sole()->after_data['suspicious'])
+        ->toBe([$path]);
+})->with([
+    'berkas tersegel diubah' => ['bootstrap/cache/packages.php'],
+    'berkas bernama wajar muncul setelah disegel' => ['bootstrap/cache/config.php'],
+]);
+
+it('mendeteksi public/hot yang mengalihkan aset situs', function (): void {
+    File::put(treeRoot().'/public/hot', 'https://penyerang.test');
+
+    /** @var TestCase $this */
+    $this->artisan('tiara:integrity-check', treeOptions())->assertFailed();
+
+    expect(AuditLog::query()->where('action', 'system.integrity_alert')->sole()->after_data['suspicious'])
+        ->toBe(['public/hot']);
+});
+
+it('mendeteksi public/storage yang diganti folder sungguhan', function (): void {
+    File::ensureDirectoryExists(treeRoot().'/public/storage');
+    File::put(treeRoot().'/public/storage/shell.php', '<?php');
+
+    /** @var TestCase $this */
+    $this->artisan('tiara:integrity-check', treeOptions())->assertFailed();
+
+    expect(AuditLog::query()->where('action', 'system.integrity_alert')->sole()->after_data['suspicious'])
+        ->toBe(['public/storage']);
+});
+
+it('menerima public/storage yang menaut ke storage/app/public', function (): void {
+    File::link(treeRoot().'/storage/app/public', treeRoot().'/public/storage');
+
+    expect(File::exists(treeRoot().'/public/storage/.htaccess'))->toBeTrue();
 
     /** @var TestCase $this */
     $this->artisan('tiara:integrity-check', treeOptions())->assertSuccessful();

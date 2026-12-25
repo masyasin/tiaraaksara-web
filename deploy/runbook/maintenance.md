@@ -43,6 +43,14 @@ php artisan schedule:list
 
 `tiara:build-manifest` di server **mempercayai isi server saat itu**. Jalankan hanya setelah `tiara:integrity-check` menunjukkan satu-satunya selisih adalah perubahan yang Anda buat sendiri.
 
+Setelah menjalankan `php artisan optimize` di luar deploy (misalnya sesudah mengubah `.env`), segel ulang cache, atau peringatan integritas akan terkirim:
+
+```bash
+php artisan optimize
+php artisan filament:optimize
+php artisan tiara:build-manifest --cache
+```
+
 ## Kembali ke rilis sebelumnya
 
 Deploy yang gagal pulih sendiri. Untuk mundur setelah deploy berhasil, jalankan Actions → Deploy dengan tag sebelumnya. Migrasi harus kompatibel satu versi (03 §8.4); database tidak ikut mundur.

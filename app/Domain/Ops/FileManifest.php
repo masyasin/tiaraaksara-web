@@ -55,6 +55,25 @@ final class FileManifest
     }
 
     /**
+     * Hash isi `bootstrap/cache`. Folder itu di luar manifest rilis karena baru
+     * terisi oleh `optimize` di server; deploy menyegelnya sesudah itu.
+     *
+     * @return array<string, string> path relatif => sha256
+     */
+    public function cache(): array
+    {
+        $files = [];
+
+        foreach ($this->walk('bootstrap/cache') as $path => $file) {
+            $files[$path] = (string) hash_file('sha256', $file->getPathname());
+        }
+
+        ksort($files);
+
+        return $files;
+    }
+
+    /**
      * Berkas di bawah satu folder, tanpa mengikuti symlink.
      *
      * @param  list<string>  $excluded

@@ -19,8 +19,12 @@ use Throwable;
  * Dua pemeriksaan: (1) berkas rilis dibandingkan dengan manifest; (2) folder
  * yang boleh ditulis server diperiksa terhadap skrip atau konfigurasi yang
  * disisipkan. `storage/framework/views` tidak diperiksa karena berisi PHP hasil
- * kompilasi Blade yang berubah terus; isi `bootstrap/cache` hanya diperiksa
- * nama berkasnya.
+ * kompilasi Blade yang berubah terus; isi `bootstrap/cache` dibandingkan dengan
+ * segel deploy (`tiara:build-manifest --cache`).
+ *
+ * Batas: pemeriksa, manifest, dan segel berada di server yang sama. Penyerang
+ * yang bisa menulis berkas bisa mengubah ketiganya, jadi sidik manifest di log
+ * deploy (di luar server) dipakai sebagai pembanding saat insiden.
  */
 final class IntegrityCheck extends Command
 {
@@ -153,15 +157,43 @@ final class IntegrityCheck extends Command
             $found[] = $maintenance;
         }
 
-        foreach ($files->walk('bootstrap/cache') as $path => $file) {
-            if (preg_match(self::BOOTSTRAP_CACHE, $path) !== 1) {
+        // Berkas cache bootstrap dieksekusi PHP: nama yang wajar saja tidak cukup,
+        // isinya harus sama dengan yang disegel saat deploy.
+        $sealed = $this->sealedCache();
+
+        foreach ($files->cache() as $path => $hash) {
+            if (preg_match(self::BOOTSTRAP_CACHE, $path) !== 1 || ($sealed[$path] ?? null) !== $hash) {
                 $found[] = $path;
             }
+        }
+
+        // Bila ada, `@vite` memuat aset situs dari alamat di dalamnya.
+        if (file_exists($this->base.'/public/hot')) {
+            $found[] = 'public/hot';
+        }
+
+        // Di luar manifest, jadi hanya boleh berupa tautan ke berkas unggahan.
+        $storage = $this->base.'/public/storage';
+
+        if ((file_exists($storage) || is_link($storage))
+            && realpath($storage) !== realpath($this->base.'/storage/app/public')) {
+            $found[] = 'public/storage';
         }
 
         sort($found);
 
         return $found;
+    }
+
+    /**
+     * @return array<string, mixed> kosong bila segel tidak ada atau rusak
+     */
+    private function sealedCache(): array
+    {
+        $path = $this->base.'/integrity-cache.json';
+        $sealed = is_file($path) ? json_decode((string) file_get_contents($path), true) : null;
+
+        return is_array($sealed) ? $sealed : [];
     }
 
     private function sameContent(string $first, string $second): bool

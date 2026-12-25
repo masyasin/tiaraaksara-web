@@ -39,6 +39,13 @@ it('job build tidak bisa menjangkau rahasia deploy', function (): void {
     expect(workflowJob('build'))->not->toMatch('/^        environment:/m');
 });
 
+it('produksi hanya membangun tag versi, bukan cabang yang bernama sama', function (): void {
+    expect(workflowJob('build'))->toContain(
+        "ref: \${{ inputs.environment == 'production' && format('refs/tags/{0}', inputs.ref) || inputs.ref }}",
+        '^v[0-9]+\.[0-9]+\.[0-9]+$',
+    );
+});
+
 it('job deploy hanya mengunduh artefak lalu SSH', function (): void {
     $job = workflowJob('deploy');
 

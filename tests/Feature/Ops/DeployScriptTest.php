@@ -41,6 +41,7 @@ function makeArtifact(string $root, string $version): string
         'public/index.php' => '<?php',
         'public/.htaccess' => "RewriteEngine On\n",
         'deploy/htaccess/storage-public.htaccess' => "Options -Indexes\n",
+        'integrity-manifest.json' => "{\"versi\":\"{$version}\"}",
     ] as $path => $content) {
         File::ensureDirectoryExists(dirname("{$tree}/{$path}"));
         File::put("{$tree}/{$path}", $content);
@@ -116,6 +117,15 @@ it('memasang rilis baru dan menyimpan rilis sebelumnya', function (): void {
 
     expect($calls)->toContain('v1 down', 'v1 tiara:backup --only-db', 'v2 migrate --force', 'v2 optimize', 'v2 up');
     expect(strpos($calls, 'v1 tiara:backup'))->toBeLessThan(strpos($calls, 'v2 migrate'));
+
+    // Cache bootstrap disegel setelah semua cache dibuat, sebelum situs naik.
+    $seal = strpos($calls, 'v2 tiara:build-manifest --cache');
+
+    expect($seal)->toBeGreaterThan(strpos($calls, 'v2 filament:optimize'))
+        ->and($seal)->toBeLessThan(strpos($calls, 'v2 up'));
+
+    // Log deploy berada di luar server: sidik manifest untuk dibandingkan.
+    expect($result->output())->toContain(hash('sha256', '{"versi":"v2"}'));
 });
 
 it('mempertahankan rilis sebelumnya bila migrasi gagal', function (): void {
@@ -132,7 +142,7 @@ it('mengembalikan rilis sebelumnya bila langkah setelah pertukaran gagal', funct
 
     expect($result->successful())->toBeFalse()
         ->and(liveVersion(serverRoot()))->toBe('v1')
-        ->and(File::get(serverRoot().'/calls.log'))->toContain('v2 optimize', 'v1 up');
+        ->and(File::get(serverRoot().'/calls.log'))->toContain('v2 optimize', 'v1 tiara:build-manifest --cache', 'v1 up');
 })->with([
     'optimize filament gagal' => [['FAIL_ON' => 'filament:optimize']],
     'smoke test gagal' => [['SMOKE_URL' => 'http://127.0.0.1:1/up']],

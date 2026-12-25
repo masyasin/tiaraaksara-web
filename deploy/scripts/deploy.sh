@@ -66,6 +66,7 @@ restore() {
             mv "$PREVIOUS" "$APP"
             artisan "$APP" optimize
             artisan "$APP" filament:optimize
+            artisan "$APP" tiara:build-manifest --cache
             artisan "$APP" tiara:clear-page-cache
         fi
 
@@ -126,6 +127,11 @@ if [ "$overrides" -eq 1 ]; then
     artisan "$NEXT" tiara:build-manifest
 fi
 
+# Dicetak ke log deploy (di luar server) sebagai pembanding saat insiden.
+if [ -f "$NEXT/integrity-manifest.json" ]; then
+    say "Sidik manifest $(sha256sum < "$NEXT/integrity-manifest.json" | cut -d ' ' -f 1)"
+fi
+
 # Folder tanpa artisan bukan rilis: cPanel membuat tiara/public saat subdomain
 # ditambahkan, sebelum deploy pertama.
 if [ -f "$APP/artisan" ]; then
@@ -168,6 +174,7 @@ mv "$NEXT" "$APP"
 artisan "$APP" storage:link
 artisan "$APP" optimize
 artisan "$APP" filament:optimize
+artisan "$APP" tiara:build-manifest --cache
 artisan "$APP" tiara:clear-page-cache
 artisan "$APP" up
 
