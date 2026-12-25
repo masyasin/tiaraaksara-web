@@ -4,14 +4,19 @@ declare(strict_types=1);
 
 use App\Domain\Access\Enums\Role;
 use App\Domain\Content\Actions\ApproveRevision;
+use App\Domain\Content\Actions\SubmitRevision;
 use App\Domain\Content\Enums\PublishStatus;
+use App\Domain\Content\Enums\RevisionAction;
 use App\Domain\Content\Models\Achievement;
 use App\Domain\Content\Models\ContentRevision;
 use App\Domain\Content\Models\Download;
 use App\Domain\Content\Models\Event;
+use App\Domain\Content\Models\Facility;
 use App\Domain\Content\Models\Page;
+use App\Domain\Content\Models\SiteSetting;
 use App\Domain\Content\Models\Staff;
 use App\Domain\Content\Models\Testimonial;
+use App\Domain\Content\Services\WordpressMap;
 use App\Domain\Content\Services\WordpressPersonalData;
 use App\Models\Unit;
 use App\Models\User;
@@ -63,8 +68,8 @@ it('menanam konten lama sebagai draf', function (): void {
     expect(Testimonial::query()->count())->toBe(10)
         ->and(Testimonial::query()->where('consent_on_file', true)->count())->toBe(0)
         ->and(Event::query()->count())->toBe(9)
-        ->and(Download::query()->count())->toBe(4)
-        ->and(Page::query()->orderBy('slug')->pluck('slug')->all())->toBe(['kurikulum', 'profil'])
+        ->and(Download::query()->count())->toBe(5)
+        ->and(Page::query()->orderBy('slug')->pluck('slug')->all())->toBe(['kurikulum', 'panduan-pendaftaran', 'profil'])
         ->and(Page::query()->where('slug', 'profil')->sole()->is_system)->toBeTruthy()
         ->and(Page::query()->where('slug', 'profil')->sole()->body_html)->toContain('<h2>Visi</h2>');
 });
@@ -161,6 +166,69 @@ it('tidak menghidupkan atau menggandakan item yang sudah diubah atau dihapus adm
     $this->seed(LegacyContentSeeder::class);
 
     expect(legacyCounts())->toBe($before);
+});
+
+it('menanam brosur SDIT dan panduan pendaftaran yang bisa dihapus admin', function (): void {
+    /** @var TestCase $this */
+    $this->seed(LegacyContentSeeder::class);
+
+    $sdit = Unit::query()->where('slug', 'sdit')->sole();
+    $brochure = Download::query()->where('unit_id', $sdit->id)->sole();
+    $guide = Page::query()->where('slug', 'panduan-pendaftaran')->sole();
+
+    expect($brochure->url)->toContain('1-GoJ9-yxEi1bk-geuucQ7H_6n919FahG')
+        ->and($guide->is_system)->toBeFalsy()
+        ->and($guide->body_html)->toContain('Tiara Aksara Mobile')->toContain('<ol>');
+});
+
+it('mengajukan uraian fasilitas sebagai revisi tanpa mengubah yang terbit', function (): void {
+    $empty = Facility::query()->create(['name' => 'Mushola', 'status' => PublishStatus::Published]);
+    $written = Facility::query()->create(['name' => 'Perpustakaan', 'description' => 'Uraian dari admin', 'status' => PublishStatus::Published]);
+
+    /** @var TestCase $this */
+    $this->seed(LegacyContentSeeder::class);
+
+    $revision = ContentRevision::query()->submitted()->where('revisable_type', 'facility')->sole();
+
+    expect($revision->revisable_id)->toBe($empty->id)
+        ->and($revision->snapshot['attributes']['description'])->toStartWith('Mushola yang bersih')
+        ->and($empty->refresh()->description)->toBeNull()
+        ->and($written->refresh()->description)->toBe('Uraian dari admin');
+});
+
+it('menggabungkan uraian ke revisi foto yang masih menunggu', function (): void {
+    $facility = Facility::query()->create(['name' => 'Mushola', 'status' => PublishStatus::Published]);
+    $submitter = User::query()->sole();
+    $photos = app(SubmitRevision::class)->handle($facility, $submitter, RevisionAction::Update, WordpressMap::NOTE, [
+        'attributes' => [],
+        'pivots' => [],
+        'media' => ['photo' => [], 'gallery' => [901, 902]],
+    ]);
+
+    /** @var TestCase $this */
+    $this->seed(LegacyContentSeeder::class);
+
+    $revision = ContentRevision::query()->submitted()->where('revisable_type', 'facility')->sole();
+
+    expect($revision->id)->toBe($photos->id)
+        ->and($revision->snapshot['media']['gallery'])->toBe([901, 902])
+        ->and($revision->snapshot['attributes']['description'])->toStartWith('Mushola yang bersih');
+});
+
+it('mengisi alamat aplikasi pendaftaran bila masih kosong', function (): void {
+    /** @var TestCase $this */
+    $this->seed(LegacyContentSeeder::class);
+
+    expect(SiteSetting::get(SiteSetting::CONTACT_APP_URL))->toBe('https://play.google.com/store/apps/details?id=com.ziad.tiaraaksara');
+});
+
+it('tidak menimpa alamat aplikasi yang diisi admin', function (): void {
+    SiteSetting::set(SiteSetting::CONTACT_APP_URL, 'https://app.tiaraaksara.sch.id/');
+
+    /** @var TestCase $this */
+    $this->seed(LegacyContentSeeder::class);
+
+    expect(SiteSetting::get(SiteSetting::CONTACT_APP_URL))->toBe('https://app.tiaraaksara.sch.id/');
 });
 
 it('tidak berjalan lewat jalur tanpa event model', function (): void {

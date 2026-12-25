@@ -11,9 +11,12 @@ use App\Domain\Content\Models\Achievement;
 use App\Domain\Content\Models\ContentRevision;
 use App\Domain\Content\Models\Download;
 use App\Domain\Content\Models\Event;
+use App\Domain\Content\Models\Facility;
 use App\Domain\Content\Models\Page;
+use App\Domain\Content\Models\SiteSetting;
 use App\Domain\Content\Models\Staff;
 use App\Domain\Content\Models\Testimonial;
+use App\Domain\Content\Services\SubPageDataService;
 use App\Domain\Content\Services\WordpressLedger;
 use App\Domain\Content\Services\WordpressMap;
 use App\Domain\Content\Services\WordpressSubmitter;
@@ -52,9 +55,87 @@ final class LegacyContentSeeder extends Seeder
             $this->downloads();
             $this->testimonials();
             $this->pages();
+            $this->appUrl();
         });
 
-        $this->unitFields(WordpressSubmitter::resolve());
+        $submitter = WordpressSubmitter::resolve();
+        $this->unitFields($submitter);
+        $this->facilityDescriptions($submitter);
+    }
+
+    /** Aplikasi pendaftaran sekolah di Play Store, seperti yang ditautkan situs lama. */
+    private function appUrl(): void
+    {
+        $this->once(
+            'setting:'.SiteSetting::CONTACT_APP_URL,
+            static fn (): bool => filled(SiteSetting::get(SiteSetting::CONTACT_APP_URL)),
+            static fn () => SiteSetting::set(SiteSetting::CONTACT_APP_URL, 'https://play.google.com/store/apps/details?id=com.ziad.tiaraaksara'),
+        );
+    }
+
+    /**
+     * Fasilitas terbit tidak punya keadaan draf: uraiannya diajukan sebagai
+     * revisi. Bila revisi foto dari impor masih menunggu, uraian digabungkan
+     * ke situ; `SubmitRevision` menimpa revisi milik pengaju yang sama.
+     */
+    private function facilityDescriptions(?User $submitter): void
+    {
+        foreach (LegacyContentData::facilities() as $slug => $description) {
+            $facility = Facility::query()->withoutGlobalScopes()->where('slug', $slug)->first();
+            $entry = 'facility-description:'.$slug;
+
+            if (! $facility instanceof Facility || $this->ledger->has($entry)) {
+                continue;
+            }
+
+            if (filled($facility->getAttribute('description'))) {
+                $this->ledger->add($entry);
+
+                continue;
+            }
+
+            if ($facility->getAttribute('status') !== PublishStatus::Published) {
+                $facility->setAttribute('description', $description);
+                $facility->save();
+                $this->ledger->add($entry);
+
+                continue;
+            }
+
+            $waiting = ContentRevision::query()
+                ->forEntity(Facility::revisionAlias(), (int) $facility->getKey())
+                ->submitted();
+            $photos = (clone $waiting)->where('note', WordpressMap::NOTE)->first();
+            $author = $photos instanceof ContentRevision ? User::query()->find($photos->submitted_by) : $submitter;
+
+            if (! $author instanceof User) {
+                $this->command?->warn('Uraian fasilitas '.$slug.' dilewati: belum ada akun pengaju.');
+
+                continue;
+            }
+
+            // Revisi milik admin sendiri tidak ditimpa; revisi impor yang sudah
+            // basi dibiarkan agar peninjau tetap melihat konfliknya.
+            $own = ! $photos instanceof ContentRevision && (clone $waiting)->where('submitted_by', $author->getKey())->exists();
+            $stale = $photos instanceof ContentRevision
+                && $photos->base_lock_version !== (int) $facility->getAttribute('lock_version');
+
+            if ($own || $stale) {
+                $this->command?->warn('Uraian fasilitas '.$slug.' dilewati: ada revisi lain yang menunggu.');
+
+                continue;
+            }
+
+            $snapshot = $photos instanceof ContentRevision ? $photos->snapshotData() : [
+                'attributes' => [],
+                'pivots' => [],
+                'media' => $facility->buildRevisionSnapshot()['media'],
+            ];
+            $snapshot['attributes'] = [...(array) ($snapshot['attributes'] ?? []), 'description' => $description];
+
+            app(SubmitRevision::class)->handle($facility, $author, RevisionAction::Update, WordpressMap::NOTE, $snapshot);
+            $this->ledger->add($entry);
+        }
     }
 
     /**
@@ -203,7 +284,7 @@ final class LegacyContentSeeder extends Seeder
                         'body_html' => $body,
                         'status' => PublishStatus::Draft,
                     ]);
-                    $page->forceFill(['is_system' => true])->save();
+                    $page->forceFill(['is_system' => isset(SubPageDataService::SYSTEM_PAGES[$slug])])->save();
                 },
             );
         }

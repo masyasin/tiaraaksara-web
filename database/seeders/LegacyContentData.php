@@ -137,8 +137,9 @@ final class LegacyContentData
     }
 
     /**
-     * Brosur di Google Drive. Brosur SDIT berupa PDF di server lama, jadi
-     * harus dipindahkan sekolah ke Drive lebih dulu.
+     * Brosur di Google Drive. Tautan SDIT diambil dari halaman "program
+     * sekolah" (berkas `brosur SDIT.pdf`); halaman brosur lama masih menunjuk
+     * PDF di server lama yang hilang saat domain dipindah.
      *
      * @return list<array{0: string, 1: string, 2: string}> unit, judul, url
      */
@@ -149,6 +150,7 @@ final class LegacyContentData
         return [
             ['tkq', 'Brosur TKQ Tiara Aksara', $drive.'17r2ArQ04mLzempvUOTtPtbkLbNVnIPD4'],
             ['tkit', 'Brosur TKIT Tiara Aksara', $drive.'1cdUKSNM-WdEWYOqVWggDKn4z-c3-Y7Q6'],
+            ['sdit', 'Brosur SDIT Tiara Aksara', $drive.'1-GoJ9-yxEi1bk-geuucQ7H_6n919FahG'],
             ['smpit', 'Brosur SMPIT Tiara Aksara', $drive.'1JTcjDC62sz560JNEPXSwK6zXIqZZNndj'],
             ['smkit', 'Brosur SMK Tiara Aksara', $drive.'1P4GZEbi4JUiWJIwJw28Gcoel2TUZrde-'],
         ];
@@ -191,6 +193,66 @@ final class LegacyContentData
                 'Kurikulum Nasional yang dipadukan dengan pendidikan Islami dan pembiasaan keagamaan.',
                 self::curriculumBody(),
             ],
+            'panduan-pendaftaran' => [
+                'Panduan Pendaftaran Siswa Baru',
+                'Daftar secara online lewat aplikasi Tiara Aksara Mobile, atau datang langsung ke sekolah.',
+                self::registrationGuideBody(),
+            ],
+        ];
+    }
+
+    /** Alur dari halaman "pendaftaran siswa baru" situs lama, tanpa potret layar aplikasinya. */
+    private static function registrationGuideBody(): string
+    {
+        return <<<'HTML'
+            <h2>Unduh dan Buka Aplikasi</h2>
+            <ol>
+            <li>Buka Google Play Store di ponsel Android, cari “Tiara Aksara Mobile”, lalu pasang.</li>
+            <li>Buka aplikasinya dengan koneksi internet yang stabil, tekan “Mulai”, lalu pilih “Pendaftaran Siswa Baru”.</li>
+            </ol>
+            <h2>Buat Akun Orang Tua</h2>
+            <ol>
+            <li>Isi nama orang tua atau wali, nomor HP yang aktif, dan kata sandi untuk masuk ke aplikasi.</li>
+            <li>Setelah formulir terkirim, admin Tiara Aksara mengirim tautan verifikasi akun ke WhatsApp orang tua.</li>
+            </ol>
+            <h2>Lengkapi Data dan Bayar</h2>
+            <ol>
+            <li>Isi data ayah, ibu, dan wali (opsional), lalu data peserta didik beserta unit yang dituju: TKQ, TKIT, SDIT, SMPIT, atau SMK.</li>
+            <li>Lihat tahapan seleksi dan biaya formulir, lalu bayar lewat virtual account atau transfer. Status berubah menjadi “Lunas” setelah pembayaran masuk.</li>
+            <li>Lengkapi data siswa dan unggah berkas persyaratan dalam format JPEG.</li>
+            <li>Admin memverifikasi data. Calon siswa diterima setelah data lengkap, berkas terunggah, dan pembayaran tahap 1–3 selesai.</li>
+            </ol>
+            <h2>Daftar Langsung di Sekolah</h2>
+            <ol>
+            <li>Datang ke Sekretariat Yayasan Tiara Aksara, Jl. H. Aning, Sangiang Jaya, Kec. Periuk, Kota Tangerang, pukul 07.00–14.00.</li>
+            <li>Isi data pendaftaran di komputer yang disediakan, dibantu panitia SPMB.</li>
+            <li>Kumpulkan berkas persyaratan dan kirim hasil pindainya ke WhatsApp admin.</li>
+            <li>Bayar lewat virtual account atau tunai, lalu tunggu konfirmasi verifikasi dari panitia.</li>
+            </ol>
+            HTML;
+    }
+
+    /**
+     * Uraian satu kalimat dari halaman fasilitas situs lama.
+     *
+     * @return array<string, string> slug fasilitas => uraian
+     */
+    public static function facilities(): array
+    {
+        return [
+            'ruang-kelas' => 'Ruang kelas di Tiara Aksara dilengkapi rak buku dan pojok baca yang menarik, menciptakan suasana belajar yang menyenangkan sekaligus menumbuhkan minat baca sejak dini.',
+            'lapangan' => 'Lapangan serbaguna di Tiara Aksara dilengkapi dengan fasilitas untuk badminton, futsal, voli, dan basket, jadi tempat seru bagi siswa menyalurkan energi, semangat sportivitas, dan kekompakan tim!',
+            'mushola' => 'Mushola yang bersih dan nyaman di Tiara Aksara jadi tempat terbaik bagi siswa untuk beribadah, menenangkan hati, dan mendekatkan diri kepada Allah di tengah aktivitas belajar.',
+            'unit-kesehatan-sekolah' => 'UKS Tiara Aksara hadir sebagai pusat layanan kesehatan siswa, tempat edukasi hidup sehat, dan respons cepat saat darurat di sekolah.',
+            'perpustakaan' => 'Perpustakaan Tiara Aksara jadi ruang nyaman untuk membaca, belajar mandiri, dan menumbuhkan minat literasi sejak dini.',
+            'ruang-bimbingan-konseling' => 'Ruang BK di Tiara Aksara jadi tempat nyaman bagi siswa untuk curhat, mendapat bimbingan, dan menemukan solusi dengan pendampingan guru yang hangat dan peduli.',
+            'bank-mini-tiara-mart' => 'Bank Mini Sekolah menjadi tempat resmi untuk menerima berbagai pembayaran keuangan siswa, sedangkan Tiara Mart hadir layaknya minimarket di lingkungan sekolah, menyediakan kebutuhan harian siswa dan guru dengan mudah dan terjangkau.',
+            'taman-bermain' => 'Taman bermain TKIT & TPQ Tiara Aksara dirancang aman dan menyenangkan, jadi tempat tumbuh kembang motorik dan sosialisasi anak.',
+            'kolam-renang' => 'Serunya belajar sambil bermain air di kolam renang TKIT Tiara Aksara! Anak-anak bisa belajar berenang dengan aman dan ceria, ditemani guru-guru yang sabar dan sayang anak.',
+            'laboratorium' => 'Belajar di Tiara Aksara makin seru dengan fasilitas laboratorium yang lengkap dan modern! Siswa bisa langsung praktik sains dan teknologi dengan cara yang menyenangkan dan interaktif.',
+            'gedung-sekolah' => 'Gedung Sekolah Tiara Aksara didesain modern, nyaman, dan ramah anak, menciptakan lingkungan belajar yang menyenangkan dan mendukung tumbuh kembang siswa di setiap jenjang.',
+            'gazebo' => 'Gazebo-gazebo cantik di Tiara Aksara jadi tempat favorit siswa untuk belajar santai, berdiskusi, atau sekadar istirahat di tengah suasana yang asri dan teduh.',
+            'toilet-bersih' => 'Toilet di Tiara Aksara bersih, terawat, dan ramah anak menjaga kenyamanan dan kebersihan siswa selama beraktivitas di sekolah.',
         ];
     }
 
