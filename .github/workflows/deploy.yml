@@ -1,0 +1,141 @@
+name: Deploy
+
+# Hanya dipicu manual (03 §8.4). Dua job terpisah: `build` menjalankan skrip
+# dependensi composer/npm dan tidak memegang rahasia apa pun; `deploy` memegang
+# kunci SSH dan hanya mengunduh artefak lalu mengirimnya. Rahasia dibaca dari
+# GitHub Secrets milik environment `staging` atau `production`; persetujuan
+# engineer diatur lewat "Required reviewers" pada environment production.
+on:
+    workflow_dispatch:
+        inputs:
+            environment:
+                description: Tujuan
+                required: true
+                type: choice
+                options:
+                    - staging
+                    - production
+            ref:
+                description: Tag rilis (vX.Y.Z); staging boleh cabang
+                required: true
+                type: string
+
+concurrency:
+    group: deploy-${{ inputs.environment }}
+    cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+    build:
+        name: Build artefak rilis
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        permissions:
+            contents: read
+            actions: read
+
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  ref: ${{ inputs.ref }}
+                  persist-credentials: false
+
+            - name: Produksi hanya dari tag
+              if: inputs.environment == 'production'
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  REF: ${{ inputs.ref }}
+              run: gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$REF" --silent
+
+            - name: Pastikan CI commit ini hijau
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  sha="$(git rev-parse HEAD)"
+                  passed="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --commit "$sha" --status success --json databaseId --jq length)"
+                  if [ "$passed" = "0" ]; then
+                      echo "Belum ada CI hijau untuk $sha." >&2
+                      exit 1
+                  fi
+
+            - name: Siapkan PHP 8.5
+              uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+              with:
+                  php-version: '8.5'
+                  extensions: bcmath, ctype, curl, dom, exif, fileinfo, gd, intl, mbstring, openssl, pdo_mysql, sodium, tokenizer, xml, zip
+                  coverage: none
+
+            - name: Siapkan Node 22
+              uses: actions/setup-node@v7
+              with:
+                  node-version: '22'
+                  cache: npm
+
+            - name: Build
+              run: |
+                  cp .env.example .env
+                  composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist --no-progress
+                  php artisan key:generate --ansi
+                  php artisan filament:assets
+                  npm ci
+                  npm run build
+
+            - name: Kemas artefak dan manifest
+              run: |
+                  rm -f .env bootstrap/cache/*.php
+                  rm -rf public/storage
+                  php artisan tiara:build-manifest
+                  # Perintah di atas menulis ulang cache paket; tidak ikut artefak.
+                  release="$RUNNER_TEMP/release"
+                  mkdir -p "$release"
+                  tar -czf "$release/release.tar.gz" --exclude='bootstrap/cache/*.php' \
+                      app bootstrap config database deploy lang public resources routes vendor \
+                      artisan composer.json composer.lock integrity-manifest.json
+                  cp deploy/scripts/deploy.sh "$release/deploy.sh"
+                  cd "$release" && sha256sum release.tar.gz > release.tar.gz.sha256
+
+            - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+              with:
+                  name: release
+                  path: ${{ runner.temp }}/release/
+                  if-no-files-found: error
+                  retention-days: 1
+
+    deploy:
+        name: Pasang ke ${{ inputs.environment }}
+        needs: build
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        environment: ${{ inputs.environment }}
+        permissions: {}
+
+        steps:
+            - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+              with:
+                  name: release
+                  path: release
+
+            - name: Siapkan SSH
+              env:
+                  DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+                  DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+              run: |
+                  install -d -m 700 ~/.ssh
+                  printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy
+                  chmod 600 ~/.ssh/deploy
+                  printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+            - name: Unggah dan pasang
+              env:
+                  DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+                  DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+                  DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+              run: |
+                  ssh_options=(-i ~/.ssh/deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes)
+                  target="$DEPLOY_USER@$DEPLOY_HOST"
+                  ssh "${ssh_options[@]}" -p "${DEPLOY_PORT:-22}" "$target" 'mkdir -p ~/tiara-upload'
+                  scp "${ssh_options[@]}" -P "${DEPLOY_PORT:-22}" \
+                      release/release.tar.gz release/release.tar.gz.sha256 release/deploy.sh "$target:tiara-upload/"
+                  ssh "${ssh_options[@]}" -p "${DEPLOY_PORT:-22}" "$target" \
+                      'bash ~/tiara-upload/deploy.sh ~/tiara-upload/release.tar.gz'

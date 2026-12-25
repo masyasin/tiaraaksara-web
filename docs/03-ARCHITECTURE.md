@@ -220,8 +220,11 @@ cPanel → Domains: apex, `www`, `admin`, dan 6 subdomain unit **diarahkan ke `/
 | Tiap 5 menit | `tiara:publish-scheduled` | Berita terjadwal (BR-009) |
 | Tiap 15 menit | `tiara:integrity-check` | Integritas file (FR-033) |
 | Harian 01.00 WIB | `tiara:retention` | Retensi (BR-013) |
-| Harian 02.00 WIB | `backup:run` lalu `backup:clean` | Backup (FR-032) |
-| Harian 03.00 WIB | `queue:prune-failed --hours=720`, `auth:clear-resets`, `media-library:clean` | Kebersihan |
+| Harian 02.00 WIB | `tiara:backup` (membungkus `backup:run` lalu `backup:clean`; menolak arsip tanpa sandi, teraudit) | Backup (FR-032) |
+| Harian 03.00 WIB | `queue:prune-failed --hours=720`, `auth:clear-resets`, `media-library:clean --force` | Kebersihan |
+| Harian 06.00 WIB | `backup:monitor` | Alert bila arsip basi atau tujuan tak terjangkau |
+
+`media-library:clean` menghapus setiap folder di disk publik yang tidak dimiliki record media. Semua berkas unggahan wajib masuk lewat media library.
 
 ### 8.4 Alur Deploy
 

@@ -336,6 +336,13 @@ Diperbarui agent setiap task selesai (`CLAUDE.md` §4). Format: `- [x] T-xxx —
 - **Skema portal dinamis (rancangan §6, 25 Des 2026)** Tabel `pages`, `albums`, `staff`, `staff_units`, `achievements`, `events`, `downloads`; kolom isian `units`, `facilities.slug`, `content_blocks.link_url/link_label`, jenis blok `section`/`partner`/`curriculum`/`video`. Perbaikan bug lama: menyetujui atau memulihkan revisi unit menyimpan kolom JSON ter-encode ganda. Keputusan yang tidak tertulis di rancangan: kolom SEO hanya di `pages`; hapus konten jenis baru butuh `content.publish`; revisi blok selalu dianggap konten yayasan. Sisa: mengganti slug halaman, album, atau fasilitas belum membuat redirect 301.
   - **Ikut diperbaiki:** tautan ke `#bagian` dari halaman atau subdomain lain tidak menggulir, karena isi baru dirender setelah dokumen dimuat.
   - Ikon tambahan sempat membuat judul "Pesantren Tiara Aksara" menabrak menu di 1024 px (tertangkap `e2e/visual.spec.ts`); tombol Daftar header dan jaraknya dirapatkan pada 1024–1279 px.
+- **T-032, T-033, T-034, T-036 bagian kode (25 Des 2026)** `tiara:backup` (arsip AES-256, menolak tanpa sandi, teraudit), `backup:monitor`, `tiara:build-manifest` + `tiara:integrity-check`, `tiara:retention --dry-run`, `/up` ikut memeriksa database, pengerasan `public/.htaccess` dan `deploy/htaccess/`, `deploy/` (panduan cPanel, skrip pasang, runbook), workflow `deploy.yml` manual. Belum ada yang dibuktikan di server.
+  - **Belum memenuhi FR-032/SEC-017:** salinan di luar hosting butuh `league/flysystem-aws-s3-v3` yang tidak ada di 03 §4; menunggu persetujuan engineer. Bawaan `BACKUP_DISKS=local`.
+  - **Bentrok dokumen:** retensi audit (BR-013) butuh hak `DELETE` pada `audit_logs`, sedangkan SEC-013 melarangnya; menunggu keputusan.
+  - **Penyimpangan dari 03 §8.4:** pasang memakai tukar folder, bukan rsync; FTPS tidak didukung; database tidak dipulihkan otomatis saat migrasi gagal.
+  - **Sisa:** ekspor audit tidak ikut arsip backup; batas 5000 MB hanya memuat ±9 arsip; kunci `tiara.revisions.keep_approved` belum ada di config (bawaan 50).
+  - **Sisa (uji):** ada uji yang menulis foto ke `storage/app/public` lokal tanpa `Storage::fake`, sehingga berkas sisa menumpuk. `media-library:clean --dry-run` diperiksa: 0 berkas sah yang akan terhapus.
+  - **Tugas manusia di server:** pasang cPanel, SMTP, `SECURITY_ALERT_EMAIL`, uji restore di staging, SSL Labs, ZAP, masa report-only CSP, environment + secrets GitHub.
 
 ## 7. Komunikasi
 

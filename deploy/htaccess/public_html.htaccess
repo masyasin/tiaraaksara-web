@@ -1,0 +1,10 @@
+# Untuk /home/<user>/public_html yang dikosongkan (03 §8.2): semua permintaan
+# yang masih jatuh ke sana dialihkan ke apex. Pasang SETELAH WordPress lama
+# tidak dipakai lagi.
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule "(^|/)\.well-known(/|$)" - [L]
+    RewriteRule ^ https://tiaraaksara.sch.id%{REQUEST_URI} [L,R=301]
+</IfModule>
