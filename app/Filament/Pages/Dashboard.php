@@ -20,4 +20,12 @@ final class Dashboard extends BaseDashboard
 
         return $user instanceof User && $user->can(Permission::DashboardView->value);
     }
+
+    public function getSubheading(): ?string
+    {
+        $user = Auth::user();
+
+        // Tanpa titik di akhir: banyak nama berujung gelar ("S.Pd.", "S.E.").
+        return $user instanceof User ? "Assalamu'alaikum, {$user->name}" : null;
+    }
 }

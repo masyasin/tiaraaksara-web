@@ -24,12 +24,12 @@ final class SpmbClicksChartWidget extends ChartWidget
      * @var list<string>
      */
     private const PALETTE = [
-        '#0D3A2D', // hijau primer panel
+        '#0E7C84', // teal primer panel
         '#2563EB',
         '#D97706',
         '#DB2777',
         '#7C3AED',
-        '#0891B2',
+        '#059669',
         '#DC2626',
     ];
 

@@ -57,14 +57,8 @@ class AdminPanelProvider extends PanelProvider
                 // sampingnya sudah jadi nama aksesibel tautan, menghindari
                 // pembaca layar mengumumkan "Tiara Aksara" dua kali.
                 '<img src="'.e(asset('images/brand/logo.webp')).'" alt="" style="height:100%;width:auto" class="shrink-0" />'
-                // Wordmark gradasi: hijau primer panel (`--tiara-accent`, sudah
-                // menyesuaikan terang/gelap) → merah lambang asli (#E62129,
-                // disampel langsung dari logo.webp) — menyatukan dua warna
-                // yang sudah ada di brand, bukan warna baru yang diada-adakan.
-                .'<span style="margin-inline-start:0.625rem;font-weight:800;letter-spacing:-0.01em;'
-                .'background:linear-gradient(90deg,var(--tiara-accent) 0%,#E62129 100%);'
-                .'background-clip:text;-webkit-background-clip:text;color:transparent;-webkit-text-fill-color:transparent">'
-                .'Tiara Aksara</span>',
+                // Warnanya diatur theme.css: putih di sidebar teal, gelap di kartu masuk.
+                .'<span class="tiara-wordmark">Tiara Aksara</span>',
             ))
             ->brandLogoHeight('2.5rem')
             ->favicon(asset('images/brand/favicon-64.png'))
@@ -72,10 +66,10 @@ class AdminPanelProvider extends PanelProvider
             ->defaultAvatarProvider(InitialsAvatarProvider::class)
             // Grup menu baku 06 §5; Resource berikutnya hanya merujuk nama ini.
             ->navigationGroups(NavigationGroup::labels())
-            // Warna yayasan (07 §2.3, portal) — tema bawaan Filament tanpa Tailwind kustom (ADR-006).
+            // Teal yayasan, sama dengan situs publik — tema bawaan Filament tanpa Tailwind kustom (ADR-006).
             ->colors([
-                'primary' => Color::hex('#0D3A2D'),
-                'gray' => Color::Stone,
+                'primary' => Color::hex('#0E7C84'),
+                'gray' => Color::Slate,
             ])
             // Lebar sidebar ala dashboard admin modern; nilai dibaca Filament
             // lewat variabel CSS --sidebar-width (tanpa menimpa view vendor).

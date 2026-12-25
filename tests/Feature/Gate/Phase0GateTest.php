@@ -42,7 +42,7 @@ it('menyajikan halaman login panel dengan kop panel dan warna yayasan', function
 
     // Nama panel tampil pada halaman login (AdminPanelProvider::brandName).
     $response->assertSee('Tiara Aksara', false);
-    // Warna yayasan #0D3A2D dipakai panel lewat Color::hex (07 §2.3).
+    // Warna yayasan dipakai panel lewat Color::hex (07 §8.1).
     $response->assertSee('--primary-600', false);
 });
 

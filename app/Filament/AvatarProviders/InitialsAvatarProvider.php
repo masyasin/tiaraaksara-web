@@ -19,7 +19,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 final class InitialsAvatarProvider implements AvatarProvider
 {
-    private const BACKGROUND = '#0D3A2D';
+    private const BACKGROUND = '#0D4C60';
 
     public function get(Model|Authenticatable $record): string
     {

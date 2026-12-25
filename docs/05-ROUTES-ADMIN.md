@@ -90,7 +90,7 @@ Middleware `CachePublicPage` untuk GET publik (kecuali `/daftar`, `/pratinjau/*`
 | ID / domain / path | `admin` / `admin.{TIARA_DOMAIN}` / `''` |
 | Auth | `->login()`, `->passwordReset()`, `->profile()` (ganti password, MFA, sesi) |
 | MFA | `->multiFactorAuthentication([AppAuthentication::make()->recoverable(), EmailAuthentication::make()], isRequired: true)` (FR-028) |
-| Warna | `primary` = `#0D3A2D`, `warning` = `#B48A3C`, `gray` = Zinc (ADR-006) |
+| Warna | `primary` = `#0E7C84`, `gray` = Slate; warna status bawaan Filament (ADR-006, 07 §8.1) |
 | Font | Plus Jakarta Sans lokal (tanpa CDN) |
 | Dark mode | Aktif (bawaan) |
 | Navigasi | Grup: Beranda · Konten · Persetujuan · Pengaturan · Sistem (06 §5) |

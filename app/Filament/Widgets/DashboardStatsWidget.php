@@ -40,24 +40,36 @@ final class DashboardStatsWidget extends StatsOverviewWidget
         ];
     }
 
+    /**
+     * Warna kartu mengikuti keadaannya; gayanya di `theme.css` (`.tiara-stat`).
+     */
+    private function tinted(Stat $stat, string $color): Stat
+    {
+        return $stat
+            ->color($color)
+            ->extraAttributes(['class' => "tiara-stat tiara-stat--{$color}"]);
+    }
+
     private function pendingRevisionsStat(): Stat
     {
         $count = RevisionResource::getEloquentQuery()->submitted()->count();
 
-        return Stat::make('Revisi menunggu', (string) $count)
-            ->description('Dalam scope unit Anda')
-            ->icon(Heroicon::OutlinedClipboardDocumentCheck)
-            ->color($count > 0 ? 'warning' : 'success');
+        $stat = Stat::make('Revisi menunggu', (string) $count)
+            ->description('Di unit yang Anda kelola')
+            ->icon(Heroicon::OutlinedClipboardDocumentCheck);
+
+        return $this->tinted($stat, $count > 0 ? 'warning' : 'success');
     }
 
     private function clicksStat(): Stat
     {
         $total = array_sum(app(SpmbClickStats::class)->totalsPerUnit(Auth::user()));
 
-        return Stat::make('Klik "Daftar" (30 hari)', (string) $total)
-            ->description('Seluruh unit dalam scope')
-            ->icon(Heroicon::OutlinedCursorArrowRays)
-            ->color('info');
+        $stat = Stat::make('Klik "Daftar" (30 hari)', (string) $total)
+            ->description('Gabungan unit yang Anda kelola')
+            ->icon(Heroicon::OutlinedCursorArrowRays);
+
+        return $this->tinted($stat, 'info');
     }
 
     private function backupStat(): Stat
@@ -65,22 +77,25 @@ final class DashboardStatsWidget extends StatsOverviewWidget
         $report = app(BackupStatus::class)->latest();
 
         if (! $report->reachable) {
-            return Stat::make('Backup terakhir', 'Disk tidak terjangkau')
-                ->icon(Heroicon::OutlinedExclamationTriangle)
-                ->color('danger');
+            $stat = Stat::make('Backup terakhir', 'Disk tidak terjangkau')
+                ->icon(Heroicon::OutlinedExclamationTriangle);
+
+            return $this->tinted($stat, 'danger');
         }
 
         if ($report->newestBackupAt === null) {
-            return Stat::make('Backup terakhir', 'Belum ada backup')
-                ->icon(Heroicon::OutlinedExclamationTriangle)
-                ->color('warning');
+            $stat = Stat::make('Backup terakhir', 'Belum ada backup')
+                ->icon(Heroicon::OutlinedExclamationTriangle);
+
+            return $this->tinted($stat, 'warning');
         }
 
         $at = $report->newestBackupAt->setTimezone('Asia/Jakarta');
 
-        return Stat::make('Backup terakhir', $at->translatedFormat('d M Y H:i'))
+        $stat = Stat::make('Backup terakhir', $at->translatedFormat('d M Y H:i'))
             ->description('WIB')
-            ->icon(Heroicon::OutlinedShieldCheck)
-            ->color('success');
+            ->icon(Heroicon::OutlinedShieldCheck);
+
+        return $this->tinted($stat, 'success');
     }
 }

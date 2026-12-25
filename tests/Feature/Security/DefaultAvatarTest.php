@@ -32,7 +32,7 @@ it('membuat avatar sebagai data URI tanpa permintaan ke host luar', function ():
     $svg = rawurldecode($url);
 
     expect($svg)->toContain('>BS<')
-        ->and($svg)->toContain('fill="#0D3A2D"');
+        ->and($svg)->toContain('fill="#0D4C60"');
 });
 
 it('merender avatar lokal di halaman panel tanpa host luar', function (): void {

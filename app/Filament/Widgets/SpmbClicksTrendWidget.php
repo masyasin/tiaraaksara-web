@@ -57,8 +57,8 @@ final class SpmbClicksTrendWidget extends ChartWidget
                 [
                     'label' => 'Klik per hari',
                     'data' => array_values($daily),
-                    'borderColor' => '#0D3A2D',
-                    'backgroundColor' => 'rgba(13, 58, 45, 0.15)',
+                    'borderColor' => '#0E7C84',
+                    'backgroundColor' => 'rgba(14, 124, 132, 0.15)',
                     'fill' => true,
                     'tension' => 0.3,
                 ],

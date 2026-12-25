@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\Units\Tables;
 
+use App\Domain\Content\Enums\SpmbStatus;
+use App\Domain\Content\Enums\UnitLevel;
 use App\Models\Unit;
 use Filament\Actions\EditAction;
 use Filament\Support\Icons\Heroicon;
@@ -28,15 +30,17 @@ final class UnitsTable
                     ->searchable(),
                 TextColumn::make('level')
                     ->label('Jenjang')
-                    ->badge(),
+                    ->badge()
+                    ->formatStateUsing(fn (string $state): string => UnitLevel::from($state)->label()),
                 TextColumn::make('spmb_status')
                     ->label('SPMB')
                     ->badge()
-                    ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'open' => 'Dibuka',
-                        'soon' => 'Segera',
-                        default => 'Ditutup',
-                    }),
+                    ->color(fn (string $state): string => match (SpmbStatus::from($state)) {
+                        SpmbStatus::Open => 'success',
+                        SpmbStatus::Soon => 'warning',
+                        SpmbStatus::Closed => 'gray',
+                    })
+                    ->formatStateUsing(fn (string $state): string => SpmbStatus::from($state)->label()),
                 IconColumn::make('is_active')
                     ->label('Aktif')
                     ->boolean(),
@@ -49,11 +53,7 @@ final class UnitsTable
             ->filters([
                 SelectFilter::make('spmb_status')
                     ->label('Status SPMB')
-                    ->options([
-                        'open' => 'Dibuka',
-                        'soon' => 'Segera',
-                        'closed' => 'Ditutup',
-                    ]),
+                    ->options(SpmbStatus::options()),
             ])
             ->recordActions([
                 EditAction::make()

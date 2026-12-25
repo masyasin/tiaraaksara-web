@@ -6,10 +6,12 @@ use App\Domain\Access\Enums\Role;
 use App\Domain\Content\Models\ContentRevision;
 use App\Filament\Forms\Components\ThemeColorPicker;
 use App\Filament\Resources\Units\Pages\EditUnit;
+use App\Filament\Resources\Units\Pages\ListUnits;
 use App\Models\Unit;
 use App\Models\User;
 use Database\Seeders\AccessSeeder;
 use Filament\Facades\Filament;
+use Filament\Tables\Columns\TextColumn;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
@@ -123,6 +125,25 @@ it('menerima URL SPMB unit dengan host TIARA_DOMAIN atau allowlist SPMB', functi
         ->assertHasNoFormErrors();
 
     expect($unit->refresh()->spmb_url)->toBe('https://spmb.tiaraaksara.sch.id/'.$unit->slug);
+});
+
+it('daftar unit memakai label jenjang yang lazim dan warna status SPMB yang berbeda', function (): void {
+    $sd = Unit::factory()->create(['slug' => 'sdit', 'level' => 'sd', 'spmb_status' => 'open']);
+    $pesantren = Unit::factory()->create(['slug' => 'pesantren', 'level' => 'pesantren', 'spmb_status' => 'closed']);
+
+    $yayasan = User::factory()->create(['all_units' => true]);
+    $yayasan->assignRole(Role::AdminYayasan->value);
+
+    /** @var TestCase $this */
+    $this->actingAs($yayasan);
+
+    $warna = fn (string $state): Closure => fn (TextColumn $column): bool => $column->getColor($column->getState()) === $state;
+
+    Livewire::test(ListUnits::class)
+        ->assertTableColumnFormattedStateSet('level', 'SD', $sd)
+        ->assertTableColumnFormattedStateSet('level', 'Pesantren', $pesantren)
+        ->assertTableColumnExists('spmb_status', $warna('success'), $sd)
+        ->assertTableColumnExists('spmb_status', $warna('gray'), $pesantren);
 });
 
 it('memperingatkan warna brand dengan kontras di bawah 4,5:1', function (): void {

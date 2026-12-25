@@ -215,6 +215,27 @@ it('widget statistik: revisi menunggu menghitung sesuai scope unit aktor', funct
         ->assertSee('2');
 });
 
+it('dasbor menyapa pengelola dengan namanya', function (): void {
+    $admin = dashboardTestUser(Role::AdminYayasan, allUnits: true);
+
+    /** @var TestCase $this */
+    $this->actingAs($admin);
+
+    Livewire::test(Dashboard::class)->assertSee('Assalamu\'alaikum, '.$admin->name);
+});
+
+it('widget statistik: kartu diberi warna sesuai keadaannya dan keterangan tanpa istilah teknis', function (): void {
+    /** @var TestCase $this */
+    $this->actingAs(dashboardTestUser(Role::AdminYayasan, allUnits: true));
+
+    Livewire::test(DashboardStatsWidget::class)
+        ->assertSeeHtml('tiara-stat--success')
+        ->assertSeeHtml('tiara-stat--info')
+        ->assertSeeHtml('tiara-stat--warning')
+        ->assertSee('Di unit yang Anda kelola')
+        ->assertDontSee('scope');
+});
+
 it('widget berita terbaru hanya menampilkan berita dalam scope unit admin', function (): void {
     [$sdit, $tkit] = dashboardTestUnits();
 

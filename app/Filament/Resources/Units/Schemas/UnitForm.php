@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Resources\Units\Schemas;
 
 use App\Domain\Content\Enums\ExtracurricularType;
+use App\Domain\Content\Enums\UnitLevel;
 use App\Domain\Content\Media\MediaCollection;
 use App\Domain\Content\Services\SpmbLinkBuilder;
 use App\Filament\Forms\Components\PhotoUpload;
@@ -61,13 +62,7 @@ final class UnitForm
                                     ->maxLength(160),
                                 Select::make('level')
                                     ->label('Jenjang')
-                                    ->options([
-                                        'tk' => 'TK',
-                                        'sd' => 'SD',
-                                        'smp' => 'SMP',
-                                        'smk' => 'SMK',
-                                        'pesantren' => 'Pesantren',
-                                    ])
+                                    ->options(UnitLevel::options())
                                     ->required(),
                                 TextInput::make('age_label')
                                     ->label('Label usia')
