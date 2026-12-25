@@ -222,7 +222,7 @@ it('mengirim tiga berita terbaru setelah penyaringan, termasuk berita yayasan', 
 
     expect(array_column($news, 't'))->toBe(['Berita yayasan', 'Berita SDIT', 'Berita gabungan'])
         ->and(array_column($news, 'unit'))->toBe([null, 'sdit', 'sdit'])
-        ->and(array_keys($news[0]))->toBe(['unit', 't', 'd', 'image'])
+        ->and(array_keys($news[0]))->toBe(['unit', 't', 'd', 'image', 'slug'])
         ->and($news[0]['d'])->toBe('Ringkas yayasan.')
         ->and($news[1]['image'])->toBeNull();
 

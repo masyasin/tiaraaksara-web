@@ -84,9 +84,9 @@ const fixtureSite: SiteData = {
         { name: 'Afiqah Adelia Wijaya', role: 'Siswi kelas 8 SMPIT', units: ['smpit'], summary: 'Bisa menambah hafalan Al-Qur\'an sambil tetap fokus pada pelajaran akademik.' },
     ],
     news: [
-        { unit: 'tkit', t: 'Kamis Ceria, belajar aktif lewat gerak dan bermain', d: 'Siswa TKIT belajar konsep baru melalui permainan gerak setiap Kamis.', image: null },
-        { unit: 'sdit', t: 'Sehat itu penting! Siswa SDIT ikuti BIAS', d: 'Bulan Imunisasi Anak Sekolah bersama Puskesmas Sangiang Jaya.', image: null },
-        { unit: 'smpit', t: 'Tiga paslon, satu pilihan: debat & pemilu OSIS SMPIT', d: 'Siswa belajar berdemokrasi lewat debat terbuka dan pemungutan suara.', image: null },
+        { slug: 'kamis-ceria-belajar-aktif-lewat-gerak-dan-bermain', unit: 'tkit', t: 'Kamis Ceria, belajar aktif lewat gerak dan bermain', d: 'Siswa TKIT belajar konsep baru melalui permainan gerak setiap Kamis.', image: null },
+        { slug: 'sehat-itu-penting-siswa-sdit-ikuti-bias', unit: 'sdit', t: 'Sehat itu penting! Siswa SDIT ikuti BIAS', d: 'Bulan Imunisasi Anak Sekolah bersama Puskesmas Sangiang Jaya.', image: null },
+        { slug: 'tiga-paslon-satu-pilihan-debat-pemilu-osis-smpit', unit: 'smpit', t: 'Tiga paslon, satu pilihan: debat & pemilu OSIS SMPIT', d: 'Siswa belajar berdemokrasi lewat debat terbuka dan pemungutan suara.', image: null },
     ],
     // Sumber pertanyaan: tiaraaksara.sch.id/faq (halaman resmi yayasan). Jawaban
     // disesuaikan dengan mekanisme situs baru ini — live menjawab "daftar lewat

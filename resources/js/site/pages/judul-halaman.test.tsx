@@ -20,7 +20,7 @@ const belumSesuai = () =>
 describe('Judul huruf besar-kecil', () => {
     it('beranda, termasuk isi yang diketik pengelola dengan huruf kecil', () => {
         site.heroSlides = [{ title: 'belajar dengan adab', body: 'Isi', image: null }];
-        site.news = [{ unit: null, t: 'siswa juara lomba di tangerang', d: 'Ringkasan', image: null }];
+        site.news = [{ slug: 'siswa-juara', unit: null, t: 'siswa juara lomba di tangerang', d: 'Ringkasan', image: null }];
         site.programs = [{ t: 'kreativitas seni', items: ['a'], image: null }];
         site.facilities = [{ name: 'ruang kelas', image: null }];
         site.reasons = [{ t: 'lokasi strategis', d: 'Dekat dari rumah' }];

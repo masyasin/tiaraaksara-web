@@ -18,8 +18,10 @@
 |---|---|---|---|---|---|
 | GET | `/` (apex) | `site.portal` | `Portal` | `hero`, `ribbon[]`, `stats[]`, `milestones[]`, `activities[]`, `reasons[]`, `facilities[]`, `testimonials[]`, `faqs[]`, `news[3]` | FR-002 |
 | GET | `/` (unit) | `site.unit` | `Unit` | `unit` (identitas, tema, foto, fakta, pilar, jadwal), `programs[]`, `testimonials[]`, `faqs[]`, `otherUnits[]` | FR-003 |
-| GET | `/berita` | `site.news.index` | `NewsIndex` | `posts[]`, `meta`, `filter.unit` | FR-004 |
-| GET | `/berita/{slug}` | `site.news.show` | `NewsShow` | `post` (HTML tersanitasi), `related[3]` | FR-004 |
+| GET | `/berita` | `site.news.index` · `unit.news.index` | `NewsIndex` | `posts[]`, `meta`, `filter.unit` | FR-004 |
+| GET | `/berita/halaman/{n}` | `site.news.page` · `unit.news.page` | `NewsIndex` | sama; `halaman/1` dialihkan 301 ke alamat tanpa nomor | FR-004 |
+| GET | `/berita/unit/{unit}[/halaman/{n}]` (apex saja) | `site.news.unit` · `site.news.unit.page` | `NewsIndex` | disaring per jenjang | FR-004 |
+| GET | `/berita/{slug}` | `site.news.show` · `unit.news.show` | `NewsShow` | `post` (HTML tersanitasi), `related[3]`; canonical ke domain utama | FR-004 |
 | GET | `/privasi` | `site.privacy` | `Privacy` | `body` (dari pengaturan), `updatedAt` | FR-009 |
 | GET | `/spmb` (apex saja) | `site.spmb` | `SpmbPage` (dipilih dari alamat) | data halaman yang sama dengan beranda portal; hanya informasi, tanpa formulir | FR-011 |
 | GET | `/daftar` | `site.daftar` | — (302) | — | FR-011 |
@@ -48,7 +50,9 @@ type SpmbState = { status: 'open' | 'soon' | 'closed'; periodLabel: string | nul
 type ResponsiveImage = { src: string; srcset: string; width: number; height: number; alt: string; lqip: string | null };
 ```
 
-Data halaman publik juga memuat `heroSlides[]`, `programs[]`, `facilities[]`, `news[]` (`unit: null` = berita yayasan), `spmbSteps[]`, dan `images` per unit; tiap foto berupa `ResponsiveImage | null` dari media library.
+Data halaman publik juga memuat `heroSlides[]`, `programs[]`, `facilities[]`, `news[]` (`unit: null` = berita yayasan; di host unit hanya berita unit itu), `spmbSteps[]`, dan `images` per unit; tiap foto berupa `ResponsiveImage | null` dari media library.
+
+Halaman berita menambah `newsPage`: daftar `{ view: 'index', posts, meta: { page, lastPage, total }, filter: { unit } }` atau detail `{ view: 'show', post, related }`. Paginasi dan saringan berupa segmen alamat karena kunci cache halaman mengabaikan query string.
 
 Data dikirim di `<script type="application/json" id="page-data" nonce="…">` (ADR-002). Seluruh string sudah di-escape oleh `Js::from()`/`json_encode` dengan `JSON_HEX_TAG`.
 

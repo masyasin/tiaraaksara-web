@@ -76,7 +76,26 @@ export type PortalProgram = { t: string; items: string[]; image: ResponsiveImage
 export type PortalFacility = { name: string; image: ResponsiveImage | null };
 
 /** `unit: null` = berita yayasan. */
-export type NewsTeaser = { unit: UnitId | null; t: string; d: string; image: ResponsiveImage | null };
+export type NewsTeaser = { slug: string; unit: UnitId | null; t: string; d: string; image: ResponsiveImage | null };
+
+/** Kartu berita pada daftar & berita terkait (05 §2); `publishedAt` ISO 8601 WIB. */
+export type NewsCard = {
+    slug: string;
+    title: string;
+    excerpt: string;
+    unit: UnitId | null;
+    publishedAt: string;
+    dateLabel: string;
+    image: ResponsiveImage | null;
+};
+
+/** `html` sudah disanitasi server (SEC-009); hanya dirender lewat `SafeHtml`. */
+export type NewsArticle = NewsCard & { units: UnitId[]; html: string };
+
+/** Data khusus `/berita` dan `/berita/{slug}` (FR-004). */
+export type NewsPage =
+    | { view: 'index'; posts: NewsCard[]; meta: { page: number; lastPage: number; total: number }; filter: { unit: UnitId | null } }
+    | { view: 'show'; post: NewsArticle; related: NewsCard[] };
 
 export type Ambulance = { enabled: boolean; phone: string; phoneLabel: string; text: string };
 
@@ -119,6 +138,8 @@ export type SiteData = {
 export type PageData = {
     site: SiteData;
     units: Unit[];
+    /** Hanya ada di halaman berita. */
+    newsPage?: NewsPage;
 };
 
 declare global {

@@ -98,8 +98,8 @@ describe('Portal — berita dari data', () => {
 
     it('berita yayasan berlabel "Yayasan", berita jenjang memakai nama jenjangnya', () => {
         site.news = [
-            { unit: null, t: 'Kabar yayasan', d: 'Ringkasan', image: responsiveImage('berita') },
-            { unit: 'sdit', t: 'Kabar SDIT', d: 'Ringkasan', image: null },
+            { slug: 'kabar-yayasan', unit: null, t: 'Kabar yayasan', d: 'Ringkasan', image: responsiveImage('berita') },
+            { slug: 'kabar-sdit', unit: 'sdit', t: 'Kabar SDIT', d: 'Ringkasan', image: null },
         ];
         render(<Portal />);
 
@@ -108,6 +108,14 @@ describe('Portal — berita dari data', () => {
         expect(news.getByRole('link', { name: /Kabar SDIT/ })).toHaveTextContent('SDIT Tiara Aksara');
         expect(news.getByRole('img', { name: 'Alt berita' })).toHaveAttribute('srcset', site.news[0]!.image!.srcset);
         expect(news.getByRole('img', { name: 'Kabar SDIT (foto menyusul)' })).toBeInTheDocument();
+    });
+
+    it('tiap berita menuju halaman detailnya, ditambah tautan ke daftar berita', () => {
+        site.news = [{ slug: 'kabar-sdit', unit: 'sdit', t: 'Kabar SDIT', d: 'Ringkasan', image: null }];
+        render(<Portal />);
+
+        const hrefs = within(section('berita')!).getAllByRole('link').map((a) => a.getAttribute('href'));
+        expect(hrefs).toEqual(['/berita/kabar-sdit', '/berita']);
     });
 
     it('tanpa berita: seksi dan menunya hilang', () => {

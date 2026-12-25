@@ -4,13 +4,17 @@ declare(strict_types=1);
 
 namespace App\Domain\Content\Services;
 
+use App\Domain\Content\Media\MediaCollection;
+use App\Domain\Content\Media\ResponsiveImageData;
+use App\Domain\Content\Models\Post;
 use App\Domain\Content\Models\SiteSetting as Setting;
 use App\Models\Unit;
+use Carbon\CarbonImmutable;
 
 /**
  * Meta SEO dirender server (FR-005, T-026): title, deskripsi, canonical,
  * Open Graph, Twitter Card, JSON-LD (`EducationalOrganization`/`School`,
- * `BreadcrumbList`). Dipakai `PortalController`/`UnitController` untuk
+ * `BreadcrumbList`, `NewsArticle`). Dipakai controller situs untuk
  * mengisi `$meta` di `site.blade.php` — bukan dari React, karena `curl`
  * tanpa JS harus sudah melihatnya (ADR-002, kriteria terima T-026).
  */
@@ -115,12 +119,91 @@ final class MetaBuilder
     }
 
     /**
+     * Daftar berita. Tiap halaman (dan saringan) punya canonical sendiri.
+     *
+     * @param  Unit|null  $unit  unit host atau unit saringan
+     * @return array<string, mixed>
+     */
+    public function forNewsIndex(?Unit $unit, int $page, string $canonical, string $homeUrl): array
+    {
+        $yayasan = $this->yayasanName();
+        $heading = $unit === null ? 'Berita' : 'Berita '.$unit->name;
+        $title = implode(' — ', array_filter([$heading, $page > 1 ? 'Halaman '.$page : null, $yayasan]));
+        $description = sprintf('Kabar dan kegiatan terbaru %s.', $unit === null ? $yayasan : $unit->name);
+
+        return $this->assemble($title, $description, $canonical, $yayasan, [
+            $this->breadcrumb(['Beranda' => $homeUrl, $heading => $canonical]),
+        ]);
+    }
+
+    /**
+     * Detail berita. Canonical selalu ke domain utama (rancangan §5.2),
+     * sehingga salinan di subdomain unit tidak dianggap halaman lain.
+     *
+     * @return array<string, mixed>
+     */
+    public function forNewsPost(Post $post): array
+    {
+        $yayasan = $this->yayasanName();
+        $title = $this->nonEmpty($post->seo_title) ?? sprintf('%s — %s', (string) $post->title, $yayasan);
+        $description = $this->nonEmpty($post->seo_description) ?? (string) $post->excerpt;
+        $canonical = route('site.news.show', ['slug' => $post->slug]);
+        $home = route('site.home');
+
+        $cover = ResponsiveImageData::from(
+            $post->getFirstMedia(MediaCollection::POST_COVER),
+            $post->widthsFor(MediaCollection::POST_COVER),
+        );
+        $image = $cover === null ? asset(self::OG_IMAGE_PATH) : rtrim($home, '/').$cover['src'];
+
+        $published = CarbonImmutable::instance($post->published_at ?? now())->setTimezone('Asia/Jakarta');
+        $updated = CarbonImmutable::instance($post->updated_at ?? $published)->setTimezone('Asia/Jakarta');
+        $organization = ['@type' => 'Organization', 'name' => $yayasan, 'url' => $home];
+
+        $article = [
+            '@context' => 'https://schema.org',
+            '@type' => 'NewsArticle',
+            'headline' => (string) $post->title,
+            'description' => $description,
+            'datePublished' => $published->toIso8601String(),
+            'dateModified' => $updated->max($published)->toIso8601String(),
+            'image' => [$image],
+            'mainEntityOfPage' => $canonical,
+            'author' => $organization,
+            'publisher' => [...$organization, 'logo' => ['@type' => 'ImageObject', 'url' => asset(self::OG_IMAGE_PATH)]],
+        ];
+
+        $breadcrumb = $this->breadcrumb([
+            'Beranda' => $home,
+            'Berita' => route('site.news.index'),
+            (string) $post->title => $canonical,
+        ]);
+
+        return $this->assemble($title, $description, $canonical, $yayasan, [$article, $breadcrumb], 'article', $image);
+    }
+
+    /**
+     * @param  array<string, string>  $trail  nama => URL, urut dari beranda
+     * @return array<string, mixed>
+     */
+    private function breadcrumb(array $trail): array
+    {
+        $items = [];
+
+        foreach ($trail as $name => $url) {
+            $items[] = ['@type' => 'ListItem', 'position' => count($items) + 1, 'name' => (string) $name, 'item' => $url];
+        }
+
+        return ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => $items];
+    }
+
+    /**
      * @param  list<array<string, mixed>>  $jsonLd
      * @return array<string, mixed>
      */
-    private function assemble(string $title, string $description, string $canonical, string $siteName, array $jsonLd): array
+    private function assemble(string $title, string $description, string $canonical, string $siteName, array $jsonLd, string $type = 'website', ?string $image = null): array
     {
-        $image = asset(self::OG_IMAGE_PATH);
+        $image ??= asset(self::OG_IMAGE_PATH);
 
         return [
             'title' => $title,
@@ -129,7 +212,7 @@ final class MetaBuilder
             'og' => [
                 'title' => $title,
                 'description' => $description,
-                'type' => 'website',
+                'type' => $type,
                 'url' => $canonical,
                 'site_name' => $siteName,
                 'locale' => 'id_ID',

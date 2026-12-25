@@ -31,7 +31,7 @@ final class UnitController
         }
 
         return view('site', [
-            'pageData' => $pageData->build(),
+            'pageData' => $pageData->build($context->unit),
             'meta' => $meta->forUnit($unit),
         ]);
     }

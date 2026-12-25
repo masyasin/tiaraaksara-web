@@ -46,6 +46,15 @@ describe('pencarian situs', () => {
         expect(pages).toContain('Informasi SPMB');
     });
 
+    it('mengarahkan berita ke halaman detailnya, dan "Kabar Sekolah" ke daftar berita', () => {
+        const news = [{ slug: 'juara-lomba', unit: 'sdit' as const, t: 'juara lomba sains', d: 'Ringkasan', image: null }];
+        const items = buildIndex({ site: { ...site, news }, units });
+
+        expect(search(items, 'juara lomba sains')[0]).toMatchObject({ group: 'Berita', hint: 'SDIT' });
+        expect(search(items, 'juara lomba sains')[0]?.href).toMatch(/^https?:\/\/[^/]+\/berita\/juara-lomba$/);
+        expect(items.find((item) => item.title === 'Kabar Sekolah')?.href).toMatch(/^https?:\/\/[^/]+\/berita$/);
+    });
+
     it('memberi setiap hasil kunci yang unik', () => {
         expect(new Set(index.map((item) => item.id)).size).toBe(index.length);
     });

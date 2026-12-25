@@ -2,7 +2,8 @@
  * Pencarian situs di sisi peramban: indeks disusun dari data halaman yang
  * sudah termuat (`window.__PAGE_DATA__`), jadi tanpa rute server dan tanpa
  * menambah beban shared hosting. Yang bisa ditemukan hanya yang ada di data
- * itu — berita, misalnya, baru tiga yang terbaru.
+ * itu — berita, misalnya, baru tiga yang terbaru (sisanya lewat "Kabar Sekolah"
+ * yang membuka daftar berita).
  */
 import { SPMB_PATH } from '@/data/spmb';
 import { judul } from '@/lib/judul';
@@ -37,7 +38,7 @@ export function buildIndex({ site, units }: PageData): SearchItem[] {
     add('Halaman', 'Informasi SPMB', `${portal}${SPMB_PATH.slice(1)}`, '', `pendaftaran daftar ppdb murid siswa baru alur biaya brosur ${site.spmbSteps.join(' ')}`);
     if (site.programs.length > 0) add('Halaman', 'Kegiatan Siswa', `${portal}#kehidupan`, '', 'ekstrakurikuler kehidupan sekolah');
     if (site.facilities.length > 0) add('Halaman', 'Fasilitas', `${portal}#fasilitas`, '', 'sarana gedung ruang');
-    if (site.news.length > 0) add('Halaman', 'Kabar Sekolah', `${portal}#berita`, '', 'berita pengumuman');
+    if (site.news.length > 0) add('Halaman', 'Kabar Sekolah', `${portal}berita`, '', 'berita pengumuman');
     if (site.faqs.length > 0) add('Halaman', 'Tanya Jawab', `${portal}#faq`, '', 'faq pertanyaan');
     const { address, phone, whatsappLabel, email, hours } = site.contact;
     add('Halaman', 'Kontak dan Alamat', `${portal}#kontak`, '', ['hubungi telepon whatsapp surel peta', address, phone, whatsappLabel, email, hours].join(' '));
@@ -51,7 +52,7 @@ export function buildIndex({ site, units }: PageData): SearchItem[] {
     for (const f of site.facilities) add('Fasilitas', judul(f.name), `${portal}#fasilitas`);
 
     for (const n of site.news) {
-        add('Berita', judul(n.t), `${portal}#berita`, units.find((u) => u.id === n.unit)?.short ?? 'Yayasan', n.d);
+        add('Berita', judul(n.t), `${portal}berita/${n.slug}`, units.find((u) => u.id === n.unit)?.short ?? 'Yayasan', n.d);
     }
 
     for (const f of site.faqs) add('Tanya Jawab', f.q, `${portal}#faq`, 'Umum', f.a);

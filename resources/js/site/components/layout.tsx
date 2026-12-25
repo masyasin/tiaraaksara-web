@@ -102,9 +102,9 @@ function ThemeToggle({ mode, onCycle, light = false, className = '' }: { mode: T
     );
 }
 
-export function Navbar({ theme, links, title, sub, view, onDark, current }: { theme: Theme; links: { id: string; label: string }[]; title?: string; sub?: string; view: View; onDark?: boolean; current?: 'spmb' }) {
-    // Halaman SPMB tak punya jangkar beranda maupun tautan ke dirinya sendiri: cukup jalan pulang.
-    const standalone = current === 'spmb';
+export function Navbar({ theme, links, title, sub, view, onDark, current }: { theme: Theme; links: { id: string; label: string }[]; title?: string; sub?: string; view: View; onDark?: boolean; current?: 'spmb' | 'berita' }) {
+    // Halaman SPMB dan berita tak punya jangkar beranda: cukup jalan pulang.
+    const standalone = current !== undefined;
     const [open, setOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
     const unitId = view === 'portal' ? undefined : (view as UnitId);
@@ -167,7 +167,7 @@ export function Navbar({ theme, links, title, sub, view, onDark, current }: { th
                     <SiteSearch light={light} onOpen={closeMenu} />
                     <ThemeToggle mode={mode} onCycle={cycleTheme} light={light} className={standalone ? '' : 'hidden min-[420px]:grid'} />
                     {standalone ? (
-                        <a href={hrefFor('portal')} className="btn btn-line">Beranda</a>
+                        <a href={hrefFor(view)} className="btn btn-line !min-h-[44px] !px-3 text-[13px] sm:!px-5 sm:text-[15px]">Beranda</a>
                     ) : view === 'portal' ? (
                         <SpmbInfoLink compact className={`btn !min-h-[44px] !px-3 text-[13px] sm:!px-5 sm:text-[15px] ${light ? 'btn-glow' : 'btn-primary'}`} />
                     ) : (

@@ -4,32 +4,38 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Site;
 
+use App\Domain\Content\Services\PageDataService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
 /**
- * `sitemap.xml` & `robots.txt` per host (FR-006). Hanya path statis yang
- * sudah dibangun — tidak membaca DB, supaya kedua rute ini tetap aman
- * disajikan meski ada gangguan database (robots.txt khususnya harus tetap
- * terjangkau). Daftar path bertambah seiring task berikutnya (mis. berita,
- * T-028) menambah halaman publik baru.
+ * `sitemap.xml` & `robots.txt` per host (FR-006). `robots.txt` tidak membaca
+ * DB agar tetap terjangkau saat database bermasalah. Sitemap domain utama
+ * juga memuat alamat detail berita tayang; canonical berita ada di sana
+ * (T-028), jadi sitemap jenjang hanya memuat daftar beritanya.
  */
 final class SitemapController
 {
     /**
      * @var list<string>
      */
-    private const PATHS = ['/', '/privasi'];
+    private const PATHS = ['/', '/berita', '/privasi'];
 
-    public function sitemap(Request $request): Response
+    public function sitemap(Request $request, PageDataService $pageData): Response
     {
         $base = $request->getSchemeAndHttpHost();
-        // `/spmb` hanya ada di host apex.
-        $apexOnly = $request->getHost() === config('tiara.domain') ? ['/spmb'] : [];
+        // `/spmb` dan detail berita hanya di host apex.
+        $isApex = $request->getHost() === config('tiara.domain');
 
-        $urls = collect([...self::PATHS, ...$apexOnly])
+        $urls = collect([...self::PATHS, ...($isApex ? ['/spmb'] : [])])
             ->map(static fn (string $path): string => '<url><loc>'.e($base.$path).'</loc></url>')
             ->implode('');
+
+        if ($isApex) {
+            foreach ($pageData->newsSitemap() as $post) {
+                $urls .= '<url><loc>'.e($base.'/berita/'.$post['slug']).'</loc><lastmod>'.$post['lastmod'].'</lastmod></url>';
+            }
+        }
 
         $xml = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'.$urls.'</urlset>';
 

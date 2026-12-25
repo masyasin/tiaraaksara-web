@@ -3,6 +3,8 @@ import { site } from '@/data/site';
 import { unitById } from '@/data/units';
 import { isSpmbPage, resolveView } from '@/lib/routing';
 import { useParallax, useReveal } from '@/lib/reveal';
+import { NewsIndex } from '@/pages/NewsIndex';
+import { NewsShow } from '@/pages/NewsShow';
 import { Portal } from '@/pages/Portal';
 import { SpmbPage } from '@/pages/SpmbPage';
 import { UnitPage } from '@/pages/UnitPage';
@@ -21,6 +23,16 @@ import { MotionRoot } from '@/components/motion-root';
  */
 export default function App() {
     const view = resolveView();
+    // Halaman berita dikenali dari datanya, bukan dari alamat: server yang menentukan isinya.
+    const news = window.__PAGE_DATA__?.newsPage;
+
+    const page = () => {
+        if (news?.view === 'index') return <NewsIndex view={view} data={news} />;
+        if (news?.view === 'show') return <NewsShow view={view} post={news.post} related={news.related} />;
+        if (view !== 'portal') return <UnitPage u={unitById[view]} />;
+
+        return isSpmbPage() ? <SpmbPage /> : <Portal />;
+    };
     useReveal(view);
     useParallax(view);
     // Isi dirender sesudah dokumen dimuat, jadi `#bagian` dari alamat (mis. hasil
@@ -32,7 +44,7 @@ export default function App() {
     return (
         <MotionRoot>
             <ScrollProgress theme={view === 'portal' ? site.portalTheme : unitById[view].theme} />
-            {view !== 'portal' ? <UnitPage u={unitById[view]} /> : isSpmbPage() ? <SpmbPage /> : <Portal />}
+            {page()}
         </MotionRoot>
     );
 }

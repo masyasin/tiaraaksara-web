@@ -5,6 +5,7 @@ import { unitById, units } from '@/data/units';
 import { hasMedia, media } from '@/data/media';
 import { useDragScroll } from '@/lib/drag';
 import { judul } from '@/lib/judul';
+import { newsPath, postPath } from '@/lib/news';
 import { reduced } from '@/lib/reveal';
 import { hrefFor } from '@/lib/routing';
 import { Star, rgb } from '@/components/ornaments';
@@ -465,7 +466,7 @@ function Kabar({ n, utama }: { n: NewsTeaser; utama: boolean }) {
     const tag = <span className="mt-2 flex items-center gap-2 text-[14px] font-semibold" style={{ color: textColor }}><span className="h-2 w-2 flex-none rounded-full" style={{ background: textColor }} />{u?.name ?? 'Yayasan'}</span>;
 
     return (
-        <a href="https://tiaraaksara.sch.id/blog-grid/" target="_blank" rel="noreferrer" className={`group ${utama ? 'block' : 'grid grid-cols-[120px_minmax(0,1fr)] items-center gap-4 sm:grid-cols-[200px_minmax(0,1fr)] sm:gap-6'}`}>
+        <a href={postPath(n.slug)} className={`group ${utama ? 'block' : 'grid grid-cols-[120px_minmax(0,1fr)] items-center gap-4 sm:grid-cols-[200px_minmax(0,1fr)] sm:gap-6'}`}>
             <Photo image={n.image} sizes={utama ? '(min-width: 1024px) 660px, 90vw' : '200px'} alt={n.t} theme={u?.theme ?? T} shape="soft" className={`w-full ${utama ? 'aspect-[16/11]' : 'aspect-square'}`} />
             <div>
                 <h3 className={`font-display leading-snug text-head decoration-brand underline-offset-4 group-hover:underline ${utama ? 'mt-5 text-[clamp(26px,2.6vw,36px)]' : 'text-[18px] sm:text-[20px]'}`}>{judul(n.t)}</h3>
@@ -492,6 +493,9 @@ function Berita() {
                         </Rise>
                     )}
                 </Stagger>
+                <p className="reveal mt-10 text-center">
+                    <a href={newsPath(null, 1)} className="btn btn-line">Lihat semua berita</a>
+                </p>
             </div>
         </section>
     );

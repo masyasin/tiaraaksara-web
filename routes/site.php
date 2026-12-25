@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\CspReportController;
 use App\Http\Controllers\Site\ManifestController;
+use App\Http\Controllers\Site\NewsController;
 use App\Http\Controllers\Site\OfflineController;
 use App\Http\Controllers\Site\PortalController;
 use App\Http\Controllers\Site\PreviewController;
@@ -120,3 +121,24 @@ Route::domain('{unit}.'.$domain)
         $units,
     )))
     ->name('unit.privacy');
+
+// Berita (FR-004, T-028). Paginasi dan saringan unit berupa segmen URL, bukan
+// query string: kunci cache halaman mengabaikan query string.
+$page = '[1-9][0-9]{0,4}';
+$slug = '[a-z0-9]+(?:-[a-z0-9]+)*';
+
+Route::domain($domain)->middleware(CachePublicPage::class)->group(function () use ($page, $slug, $unitPattern): void {
+    Route::get('/berita', [NewsController::class, 'index'])->name('site.news.index');
+    Route::get('/berita/halaman/{page}', [NewsController::class, 'index'])->where('page', $page)->name('site.news.page');
+    Route::get('/berita/unit/{filter}', [NewsController::class, 'index'])->where('filter', $unitPattern)->name('site.news.unit');
+    Route::get('/berita/unit/{filter}/halaman/{page}', [NewsController::class, 'index'])
+        ->where(['filter' => $unitPattern, 'page' => $page])
+        ->name('site.news.unit.page');
+    Route::get('/berita/{slug}', [NewsController::class, 'show'])->where('slug', $slug)->name('site.news.show');
+});
+
+Route::domain('{unit}.'.$domain)->middleware(CachePublicPage::class)->where(['unit' => $unitPattern])->group(function () use ($page, $slug): void {
+    Route::get('/berita', [NewsController::class, 'index'])->name('unit.news.index');
+    Route::get('/berita/halaman/{page}', [NewsController::class, 'index'])->where('page', $page)->name('unit.news.page');
+    Route::get('/berita/{slug}', [NewsController::class, 'show'])->where('slug', $slug)->name('unit.news.show');
+});

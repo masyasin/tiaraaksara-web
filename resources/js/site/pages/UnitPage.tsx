@@ -3,8 +3,10 @@ import { FaqList } from '@/components/FaqList';
 import { site, waLink } from '@/data/site';
 import { units } from '@/data/units';
 import { judul } from '@/lib/judul';
+import { newsPath } from '@/lib/news';
 import { domainFor, hrefFor } from '@/lib/routing';
 import { GeoPattern, Star, rgb } from '@/components/ornaments';
+import { NewsCardLink } from '@/components/NewsCardLink';
 import { Photo } from '@/components/Photo';
 import { Words, at, heroTiming, useTilt } from '@/components/motion';
 import { RegisterButton } from '@/components/RegisterButton';
@@ -177,6 +179,30 @@ function MiniCard({ x, i }: { x: Unit; i: number }) {
     );
 }
 
+/** Tiga berita jenjang ini; server hanya mengirim berita unit pada subdomainnya. */
+function Berita({ u }: { u: Unit }) {
+    const news = site.news.filter((n) => n.unit === u.id);
+    if (news.length === 0) return null;
+
+    return (
+        <section id="berita" className="band">
+            <div className="wrap">
+                <SectionHead title={`Kabar ${u.short}`} />
+                <ul className="grid gap-x-6 gap-y-10 md:grid-cols-3">
+                    {news.map((n, i) => (
+                        <li key={n.slug} className="reveal" style={at(i * 80)}>
+                            <NewsCardLink slug={n.slug} title={n.t} unit={n.unit} image={n.image} />
+                        </li>
+                    ))}
+                </ul>
+                <p className="reveal mt-10 text-center">
+                    <a href={newsPath(null, 1)} className="btn btn-line">Lihat semua berita {u.short}</a>
+                </p>
+            </div>
+        </section>
+    );
+}
+
 function OtherUnits({ u }: { u: Unit }) {
     const others = units.filter((x) => x.id !== u.id);
     return (
@@ -206,6 +232,7 @@ export function UnitPage({ u }: { u: Unit }) {
                         <div className="wrap"><Testimonials items={quotes} /></div>
                     </section>
                 )}
+                <Berita u={u} />
                 <Faq u={u} />
                 <EnrollPanel theme={u.theme} unitName={u.name} unit={u.id} image={u.images.hero3} />
                 <OtherUnits u={u} />
