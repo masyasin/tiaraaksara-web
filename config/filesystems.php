@@ -41,7 +41,9 @@ return [
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
-            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
+            // Relatif akar: admin, situs apex, dan subdomain unit melayani berkas
+            // yang sama, dan CSP (`'self'`) memblokir alamat ke host lain.
+            'url' => '/storage',
             'visibility' => 'public',
             'throw' => false,
             'report' => false,

@@ -17,6 +17,7 @@ use App\Domain\Content\Models\Facility;
 use App\Domain\Content\Models\Page;
 use App\Domain\Content\Models\Staff;
 use App\Domain\Content\Services\PageCache;
+use App\Filament\Forms\Components\PhotoUpload;
 use App\Filament\Resources\Achievements\AchievementResource;
 use App\Filament\Resources\Achievements\Pages\CreateAchievement;
 use App\Filament\Resources\Achievements\Pages\EditAchievement;
@@ -52,6 +53,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -453,6 +455,37 @@ it('menambah foto galeri fasilitas tanpa membuang foto utama', function (): void
 
     expect(adminPortalAlts($facility, MediaCollection::FACILITY_GALLERY))->toBe(['Masjid, foto 1'])
         ->and(adminPortalAlts($facility, MediaCollection::FACILITY_PHOTO))->toBe(['Foto utama']);
+});
+
+it('menyerahkan alamat foto tersimpan yang satu asal dengan host admin', function (): void {
+    // Admin berjalan di `admin.`, situs di apex, dan CSP admin hanya `'self'`:
+    // foto beralamat apex diblokir dan kolom unggah tertahan di "Memuat".
+    // `fake()` membuang `url` disk, jadi nilai dari konfigurasi dipasang kembali.
+    Storage::fake('public', ['url' => config('filesystems.disks.public.url')]);
+    $admin = 'http://admin.'.config('tiara.domain');
+    URL::forceRootUrl($admin);
+
+    $staff = Staff::factory()->published()->create();
+    adminPortalStorePhoto($staff, MediaCollection::STAFF_PHOTO, 'Foto');
+    $album = Album::factory()->create(['status' => 'published']);
+    adminPortalStorePhoto($album, MediaCollection::ALBUM_GALLERY, 'Satu');
+
+    /** @var TestCase $this */
+    $this->actingAs(adminPortalUser(Role::SuperAdmin));
+
+    // Alamat yang diambil komponen unggah lewat `fetch`.
+    $page = Livewire::test(EditStaff::class, ['record' => $staff->getRouteKey()])->instance();
+    $field = $page instanceof EditStaff ? ($page->getSchema('form')?->getFlatFields(withHidden: true)['photo'] ?? null) : null;
+    $files = $field instanceof PhotoUpload ? array_values($field->getUploadedFiles() ?? []) : [];
+
+    expect($files)->toHaveCount(1)
+        ->and($files[0]['url'] ?? '')->toStartWith('/storage/');
+
+    // Pratinjau pada daftar alt galeri.
+    $previews = Livewire::test(EditAlbum::class, ['record' => $album->getRouteKey()])->get('data.gallery_alts');
+
+    expect($previews)->toBeArray()->toHaveCount(1)
+        ->and(array_values((array) $previews)[0]['url'])->toStartWith($admin.'/storage/');
 });
 
 it('menolak slug yang bentrok setelah dirapikan', function (string $create, Closure $existing, array $data): void {
