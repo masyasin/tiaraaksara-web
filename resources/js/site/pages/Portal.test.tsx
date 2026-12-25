@@ -290,6 +290,16 @@ describe('Portal — susunan beranda (rancangan §5.1)', () => {
         expect(section('angka')).toBeNull();
     });
 
+    it('tiap kartu angka memakai ikon sesuai labelnya, bukan bintang yang sama', () => {
+        site.stats = [{ value: 1, suffix: '', label: 'Siswa aktif' }, { value: 2, suffix: '', label: 'Alumni' }];
+        render(<Portal />);
+
+        const icons = Array.from(section('angka')!.querySelectorAll('svg'), (svg) => svg.getAttribute('class') ?? '');
+        expect(icons).toHaveLength(2);
+        expect(icons[0]).toContain('lucide-backpack');
+        expect(icons[1]).toContain('lucide-graduation-cap');
+    });
+
     it('enam pintu: satu tautan per jenjang ke situsnya sendiri', () => {
         render(<Portal />);
 

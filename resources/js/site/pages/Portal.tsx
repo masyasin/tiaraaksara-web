@@ -69,17 +69,27 @@ function Angka() {
     const head = section('angka');
     if (!head || site.stats.length === 0) return null;
 
+    const icons = ikonDaftar(site.stats.map((x) => x.label));
+
     return (
         <section id="angka" className="pt-[clamp(36px,4.5vw,56px)]">
             <div className="wrap">
                 {head.title && <h2 className="sr-only">{head.title}</h2>}
                 <Stagger as="dl" className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-                    {site.stats.map((x, i) => (
-                        <Rise key={x.label} style={themeVars(warnaKartu(i))} className="theme-scope angka-kartu flex flex-col-reverse justify-end rounded-[28px] bg-soft px-3 py-7 text-center sm:py-8">
-                            <dt className="mt-3 text-[15px] leading-snug text-ink/70">{x.label}</dt>
-                            <dd><Counter to={x.value} suffix={x.suffix} className="font-display text-[clamp(38px,5vw,68px)] font-bold leading-none tracking-tight text-tint" /></dd>
-                        </Rise>
-                    ))}
+                    {site.stats.map((x, i) => {
+                        const Icon = icons[i]!;
+
+                        return (
+                            <Rise key={x.label} style={themeVars(warnaKartu(i))} className="theme-scope flex flex-col-reverse justify-end rounded-[28px] bg-soft px-3 py-7 text-center sm:py-8">
+                                <dt className="mt-3 text-[15px] leading-snug text-ink/70">{x.label}</dt>
+                                {/* Ikonnya di dalam `dd`: isi `<dl>` tetap hanya dt/dd. */}
+                                <dd>
+                                    <Icon size={30} strokeWidth={1.75} aria-hidden className="mx-auto mb-3 text-tint" />
+                                    <Counter to={x.value} suffix={x.suffix} className="font-display text-[clamp(38px,5vw,68px)] font-bold leading-none tracking-tight text-tint" />
+                                </dd>
+                            </Rise>
+                        );
+                    })}
                 </Stagger>
             </div>
         </section>

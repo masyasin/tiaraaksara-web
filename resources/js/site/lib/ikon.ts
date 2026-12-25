@@ -1,5 +1,5 @@
 import {
-    Award, BookHeart, BookMarked, BookOpenCheck, Briefcase, Building2, Calculator, Compass, FlaskConical, GraduationCap, HandHeart,
+    Award, Backpack, BookHeart,BookMarked, BookOpenCheck, Briefcase, Building2, Calculator, Compass, FlaskConical, GraduationCap, HandHeart,
     Handshake, HeartHandshake, Landmark, Languages, Leaf, Lightbulb, MapPin, MonitorSmartphone, MoonStar, Palette, PencilRuler,
     Puzzle, ShieldCheck, Sparkles, Sprout, Target, Tent, Trophy, Users, Volleyball, type LucideIcon,
 } from 'lucide-react';
@@ -41,6 +41,10 @@ const ATURAN: [RegExp, LucideIcon][] = [
     [/mandiri/, Sprout],
     [/siap|pra-/, PencilRuler],
     [/kampus|kuliah/, GraduationCap],
+    // Label kartu angka. Di urutan akhir agar tidak menggeser ikon daftar lain.
+    [/siswa|santri|murid/, Backpack],
+    [/alumni|lulusan/, GraduationCap],
+    [/\bmou\b|mitra/, Handshake],
 ];
 
 /** Untuk judul yang tidak cocok dengan kata kunci mana pun. */
