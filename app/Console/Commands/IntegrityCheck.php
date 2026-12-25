@@ -11,6 +11,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Str;
 use Throwable;
 
 /**
@@ -62,6 +63,26 @@ final class IntegrityCheck extends Command
             return self::FAILURE;
         }
 
+        try {
+            return $this->compare($audit, $manifest);
+        } catch (Throwable $exception) {
+            // Pemeriksaan yang berhenti di tengah tidak boleh diam: berkas yang
+            // tak terbaca juga cara menyembunyikan sisipan.
+            $this->error('Pemeriksaan integritas gagal: '.$exception->getMessage());
+            $this->raiseAlarm($audit, [
+                'reason' => 'check_failed',
+                'error' => Str::limit($exception->getMessage(), 200),
+            ]);
+
+            return self::FAILURE;
+        }
+    }
+
+    /**
+     * @param  array<mixed>  $manifest
+     */
+    private function compare(Audit $audit, array $manifest): int
+    {
         $files = new FileManifest($this->base);
         $current = $files->build();
 
@@ -162,7 +183,9 @@ final class IntegrityCheck extends Command
         $sealed = $this->sealedCache();
 
         foreach ($files->cache() as $path => $hash) {
-            if (preg_match(self::BOOTSTRAP_CACHE, $path) !== 1 || ($sealed[$path] ?? null) !== $hash) {
+            if (preg_match(self::BOOTSTRAP_CACHE, $path) !== 1
+                || str_starts_with($hash, 'link:')
+                || ($sealed[$path] ?? null) !== $hash) {
                 $found[] = $path;
             }
         }

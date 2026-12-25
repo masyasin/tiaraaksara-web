@@ -28,7 +28,7 @@ Peringatan integritas:
 cd ~/tiara && php artisan tiara:integrity-check
 ```
 
-Hasil "cocok" belum tentu benar: pemeriksa dan manifestnya ada di server yang sama. Bandingkan `sha256sum ~/tiara/integrity-manifest.json` dengan baris `Sidik manifest` di log Actions → Deploy terakhir. Bila berbeda, anggap manifest sudah ditulis ulang dan lanjutkan ke penahanan.
+Hasil "cocok" belum tentu benar: pemeriksa dan manifestnya ada di server yang sama. Bandingkan `sha256sum ~/tiara/integrity-manifest.json ~/tiara/integrity-cache.json` dengan baris `Sidik manifest` dan `Sidik cache` di log Actions → Deploy terakhir (atau catatan [segel ulang](maintenance.md#segel-ulang-cache) yang lebih baru). Bila berbeda, anggap berkas itu sudah ditulis ulang dan lanjutkan ke penahanan.
 
 `added`, `modified`, `missing`, `suspicious` menunjukkan berkasnya. **Salin dulu berkas mencurigakan ke luar web root sebagai bukti** (jangan dijalankan), baru hapus. Perubahan yang sah (blok handler cPanel, `.user.ini`): lihat INSTALL-cPanel §5.
 

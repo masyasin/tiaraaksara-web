@@ -46,7 +46,7 @@ Ulangi di tiap server: perilaku LiteSpeed dan Apache bisa berbeda.
 
 1. Rilis dengan `CSP_ENFORCE=false`.
 2. Selama 2 minggu, tinjau `storage/logs/csp-*.log` (disimpan 7 hari: tinjau minimal tiap minggu). Admin dipakai penuh: unggah foto, editor berita, persetujuan.
-3. Tidak ada pelanggaran sah → `CSP_ENFORCE=true`, `php artisan optimize`, `php artisan tiara:build-manifest --cache`, jalankan E2E di 9 host.
+3. Tidak ada pelanggaran sah → `CSP_ENFORCE=true`, [segel ulang cache](maintenance.md#segel-ulang-cache), jalankan E2E di 9 host.
 
 ## Pemindaian
 

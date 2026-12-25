@@ -144,6 +144,41 @@ it('mendeteksi cache bootstrap yang tidak sama dengan segel deploy', function (s
     'berkas bernama wajar muncul setelah disegel' => ['bootstrap/cache/config.php'],
 ]);
 
+it('mendeteksi tautan di bootstrap/cache', function (): void {
+    File::ensureDirectoryExists(treeRoot().'/luar/panels');
+    File::put(treeRoot().'/luar/panels/admin.php', '<?php system("id"); return [];');
+    File::link(treeRoot().'/luar', treeRoot().'/bootstrap/cache/filament');
+
+    /** @var TestCase $this */
+    $this->artisan('tiara:integrity-check', treeOptions())->assertFailed();
+
+    $suspicious = AuditLog::query()->where('action', 'system.integrity_alert')->sole()->after_data['suspicious'];
+
+    expect($suspicious)->not->toBeEmpty()
+        ->and($suspicious[0])->toStartWith('bootstrap/cache/filament');
+});
+
+it('tetap memberi peringatan bila pemeriksaannya sendiri gagal', function (): void {
+    // Tidak terbaca di kedua sistem: chmod di Linux, kunci wajib di Windows.
+    $path = treeRoot().'/app/Models/User.php';
+    $handle = fopen($path, 'r+');
+    flock($handle, LOCK_EX);
+    chmod($path, 0000);
+
+    try {
+        /** @var TestCase $this */
+        $this->artisan('tiara:integrity-check', treeOptions())->assertFailed();
+    } finally {
+        chmod($path, 0644);
+        flock($handle, LOCK_UN);
+        fclose($handle);
+    }
+
+    expect(AuditLog::query()->where('action', 'system.integrity_alert')->sole()->after_data['reason'])
+        ->toBe('check_failed');
+    Notification::assertSentOnDemand(SecurityAlert::class);
+});
+
 it('mendeteksi public/hot yang mengalihkan aset situs', function (): void {
     File::put(treeRoot().'/public/hot', 'https://penyerang.test');
 

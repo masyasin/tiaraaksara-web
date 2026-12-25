@@ -80,7 +80,11 @@ beforeEach(function (): void {
     File::put($root.'/php-tiruan', <<<'SH'
         #!/usr/bin/env bash
         script="$1"; shift
-        echo "$(cat "$(dirname "$script")/versi") $*" >> "$CALLS"
+        release="$(dirname "$script")"
+        echo "$(cat "$release/versi") $*" >> "$CALLS"
+        if [ "$1" = "tiara:build-manifest" ] && [ "${2:-}" = "--cache" ]; then
+            printf 'segel-%s' "$(cat "$release/versi")" > "$release/integrity-cache.json"
+        fi
         if [ -n "${FAIL_ON:-}" ] && [ "$1" = "$FAIL_ON" ]; then exit 1; fi
         exit 0
         SH."\n");
@@ -125,7 +129,22 @@ it('memasang rilis baru dan menyimpan rilis sebelumnya', function (): void {
         ->and($seal)->toBeLessThan(strpos($calls, 'v2 up'));
 
     // Log deploy berada di luar server: sidik manifest untuk dibandingkan.
-    expect($result->output())->toContain(hash('sha256', '{"versi":"v2"}'));
+    expect($result->output())->toContain(hash('sha256', '{"versi":"v2"}'), hash('sha256', 'segel-v2'));
+});
+
+it('membuang cache lama sebelum menyegel ulang rilis yang dikembalikan', function (): void {
+    $cache = serverRoot().'/home/tiara/bootstrap/cache';
+    File::ensureDirectoryExists($cache.'/filament/panels');
+    File::put($cache.'/.gitignore', '*');
+    File::put($cache.'/filament/panels/sisipan.php', '<?php system("id");');
+
+    $result = deploy(serverRoot(), makeArtifact(serverRoot(), 'v2'), ['FAIL_ON' => 'filament:optimize']);
+
+    expect($result->successful())->toBeFalse()
+        ->and(liveVersion(serverRoot()))->toBe('v1')
+        ->and(File::exists($cache.'/filament/panels/sisipan.php'))->toBeFalse()
+        ->and(File::exists($cache.'/.gitignore'))->toBeTrue()
+        ->and($result->output())->toContain(hash('sha256', 'segel-v1'));
 });
 
 it('mempertahankan rilis sebelumnya bila migrasi gagal', function (): void {

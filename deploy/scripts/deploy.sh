@@ -53,6 +53,14 @@ artisan() {
     "$PHP_BIN" "$release/artisan" "$@"
 }
 
+# Segel cache bootstrap, lalu cetak sidiknya ke log deploy (di luar server).
+seal() {
+    artisan "$1" tiara:build-manifest --cache
+    if [ -f "$1/integrity-cache.json" ]; then
+        say "Sidik cache $(sha256sum < "$1/integrity-cache.json" | cut -d ' ' -f 1)"
+    fi
+}
+
 restore() {
     local status=$?
     trap - ERR EXIT
@@ -64,9 +72,12 @@ restore() {
             rm -rf "$FAILED"
             if [ -d "$APP" ]; then mv "$APP" "$FAILED"; fi
             mv "$PREVIOUS" "$APP"
+            # Cache lama tidak dipercaya: dibuang dulu agar segel hanya memuat
+            # hasil `optimize` yang baru.
+            find "$APP/bootstrap/cache" -mindepth 1 ! -name .gitignore -delete
             artisan "$APP" optimize
             artisan "$APP" filament:optimize
-            artisan "$APP" tiara:build-manifest --cache
+            seal "$APP"
             artisan "$APP" tiara:clear-page-cache
         fi
 
@@ -174,7 +185,7 @@ mv "$NEXT" "$APP"
 artisan "$APP" storage:link
 artisan "$APP" optimize
 artisan "$APP" filament:optimize
-artisan "$APP" tiara:build-manifest --cache
+seal "$APP"
 artisan "$APP" tiara:clear-page-cache
 artisan "$APP" up
 

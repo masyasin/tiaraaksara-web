@@ -43,12 +43,17 @@ php artisan schedule:list
 
 `tiara:build-manifest` di server **mempercayai isi server saat itu**. Jalankan hanya setelah `tiara:integrity-check` menunjukkan satu-satunya selisih adalah perubahan yang Anda buat sendiri.
 
-Setelah menjalankan `php artisan optimize` di luar deploy (misalnya sesudah mengubah `.env`), segel ulang cache, atau peringatan integritas akan terkirim:
+## Segel ulang cache
+
+Setelah menjalankan `php artisan optimize` di luar deploy (misalnya sesudah mengubah `.env`), segel ulang cache, atau peringatan integritas akan terkirim. Buang cache lama lebih dulu, supaya berkas sisipan tidak ikut disahkan:
 
 ```bash
+cd ~/tiara
+find bootstrap/cache -mindepth 1 ! -name .gitignore -delete
 php artisan optimize
 php artisan filament:optimize
 php artisan tiara:build-manifest --cache
+sha256sum integrity-cache.json    # catat di luar server: pembanding saat insiden
 ```
 
 ## Kembali ke rilis sebelumnya

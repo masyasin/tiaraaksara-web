@@ -43,9 +43,7 @@ final class FileManifest
 
         foreach (self::DIRECTORIES as $directory) {
             foreach ($this->walk($directory, self::EXCLUDED) as $path => $file) {
-                $files[$path] = $file->isLink()
-                    ? 'link:'.$file->getLinkTarget()
-                    : (string) hash_file('sha256', $file->getPathname());
+                $files[$path] = $this->hash($file);
             }
         }
 
@@ -65,7 +63,7 @@ final class FileManifest
         $files = [];
 
         foreach ($this->walk('bootstrap/cache') as $path => $file) {
-            $files[$path] = (string) hash_file('sha256', $file->getPathname());
+            $files[$path] = $this->hash($file);
         }
 
         ksort($files);
@@ -96,6 +94,16 @@ final class FileManifest
         foreach (new RecursiveIteratorIterator($filter) as $file) {
             yield $this->relative($file) => $file;
         }
+    }
+
+    /** Tautan (termasuk junction Windows) dicatat sebagai tautan, tidak diikuti. */
+    private function hash(SplFileInfo $file): string
+    {
+        if ($file->isLink() || ! $file->isFile()) {
+            return 'link:'.($file->isLink() ? $file->getLinkTarget() : '?');
+        }
+
+        return (string) hash_file('sha256', $file->getPathname());
     }
 
     private function relative(SplFileInfo $file): string
