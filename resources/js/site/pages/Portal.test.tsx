@@ -354,6 +354,16 @@ describe('Portal — susunan beranda (rancangan §5.1)', () => {
         expect(within(door).getByRole('img', { name: 'Alt kegiatan' })).toHaveClass('object-cover');
     });
 
+    it('jenjang tanpa foto sama sekali menampilkan logonya sendiri, utuh', () => {
+        const last = units.length - 1;
+        units[last]!.images = { model: null, hero2: null, hero3: null };
+        units[last]!.sections = { identitas: { title: 'Yayasan Contoh', lead: '', image: responsiveImage('logo'), hidden: false } };
+        render(<Portal />);
+
+        const door = within(section('jenjang')!).getAllByRole('link')[last]!;
+        expect(within(door).getByRole('img', { name: 'Alt logo' })).toHaveClass('object-contain');
+    });
+
     it('lencana "SPMB dibuka" hanya pada jenjang yang open (07 §4)', () => {
         setSpmb('closed');
         units[2]!.spmb = { status: 'open', periodLabel: 'SPMB 2030/2031' };

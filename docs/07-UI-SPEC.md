@@ -125,6 +125,8 @@ Tema unit disimpan di `units.theme` (JSON hex) dan dikonversi ke triplet RGB di 
 
 Beranda **tidak** punya panel pendaftaran (keputusan engineer, 25 Des 2026; panel kubah dihapus). Pintu SPMB di beranda hanya tautan "Informasi SPMB" di header (menu pada ponsel) dan hero; alur dan brosur ada di `/spmb`.
 
+**Kartu jenjang tanpa foto** (engineer, 26 Des 2026): urutan gambarnya foto model, foto hero 2, foto hero 3; bila ketiganya kosong, logo jenjang (blok `section` `identitas` khusus jenjang itu) tampil utuh di lingkaran putih; tanpa logo, bintang khatam.
+
 **Jarak tepi:** semua isi, termasuk rel geser dan pita, berada di dalam `.wrap` sehingga jarak kiri dan kanan sama. Hanya warna latar seksi yang selebar layar.
 
 **Tanya jawab** (portal, SPMB, unit; komponen `FaqList`): kartu sewarna footer halamannya (`night` di portal dan SPMB, `deep` di unit), teks putih, pertanyaan 18 px (20 px mulai 640 px), jawaban 17 px. Portal dan SPMB: dua kolom berdiri sendiri mulai 1024 px, satu kolom di bawahnya. Unit: judul di kiri, satu kolom daftar di kanan.

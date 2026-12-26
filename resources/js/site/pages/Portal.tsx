@@ -106,6 +106,8 @@ function Angka() {
 function Pintu({ u }: { u: Unit }) {
     // Tanpa foto potong, pintunya memakai foto kegiatan unit agar tidak kosong.
     const photo = u.images.model ?? u.images.hero2 ?? u.images.hero3;
+    // Jenjang tanpa foto sama sekali menampilkan logonya (Teks seksi → Identitas jenjang itu).
+    const logo = u.sections.identitas?.image;
     // Pesantren dan foto kegiatan diisi penuh; foto potong (latar tembus pandang) berdiri di bawah.
     const full = u.id === 'pesantren' || !u.images.model;
     // Nama selalu dipatahkan di tempat yang sama agar keenam kartu sejajar.
@@ -120,6 +122,13 @@ function Pintu({ u }: { u: Unit }) {
                             src={photo.src} srcSet={photo.srcset || undefined} sizes="(min-width: 1024px) 260px, (min-width: 600px) 40vw, 80vw" width={photo.width} height={photo.height} alt={photo.alt} loading="lazy" decoding="async"
                             className={`absolute max-w-none transition-transform duration-700 group-hover:scale-[1.07] motion-reduce:transition-none ${full ? 'inset-0 h-full w-full object-cover' : 'bottom-0 left-1/2 h-[80%] w-auto origin-bottom -translate-x-1/2'}`}
                         />
+                    ) : logo ? (
+                        <span className="absolute inset-0 grid place-items-center">
+                            <img
+                                src={logo.src} srcSet={logo.srcset || undefined} sizes="200px" width={logo.width} height={logo.height} alt={logo.alt} loading="lazy" decoding="async"
+                                className="aspect-square h-auto w-[78%] rounded-full bg-white object-contain p-[8%] shadow-xl transition-transform duration-700 group-hover:scale-[1.07] motion-reduce:transition-none"
+                            />
+                        </span>
                     ) : (
                         <span aria-hidden className="absolute inset-0 grid place-items-center text-white/70"><Star size={34} /></span>
                     )}
