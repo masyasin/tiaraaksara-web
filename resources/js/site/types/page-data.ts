@@ -63,6 +63,9 @@ export type Unit = {
     faq: UnitFaq[];
     theme: Theme;
     spmb: SpmbInfo;
+    /** Nomor panitia jenjang (`62…`); kosong = nomor yayasan (04 `units.whatsapp_e164`). */
+    whatsapp?: string;
+    whatsappLabel?: string;
     images: UnitImages;
     sections: Sections;
 };

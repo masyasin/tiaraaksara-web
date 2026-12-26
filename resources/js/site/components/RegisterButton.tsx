@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { unitById } from '@/data/units';
-import { waLink } from '@/data/site';
+import { waLink, whatsappOf } from '@/data/site';
 import type { UnitId } from '@/types/page-data';
 
 /**
@@ -23,7 +23,7 @@ export function RegisterButton({ unit, src, className = 'btn btn-primary', child
     const u = unit ? unitById[unit] : undefined;
 
     if (u && u.spmb.status !== 'open') {
-        return <ClosedOrSoon unit={u.id} name={u.name} status={u.spmb.status} className={className} />;
+        return <ClosedOrSoon name={u.name} number={whatsappOf(u).number} status={u.spmb.status} className={className} />;
     }
 
     const label = children ?? (u ? `Daftar di ${u.short}` : 'Daftar sekarang');
@@ -38,12 +38,12 @@ export function RegisterButton({ unit, src, className = 'btn btn-primary', child
     );
 }
 
-function ClosedOrSoon({ name, status, className }: { unit: UnitId; name: string; status: 'soon' | 'closed'; className: string }) {
+function ClosedOrSoon({ name, number, status, className }: { name: string; number: string; status: 'soon' | 'closed'; className: string }) {
     const msg = `Assalamu'alaikum, saya ingin bertanya tentang ${status === 'soon' ? 'jadwal pembukaan pendaftaran' : 'pendaftaran'} ${name}.`;
 
     if (status === 'closed') {
         return (
-            <a href={waLink(msg)} target="_blank" rel="noreferrer" className={className}>
+            <a href={waLink(msg, number)} target="_blank" rel="noreferrer" className={className}>
                 Tanya panitia
             </a>
         );
@@ -54,7 +54,7 @@ function ClosedOrSoon({ name, status, className }: { unit: UnitId; name: string;
             <span className={`${className} pointer-events-none opacity-60`} aria-disabled="true">
                 Segera dibuka
             </span>
-            <a href={waLink(msg)} target="_blank" rel="noreferrer" className="btn btn-line">
+            <a href={waLink(msg, number)} target="_blank" rel="noreferrer" className="btn btn-line">
                 Tanya panitia
             </a>
         </span>

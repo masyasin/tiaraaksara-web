@@ -182,3 +182,8 @@ const fixtureSite: SiteData = {
 export const site: SiteData = (typeof window !== 'undefined' && window.__PAGE_DATA__?.site) || fixtureSite;
 
 export const waLink = (text: string, number: string = site.contact.whatsapp) => `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
+
+/** Nomor jenjang bila diisi di menu Unit, selain itu nomor yayasan (BR-002). */
+export const whatsappOf = (unit?: { whatsapp?: string; whatsappLabel?: string }) => (unit?.whatsapp
+    ? { number: unit.whatsapp, label: unit.whatsappLabel ?? unit.whatsapp }
+    : { number: site.contact.whatsapp, label: site.contact.whatsappLabel });

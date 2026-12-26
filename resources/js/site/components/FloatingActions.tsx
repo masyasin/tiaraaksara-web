@@ -87,12 +87,11 @@ function keAtas() {
     document.querySelector<HTMLElement>('header a')?.focus({ preventScroll: true });
 }
 
-export function FloatingActions({ about = 'Tiara Aksara' }: { about?: string }) {
+export function FloatingActions({ about = 'Tiara Aksara', whatsapp = site.contact.whatsapp }: { about?: string; whatsapp?: string }) {
     const y = useScrollY();
-    const { whatsapp } = site.contact;
     const lewatLayarPertama = y > JAUH;
     const sapaan = useSapaan(!!whatsapp && lewatLayarPertama);
-    const href = waLink(`Assalamu'alaikum, saya ingin bertanya tentang ${about}.`);
+    const href = waLink(`Assalamu'alaikum, saya ingin bertanya tentang ${about}.`, whatsapp);
 
     return (
         <div

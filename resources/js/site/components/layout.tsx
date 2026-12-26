@@ -4,7 +4,7 @@ import { FloatingActions } from './FloatingActions';
 import { AnnouncementPopup } from './Announcements';
 import { useScrollProgress } from '@/lib/reveal';
 import { ChevronLeft, ChevronRight, Clock, House, Mail,MapPin, Menu, MessageCircle, Monitor, Moon, Pause, Phone, Play, Quote, Sun, X } from 'lucide-react';
-import { site, waLink } from '@/data/site';
+import { site, waLink, whatsappOf } from '@/data/site';
 import { unitById, units } from '@/data/units';
 import { judul } from '@/lib/judul';
 import { mapsSearch, ownBrand, useBrandIcon, type OwnBrand } from '@/lib/brand';
@@ -22,7 +22,7 @@ import { SiteSearch } from './SiteSearch';
 import { AppLinks } from './AppLinks';
 import { GoogleMapsIcon, SocialIcon } from './SocialIcon';
 import { SpmbInfoLink } from './SpmbInfoLink';
-import type { ResponsiveImage, Testimonial, Theme, UnitId } from '@/types/page-data';
+import type { ResponsiveImage, Testimonial, Theme, Unit, UnitId } from '@/types/page-data';
 
 /** Variabel warna satu tema; dipakai bersama kelas `.theme-scope`, juga untuk blok berwarna jenjang lain. */
 export function themeVars(theme: Theme): CSSProperties {
@@ -45,11 +45,11 @@ export function themeVars(theme: Theme): CSSProperties {
     } as CSSProperties;
 }
 
-export function ThemeScope({ theme, children, about }: { theme: Theme; children: ReactNode; about?: string }) {
+export function ThemeScope({ theme, children, unit }: { theme: Theme; children: ReactNode; unit?: Unit }) {
     return (
         <div style={themeVars(theme)} className="theme-scope min-h-screen bg-paper text-ink">
             {children}
-            <FloatingActions about={about} />
+            <FloatingActions about={unit?.name} whatsapp={whatsappOf(unit).number} />
             <AnnouncementPopup />
         </div>
     );
@@ -344,7 +344,7 @@ export function Testimonials({ items }: { items: Testimonial[] }) {
 
 /** Panel pendaftaran halaman jenjang; mengikuti status SPMB jenjang itu sendiri. Portal tidak memakainya. */
 export function EnrollPanel({ theme, unitName, unit, image }: { theme: Theme; unitName: string; unit: UnitId; image?: ResponsiveImage | null }) {
-    const { spmb, sections } = unitById[unit];
+    const { spmb, sections, whatsapp } = unitById[unit];
     const year = periodYear(spmb.periodLabel).slice(0, 4);
     const msg = `Assalamu'alaikum, saya ingin informasi ${['SPMB', year, unitName].filter(Boolean).join(' ')}.`;
     const section = sectionOf(sections, 'spmb');
@@ -371,7 +371,7 @@ export function EnrollPanel({ theme, unitName, unit, image }: { theme: Theme; un
                         )}
                         <div className="mt-10 flex flex-wrap gap-3">
                             <RegisterButton unit={unit} src="panel" className="btn btn-light">Isi formulir pendaftaran</RegisterButton>
-                            <a href={waLink(msg)} target="_blank" rel="noreferrer" className="btn border border-white/30 text-white hover:bg-white/10">Tanya lewat WhatsApp</a>
+                            <a href={waLink(msg, whatsappOf({ whatsapp }).number)} target="_blank" rel="noreferrer" className="btn border border-white/30 text-white hover:bg-white/10">Tanya lewat WhatsApp</a>
                         </div>
                         {file && (
                             <p className="mt-4 text-[14px]">
@@ -397,12 +397,12 @@ function FooterHeading({ children }: { children: ReactNode }) {
     );
 }
 
-const CONTACT_ROWS = [
+const contactRows = (whatsappLabel: string) => [
     { k: 'Telepon', v: site.contact.phone, Icon: Phone },
-    { k: 'WhatsApp', v: site.contact.whatsappLabel, Icon: MessageCircle },
+    { k: 'WhatsApp', v: whatsappLabel, Icon: MessageCircle },
     { k: 'Email', v: site.contact.email, Icon: Mail },
     { k: 'Jam layanan', v: site.contact.hours, Icon: Clock },
-] as const;
+];
 
 export function Footer({ theme, view }: { theme: Theme; view: View }) {
     // Jenjang bermerek sendiri tidak memakai teks, media sosial, dan aplikasi Tiara Aksara.
@@ -447,7 +447,7 @@ export function Footer({ theme, view }: { theme: Theme; view: View }) {
                     <FooterHeading>Hubungi Kami</FooterHeading>
                     <dl className="mt-5 grid gap-4 text-[15px]">
                         {/* `dt`/`dd` anak langsung pembungkus `dl`; ikon diletakkan di dalam `dt`. */}
-                        {CONTACT_ROWS.map(({ k, v, Icon }) => (
+                        {contactRows(whatsappOf(view === 'portal' ? undefined : unitById[view]).label).map(({ k, v, Icon }) => (
                             <div key={k} className="relative pl-[27px]">
                                 <dt className="text-[12px] uppercase tracking-wider text-white/70"><Icon size={17} className="absolute left-0 top-0.5 text-glow/70" aria-hidden />{k}</dt>
                                 <dd className="text-balance break-words text-white/90">{k === 'Email' ? <>{v.split('@')[0]}@<wbr />{v.split('@')[1]}</> : v}</dd>

@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { FaqList } from '@/components/FaqList';
-import { site, waLink } from '@/data/site';
+import { site, waLink, whatsappOf } from '@/data/site';
 import { units } from '@/data/units';
 import { judul } from '@/lib/judul';
 import { newsPath } from '@/lib/news';
@@ -55,7 +55,7 @@ function Hero({ u }: { u: Unit }) {
                     <p className={`lead enter mt-6 max-w-[50ch] ${night ? 'text-white/75' : 'text-ink/70'}`} style={at(H.body + 60)}>{u.intro}</p>
                     <div className="enter mt-9 flex flex-wrap gap-3" style={at(H.actions)}>
                         <RegisterButton unit={u.id} src="hero" className={`btn ${night ? 'btn-light' : 'btn-primary'}`}>Daftar ke {u.short}</RegisterButton>
-                        <a href={waLink(`Assalamu'alaikum, saya ingin informasi ${u.name}.`)} target="_blank" rel="noreferrer" className={night ? 'btn border border-white/30 text-white hover:bg-white/10' : 'btn btn-line'}>Konsultasi lewat WhatsApp</a>
+                        <a href={waLink(`Assalamu'alaikum, saya ingin informasi ${u.name}.`, whatsappOf(u).number)}target="_blank" rel="noreferrer" className={night ? 'btn border border-white/30 text-white hover:bg-white/10' : 'btn btn-line'}>Konsultasi lewat WhatsApp</a>
                     </div>
                     <dl className="enter mt-10 flex flex-wrap gap-2.5" style={at(H.extra)}>
                         {u.facts.map((f) => (
@@ -192,7 +192,7 @@ function Faq({ u }: { u: Unit }) {
 
     const lead = head.lead.replace('{jam}', site.contact.hours);
     const tanya = (className: string) => (
-        <a href={waLink(`Assalamu'alaikum, saya punya pertanyaan tentang ${u.name}.`)} target="_blank" rel="noreferrer" className={`btn btn-line ${className}`}>Tanya lewat WhatsApp</a>
+        <a href={waLink(`Assalamu'alaikum, saya punya pertanyaan tentang ${u.name}.`, whatsappOf(u).number)}target="_blank" rel="noreferrer" className={`btn btn-line ${className}`}>Tanya lewat WhatsApp</a>
     );
 
     if (u.faq.length > FAQ_SAMPING_MAKS) {
@@ -276,7 +276,7 @@ function OtherUnits({ u }: { u: Unit }) {
 export function UnitPage({ u, extra }: { u: Unit; extra?: UnitExtra }) {
     const quotes = site.testimonials.filter((t) => t.units.includes(u.id));
     return (
-        <ThemeScope theme={u.theme} about={u.name}>
+        <ThemeScope theme={u.theme} unit={u}>
             <Navbar links={unitNav(u)} view={u.id} title={u.name} sub={u.full} onDark={!!u.theme.night} />
             <main>
                 <Hero u={u} />

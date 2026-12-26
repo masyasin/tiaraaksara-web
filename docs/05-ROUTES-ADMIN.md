@@ -59,7 +59,7 @@ type SpmbState = { status: 'open' | 'soon' | 'closed'; periodLabel: string | nul
 type ResponsiveImage = { src: string; srcset: string; width: number; height: number; alt: string; lqip: string | null };
 ```
 
-Data halaman publik juga memuat `heroSlides[]` (dengan `image`, `imageMobile`, dan `link`), `programs[]`, `facilities[]`, `news[]` (9 terbaru; `unit: null` = berita yayasan; di halaman jenjang hanya berita unit itu), `spmbSteps[]`, dan `images` per unit; tiap foto berupa `ResponsiveImage | null` dari media library.
+Data halaman publik juga memuat `heroSlides[]` (dengan `image`, `imageMobile`, dan `link`), `programs[]`, `facilities[]`, `news[]` (9 terbaru; `unit: null` = berita yayasan; di halaman jenjang hanya berita unit itu), `spmbSteps[]`, serta `images`, `whatsapp`, dan `whatsappLabel` per unit (kosong = nomor di `contact`); tiap foto berupa `ResponsiveImage | null` dari media library.
 
 Isi yang dapat disunting admin (rancangan portal dinamis §5): `sections` (judul, paragraf, foto, `hidden` per kunci seksi; juga `units[].sections`), `ribbon[]`, `curriculum[]`, `videos[]`, `partners` (`ptn`, `industri`, `strategis`), `leaders[]`, `chairman`, `sambutanPhotos[0..2]` (foto tambahan seksi "Tentang"), `achievements[3]`, `gallery[8]`, `events[3]`, `downloads[]`, `pages[]` (slug dan judul halaman terbit), dan `nav` (`profil`, `fasilitas`, `galeri`: menu yang tujuannya berisi).
 

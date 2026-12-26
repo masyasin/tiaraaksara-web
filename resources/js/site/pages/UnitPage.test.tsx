@@ -1,5 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
+import { NewsShell } from '@/components/NewsShell';
+import { RegisterButton } from '@/components/RegisterButton';
 import { site } from '@/data/site';
 import { units } from '@/data/units';
 import { responsiveImage, restoreData, setSpmb } from '@/test/data';
@@ -30,6 +32,61 @@ describe('Halaman unit — foto dari data', () => {
 
         expect(screen.getByRole('img', { name: 'Siswa SDIT Tiara Aksara (foto menyusul)' })).toBeInTheDocument();
         expect(screen.getByRole('img', { name: 'Kegiatan belajar SDIT Tiara Aksara (foto menyusul)' })).toBeInTheDocument();
+    });
+});
+
+describe('Halaman unit — nomor WhatsApp jenjang', () => {
+    const nomorChat = () => Array.from(document.querySelectorAll<HTMLAnchorElement>('a[href^="https://wa.me/"]'), (a) => new URL(a.href).pathname.slice(1));
+    const kontak = () => within(document.getElementById('kontak')!);
+    const isiNomor = () => Object.assign(sdit(), { whatsapp: '6281299990000', whatsappLabel: '0812 9999 0000' });
+
+    // `restoreData` tidak membuang kunci yang baru ditambahkan.
+    afterEach(() => {
+        delete sdit().whatsapp;
+        delete sdit().whatsappLabel;
+    });
+
+    it('semua tombol chat dan baris kontak memakai nomor jenjang itu', () => {
+        setSpmb('closed');
+        isiNomor();
+        render(<UnitPage u={sdit()} />);
+
+        expect(nomorChat().length).toBeGreaterThan(3);
+        expect(new Set(nomorChat())).toEqual(new Set(['6281299990000']));
+        expect(kontak().getByText('0812 9999 0000')).toBeInTheDocument();
+    });
+
+    it('tanpa nomor sendiri, jenjang memakai nomor yayasan', () => {
+        setSpmb('closed');
+        render(<UnitPage u={sdit()} />);
+
+        expect(new Set(nomorChat())).toEqual(new Set([site.contact.whatsapp]));
+        expect(kontak().getByText(site.contact.whatsappLabel)).toBeInTheDocument();
+    });
+
+    it('halaman berita jenjang: tombol chat memakai nomor dan nama jenjang itu', () => {
+        isiNomor();
+        render(<NewsShell view="sdit"><p>Berita</p></NewsShell>);
+
+        expect(new Set(nomorChat())).toEqual(new Set(['6281299990000']));
+        expect(decodeURIComponent(screen.getByRole('link', { name: /Chat kami lewat WhatsApp/ }).getAttribute('href')!)).toContain(sdit().name);
+    });
+
+    it('nomor yayasan kosong, jenjang bernomor sendiri tetap punya tombol chat', () => {
+        const { contact } = site;
+        site.contact = { ...contact, whatsapp: '' };
+        isiNomor();
+        render(<UnitPage u={sdit()} />);
+
+        expect(screen.getByRole('link', { name: /Chat kami lewat WhatsApp/ }).getAttribute('href')).toContain('wa.me/6281299990000');
+    });
+
+    it('di portal, "Tanya panitia" jenjang yang ditutup menuju nomor jenjang itu', () => {
+        setSpmb('closed');
+        isiNomor();
+        render(<RegisterButton unit="sdit" src="unit-card" />);
+
+        expect(nomorChat()).toEqual(['6281299990000']);
     });
 });
 

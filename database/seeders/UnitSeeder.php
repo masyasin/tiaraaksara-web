@@ -28,11 +28,8 @@ final class UnitSeeder extends Seeder
 
     public function run(): void
     {
-        $site = PrototypeData::site();
-        /** @var array<string, mixed> $contact */
-        $contact = is_array($site['contact'] ?? null) ? $site['contact'] : [];
-        $whatsapp = (string) ($contact['whatsapp'] ?? '');
-
+        // `whatsapp_e164` sengaja tidak diisi: kosong = nomor yayasan, dan
+        // seed ulang tidak boleh menimpa nomor yang diisi admin.
         foreach (PrototypeData::units() as $index => $unit) {
             $slug = (string) $unit['id'];
 
@@ -71,7 +68,6 @@ final class UnitSeeder extends Seeder
                         ],
                         is_array($unit['day'] ?? null) ? $unit['day'] : [],
                     ),
-                    'whatsapp_e164' => $whatsapp !== '' ? Str::limit($whatsapp, 16, '') : null,
                     'spmb_status' => 'closed',
                     'seo_title' => Str::limit((string) $unit['name'], 70, ''),
                     'seo_description' => Str::limit((string) $unit['tagline'], 170, ''),

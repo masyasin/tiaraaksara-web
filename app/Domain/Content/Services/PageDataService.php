@@ -951,6 +951,9 @@ final class PageDataService
                 'status' => (string) $unit->spmb_status,
                 'periodLabel' => (string) $unit->spmb_period_label,
             ],
+            // Kosong = halaman memakai nomor yayasan (04 `units.whatsapp_e164`).
+            'whatsapp' => (string) $unit->whatsapp_e164,
+            'whatsappLabel' => self::localPhoneLabel((string) $unit->whatsapp_e164),
         ];
     }
 
