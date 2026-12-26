@@ -26,15 +26,15 @@ describe('pencarian situs', () => {
         expect(find('sentra zzz')).toEqual([]);
     });
 
-    it('mengarahkan program jenjang ke bagian program di subdomainnya', () => {
-        expect(find('sentra main')[0]?.href).toMatch(/\/\/tkq\.[^/]+\/#program$/);
+    it('mengarahkan program jenjang ke bagian program di halaman jenjangnya', () => {
+        expect(find('sentra main')[0]?.href).toBe('/tkq#program');
     });
 
     it('ikut mencari isi jawaban tanya jawab', () => {
         const hit = find('huruf latin').find((item) => item.group === 'Tanya Jawab');
 
         expect(hit?.title).toBe('Apakah anak harus sudah bisa membaca?');
-        expect(hit?.href).toMatch(/\/\/tkq\.[^/]+\/#faq$/);
+        expect(hit?.href).toBe('/tkq#faq');
     });
 
     it('tidak menawarkan bagian beranda yang kosong', () => {
@@ -51,8 +51,8 @@ describe('pencarian situs', () => {
         const items = buildIndex({ site: { ...site, news }, units });
 
         expect(search(items, 'juara lomba sains')[0]).toMatchObject({ group: 'Berita', hint: 'SDIT' });
-        expect(search(items, 'juara lomba sains')[0]?.href).toMatch(/^https?:\/\/[^/]+\/berita\/juara-lomba$/);
-        expect(items.find((item) => item.title === 'Kabar Sekolah')?.href).toMatch(/^https?:\/\/[^/]+\/berita$/);
+        expect(search(items, 'juara lomba sains')[0]?.href).toBe('/berita/juara-lomba');
+        expect(items.find((item) => item.title === 'Kabar Sekolah')?.href).toBe('/berita');
     });
 
     it('menawarkan halaman domain utama yang punya isi, dan hanya itu', () => {

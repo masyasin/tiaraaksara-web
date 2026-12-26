@@ -30,9 +30,9 @@ Klik dicatat sebagai agregat harian (`spmb_clicks`) per unit, posisi tombol, dan
 
 **BR-006 — Optimistic lock.** Form membawa `lock_version`; simpan langsung atau persetujuan revisi gagal bila `lock_version` konten ≠ yang dibawa / `base_lock_version` revisi. Pesan konflik 07 §8.3; tidak ada perubahan data.
 
-**BR-007 — Unit nonaktif.** `units.is_active = 0` → subdomain 301 ke portal; unit hilang dari navigasi, sitemap, pemilih jenjang, dan `/daftar` (→ tanpa unit). Data tetap ada.
+**BR-007 — Unit nonaktif.** `units.is_active = 0` → alamat jenjang 301 ke portal; unit hilang dari navigasi, sitemap, pemilih jenjang, dan `/daftar` (→ tanpa unit). Data tetap ada.
 
-**BR-008 — Redirect.** `from_path` dinormalkan: huruf kecil, diawali & diakhiri `/`, tanpa query & fragmen. Tujuan hanya path internal (`/…`) atau `https://` dengan host `*.TIARA_DOMAIN` atau `spmb.allowed_hosts` (SEC-012). Rantai redirect ditolak (tujuan tidak boleh `from_path` lain). Pemeriksaan redirect berjalan sebelum 404. Impor WordPress membuat redirect dari URL lama ke berita baru dan dari halaman unit lama ke subdomain unit.
+**BR-008 — Redirect.** `from_path` dinormalkan: huruf kecil, diawali & diakhiri `/`, tanpa query & fragmen. Tujuan hanya path internal (`/…`) atau `https://` dengan host `*.TIARA_DOMAIN` atau `spmb.allowed_hosts` (SEC-012). Rantai redirect ditolak (tujuan tidak boleh `from_path` lain). Pemeriksaan redirect berjalan sebelum 404. Impor WordPress membuat redirect dari URL lama ke berita baru dan dari halaman unit lama ke alamat jenjang (`/sd`, ADR-009).
 
 **BR-009 — Berita terjadwal.** `status = scheduled` + `published_at` masa depan; `tiara:publish-scheduled` (tiap 5 menit) mengubah ke `published` bila `published_at ≤ sekarang` dan menaikkan `content_version`. Keterlambatan maksimal 5 menit + jeda cron.
 

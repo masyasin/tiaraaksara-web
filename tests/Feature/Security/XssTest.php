@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Domain\Content\Models\Post;
+use App\Domain\Content\SiteContext;
 use App\Models\Unit;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
@@ -48,8 +49,8 @@ it('membuang skrip dari HTML yang dimasukkan langsung ke DB (kriteria terima T-0
         '<svg onload="alert(4)"></svg>',
     ])]);
 
-    $host = ($unit === null ? '' : $unit.'.').(string) config('tiara.domain');
-    $response = (string) $this->get('http://'.$host.'/berita/berbahaya')->assertOk()->getContent();
+    $base = 'http://'.(string) config('tiara.domain').($unit === null ? '' : '/'.SiteContext::pathFor($unit));
+    $response = (string) $this->get($base.'/berita/berbahaya')->assertOk()->getContent();
     $html = xssPayload($response)['newsPage']['post']['html'];
 
     expect($html)->toContain('<p>Aman</p>')
@@ -62,7 +63,7 @@ it('membuang skrip dari HTML yang dimasukkan langsung ke DB (kriteria terima T-0
         ->and($html)->not->toContain('<svg')
         ->and($response)->not->toContain('alert(')
         ->and($response)->not->toContain('jahat.example');
-})->with(['portal' => [null], 'subdomain unit' => ['sdit']]);
+})->with(['portal' => [null], 'halaman jenjang' => ['sdit']]);
 
 it('tidak membiarkan judul atau ringkasan keluar dari tag skrip dan meta', function (): void {
     /** @var TestCase $this */

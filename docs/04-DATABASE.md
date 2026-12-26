@@ -87,7 +87,7 @@ erDiagram
 ```sql
 CREATE TABLE units (
   id                SMALLINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  slug              VARCHAR(20)  NOT NULL,          -- = subdomain: tkq|tkit|sdit|smpit|smkit|pesantren
+  slug              VARCHAR(20)  NOT NULL,          -- tkq|tkit|sdit|smpit|smkit|pesantren; alamatnya di config('tiara.units'), ADR-009
   short_name        VARCHAR(30)  NOT NULL,
   name              VARCHAR(120) NOT NULL,
   full_name         VARCHAR(160) NOT NULL,

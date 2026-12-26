@@ -41,7 +41,7 @@ Risiko khusus shared hosting: akun cPanel tunggal adalah titik kegagalan tunggal
 
 | ID | Kontrol | Implementasi | Uji/Bukti |
 |---|---|---|---|
-| SEC-001 | HTTPS & HSTS | AutoSSL 9 host; `.htaccess` paksa HTTPS; `Strict-Transport-Security: max-age=31536000; includeSubDomains` (preload setelah 1 bulan stabil) | Uji header, SSL Labs ≥ A |
+| SEC-001 | HTTPS & HSTS | AutoSSL semua host (apex, `www`, `admin`); `.htaccess` paksa HTTPS; `Strict-Transport-Security: max-age=31536000; includeSubDomains` (preload setelah 1 bulan stabil) | Uji header, SSL Labs ≥ A |
 | SEC-002 | Header & CSP | Middleware `SecurityHeaders` dua profil (§8): **situs** CSP ketat ber-nonce; **admin** CSP untuk Livewire/Alpine — **Q-11 diputuskan T-004:** Filament 5.12.1 belum berjalan di mode CSP-safe Livewire 4, jadi `csp_safe=false` dan fallback `'unsafe-eval'` dipakai **hanya** di host admin; bila `csp_safe` aktif, `'unsafe-eval'` otomatis hilang | `SecurityHeadersTest` |
 | SEC-003 | Sesi | `SESSION_DRIVER=database`, `secure`, `http_only`, `SameSite=Lax`, host-only, umur 120 menit, regenerasi saat login, invalidasi saat logout/ganti password | `SessionTest` |
 | SEC-004 | Password | Min 12 karakter, `Password::min(12)->letters()->numbers()->uncompromised()` (lewati cek HIBP bila outbound diblokir, dengan log), Argon2id, wajib ganti saat login pertama | `PasswordPolicyTest` |
@@ -96,7 +96,7 @@ Risiko khusus shared hosting: akun cPanel tunggal adalah titik kegagalan tunggal
 6. MultiPHP INI (PHP 8.5): `expose_php=Off`, `display_errors=Off`, `allow_url_include=Off`, `upload_max_filesize=12M`, `post_max_size=14M`, `memory_limit=256M`, `session.use_strict_mode=1`; opcache aktif (bawaan PHP 8.5).
 7. Database: user runtime tanpa DDL (`SELECT, INSERT, UPDATE, DELETE`); user migrasi terpisah (bila hosting mengizinkan).
 8. Email: SPF, DKIM, DMARC (`p=none` 2 minggu → `p=quarantine`).
-9. Pantau dari luar: uptime 8 host, kedaluwarsa sertifikat, perubahan DNS.
+9. Pantau dari luar: uptime 8 alamat, kedaluwarsa sertifikat, perubahan DNS.
 
 ## 8. Header & CSP
 
@@ -130,7 +130,7 @@ Content-Security-Policy:
 
 - [ ] `APP_DEBUG=false`, `APP_ENV=production`, kunci unik produksi tersimpan di password manager yayasan
 - [ ] Uji `tests/Authorization` & `tests/Feature/Security` hijau; Larastan, `composer/npm audit`, gitleaks bersih
-- [ ] Header & CSP sesuai §8 di 9 host; SSL Labs ≥ A
+- [ ] Header & CSP sesuai §8 di apex, `www`, dan `admin`; SSL Labs ≥ A
 - [ ] Semua akun admin sudah MFA; tidak ada akun demo di produksi
 - [ ] Backup terenkripsi berjalan, salinan di luar hosting, **uji restore sukses** dicatat
 - [ ] Manifest integritas terpasang; alert diuji (sisipkan file uji lalu hapus)

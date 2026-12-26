@@ -34,7 +34,7 @@ beforeEach(function (): void {
     /** @var TestCase $this */
     $this->disableVite();
     Cache::store((string) config('tiara.cache.store'))->flush();
-    // URL disk sengaja absolut: payload harus tetap relatif akar (CSP subdomain unit).
+    // URL disk sengaja absolut: payload harus tetap relatif akar (CSP `'self'`).
     Storage::fake('public', ['url' => 'https://'.(string) config('tiara.domain').'/storage']);
 });
 
@@ -188,13 +188,13 @@ it('mengirim ukuran asli foto dari custom_properties', function (): void {
     expect($image['width'])->toBe(200)->and($image['height'])->toBe(100);
 });
 
-it('menyajikan URL foto relatif akar juga di subdomain unit', function (): void {
+it('menyajikan URL foto relatif akar juga di halaman jenjang', function (): void {
     /** @var TestCase $this */
     $unit = Unit::factory()->create(['slug' => 'sdit']);
     pdPhoto($unit, MediaCollection::UNIT_HERO2, 'Kegiatan belajar');
     pdPhoto(pdBlock('hero', 'Slide'), MediaCollection::BLOCK_IMAGE, 'Foto slide');
 
-    $html = (string) $this->get('http://sdit.'.(string) config('tiara.domain').'/')->assertOk()->getContent();
+    $html = (string) $this->get('http://'.(string) config('tiara.domain').'/sd')->assertOk()->getContent();
     preg_match('/<script type="application\/json" id="page-data"[^>]*>(.*?)<\/script>/s', $html, $m);
     $data = json_decode($m[1], true, flags: JSON_THROW_ON_ERROR);
 

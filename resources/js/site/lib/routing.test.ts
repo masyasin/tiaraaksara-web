@@ -1,64 +1,67 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { domainFor, hrefFor, resolveView, scrollToId } from './routing';
+import { units } from '@/data/units';
+import { newsPath, postPath } from './news';
+import { newsNav } from './pages';
+import { domainFor, hrefFor, resolveView, rootDomain, scrollToId } from './routing';
 
-function setHostname(hostname: string, protocol = 'https:') {
-    Object.defineProperty(window, 'location', {
-        configurable: true,
-        value: { ...window.location, hostname, protocol },
-    });
-}
+/** Jenjang beralamat path di domain utama (`/sd`, 03 ADR-009). */
+const buka = (path: string) => window.history.replaceState(null, '', path);
 
-const ORIGINAL_LOCATION = window.location;
-
-afterEach(() => {
-    Object.defineProperty(window, 'location', { configurable: true, value: ORIGINAL_LOCATION });
-});
+afterEach(() => buka('/'));
 
 describe('resolveView', () => {
-    it('mengenali subdomain unit (sdit.tiaraaksara.sch.id)', () => {
-        setHostname('sdit.tiaraaksara.sch.id');
-        expect(resolveView()).toBe('sdit');
-    });
+    it.each([['/tkq', 'tkq'], ['/tk', 'tkit'], ['/sd', 'sdit'], ['/smp/', 'smpit'], ['/smk/berita', 'smkit'], ['/daarel-allaamah/berita/juara', 'pesantren']])(
+        'mengenali jenjang dari alamat %s',
+        (path, id) => {
+            buka(path);
+            expect(resolveView()).toBe(id);
+        },
+    );
 
-    it('mengenali subdomain unit di lingkungan lokal (tkit.tiara.test)', () => {
-        setHostname('tkit.tiara.test');
-        expect(resolveView()).toBe('tkit');
-    });
-
-    it('kembali ke "portal" di apex (tiaraaksara.sch.id)', () => {
-        setHostname('tiaraaksara.sch.id');
-        expect(resolveView()).toBe('portal');
-    });
-
-    it('kembali ke "portal" untuk subdomain yang bukan unit (admin.tiaraaksara.sch.id)', () => {
-        setHostname('admin.tiaraaksara.sch.id');
+    it.each(['/', '/spmb', '/berita/unit/sd', '/sdit', '/halaman/sd'])('%s adalah halaman yayasan', (path) => {
+        buka(path);
         expect(resolveView()).toBe('portal');
     });
 });
 
-describe('domainFor', () => {
-    it('melepas label unit untuk mendapatkan domain akar', () => {
-        setHostname('sdit.tiaraaksara.sch.id');
-        expect(domainFor('portal')).toBe('tiaraaksara.sch.id');
-        expect(domainFor('tkit')).toBe('tkit.tiaraaksara.sch.id');
+describe('alamat jenjang', () => {
+    it('ditaut relatif terhadap domain yang sedang dibuka', () => {
+        buka('/sd');
+        expect(hrefFor('portal')).toBe('/');
+        expect(hrefFor('tkit')).toBe('/tk');
+        expect(hrefFor('pesantren')).toBe('/daarel-allaamah');
     });
 
-    it('berfungsi sama di domain lokal tanpa hardcode nama domain', () => {
-        setHostname('tiara.test');
-        expect(domainFor('portal')).toBe('tiara.test');
-        expect(domainFor('sdit')).toBe('sdit.tiara.test');
+    it('ditulis lengkap dengan domainnya untuk ditampilkan', () => {
+        expect(rootDomain()).toBe(window.location.hostname);
+        expect(domainFor('portal')).toBe(rootDomain());
+        expect(domainFor('sdit')).toBe(`${rootDomain()}/sd`);
     });
 });
 
-describe('hrefFor', () => {
-    it('membangun URL absolut memakai skema saat ini (bukan dihardcode https)', () => {
-        setHostname('tiara.test', 'http:');
-        expect(hrefFor('sdit')).toBe('http://sdit.tiara.test/');
+describe('tautan berita mengikuti halaman yang dibuka', () => {
+    it('di halaman yayasan', () => {
+        expect(postPath('juara')).toBe('/berita/juara');
+        expect(newsPath(null, 2)).toBe('/berita/halaman/2');
+        expect(newsPath('sdit', 1)).toBe('/berita/unit/sd');
     });
 
-    it('memakai https di domain produksi', () => {
-        setHostname('sdit.tiaraaksara.sch.id', 'https:');
-        expect(hrefFor('portal')).toBe('https://tiaraaksara.sch.id/');
+    it('di halaman jenjang tetap di bawah path jenjang', () => {
+        buka('/sd');
+
+        expect(postPath('juara')).toBe('/sd/berita/juara');
+        expect(newsPath(null, 1)).toBe('/sd/berita');
+        expect(newsPath(null, 3)).toBe('/sd/berita/halaman/3');
+    });
+
+    it('menu halaman berita jenjang menuju bagian di beranda jenjang itu', () => {
+        buka('/sd/berita');
+        const items = newsNav('sdit');
+
+        expect(items[0]).toMatchObject({ label: 'Beranda', href: '/sd' });
+        expect(items.at(-1)).toMatchObject({ label: 'Berita', href: '/sd/berita' });
+        expect(items.slice(1, -1).every((item) => item.href?.startsWith('/sd#'))).toBe(true);
+        expect(units.find((u) => u.id === 'sdit')?.path).toBe('sd');
     });
 });
 

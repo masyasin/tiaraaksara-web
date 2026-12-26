@@ -7,7 +7,6 @@ import { AchievementCard, PersonCard, PhotoGrid } from '@/components/cards';
 import { at } from '@/components/motion';
 import { MoreLink, SectionHead } from '@/components/layout';
 import { Star } from '@/components/ornaments';
-import { portalPath } from '@/lib/pages';
 import { paragraphs } from '@/lib/sections';
 import type { Unit, UnitExtra } from '@/types/page-data';
 
@@ -155,7 +154,7 @@ export function Achievements({ u, extra }: { u: Unit; extra: UnitExtra }) {
                         <li key={i} className="reveal" style={at((i % 3) * 80)}><AchievementCard item={item} /></li>
                     ))}
                 </ul>
-                <MoreLink href={portalPath(u.id, '/prestasi')}>Lihat semua prestasi</MoreLink>
+                <MoreLink href="/prestasi">Lihat semua prestasi</MoreLink>
             </div>
         </section>
     );
@@ -168,8 +167,8 @@ export function Gallery({ u, extra }: { u: Unit; extra: UnitExtra }) {
         <section id="galeri" className="band bg-soft">
             <div className="wrap">
                 <SectionHead title={`Galeri ${u.short}`} />
-                <PhotoGrid photos={extra.gallery.map((g) => ({ image: g.image, href: portalPath(u.id, `/galeri/${g.album}`), title: g.title }))} />
-                <MoreLink href={portalPath(u.id, '/galeri')}>Lihat semua foto</MoreLink>
+                <PhotoGrid photos={extra.gallery.map((g) => ({ image: g.image, href: `/galeri/${g.album}`, title: g.title }))} />
+                <MoreLink href="/galeri">Lihat semua foto</MoreLink>
             </div>
         </section>
     );

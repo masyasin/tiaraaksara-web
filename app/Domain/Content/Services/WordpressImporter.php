@@ -18,6 +18,7 @@ use App\Domain\Content\Models\ContentRevision;
 use App\Domain\Content\Models\Facility;
 use App\Domain\Content\Models\Post;
 use App\Domain\Content\Models\Redirect;
+use App\Domain\Content\SiteContext;
 use App\Models\Unit;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -606,7 +607,6 @@ final class WordpressImporter
      */
     private function importRedirects(array $pages, array $categories): void
     {
-        $domain = (string) config('tiara.domain');
         $facilities = array_values(array_map(
             static fn (mixed $slug): string => (string) $slug,
             Facility::query()->withoutGlobalScopes()->published()->pluck('slug')->all(),
@@ -619,7 +619,7 @@ final class WordpressImporter
                 continue;
             }
 
-            $target = WordpressMap::target((string) ($page['slug'] ?? ''), $domain, $facilities);
+            $target = WordpressMap::target((string) ($page['slug'] ?? ''), $facilities);
 
             if ($target === null) {
                 $this->report->unmatched[$link] = 'halaman tanpa padanan';
@@ -634,7 +634,7 @@ final class WordpressImporter
             $unit = WordpressMap::unitForCategory((string) ($category['name'] ?? ''));
             $link = (string) ($category['link'] ?? '/category/'.($category['slug'] ?? '').'/');
 
-            $this->redirect($link, $unit === null ? '/berita' : '/berita/unit/'.$unit);
+            $this->redirect($link, $unit === null ? '/berita' : '/berita/unit/'.SiteContext::pathFor($unit));
         }
 
         $this->redirect('/feed/', '/berita');

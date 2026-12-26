@@ -147,7 +147,7 @@ Format setiap task: pelaksana (**Agent** = Claude Code dengan review engineer, *
 
 **Kriteria terima:**
 
-- **Given** host `sdit.tiara.test`, **When** GET `/`, **Then** konteks unit SDIT.
+- **Given** host `sdit.tiara.test`, **When** GET `/`, **Then** konteks unit SDIT. *(Diganti ADR-009, 26 Des 2026: GET `/sd` di apex memberi konteks SDIT; `sdit.` mengalihkan 301 ke sana.)*
 - **Given** host `abc.tiara.test`, **When** GET `/x`, **Then** 301 ke portal.
 - **Given** host `admin.tiara.test`, **When** GET `/`, **Then** panel Filament (redirect ke login).
 

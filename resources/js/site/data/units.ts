@@ -25,6 +25,7 @@ const sectionsFor = ({ id, short, name }: { id: UnitId; short: string; name: str
 const fixtureUnits: Omit<Unit, 'sections'>[] = [
     {
         id: 'tkq',
+        path: 'tkq',
         short: 'TKQ',
         name: 'TKQ Tiara Aksara',
         full: "Taman Kanak-Kanak Al-Qur'an",
@@ -72,6 +73,7 @@ const fixtureUnits: Omit<Unit, 'sections'>[] = [
     },
     {
         id: 'tkit',
+        path: 'tk',
         short: 'TKIT',
         name: 'TKIT Tiara Aksara',
         full: 'Taman Kanak-Kanak Islam Terpadu',
@@ -121,6 +123,7 @@ const fixtureUnits: Omit<Unit, 'sections'>[] = [
     },
     {
         id: 'sdit',
+        path: 'sd',
         short: 'SDIT',
         name: 'SDIT Tiara Aksara',
         full: 'Sekolah Dasar Islam Terpadu',
@@ -168,6 +171,7 @@ const fixtureUnits: Omit<Unit, 'sections'>[] = [
     },
     {
         id: 'smpit',
+        path: 'smp',
         short: 'SMPIT',
         name: 'SMPIT Tiara Aksara',
         full: 'Sekolah Menengah Pertama Islam Terpadu',
@@ -215,6 +219,7 @@ const fixtureUnits: Omit<Unit, 'sections'>[] = [
     },
     {
         id: 'smkit',
+        path: 'smk',
         short: 'SMKIT',
         name: 'SMKIT Tiara Aksara',
         full: 'Sekolah Menengah Kejuruan Islam Terpadu',
@@ -262,6 +267,7 @@ const fixtureUnits: Omit<Unit, 'sections'>[] = [
     },
     {
         id: 'pesantren',
+        path: 'daarel-allaamah',
         short: 'Pesantren',
         name: 'Pesantren Tiara Aksara',
         full: 'Pondok Pesantren Tiara Aksara',

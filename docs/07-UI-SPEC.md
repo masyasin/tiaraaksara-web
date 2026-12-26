@@ -164,7 +164,7 @@ Hero bertema unit (Pesantren: langit malam, bulan sabit, bintang berkedip) → f
 
 ### 3.4 Navigasi Antar Host
 
-Tautan unit memakai URL absolut subdomain (`https://sdit.tiaraaksara.sch.id`), diturunkan dari `TIARA_DOMAIN`. Menu mobile: panel geser dari kanan, fokus terkunci, `Esc` menutup.
+Tautan unit memakai path di domain utama (`/sd`, ADR-009), diturunkan dari data halaman (`Unit.path`). Menu mobile: panel geser dari kanan, fokus terkunci, `Esc` menutup.
 
 ### 3.5 Aplikasi Terpasang (ADR-008)
 
@@ -194,7 +194,7 @@ Semua petak foto (beranda, halaman jenjang, album, galeri halaman) membuka foto 
 
 Diisi dari menu admin Konten → Pengumuman (permintaan engineer, 26 Des 2026), untuk semua situs atau satu unit (BR-015). Jadwal memakai tanggal WIB dan diperiksa di peramban karena halaman di-cache.
 
-- **Popup:** `<dialog>` di tengah layar: gambar utuh (tidak dipotong, alt wajib), judul, isi singkat, satu tombol tautan. Muncul di halaman publik mana pun yang pertama dibuka, sekali sehari per pengunjung (tanda dibagi lintas subdomain lewat cookie `tiara_popup`); isi yang diubah muncul lagi. Ditutup dengan tombol, `Esc`, atau klik di luar.
+- **Popup:** `<dialog>` di tengah layar: gambar utuh (tidak dipotong, alt wajib), judul, isi singkat, satu tombol tautan. Muncul di halaman publik mana pun yang pertama dibuka, sekali sehari per pengunjung (tanda disimpan di `localStorage` dan cookie `tiara_popup`); isi yang diubah muncul lagi. Ditutup dengan tombol, `Esc`, atau klik di luar.
 - **Teks berjalan:** baris "Pengumuman" tepat di bawah slider portal dan hero unit, di atas pita keunggulan. Semua pengumuman yang berlaku tampil berurutan, masing-masing boleh bertautan dan bertanggal. Berhenti saat disorot, punya tombol jeda. **Tetap bergerak walaupun `prefers-reduced-motion: reduce`** (keputusan engineer, 26 Des 2026; pengecualian dari §6), sehingga tombol jeda wajib selalu ada. Tersembunyi bila tidak ada yang berlaku.
 
 ## 4. Tombol Daftar & Panel SPMB
@@ -218,7 +218,7 @@ Dialog 4 langkah di prototipe (`Registration.tsx`) **dihapus**. Komponen `Regist
 - Disimpan di `localStorage('tiara-theme')` (dibungkus try/catch) + cookie `tiara_theme` (`SameSite=Lax`, 1 tahun) agar server bisa memberi kelas `dark` sebelum render.
 - Karena halaman di-cache penuh (BR-010), kelas `dark` diterapkan oleh skrip inline kecil ber-nonce di `<head>` (bukan oleh server), sehingga satu salinan cache melayani kedua tema tanpa kedip.
 - Foto tidak diubah; overlay hero menyesuaikan token; cutout model memakai latar `--soft-dark`.
-- Uji: axe-core + kontras di kedua tema untuk 7 host publik (T-035).
+- Uji: axe-core + kontras di kedua tema untuk beranda dan 6 halaman jenjang (T-035).
 - Teks redup minimal `ink/70` (footer: `white/70`); opasitas di bawahnya tidak mencapai 4,5:1.
 - Warna unit untuk teks kecil dipasang lewat kelas (`--cta` di terang, `--tint` di gelap), bukan inline style yang mengalahkan `.dark`.
 

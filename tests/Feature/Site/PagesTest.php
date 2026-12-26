@@ -96,7 +96,7 @@ it('menyajikan halaman unit dengan FAQ unit terbit saja', function (): void {
         'sort_order' => 1,
     ]);
 
-    $response = $this->get('http://sdit.'.(string) config('tiara.domain').'/');
+    $response = $this->get('http://'.(string) config('tiara.domain').'/sd');
 
     $response->assertOk();
 
@@ -113,7 +113,7 @@ it('mengalihkan unit nonaktif ke portal 301 dengan path tetap (BR-007)', functio
     Unit::factory()->create(['slug' => 'sdit', 'is_active' => false, 'sort_order' => 0]);
 
     $domain = (string) config('tiara.domain');
-    $response = $this->get('http://sdit.'.$domain.'/?x=1');
+    $response = $this->get('http://'.$domain.'/sd?x=1');
 
     $response->assertStatus(301);
     expect($response->headers->get('Location'))->toBe('http://'.$domain.'/?x=1');

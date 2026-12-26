@@ -105,9 +105,17 @@ it('memakai profil admin hanya di host admin', function (): void {
     expect($directives['script-src'])->not->toContain('blob:');
 });
 
-it('tetap memakai profil situs ketat di subdomain unit', function (): void {
+it('tetap memakai profil situs ketat di halaman jenjang dan pengalihan subdomain lamanya', function (): void {
     /** @var TestCase $this */
-    $response = $this->get('http://'.tiaraHost('sdit').'/_security/probe');
+    $old = $this->get('http://'.tiaraHost('sdit').'/_security/probe');
+
+    $old->assertStatus(301);
+    $oldPolicy = (string) $old->headers->get('Content-Security-Policy');
+    expect($oldPolicy)->not->toBeEmpty()
+        ->and($oldPolicy)->not->toContain("'unsafe-eval'");
+
+    // Halaman jenjang memakai host yang sama dengan portal.
+    $response = $this->get('http://'.tiaraHost().'/_security/probe');
 
     $response->assertOk();
 

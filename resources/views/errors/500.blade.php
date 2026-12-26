@@ -10,7 +10,7 @@
         <ul class="error-links" aria-label="Tautan unit">
             <li><a href="{{ route('site.home') }}">Beranda yayasan</a></li>
             @foreach (config('tiara.units') as $slug => $unitConfig)
-                <li><a href="{{ route('unit.home', ['unit' => $slug]) }}">{{ $unitConfig['name'] }}</a></li>
+                <li><a href="{{ route('unit.home', ['unit' => $unitConfig['path']]) }}">{{ $unitConfig['name'] }}</a></li>
             @endforeach
         </ul>
     </div>

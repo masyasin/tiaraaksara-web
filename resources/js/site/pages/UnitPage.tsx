@@ -44,7 +44,7 @@ function Hero({ u }: { u: Unit }) {
             <div className="wrap relative grid items-center gap-14 pb-20 pt-8 md:pt-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-12 lg:pb-28">
                 <div>
                     <a href={hrefFor('portal')} className={`enter inline-flex min-h-[40px] items-center text-[14px] ${night ? 'text-white/60 hover:text-white' : 'text-ink/70 hover:text-head'}`} style={at(40)}>
-                        {domainFor('portal')}<span className="px-1.5 opacity-50">/</span><span className={unitText} style={unitTextStyle}>{u.id}</span>
+                        {domainFor('portal')}<span className="px-1.5 opacity-50">/</span><span className={unitText} style={unitTextStyle}>{u.path}</span>
                     </a>
                     <p className={`enter mt-3 font-arabic text-[clamp(26px,3vw,34px)] ${ornament}`} dir="rtl" lang="ar" style={at(90)}>{u.arabic}</p>
                     <h1 className={`h-display mt-2 text-[clamp(44px,6vw,76px)] ${night ? '' : 'text-head'}`}><Words text={u.name} start={H.title} /></h1>
@@ -211,7 +211,7 @@ function MiniCard({ x, i }: { x: Unit; i: number }) {
     );
 }
 
-/** Berita terbaru jenjang ini; server hanya mengirim berita unit pada subdomainnya. */
+/** Berita terbaru jenjang ini; server hanya mengirim berita unit pada halamannya. */
 function Berita({ u }: { u: Unit }) {
     const news = site.news.filter((n) => n.unit === u.id);
     const head = section(u, 'berita');

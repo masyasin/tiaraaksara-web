@@ -7,6 +7,7 @@ use App\Models\Unit;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 uses(RefreshDatabase::class);
@@ -294,18 +295,26 @@ it('tetap mengalihkan setelah 60 permintaan per menit tetapi berhenti mencatat',
     expect(daftarClicks()[0]['clicks'])->toBe(61);
 });
 
-it('melayani /daftar di subdomain unit', function (): void {
+it('mengalihkan /daftar di subdomain jenjang lama ke domain utama, klik dihitung sekali', function (): void {
     /** @var TestCase $this */
     daftarUnit();
+    $query = ['unit' => 'sdit', 'src' => 'unit-card'];
 
-    $response = $this->get(daftarUrl(['unit' => 'sdit', 'src' => 'unit-card'], 'sdit'));
+    $old = $this->get(daftarUrl($query, 'sdit'));
+
+    $old->assertStatus(301);
+    expect($old->headers->get('Location'))->toBe(daftarUrl($query))
+        ->and(daftarClicks())->toBe([]);
+
+    $response = $this->get(daftarUrl($query));
 
     $response->assertStatus(302);
     expect($response->headers->get('Location'))->toStartWith('https://spmb.tiaraaksara.sch.id/?unit=sdit')
-        ->and(daftarClicks()[0]['source'])->toBe('unit-card');
+        ->and(daftarClicks()[0]['source'])->toBe('unit-card')
+        ->and(daftarClicks()[0]['clicks'])->toBe(1);
 });
 
-it('mendaftarkan rute bernama site.daftar dan unit.daftar', function (): void {
-    expect(route('site.daftar'))->toEndWith('/daftar')
-        ->and(route('unit.daftar', ['unit' => 'sdit']))->toContain('//sdit.');
+it('mendaftarkan satu rute /daftar, di domain utama', function (): void {
+    expect(route('site.daftar'))->toEndWith('//'.(string) config('tiara.domain').'/daftar')
+        ->and(Route::has('unit.daftar'))->toBeFalse();
 });

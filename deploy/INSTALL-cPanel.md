@@ -56,15 +56,17 @@ Buat satu database `utf8mb4_unicode_ci` dan dua user (09 §7.7):
 
 ## 4. Domain dan SSL
 
-cPanel → Domains. Arahkan **document root** 9 nama ke `/home/<user>/tiara/public`:
+cPanel → Domains. Arahkan **document root** 3 nama ke `/home/<user>/tiara/public`:
 
-`tiaraaksara.sch.id`, `www`, `admin`, `tkq`, `tkit`, `sdit`, `smpit`, `smkit`, `pesantren`.
+`tiaraaksara.sch.id`, `www`, `admin`.
 
-Lalu AutoSSL untuk kesembilan nama. Pakai hanya SFTP/FTPS, aktifkan 2FA cPanel, hapus akun FTP yang tidak dipakai.
+Situs jenjang tidak butuh subdomain: alamatnya `tiaraaksara.sch.id/tkq`, `/tk`, `/sd`, `/smp`, `/smk`, `/daarel-allaamah` (ADR-009). Bila subdomain jenjang lama pernah disebarkan, tambahkan juga dengan document root yang sama; aplikasi mengalihkannya (301).
+
+Lalu AutoSSL untuk semua nama yang ditambahkan. Pakai hanya SFTP/FTPS, aktifkan 2FA cPanel, hapus akun FTP yang tidak dipakai.
 
 ## 5. PHP
 
-MultiPHP Manager: kesembilan domain → PHP 8.5.
+MultiPHP Manager: semua domain di langkah 4 → PHP 8.5.
 
 MultiPHP INI Editor (09 §7.6):
 

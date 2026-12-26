@@ -68,13 +68,16 @@ it('menolak token setelah 31 menit dengan 404', function (): void {
     $response->assertNotFound();
 });
 
-it('tetap bisa dibuka di host unit', function (): void {
+it('mengalihkan tautan pratinjau di subdomain jenjang lama, dan tautannya tetap berlaku', function (): void {
     /** @var TestCase $this */
     $this->disableVite();
 
+    $domain = (string) config('tiara.domain');
     $token = app(PreviewTokenService::class)->issue(previewSiteRevision());
 
-    $response = $this->get('http://sdit.'.(string) config('tiara.domain').'/pratinjau/'.$token);
+    $this->get('http://sdit.'.$domain.'/pratinjau/'.$token)
+        ->assertStatus(301)
+        ->assertRedirect('http://'.$domain.'/pratinjau/'.$token);
 
-    $response->assertOk();
+    $this->get('http://'.$domain.'/pratinjau/'.$token)->assertOk();
 });

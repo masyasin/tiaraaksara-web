@@ -8,12 +8,12 @@ Setiap kebutuhan memiliki ID tetap; task di `TASKS.md` merujuk ID ini (traceabil
 
 | ID | Kebutuhan | Prioritas | Rujukan |
 |---|---|---|---|
-| FR-001 | Konteks ditentukan dari host: apex → portal; `{slug}` unit aktif → halaman unit; `admin` → panel Filament; `www` → 301 apex; subdomain lain → 301 portal | P0 | BR-007, 03 §5 |
+| FR-001 | Konteks ditentukan dari alamat di domain utama: `/` → portal; `/{alamat jenjang}` unit aktif → halaman unit, unit nonaktif → 301 portal; `admin.` → panel Filament; `www` dan subdomain lain → 301 ke domain utama (subdomain jenjang lama ke alamat jenjangnya) | P0 | BR-007, 03 §5, ADR-009 |
 | FR-002 | Portal menampilkan: hero, pita keunggulan, galeri 6 jenjang, sejarah & statistik, kegiatan, alasan memilih, galeri fasilitas, testimoni, FAQ umum, berita terbaru, ambulans gratis, footer kontak. Panel SPMB di beranda dihapus atas permintaan engineer (25 Des 2026); informasi SPMB ada di `/spmb` | P0 | 07 §3.1 |
 | FR-003 | Halaman unit menampilkan: hero bertema unit (Pesantren bertema malam), fakta, pilar, program/kompetensi, keseharian, testimoni unit, FAQ unit, panel SPMB unit, jenjang lain | P0 | 07 §3.2 |
 | FR-004 | Daftar berita (12 per halaman, filter unit) dan detail berita di `/berita` dan `/berita/{slug}` | P1 | 05 §2 |
 | FR-005 | Setiap halaman publik memiliki title, meta description, canonical, Open Graph, Twitter Card, JSON-LD (`EducationalOrganization`/`School`, `BreadcrumbList`, `NewsArticle`) yang dirender server | P0 | ADR-002 |
-| FR-006 | `sitemap.xml` dan `robots.txt` per host | P0 | 05 §2 |
+| FR-006 | Satu `sitemap.xml` (termasuk halaman jenjang aktif) dan `robots.txt` di domain utama | P0 | 05 §2, ADR-009 |
 | FR-007 | URL lama WordPress dialihkan 301 sesuai tabel `redirects`; hit dicatat | P0 | BR-008 |
 | FR-008 | Tema terang & gelap di situs publik: default ikut perangkat, toggle di header, pilihan diingat, diterapkan sebelum render (tanpa kedip) | P0 | 07 §5 |
 | FR-009 | Halaman `/privasi` menjelaskan data yang diproses situs (log server, cookie tema) dan tautan ke kebijakan aplikasi SPMB | P0 | SEC-021 |
@@ -58,7 +58,7 @@ Setiap kebutuhan memiliki ID tetap; task di `TASKS.md` merujuk ID ini (traceabil
 |---|---|---|---|
 | FR-032 | Backup database & media terenkripsi harian ke luar hosting, notifikasi gagal, uji restore | P0 | SEC-017 |
 | FR-033 | Monitoring integritas file aplikasi (deteksi web shell/sisipan) dengan alert | P0 | SEC-018 |
-| FR-034 | Health check `/up` + pemantauan uptime 8 host | P0 | NFR-012 |
+| FR-034 | Health check `/up` + pemantauan uptime 8 alamat | P0 | NFR-012 |
 | FR-035 | Retensi otomatis: audit log, statistik klik, log, file sementara | P1 | BR-013 |
 
 ## 2. Kebutuhan Non-Fungsional
@@ -76,6 +76,6 @@ Setiap kebutuhan memiliki ID tetap; task di `TASKS.md` merujuk ID ini (traceabil
 | NFR-009 | Motion | Sesuai 07 §6; `prefers-reduced-motion` tetap menampilkan fade, mematikan gerak besar |
 | NFR-010 | Deploy | Panduan instalasi cPanel dapat dijalankan tim IT klien < 2 jam |
 | NFR-011 | Maintainability | Larastan level 6 bersih, Pint bersih, TypeScript strict, coverage domain (revisi, scope, URL SPMB) ≥ 80% |
-| NFR-012 | Monitoring | Uptime 8 host (apex, admin, 6 unit) tiap 1 menit; alert: down > 2 menit, 5xx > 1%/5 menit, backup gagal, integritas berubah, sertifikat < 14 hari |
+| NFR-012 | Monitoring | Uptime 8 alamat (domain utama, admin, 6 halaman jenjang) tiap 1 menit; alert: down > 2 menit, 5xx > 1%/5 menit, backup gagal, integritas berubah, sertifikat < 14 hari |
 | NFR-013 | SEO | Lighthouse SEO ≥ 95; meta unik per halaman |
 | NFR-014 | Bahasa | Seluruh antarmuka publik & admin Bahasa Indonesia |

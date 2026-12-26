@@ -8,6 +8,7 @@ use App\Domain\Content\Enums\ExtracurricularType;
 use App\Domain\Content\Enums\UnitLevel;
 use App\Domain\Content\Media\MediaCollection;
 use App\Domain\Content\Services\SpmbLinkBuilder;
+use App\Domain\Content\SiteContext;
 use App\Filament\Forms\Components\PhotoUpload;
 use App\Filament\Forms\Components\ThemeColorPicker;
 use App\Filament\Support\LiveContentLock;
@@ -41,10 +42,11 @@ final class UnitForm
                         Tab::make('Identitas')
                             ->schema([
                                 TextInput::make('slug')
-                                    ->label('Subdomain')
+                                    ->label('Alamat halaman')
+                                    ->formatStateUsing(fn (?string $state): string => '/'.SiteContext::pathFor((string) $state))
                                     ->disabled()
                                     ->dehydrated(false)
-                                    ->helperText('Subdomain tidak diubah dari panel.'),
+                                    ->helperText('Alamat halaman tidak diubah dari panel.'),
                                 TextInput::make('short_name')
                                     ->label('Nama pendek')
                                     ->required()

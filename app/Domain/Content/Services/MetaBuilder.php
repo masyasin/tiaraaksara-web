@@ -8,6 +8,7 @@ use App\Domain\Content\Media\MediaCollection;
 use App\Domain\Content\Media\ResponsiveImageData;
 use App\Domain\Content\Models\Post;
 use App\Domain\Content\Models\SiteSetting as Setting;
+use App\Domain\Content\SiteContext;
 use App\Models\Unit;
 use Carbon\CarbonImmutable;
 
@@ -90,7 +91,7 @@ final class MetaBuilder
         $description = $this->nonEmpty($unit->seo_description)
             ?? $this->nonEmpty($unit->tagline)
             ?? (string) Setting::get(Setting::SEO_DEFAULT_DESCRIPTION, self::DEFAULT_DESCRIPTION);
-        $canonical = route('unit.home', ['unit' => $unit->slug]);
+        $canonical = route('unit.home', ['unit' => SiteContext::pathFor((string) $unit->slug)]);
         $portalUrl = route('site.home');
 
         $school = [
@@ -138,7 +139,7 @@ final class MetaBuilder
 
     /**
      * Detail berita. Canonical selalu ke domain utama (rancangan §5.2),
-     * sehingga salinan di subdomain unit tidak dianggap halaman lain.
+     * sehingga salinan di halaman jenjang tidak dianggap halaman lain.
      *
      * @return array<string, mixed>
      */

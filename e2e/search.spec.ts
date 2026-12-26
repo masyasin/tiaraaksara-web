@@ -15,7 +15,7 @@ test.describe('pencarian situs', () => {
         await page.getByRole('searchbox').fill('sdit');
         await page.keyboard.press('Enter');
 
-        await expect(page).toHaveURL(/\/\/sdit\.tiara\.test\//);
+        await expect(page).toHaveURL(/\/\/tiara\.test\/sd$/);
     });
 
     test('Esc menutup popup dan mengembalikan fokus ke ikon', async ({ page }) => {
@@ -46,7 +46,7 @@ test.describe('pencarian situs', () => {
     });
 
     test('tautan ke bagian di halaman lain mendarat di bagian itu', async ({ page }) => {
-        await page.goto('http://sdit.tiara.test/#program');
+        await page.goto('http://tiara.test/sd#program');
 
         await expect(page.locator('#program')).toBeInViewport();
     });
@@ -66,7 +66,7 @@ test.describe('pencarian situs', () => {
     for (const width of [360, 390]) {
         test(`ikon cari terlihat dan header tidak meluap di ${width} px`, async ({ page }) => {
             await page.setViewportSize({ width, height: 800 });
-            for (const url of ['http://tiara.test/', 'http://smkit.tiara.test/', 'http://tiara.test/spmb']) {
+            for (const url of ['http://tiara.test/', 'http://tiara.test/smk', 'http://tiara.test/spmb']) {
                 await page.goto(url);
                 await expect(page.getByRole('button', { name: 'Cari', exact: true })).toBeInViewport({ ratio: 1 });
                 const overflow = await page.evaluate(() => {

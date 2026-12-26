@@ -2,19 +2,19 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 /**
- * T-035, 10 §1: axe pada 7 host publik dan halaman konten, tema terang & gelap.
- * Ambang lulus 10 §2: 0 pelanggaran `serious` atau `critical`. Server situs
- * (`*.tiara.test`) harus sudah berjalan.
+ * T-035, 10 §1: axe pada beranda portal, enam halaman jenjang, dan halaman konten,
+ * tema terang & gelap. Ambang lulus 10 §2: 0 pelanggaran `serious` atau `critical`.
+ * Server situs (`tiara.test`) harus sudah berjalan.
  */
 
 const PAGES = [
     'http://tiara.test/',
-    'http://tkq.tiara.test/',
-    'http://tkit.tiara.test/',
-    'http://sdit.tiara.test/',
-    'http://smpit.tiara.test/',
-    'http://smkit.tiara.test/',
-    'http://pesantren.tiara.test/',
+    'http://tiara.test/tkq',
+    'http://tiara.test/tk',
+    'http://tiara.test/sd',
+    'http://tiara.test/smp',
+    'http://tiara.test/smk',
+    'http://tiara.test/daarel-allaamah',
     'http://tiara.test/profil',
     'http://tiara.test/berita',
     'http://tiara.test/galeri',

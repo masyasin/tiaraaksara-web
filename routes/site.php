@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Domain\Content\SiteContext;
 use App\Http\Controllers\CspReportController;
 use App\Http\Controllers\Site\ContentPageController;
 use App\Http\Controllers\Site\ManifestController;
@@ -18,23 +19,23 @@ use App\Http\Middleware\CachePublicPage;
 use Illuminate\Support\Facades\Route;
 
 /*
-| Rute situs publik per host (03 §5). Konteks unit & redirect www/slug
-| tidak dikenal ditangani ResolveSiteContext. Rute per unit ditambahkan pada
-| task konten (T-015+) dengan prefix yang sama.
+| Rute situs publik di domain utama (03 §5, ADR-009). Halaman jenjang berada
+| di bawah path-nya (`/sd`); `{unit}` berisi path itu, bukan slug. Subdomain
+| dan konteks jenjang ditangani ResolveSiteContext.
 |
-| CachePublicPage hanya di halaman beranda (05 §2.3) — tidak di
+| CachePublicPage hanya di halaman yang boleh disimpan (05 §2.3) — tidak di
 | /pratinjau/* (no-store, SEC-026) maupun /csp-report.
 */
 
 $domain = (string) config('tiara.domain');
-$units = array_keys((array) config('tiara.units'));
-$unitPattern = implode('|', array_map(static fn (int|string $slug): string => preg_quote((string) $slug, '/'), $units));
+$unitPattern = implode('|', array_map(
+    static fn (int|string $slug): string => preg_quote(SiteContext::pathFor((string) $slug), '/'),
+    array_keys((array) config('tiara.units')),
+));
 
-// PWA (ADR-008): tiap host situs dipasang sendiri; host admin tidak.
+// PWA (ADR-008): satu aplikasi untuk seluruh situs; host admin tidak.
 Route::domain($domain)->get('/manifest.webmanifest', ManifestController::class)->name('site.manifest');
 Route::domain($domain)->get('/luring', OfflineController::class)->name('site.offline');
-Route::domain('{unit}.'.$domain)->get('/manifest.webmanifest', ManifestController::class)->where('unit', $unitPattern)->name('unit.manifest');
-Route::domain('{unit}.'.$domain)->get('/luring', OfflineController::class)->where('unit', $unitPattern)->name('unit.offline');
 
 // Laporan pelanggaran CSP dari semua host; tanpa CSRF, dibatasi 30/menit.
 Route::post('/csp-report', CspReportController::class)
@@ -60,16 +61,8 @@ Route::domain($domain)
     ->get('/daftar', SpmbRedirectController::class)
     ->name('site.daftar');
 
-Route::domain('{unit}.'.$domain)
-    ->get('/daftar', SpmbRedirectController::class)
-    ->where('unit', implode('|', array_map(
-        static fn (int|string $slug): string => preg_quote((string) $slug, '/'),
-        $units,
-    )))
-    ->name('unit.daftar');
-
 // SEO: meta/JSON-LD dirender dalam PortalController/UnitController
-// (MetaBuilder); sitemap, robots, dan privasi per host (FR-006, FR-009, T-026).
+// (MetaBuilder); sitemap, robots, dan privasi (FR-006, FR-009, T-026).
 Route::domain($domain)
     ->get('/sitemap.xml', [SitemapController::class, 'sitemap'])
     ->name('site.sitemap');
@@ -82,46 +75,11 @@ Route::domain($domain)
     ->get('/privasi', PrivacyController::class)
     ->name('site.privacy');
 
-Route::domain('{unit}.'.$domain)
-    ->get('/', UnitController::class)
+Route::domain($domain)
+    ->get('/{unit}', UnitController::class)
     ->middleware(CachePublicPage::class)
-    ->where('unit', implode('|', array_map(
-        static fn (int|string $slug): string => preg_quote((string) $slug, '/'),
-        $units,
-    )))
+    ->where('unit', $unitPattern)
     ->name('unit.home');
-
-Route::domain('{unit}.'.$domain)
-    ->get('/pratinjau/{token}', PreviewController::class)
-    ->where('unit', implode('|', array_map(
-        static fn (int|string $slug): string => preg_quote((string) $slug, '/'),
-        $units,
-    )))
-    ->name('unit.preview');
-
-Route::domain('{unit}.'.$domain)
-    ->get('/sitemap.xml', [SitemapController::class, 'sitemap'])
-    ->where('unit', implode('|', array_map(
-        static fn (int|string $slug): string => preg_quote((string) $slug, '/'),
-        $units,
-    )))
-    ->name('unit.sitemap');
-
-Route::domain('{unit}.'.$domain)
-    ->get('/robots.txt', [SitemapController::class, 'robots'])
-    ->where('unit', implode('|', array_map(
-        static fn (int|string $slug): string => preg_quote((string) $slug, '/'),
-        $units,
-    )))
-    ->name('unit.robots');
-
-Route::domain('{unit}.'.$domain)
-    ->get('/privasi', PrivacyController::class)
-    ->where('unit', implode('|', array_map(
-        static fn (int|string $slug): string => preg_quote((string) $slug, '/'),
-        $units,
-    )))
-    ->name('unit.privacy');
 
 // Paginasi dan saringan unit berupa segmen URL, bukan query string: kunci
 // cache halaman mengabaikan query string.
@@ -153,7 +111,7 @@ Route::domain($domain)->middleware(CachePublicPage::class)->group(function () us
     Route::get('/berita/{slug}', [NewsController::class, 'show'])->where('slug', $slug)->name('site.news.show');
 });
 
-Route::domain('{unit}.'.$domain)->middleware(CachePublicPage::class)->where(['unit' => $unitPattern])->group(function () use ($page, $slug): void {
+Route::domain($domain)->prefix('{unit}')->middleware(CachePublicPage::class)->where(['unit' => $unitPattern])->group(function () use ($page, $slug): void {
     Route::get('/berita', [NewsController::class, 'index'])->name('unit.news.index');
     Route::get('/berita/halaman/{page}', [NewsController::class, 'index'])->where('page', $page)->name('unit.news.page');
     Route::get('/berita/{slug}', [NewsController::class, 'show'])->where('slug', $slug)->name('unit.news.show');

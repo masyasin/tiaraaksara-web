@@ -15,10 +15,10 @@ use Illuminate\View\View;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
- * Daftar & detail berita di portal dan subdomain unit (FR-004, T-028).
+ * Daftar & detail berita di portal dan halaman jenjang (FR-004, T-028).
  *
- * Parameter rute dibaca lewat `$request->route()`: pada rute unit, argumen
- * diikat berdasar posisi, sehingga `{unit}` dari domain akan menggeser yang
+ * Parameter rute dibaca lewat `$request->route()`: pada rute jenjang, argumen
+ * diikat berdasar posisi, sehingga `{unit}` dari prefix akan menggeser yang
  * lain (lihat `PreviewController`).
  */
 final class NewsController
@@ -37,7 +37,7 @@ final class NewsController
         }
 
         $filter = $request->route('filter');
-        $filter = is_string($filter) ? $filter : null;
+        $filter = is_string($filter) ? SiteContext::slugForPath($filter) : null;
         $page = $request->route('page');
 
         // Satu alamat untuk halaman pertama: tanpa segmen `halaman/1`.
@@ -55,7 +55,7 @@ final class NewsController
         $page = $page === null ? 1 : (int) $page;
         $news = $this->pageData->newsIndex($unit, $page) ?? throw new NotFoundHttpException;
 
-        $home = $context->unit === null ? route('site.home') : route('unit.home', ['unit' => $context->unit]);
+        $home = $context->unit === null ? route('site.home') : route('unit.home', ['unit' => SiteContext::pathFor($context->unit)]);
 
         return view('site', [
             'pageData' => [...$this->pageData->build($context->unit), 'newsPage' => $news],
@@ -84,19 +84,17 @@ final class NewsController
     }
 
     /**
-     * BR-011: pengalihan slug lama dicatat untuk domain utama dan ditangani
-     * `HandleRedirects` di sana; di subdomain unit dicari di sini.
+     * BR-011: pengalihan slug lama dicatat untuk `/berita/...` dan ditangani
+     * `HandleRedirects` di sana; di halaman jenjang dicari di sini.
      */
     private function redirectOldSlug(Request $request, SiteContext $context, RedirectResolver $redirects): RedirectResponse
     {
-        if ($context->isUnit()) {
-            $domain = (string) config('tiara.domain');
-            $match = $redirects->resolve($domain, $request->getPathInfo());
+        if ($context->unit !== null) {
+            $path = substr($request->getPathInfo(), strlen('/'.SiteContext::pathFor($context->unit)));
+            $match = $redirects->resolve((string) config('tiara.domain'), $path);
 
             if ($match !== null && $match['to'] !== null) {
-                $to = str_starts_with($match['to'], '/') ? $request->getScheme().'://'.$domain.$match['to'] : $match['to'];
-
-                return redirect()->to($to, $match['status']);
+                return redirect()->to($match['to'], $match['status']);
             }
         }
 
@@ -123,6 +121,8 @@ final class NewsController
             return null;
         }
 
-        return redirect()->to($request->getScheme().'://'.config('tiara.domain').$request->getRequestUri(), 301);
+        $uri = substr($request->getRequestUri(), strlen('/'.SiteContext::pathFor($context->unit)));
+
+        return redirect()->to($request->getSchemeAndHttpHost().$uri, 301);
     }
 }

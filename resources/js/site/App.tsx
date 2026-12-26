@@ -15,9 +15,9 @@ import { MotionRoot } from '@/components/motion-root';
 const ContentPage = lazy(() => import('@/pages/ContentPage'));
 
 /**
- * Setiap unit sudah punya subdomain asli (T-005) — pandangan halaman
- * ditentukan sekali dari hostname saat render pertama, bukan hash yang bisa
- * berubah (prototipe adalah SPA pratinjau, situs ini bukan).
+ * Setiap jenjang punya alamat sendiri di domain utama (`/sd`, ADR-009) —
+ * pandangan halaman ditentukan sekali dari alamatnya saat render pertama,
+ * bukan hash yang bisa berubah (prototipe adalah SPA pratinjau, situs ini bukan).
  *
  * `<title>` TIDAK diatur di sini (dihapus T-026): judul kini dirender
  * server oleh `MetaBuilder`/`site.blade.php` (FR-005) sebelum React
@@ -28,7 +28,7 @@ export default function App() {
     const view = resolveView();
     // Halaman berita dan konten dikenali dari datanya, bukan dari alamat: server yang menentukan isinya.
     const { newsPage: news, page: content, preview } = window.__PAGE_DATA__ ?? {};
-    // Pratinjau revisi jenjang dibuka di host admin/apex, jadi jenjangnya dibaca dari datanya.
+    // Pratinjau revisi jenjang dibuka di `/pratinjau`, jadi jenjangnya dibaca dari datanya.
     const unit = content?.view === 'unit' ? content.unit : view === 'portal' ? null : view;
 
     const page = () => {
@@ -49,7 +49,7 @@ export default function App() {
     useReveal(view);
     useParallax(view);
     // Isi dirender sesudah dokumen dimuat, jadi `#bagian` dari alamat (mis. hasil
-    // pencarian ke subdomain lain) harus digulir ulang di sini.
+    // pencarian ke jenjang lain) harus digulir ulang di sini.
     useEffect(() => {
         const id = window.location.hash.slice(1);
         if (id) document.getElementById(id)?.scrollIntoView();

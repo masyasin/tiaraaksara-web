@@ -361,10 +361,10 @@ it('mengalihkan alamat lama dengan 301 dan mencatat yang tanpa padanan', functio
         ->assertHeader('Location', '/berita/'.$post->slug);
     $this->get(wpPortal('/sdit-tiara-aksara/'))
         ->assertStatus(301)
-        ->assertHeader('Location', 'https://sdit.'.config('tiara.domain').'/');
+        ->assertHeader('Location', '/sd');
     $this->get(wpPortal('/category/online-course/'))
         ->assertStatus(301)
-        ->assertHeader('Location', '/berita/unit/sdit');
+        ->assertHeader('Location', '/berita/unit/sd');
     $this->get(wpPortal('/ruang-kelas/'))
         ->assertStatus(301)
         ->assertHeader('Location', '/fasilitas/ruang-kelas');

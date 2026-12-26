@@ -8,12 +8,12 @@ import { test, expect, type Page } from '@playwright/test';
 
 const HOSTS = [
     { name: 'portal', url: 'http://tiara.test/' },
-    { name: 'tkq', url: 'http://tkq.tiara.test/' },
-    { name: 'tkit', url: 'http://tkit.tiara.test/' },
-    { name: 'sdit', url: 'http://sdit.tiara.test/' },
-    { name: 'smpit', url: 'http://smpit.tiara.test/' },
-    { name: 'smkit', url: 'http://smkit.tiara.test/' },
-    { name: 'pesantren', url: 'http://pesantren.tiara.test/' },
+    { name: 'tkq', url: 'http://tiara.test/tkq' },
+    { name: 'tkit', url: 'http://tiara.test/tk' },
+    { name: 'sdit', url: 'http://tiara.test/sd' },
+    { name: 'smpit', url: 'http://tiara.test/smp' },
+    { name: 'smkit', url: 'http://tiara.test/smk' },
+    { name: 'pesantren', url: 'http://tiara.test/daarel-allaamah' },
 ];
 
 /** Tema terang + lewati counter (`Counter`, durasi 1600ms, T-024 motion.tsx) agar potret stabil. */
@@ -359,7 +359,7 @@ test.describe('T-024 — tombol utama biru, bukan emas', () => {
 test.describe('T-024 — warna menu navbar', () => {
     for (const { url, name, color } of [
         { url: 'http://tiara.test/', name: 'header terang', color: 'rgba(18, 41, 64, 0.7)' },
-        { url: 'http://pesantren.tiara.test/', name: 'header gelap', color: 'rgba(255, 255, 255, 0.8)' },
+        { url: 'http://tiara.test/daarel-allaamah', name: 'header gelap', color: 'rgba(255, 255, 255, 0.8)' },
     ]) {
         test(`${name}: tautan menu memakai warnanya`, async ({ page }) => {
             await page.setViewportSize({ width: 1280, height: 800 });
@@ -686,7 +686,7 @@ test.describe('T-024 — tanya jawab', () => {
     });
 
     test('situs jenjang: kartu sewarna footernya, teks besar', async ({ page }) => {
-        const cards = await measure(page, 'http://sdit.tiara.test/', 1440);
+        const cards = await measure(page, 'http://tiara.test/sd', 1440);
 
         expect(Math.min(...cards.map((card) => card.size))).toBeGreaterThanOrEqual(20);
     });
@@ -696,7 +696,7 @@ test.describe('T-024 — prefers-reduced-motion', () => {
     test('elemen ".enter" beralih ke keyframe fade-only (tanpa transform), konten tetap terlihat', async ({ page }) => {
         await page.emulateMedia({ reducedMotion: 'reduce' });
         // Halaman jenjang: slider beranda punya aturannya sendiri (07 §3.1.1).
-        await page.goto('http://sdit.tiara.test/', { waitUntil: 'load' });
+        await page.goto('http://tiara.test/sd', { waitUntil: 'load' });
         // `.enter` (site.css §Motion) memakai keyframe `enter` (ada translateY) secara
         // normal; di bawah reduced-motion ditimpa ke `fade-only` (hanya opacity) —
         // ini bukti langsung animasi spasial dimatikan, bukan sekadar transform

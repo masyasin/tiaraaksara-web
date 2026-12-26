@@ -51,7 +51,7 @@ describe('SiteSearch', () => {
         type('sdit');
 
         expect(results()[0]).toHaveTextContent('SDIT Tiara Aksara');
-        expect(results()[0]!.getAttribute('href')).toMatch(/\/\/sdit\./);
+        expect(results()[0]!.getAttribute('href')).toBe('/sd');
     });
 
     it('memberi tahu bila tidak ada hasil', () => {

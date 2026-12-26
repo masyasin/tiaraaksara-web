@@ -1,40 +1,36 @@
 import { SPMB_PATH } from '@/data/spmb';
-import { isUnitId, units } from '@/data/units';
+import { unitById, units } from '@/data/units';
 import type { UnitId } from '@/types/page-data';
 
 export type View = UnitId | 'portal';
 
-const unitSlugs = new Set<string>(units.map((u) => u.id));
+/** Nama domain situs, mis. untuk `Domain=` cookie; tidak dihardcode agar sama di lokal. */
+export const rootDomain = (): string => window.location.hostname;
 
 /**
- * Domain akar — hostname saat ini dengan label subdomain unit (bila ada)
- * dilepas. Tidak dihardcode ("tiaraaksara.sch.id") supaya berfungsi sama di
- * `tiara.test` (lokal) maupun domain produksi tanpa build ulang per lingkungan.
- */
-export const rootDomain = (): string => {
-    const host = window.location.hostname;
-    const [first = '', ...rest] = host.split('.');
-
-    return unitSlugs.has(first) && rest.length > 0 ? rest.join('.') : host;
-};
-
-/**
- * Pandangan halaman ini, dari subdomain (03 §5) — setiap unit sudah punya
- * subdomain asli, jadi tidak perlu switching sisi klien (routing SPA
- * prototipe dibuang, lihat Implementasi_Plan T-024).
+ * Pandangan halaman ini, dari segmen pertama alamat (`/sd`, 03 ADR-009).
+ * Alamat jenjang dikirim server bersama datanya (`Unit.path`).
  */
 export const resolveView = (): View => {
-    const sub = window.location.hostname.split('.')[0] ?? '';
+    const segment = window.location.pathname.split('/')[1] ?? '';
 
-    return isUnitId(sub) ? sub : 'portal';
+    return units.find((u) => u.path === segment)?.id ?? 'portal';
 };
 
-/** Satu-satunya halaman portal yang dipilih dari alamat, bukan dari host. */
+/** Satu-satunya halaman portal yang dipilih dari alamat, bukan dari datanya. */
 export const isSpmbPage = (): boolean => window.location.pathname.replace(/\/+$/, '') === SPMB_PATH;
 
-export const domainFor =(v: View): string => (v === 'portal' ? rootDomain() : `${v}.${rootDomain()}`);
+export const hrefFor = (v: View): string => (v === 'portal' ? '/' : `/${unitById[v]?.path ?? v}`);
 
-export const hrefFor = (v: View): string => `${window.location.protocol}//${domainFor(v)}/`;
+/** Alamat lengkap untuk ditampilkan sebagai teks. */
+export const domainFor = (v: View): string => (v === 'portal' ? rootDomain() : `${rootDomain()}${hrefFor(v)}`);
+
+/** Awalan alamat halaman yang sedang dibuka: kosong di portal, `/sd` di jenjang. */
+export const viewBase = (): string => {
+    const view = resolveView();
+
+    return view === 'portal' ? '' : hrefFor(view);
+};
 
 export const scrollToId = (id: string): void => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });

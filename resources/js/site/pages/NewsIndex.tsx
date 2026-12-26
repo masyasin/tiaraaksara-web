@@ -9,7 +9,7 @@ import type { NewsPage, UnitId } from '@/types/page-data';
 
 type IndexData = Extract<NewsPage, { view: 'index' }>;
 
-/** Chip saringan (07 §3.3); hanya di portal, subdomain sudah satu jenjang. */
+/** Chip saringan (07 §3.3); hanya di portal, halaman jenjang sudah satu jenjang. */
 function UnitFilter({ active }: { active: UnitId | null }) {
     const chips = [{ id: null, label: 'Semua' }, ...units.map((u) => ({ id: u.id, label: u.short }))];
 
@@ -27,7 +27,7 @@ function UnitFilter({ active }: { active: UnitId | null }) {
 export function NewsIndex({ view, data }: { view: View; data: IndexData }) {
     const { posts, meta, filter } = data;
     const unit = filter.unit ? unitById[filter.unit] : undefined;
-    // Di subdomain saringan sudah melekat pada host, jadi tidak ikut di alamat.
+    // Di halaman jenjang saringan sudah melekat pada alamatnya (`/sd/berita`).
     const pathUnit = view === 'portal' ? filter.unit : null;
     const allNews = view === 'portal' ? newsPath(null, 1) : `${hrefFor('portal')}berita`;
 

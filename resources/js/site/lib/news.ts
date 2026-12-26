@@ -1,7 +1,9 @@
-/** Alamat halaman berita (05 §2): paginasi dan saringan unit berupa segmen. */
+import { unitById } from '@/data/units';
+import { viewBase } from '@/lib/routing';
 import type { UnitId } from '@/types/page-data';
 
+/** Alamat daftar berita halaman yang dibuka; saringan `unit` hanya dipakai di portal. */
 export const newsPath = (unit: UnitId | null, page: number): string =>
-    `/berita${unit ? `/unit/${unit}` : ''}${page > 1 ? `/halaman/${page}` : ''}`;
+    `${viewBase()}/berita${unit ? `/unit/${unitById[unit]?.path ?? unit}` : ''}${page > 1 ? `/halaman/${page}` : ''}`;
 
-export const postPath = (slug: string): string => `/berita/${slug}`;
+export const postPath = (slug: string): string => `${viewBase()}/berita/${slug}`;

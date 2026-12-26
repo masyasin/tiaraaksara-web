@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Domain\Content\Media\MediaCollection;
 use App\Domain\Content\Media\MediaValidator;
 use App\Domain\Content\Models\Post;
+use App\Domain\Content\SiteContext;
 use App\Models\Unit;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -13,7 +14,7 @@ use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /**
- * FR-004 (T-028): daftar & detail berita di portal dan tiap subdomain unit.
+ * FR-004 (T-028): daftar & detail berita di portal dan tiap halaman jenjang.
  */
 uses(RefreshDatabase::class);
 
@@ -26,7 +27,10 @@ beforeEach(function (): void {
 
 function newsUrl(string $path, ?string $unit = null): string
 {
-    return 'http://'.($unit === null ? '' : $unit.'.').(string) config('tiara.domain').$path;
+    $prefix = $unit === null ? '' : '/'.SiteContext::pathFor($unit);
+
+    // Beranda jenjang adalah `/sd`, bukan `/sd/`.
+    return 'http://'.(string) config('tiara.domain').$prefix.($unit !== null && $path === '/' ? '' : $path);
 }
 
 function newsUnit(string $slug, int $order = 0, bool $active = true): Unit
@@ -120,7 +124,7 @@ it('menampilkan tanggal terbit dalam WIB', function (): void {
         ->and($post['publishedAt'])->toBe('2026-03-10T01:30:00+07:00');
 });
 
-it('hanya memuat berita jenjang itu di subdomain unit (kriteria terima T-028)', function (): void {
+it('hanya memuat berita jenjang itu di halaman jenjang (kriteria terima T-028)', function (): void {
     /** @var TestCase $this */
     $sdit = newsUnit('sdit');
     $tkit = newsUnit('tkit', 1);
@@ -160,7 +164,7 @@ it('menjaga satu alamat per halaman daftar', function (): void {
 
     $this->get(newsUrl('/berita/halaman/1'))->assertStatus(301)->assertRedirect(newsUrl('/berita'));
     $this->get(newsUrl('/berita/halaman/1', 'sdit'))->assertStatus(301)->assertRedirect(newsUrl('/berita', 'sdit'));
-    $this->get(newsUrl('/berita/unit/sdit/halaman/1'))->assertStatus(301)->assertRedirect(newsUrl('/berita/unit/sdit'));
+    $this->get(newsUrl('/berita/unit/sd/halaman/1'))->assertStatus(301)->assertRedirect(newsUrl('/berita/unit/sd'));
     $this->get(newsUrl('/berita/halaman/2'))->assertNotFound();
     $this->get(newsUrl('/berita/halaman/0'))->assertNotFound();
 });
@@ -181,8 +185,8 @@ it('menyaring per jenjang di portal lewat segmen URL', function (): void {
     }
     newsPost('TKIT', 1, $tkit);
 
-    $first = newsPayload((string) $this->get(newsUrl('/berita/unit/sdit'))->assertOk()->getContent())['newsPage'];
-    $second = newsPayload((string) $this->get(newsUrl('/berita/unit/sdit/halaman/2'))->assertOk()->getContent())['newsPage'];
+    $first = newsPayload((string) $this->get(newsUrl('/berita/unit/sd'))->assertOk()->getContent())['newsPage'];
+    $second = newsPayload((string) $this->get(newsUrl('/berita/unit/sd/halaman/2'))->assertOk()->getContent())['newsPage'];
 
     expect($first['filter'])->toBe(['unit' => 'sdit'])
         ->and($first['meta'])->toBe(['page' => 1, 'lastPage' => 2, 'total' => 13])
@@ -194,9 +198,9 @@ it('menolak saringan yang tidak sah', function (): void {
     newsUnit('sdit');
     newsUnit('smpit', 1, active: false);
 
-    $this->get(newsUrl('/berita/unit/smpit'))->assertNotFound();
+    $this->get(newsUrl('/berita/unit/smp'))->assertNotFound();
     $this->get(newsUrl('/berita/unit/ngawur'))->assertNotFound();
-    $this->get(newsUrl('/berita/unit/sdit', 'sdit'))->assertNotFound();
+    $this->get(newsUrl('/berita/unit/sd', 'sdit'))->assertNotFound();
 });
 
 it('menyajikan detail berita beserta tiga berita terkait', function (): void {
@@ -231,7 +235,7 @@ it('menyajikan detail berita beserta tiga berita terkait', function (): void {
         ->and(array_column($news['latest'], 'title'))->toBe(['Lain ketiga', 'Lain 4', 'Lain 5', 'Lain 6', 'Lain 7']);
 });
 
-it('membatasi berita terkait pada jenjang itu di subdomain unit', function (): void {
+it('membatasi berita terkait pada jenjang itu di halaman jenjang', function (): void {
     /** @var TestCase $this */
     $sdit = newsUnit('sdit');
     $tkit = newsUnit('tkit', 1);
@@ -261,7 +265,7 @@ it('menjawab 404 untuk berita yang belum tayang atau tidak ada', function (Closu
     'tidak ada' => [fn () => 'tidak-ada'],
 ]);
 
-it('menjawab 404 untuk berita di luar unit pada subdomain', function (): void {
+it('menjawab 404 untuk berita di luar unit pada halaman jenjang', function (): void {
     /** @var TestCase $this */
     newsUnit('sdit');
     $tkit = newsUnit('tkit', 1);
@@ -291,7 +295,7 @@ it('mengalihkan unit nonaktif ke portal dengan path tetap (BR-007)', function ()
     }
 });
 
-it('mengalihkan slug lama, juga dari subdomain unit (BR-011)', function (): void {
+it('mengalihkan slug lama, juga dari halaman jenjang (BR-011)', function (): void {
     /** @var TestCase $this */
     $sdit = newsUnit('sdit');
     $post = newsPost('Judul lama', 1, $sdit);
@@ -368,7 +372,7 @@ it('memberi tiap halaman daftar canonical dan judulnya sendiri', function (): vo
     $cases = [
         newsUrl('/berita') => '<title>Berita — ',
         newsUrl('/berita/halaman/2') => '<title>Berita — Halaman 2 — ',
-        newsUrl('/berita/unit/sdit') => '<title>Berita SDIT Tiara Aksara — ',
+        newsUrl('/berita/unit/sd') => '<title>Berita SDIT Tiara Aksara — ',
         newsUrl('/berita', 'sdit') => '<title>Berita SDIT Tiara Aksara — ',
         newsUrl('/berita/halaman/2', 'sdit') => '<title>Berita SDIT Tiara Aksara — Halaman 2 — ',
     ];
@@ -389,17 +393,16 @@ it('mendaftarkan berita di sitemap tanpa yang belum tayang', function (): void {
     Post::factory()->create(['title' => 'Draf']);
     Post::factory()->published(now()->addDay())->create(['title' => 'Nanti']);
 
-    $portal = (string) $this->get(newsUrl('/sitemap.xml'))->assertOk()->getContent();
-    $unit = (string) $this->get(newsUrl('/sitemap.xml', 'sdit'))->assertOk()->getContent();
+    $sitemap = (string) $this->get(newsUrl('/sitemap.xml'))->assertOk()->getContent();
 
-    expect(simplexml_load_string($portal))->not->toBeFalse()
-        ->and($portal)->toContain('<loc>'.newsUrl('/berita').'</loc>')
-        ->and($portal)->toContain('<loc>'.newsUrl('/berita/tayang').'</loc><lastmod>')
-        ->and($portal)->not->toContain('/berita/draf')
-        ->and($portal)->not->toContain('/berita/nanti')
-        // Canonical detail ada di domain utama, jadi sitemap jenjang hanya memuat daftarnya.
-        ->and($unit)->toContain('<loc>'.newsUrl('/berita', 'sdit').'</loc>')
-        ->and($unit)->not->toContain('/berita/tayang');
+    expect(simplexml_load_string($sitemap))->not->toBeFalse()
+        ->and($sitemap)->toContain('<loc>'.newsUrl('/berita').'</loc>')
+        ->and($sitemap)->toContain('<loc>'.newsUrl('/berita/tayang').'</loc><lastmod>')
+        ->and($sitemap)->not->toContain('/berita/draf')
+        ->and($sitemap)->not->toContain('/berita/nanti')
+        // Canonical detail ada di alamat tanpa jenjang: dari jenjang hanya daftarnya yang dimuat.
+        ->and($sitemap)->toContain('<loc>'.newsUrl('/berita', 'sdit').'</loc>')
+        ->and($sitemap)->not->toContain(newsUrl('/berita/tayang', 'sdit'));
 });
 
 it('membawa slug di teaser beranda dan hanya berita jenjang di halaman unit', function (): void {

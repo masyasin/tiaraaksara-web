@@ -151,3 +151,15 @@ it('memperingatkan warna brand dengan kontras di bawah 4,5:1', function (): void
         ->and(ThemeColorPicker::contrastRatio('#C54F35', '#FFFFFF'))->toBeGreaterThanOrEqual(ThemeColorPicker::MIN_CONTRAST)
         ->and(ThemeColorPicker::contrastRatio('#1D5FA8', '#FFFFFF'))->toBeGreaterThan(ThemeColorPicker::MIN_CONTRAST);
 });
+
+it('menampilkan alamat halaman jenjang, bukan subdomain (ADR-009)', function (): void {
+    ['unit' => $unit, 'admin' => $admin] = unitActors();
+
+    /** @var TestCase $this */
+    $this->actingAs($admin);
+
+    Livewire::test(EditUnit::class, ['record' => $unit->getRouteKey()])
+        ->assertSee('Alamat halaman')
+        ->assertDontSee('Subdomain')
+        ->assertFormSet(['slug' => '/smk']);
+});

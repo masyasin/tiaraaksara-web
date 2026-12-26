@@ -36,12 +36,12 @@ it('menyajikan portal di apex dengan konteks portal', function (): void {
     expect($context->unit)->toBeNull();
 });
 
-it('menyajikan enam unit dari subdomain dengan konteks masing-masing', function (): void {
+it('menyajikan enam unit dari alamat path dengan konteks masing-masing', function (): void {
     foreach (array_keys((array) config('tiara.units')) as $slug) {
         /** @var TestCase $this */
         $slug = (string) $slug;
 
-        $this->get('http://'.hostFor($slug).'/')->assertOk();
+        $this->get('http://'.hostFor().'/'.SiteContext::pathFor($slug))->assertOk();
 
         /** @var SiteContext $context */
         $context = app(SiteContext::class);

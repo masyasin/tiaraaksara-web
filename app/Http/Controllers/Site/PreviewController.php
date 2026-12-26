@@ -15,12 +15,6 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  *
  * Merender kerangka SPA situs dengan data seandainya revisi disetujui
  * (`SubPageDataService::preview()`), tanpa cache dan `noindex`.
- *
- * Token dibaca lewat `$request->route('token')`, bukan parameter method
- * biasa: pada rute `unit.preview`, Laravel mengikat parameter rute ke
- * argumen controller **berdasar posisi**, bukan nama — domain `{unit}`
- * akan lebih dulu mengisi argumen pertama yang bukan kelas, menggeser
- * token ke posisi yang salah.
  */
 final class PreviewController
 {

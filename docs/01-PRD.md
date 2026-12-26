@@ -43,7 +43,7 @@ Penerimaan murid baru (SPMB) dikelola **aplikasi SPMB terpisah** milik yayasan. 
 
 | ID | Sebagai | Saya ingin | Agar | FR terkait |
 |---|---|---|---|---|
-| US-001 | Orang tua | membuka situs jenjang anak saya di subdomainnya | informasi relevan | FR-001, FR-003 |
+| US-001 | Orang tua | membuka situs jenjang anak saya di alamatnya sendiri | informasi relevan | FR-001, FR-003 |
 | US-002 | Orang tua | melihat foto, program, dan keseharian sekolah | yakin memilih sekolah | FR-002, FR-003 |
 | US-003 | Orang tua | menekan "Daftar" dan langsung sampai di formulir unit yang saya lihat | tidak bingung memilih | FR-011, FR-012 |
 | US-004 | Orang tua | menghubungi sekolah lewat WhatsApp dan melihat lokasi | bisa bertanya | FR-013 |

@@ -17,9 +17,6 @@ const SYSTEM = new Set(['profil', 'kurikulum', 'ambulans']);
 
 export const hasPage = (slug: string, data: SiteData = site): boolean => data.pages.some((p) => p.slug === slug);
 
-/** Alamat halaman domain utama dari host mana pun. */
-export const portalPath = (view: View, path: string): string => (view === 'portal' ? path : `${hrefFor('portal')}${path.replace(/^\//, '')}`);
-
 export const sitePages = (data: SiteData = site): SitePage[] => {
     const page = (id: string, label: string, path: string, show: boolean): SitePage[] => (show ? [{ id, label, path }] : []);
 
@@ -71,9 +68,9 @@ export const newsNav = (view: View): NavItem[] => {
     if (!u) return contentNav();
 
     // "Pendaftaran" sudah punya tombol sendiri di header.
-    const sections = unitNav(u).filter((item) => item.id !== 'spmb').map((item) => ({ ...item, href: `/#${item.id}` }));
+    const sections = unitNav(u).filter((item) => item.id !== 'spmb').map((item) => ({ ...item, href: `${hrefFor(view)}#${item.id}` }));
 
-    return [{ id: 'beranda', label: 'Beranda', href: hrefFor(view) }, ...sections, { id: 'berita', label: 'Berita', href: '/berita' }];
+    return [{ id: 'beranda', label: 'Beranda', href: hrefFor(view) }, ...sections, { id: 'berita', label: 'Berita', href: `${hrefFor(view)}/berita` }];
 };
 
 /**
@@ -81,12 +78,12 @@ export const newsNav = (view: View): NavItem[] => {
  * unduhan). Lebih dari satu menuju daftarnya; tanpa satu pun, tombolnya tidak
  * ditampilkan.
  */
-export const brochure = (unit: UnitId | null, view: View): { href: string; external: boolean } | null => {
+export const brochure = (unit: UnitId | null): { href: string; external: boolean } | null => {
     const own = unit ? site.downloads.filter((d) => d.unit === unit) : site.downloads;
     const found = own.length > 0 ? own : site.downloads.filter((d) => d.unit === null);
     const [only, ...rest] = found.length > 0 ? found : site.downloads;
 
     if (!only) return null;
 
-    return rest.length === 0 ? { href: only.url, external: true } : { href: portalPath(view, '/unduhan'), external: false };
+    return rest.length === 0 ? { href: only.url, external: true } : { href: '/unduhan', external: false };
 };

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Domain\Content\Models\SiteSetting;
+use App\Domain\Content\SiteContext;
 use App\Models\Unit;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -63,13 +64,13 @@ it('merender meta SEO unit dengan JSON-LD School & BreadcrumbList, terlihat tanp
     ]);
 
     // `$this->get()` tidak menjalankan JS — setara `curl` tanpa JS (kriteria terima).
-    $response = $this->get('http://sdit.'.$domain.'/');
+    $response = $this->get('http://'.$domain.'/sd');
     $response->assertOk();
     $html = (string) $response->getContent();
 
     expect($html)->toContain('SDIT Tiara Aksara')
-        ->and($html)->toContain('rel="canonical" href="http://sdit.'.$domain.'"')
-        ->and($html)->toContain('property="og:url" content="http://sdit.'.$domain.'"');
+        ->and($html)->toContain('rel="canonical" href="http://'.$domain.'/sd"')
+        ->and($html)->toContain('property="og:url" content="http://'.$domain.'/sd"');
 
     $blocks = jsonLdBlocksFrom($html);
     $types = array_column($blocks, '@type');
@@ -93,7 +94,7 @@ it('memakai seo_title/seo_description unit bila diisi, bukan judul bangkitan', f
         'seo_description' => 'Deskripsi SEO kustom SDIT.',
     ]);
 
-    $html = (string) $this->get('http://sdit.'.$domain.'/')->getContent();
+    $html = (string) $this->get('http://'.$domain.'/sd')->getContent();
 
     expect($html)->toContain('Judul SEO Kustom SDIT')
         ->and($html)->toContain('Deskripsi SEO kustom SDIT.');
@@ -112,7 +113,7 @@ it('membangkitkan title/description unit otomatis bila seo_title/seo_description
         'seo_description' => null,
     ]);
 
-    $html = (string) $this->get('http://sdit.'.$domain.'/')->getContent();
+    $html = (string) $this->get('http://'.$domain.'/sd')->getContent();
 
     expect($html)->toContain('SDIT Tiara Aksara')
         ->and($html)->toContain('Belajar dengan adab dan prestasi');
@@ -123,7 +124,7 @@ it('tidak membiarkan isian SEO keluar dari blok JSON-LD (XSS tersimpan)', functi
     $payload = '</script><script nonce="__TIARA_CSP_NONCE__">alert(1)</script>';
     Unit::factory()->create(['slug' => 'sdit', 'is_active' => true, 'seo_description' => $payload]);
 
-    $html = (string) $this->get('http://sdit.'.(string) config('tiara.domain').'/')->getContent();
+    $html = (string) $this->get('http://'.(string) config('tiara.domain').'/sd')->getContent();
 
     expect($html)->not->toContain('</script><script nonce=')
         ->and($html)->not->toContain('<script nonce="__');
@@ -132,21 +133,24 @@ it('tidak membiarkan isian SEO keluar dari blok JSON-LD (XSS tersimpan)', functi
     expect($school['description'])->toBe($payload);
 });
 
-it('menyajikan sitemap.xml per host (FR-006)', function (): void {
+it('menyajikan satu sitemap.xml yang memuat halaman jenjang (FR-006)', function (): void {
     /** @var TestCase $this */
     $domain = (string) config('tiara.domain');
     Unit::factory()->create(['slug' => 'sdit', 'is_active' => true, 'sort_order' => 0]);
 
-    $portal = $this->get('http://'.$domain.'/sitemap.xml');
-    $portal->assertOk();
-    expect((string) $portal->headers->get('Content-Type'))->toContain('xml')
-        ->and((string) $portal->getContent())->toContain('<loc>http://'.$domain.'/</loc>')
-        ->and((string) $portal->getContent())->toContain('<loc>http://'.$domain.'/privasi</loc>');
+    $response = $this->get('http://'.$domain.'/sitemap.xml');
+    $response->assertOk();
+    expect((string) $response->headers->get('Content-Type'))->toContain('xml')
+        ->and((string) $response->getContent())->toContain('<loc>http://'.$domain.'/</loc>')
+        ->and((string) $response->getContent())->toContain('<loc>http://'.$domain.'/privasi</loc>')
+        ->and((string) $response->getContent())->toContain('<loc>http://'.$domain.'/sd</loc>')
+        ->and((string) $response->getContent())->toContain('<loc>http://'.$domain.'/sd/berita</loc>')
+        ->and((string) $response->getContent())->not->toContain('//sdit.');
 
-    $unit = $this->get('http://sdit.'.$domain.'/sitemap.xml');
-    $unit->assertOk();
-    expect((string) $unit->getContent())->toContain('<loc>http://sdit.'.$domain.'/</loc>')
-        ->and((string) $unit->getContent())->not->toContain('http://'.$domain.'/</loc>');
+    // Peta lama di subdomain dialihkan ke peta tunggal itu.
+    $this->get('http://sdit.'.$domain.'/sitemap.xml')
+        ->assertStatus(301)
+        ->assertRedirect('http://'.$domain.'/sitemap.xml');
 });
 
 it('tidak menyisakan robots.txt statis yang menutupi rute per host', function (): void {
@@ -203,7 +207,7 @@ it('menampilkan halaman 404 bermerek dengan tautan ke 6 unit (FR-010)', function
         ->and($html)->not->toContain('.php');
 
     foreach (array_keys((array) config('tiara.units')) as $slug) {
-        expect($html)->toContain('http://'.$slug.'.'.$domain);
+        expect($html)->toContain('href="http://'.$domain.'/'.SiteContext::pathFor($slug).'"');
     }
 });
 
@@ -215,13 +219,13 @@ it('menampilkan halaman 500 bermerek dengan tautan ke 6 unit tanpa detail teknis
     expect($html)->not->toContain('Stack trace')
         ->and($html)->not->toContain('Exception');
 
-    // Dirender di luar request: skema mengikuti APP_URL, jadi yang diperiksa host tujuannya.
-    $linkTo = static fn (string $host): string => '#href="https?://'.preg_quote($host, '#').'"#';
+    // Dirender di luar request: skema mengikuti APP_URL, jadi yang diperiksa host dan path tujuannya.
+    $linkTo = static fn (string $address): string => '#href="https?://'.preg_quote($address, '#').'"#';
 
     expect($html)->toMatch($linkTo($domain));
 
     foreach (array_keys((array) config('tiara.units')) as $slug) {
-        expect($html)->toMatch($linkTo($slug.'.'.$domain));
+        expect($html)->toMatch($linkTo($domain.'/'.SiteContext::pathFor($slug)));
     }
 });
 
@@ -241,12 +245,12 @@ it('menyajikan halaman privasi dari pengaturan (FR-009)', function (): void {
         ->and($html)->toContain('10 Januari 2026');
 });
 
-it('menyajikan halaman privasi yang sama di host unit', function (): void {
+it('mengalihkan halaman privasi di subdomain jenjang lama ke domain utama', function (): void {
     /** @var TestCase $this */
     $domain = (string) config('tiara.domain');
     Unit::factory()->create(['slug' => 'sdit', 'is_active' => true, 'sort_order' => 0]);
 
-    $response = $this->get('http://sdit.'.$domain.'/privasi');
-
-    $response->assertOk();
+    $this->get('http://sdit.'.$domain.'/privasi')
+        ->assertStatus(301)
+        ->assertRedirect('http://'.$domain.'/privasi');
 });

@@ -28,7 +28,7 @@ const headline = (): string => {
 export function SpmbPage() {
     // Halaman ini tetap ada bila seksinya draf: hanya pengantarnya yang hilang.
     const head = sectionOf(site.sections, 'spmb');
-    const file = brochure(null, 'portal');
+    const file = brochure(null);
 
     return (
         <ThemeScope theme={T}>

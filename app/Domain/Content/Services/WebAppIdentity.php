@@ -7,8 +7,9 @@ namespace App\Domain\Content\Services;
 use App\Models\Unit;
 
 /**
- * Identitas aplikasi terpasang (PWA, ADR-008). Peramban menganggap tiap
- * subdomain aplikasi terpisah, jadi nama dan warnanya mengikuti host.
+ * Identitas aplikasi terpasang (PWA, ADR-008). Seluruh situs satu alamat,
+ * jadi manifest-nya satu (ADR-009); tag di `<head>` halaman jenjang tetap
+ * memakai nama dan warna jenjangnya.
  */
 final class WebAppIdentity
 {
@@ -40,9 +41,9 @@ final class WebAppIdentity
     /**
      * @return array<string, mixed>
      */
-    public function manifest(?string $slug): array
+    public function manifest(): array
     {
-        $identity = $this->for($slug);
+        $identity = $this->for(null);
 
         return [
             'name' => $identity['name'],

@@ -40,21 +40,25 @@ it('menyajikan manifest portal dengan warna malam dan ikon yang benar-benar ada'
     }
 });
 
-it('manifest situs jenjang memakai nama dan warna jenjangnya', function (): void {
+it('memakai satu manifest yayasan untuk seluruh situs, termasuk halaman jenjang (ADR-009)', function (): void {
     /** @var TestCase $this */
+    $domain = (string) config('tiara.domain');
     Unit::factory()->create([
         'slug' => 'sdit', 'name' => 'SDIT Tiara Aksara', 'is_active' => true, 'sort_order' => 0,
         'theme' => ['brand' => '#1D5FA8', 'deep' => '#0E2D56'],
     ]);
 
-    $manifest = $this->get('http://sdit.'.(string) config('tiara.domain').'/manifest.webmanifest')->assertOk()->json();
+    $manifest = $this->get('http://'.$domain.'/manifest.webmanifest')->assertOk()->json();
 
     expect($manifest)->toMatchArray([
-        'name' => 'SDIT Tiara Aksara',
-        'short_name' => 'SDIT',
-        'theme_color' => '#0E2D56',
-        'background_color' => '#0E2D56',
+        'name' => 'Tiara Aksara',
+        'start_url' => '/',
+        'scope' => '/',
+        'theme_color' => '#0A3A5C',
     ]);
+
+    // Jenjang tidak lagi punya manifest sendiri.
+    $this->get('http://'.$domain.'/sd/manifest.webmanifest')->assertNotFound();
 });
 
 it('halaman luring memuat alamat dan WhatsApp tanpa bergantung pada aset build, dan tidak diindeks', function (): void {
@@ -88,7 +92,7 @@ it('halaman situs menautkan manifest, ikon iOS, dan warna sesuai host', function
         'theme' => ['brand' => '#1D5FA8', 'deep' => '#0E2D56'],
     ]);
 
-    foreach (['http://'.$domain.'/' => '#0A3A5C', 'http://sdit.'.$domain.'/' => '#0E2D56'] as $url => $color) {
+    foreach (['http://'.$domain.'/' => '#0A3A5C', 'http://'.$domain.'/sd' => '#0E2D56'] as $url => $color) {
         $html = (string) $this->get($url)->assertOk()->getContent();
 
         expect($html)->toContain('<link rel="manifest" href="/manifest.webmanifest">')
@@ -102,7 +106,7 @@ it('halaman publik memasang favicon yayasan', function (): void {
     $domain = (string) config('tiara.domain');
     Unit::factory()->create(['slug' => 'sdit', 'name' => 'SDIT Tiara Aksara', 'is_active' => true, 'sort_order' => 0]);
 
-    foreach (['http://'.$domain.'/', 'http://sdit.'.$domain.'/', 'http://'.$domain.'/halaman-yang-tidak-ada'] as $url) {
+    foreach (['http://'.$domain.'/', 'http://'.$domain.'/sd', 'http://'.$domain.'/halaman-yang-tidak-ada'] as $url) {
         expect((string) $this->get($url)->getContent())
             ->toContain('<link rel="icon" type="image/png" sizes="64x64" href="/images/brand/favicon-64.png">')
             ->toContain('<link rel="icon" type="image/png" sizes="192x192" href="/images/pwa/icon-192.png">');

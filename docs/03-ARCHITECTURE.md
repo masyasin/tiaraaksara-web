@@ -4,7 +4,7 @@
 
 Satu aplikasi **Laravel 13 (PHP 8.5)** di **shared hosting cPanel** dengan dua wajah:
 
-1. **Situs publik** (apex + 6 subdomain unit): Laravel menyiapkan data konten terbit, Blade menulis HTML awal berisi meta SEO + data JSON, **React 19** (komponen prototipe v5.1) merender halaman. Respons HTML **di-cache penuh** dan dibuang saat ada konten terbit (BR-010).
+1. **Situs publik** (domain utama; tiap jenjang punya alamat path sendiri, ADR-009): Laravel menyiapkan data konten terbit, Blade menulis HTML awal berisi meta SEO + data JSON, **React 19** (komponen prototipe v5.1) merender halaman. Respons HTML **di-cache penuh** dan dibuang saat ada konten terbit (BR-010).
 2. **Admin CMS** (`admin.`): **Filament 5** (Livewire 4) untuk seluruh pengelolaan konten, persetujuan, pengguna, dan pengaturan.
 
 Data di **MariaDB**. Tugas latar (antrean email, berita terjadwal, backup, integritas, retensi) lewat **cron `schedule:run`** dengan driver antrean `database`. Tanpa Redis, Docker, Node di server, atau proses yang berjalan terus. Pendaftaran siswa ditangani **aplikasi SPMB terpisah**; situs hanya mengarahkan (FR-011).
@@ -83,23 +83,35 @@ Versi mayor dikunci di `composer.json`/`package.json`; versi persis di lock file
 | Queue/Cache/Session | Driver **database** (cache halaman: **file**) | Tanpa Redis di shared hosting | Pindah ke Redis bila ke VPS (§8.4) |
 | Test | **Pest 4** · **Larastan 3** · **Pint** · Vitest · Playwright · axe-core | Standar mutu | — |
 
-## 5. Resolusi Domain
+## 5. Resolusi Domain & Alamat Jenjang
 
 ```mermaid
 flowchart TD
   R(["Request"]) --> H{"Host"}
-  H -->|"tiaraaksara.sch.id"| P["Situs: portal"]
-  H -->|"www.tiaraaksara.sch.id"| W["301 → apex (path & query tetap)"]
+  H -->|"tiaraaksara.sch.id"| S{"Segmen pertama path alamat jenjang?"}
+  H -->|"www atau subdomain lain"| W["301 → apex"]
   H -->|"admin.tiaraaksara.sch.id"| AD["Panel Filament"]
-  H -->|"slug.tiaraaksara.sch.id"| U{"slug ∈ unit aktif?"}
+  H -->|"host lain"| D["Ditolak TrustHosts"]
+  S -->|Tidak| P["Situs: portal"]
+  S -->|Ya| U{"Unit aktif?"}
   U -->|Ya| UN["Situs: unit"]
   U -->|Tidak| X["301 → portal"]
-  H -->|"host lain"| D["Ditolak TrustHosts"]
   P & UN --> RD{"Path ada di redirects?"}
   RD -->|Ya| R301["301 ke tujuan"]
   RD -->|Tidak| PG["Halaman dari cache / render"]
 ```
 
+| Jenjang (`slug` di database) | Alamat |
+|---|---|
+| `tkq` | `/tkq` |
+| `tkit` | `/tk` |
+| `sdit` | `/sd` |
+| `smpit` | `/smp` |
+| `smkit` | `/smk` |
+| `pesantren` | `/daarel-allaamah` |
+
+- Alamat jenjang didefinisikan sekali di `config('tiara.units.{slug}.path')`; `SiteContext::pathFor()` dan `slugForPath()` satu-satunya penerjemah. `slug` di database, izin, `UnitScope`, dan parameter `/daftar?unit=` tidak berubah.
+- Subdomain jenjang lama dialihkan 301: `/` → `/{alamat}`, `/berita…` → `/{alamat}/berita…`, path lain apa adanya.
 - Rute situs: `Route::domain()` berbasis `config('tiara.domain')` (env `TIARA_DOMAIN`) agar staging (`*.tiara.staging.sintechabadi.com`) & produksi memakai kode yang sama.
 - Panel Filament: `->domain('admin.'.config('tiara.domain'))->path('')`.
 - Cookie sesi **host-only** (`SESSION_DOMAIN=null`): sesi admin tidak terkirim ke subdomain publik.
@@ -170,10 +182,17 @@ Aturan: Resource/Controller tipis → Action/Service → Model. Logika persetuju
 - **Konsekuensi:** bila berkas fitur gagal dimuat, `<html>` diberi kelas `motion-off` yang memaksa isi terlihat. Anggaran JavaScript tetap ≤ 160 KB gzip (NFR-003).
 
 ### ADR-008 — Situs bisa dipasang (PWA), service worker tulisan tangan
+- **Diubah ADR-009:** satu PWA untuk seluruh situs publik, bukan satu per jenjang.
 - **Konteks:** engineer meminta situs responsif dan berfitur PWA (25 Des 2026). Hosting cPanel: tanpa Node di server, tanpa paket di luar §4.
 - **Keputusan:** `public/sw.js` ditulis tangan. Manifest dan halaman luring dilayani Laravel per host, jadi tiap jenjang dipasang dengan nama dan warnanya sendiri; host admin tidak bisa dipasang. Halaman: jaringan dulu (maks. 20 salinan), lalu `/luring`. Aset `/build/assets/`: cache dulu (80). Foto `/storage/`: cache lalu perbarui di latar (60). Tidak disentuh: `/daftar`, `/pratinjau/*`, `/csp-report`, selain GET, origin lain, respons `no-store`. Tanpa notifikasi dorong.
 - **Konsekuensi:** pengunjung luring bisa melihat harga atau status SPMB lama pada salinan halaman; begitu tersambung, jaringan selalu menang. Aturan cache berubah → naikkan `VERSION` di `sw.js`. Service worker hanya berjalan di HTTPS.
 - **Mematikan:** rilis `sw.js` yang memanggil `self.registration.unregister()` dan menghapus cache `tiara-*`. Jangan sekadar menghapus berkasnya.
+
+### ADR-009 — Jenjang beralamat path di domain utama, bukan subdomain
+- **Konteks:** engineer mengonfirmasi ke pihak yayasan (26 Des 2026) bahwa `tiaraaksara.sch.id/sd` lebih sederhana untuk dibagikan dan lebih baik untuk SEO daripada `sdit.tiaraaksara.sch.id`.
+- **Keputusan:** semua halaman publik berada di domain utama; alamat jenjang adalah segmen pertama path (§5). Subdomain jenjang lama hanya mengalihkan 301. Admin tetap di `admin.`.
+- **Alasan:** satu domain mengumpulkan sinyal pencarian, satu sertifikat dan satu konfigurasi hosting, pengunjung tidak berpindah origin antar jenjang.
+- **Konsekuensi:** satu PWA, satu manifest, satu halaman luring, satu `sitemap.xml` dan `robots.txt` untuk seluruh situs (mengubah ADR-008: jenjang tidak lagi dipasang sendiri-sendiri). Penyimpanan peramban dan service worker dipakai bersama seluruh halaman publik. Alamat jenjang menjadi kata terpakai: halaman baru di domain utama tidak boleh memakai `tkq`, `tk`, `sd`, `smp`, `smk`, atau `daarel-allaamah`.
 
 ## 8. Deployment di Shared Hosting cPanel
 
@@ -186,7 +205,7 @@ Aturan: Resource/Controller tipis → Action/Service → Model. Logika persetuju
 | Database | MariaDB ≥ 10.11; 1 database, 2 user (migrasi & runtime) |
 | Akses | SSH (jailshell), Cron Jobs, MultiPHP INI Editor |
 | Disk | ≥ 5 GB |
-| Domain | Kelola subdomain & AutoSSL di cPanel |
+| Domain | Kelola subdomain `www` & `admin` serta AutoSSL di cPanel |
 | Email | Akun `noreply@tiaraaksara.sch.id` (SMTP) dengan SPF/DKIM/DMARC |
 
 ### 8.2 Tata Letak Berkas
@@ -204,7 +223,7 @@ Aturan: Resource/Controller tipis → Action/Service → Model. Logika persetuju
 └── public_html/                # dikosongkan (redirect ke apex)
 ```
 
-cPanel → Domains: apex, `www`, `admin`, dan 6 subdomain unit **diarahkan ke `/home/<user>/tiara/public`**; AutoSSL untuk 9 nama.
+cPanel → Domains: apex, `www`, dan `admin` **diarahkan ke `/home/<user>/tiara/public`**; AutoSSL untuk 3 nama. Subdomain jenjang lama (ADR-009) hanya perlu dibuat bila alamatnya pernah disebarkan: arahkan ke folder yang sama, aplikasi yang mengalihkannya.
 
 ### 8.3 Cron & Jadwal
 

@@ -4,7 +4,7 @@ Instruksi kerja untuk Claude Code (dan agent lain lewat `AGENTS.md`). Baca selur
 
 ## 1. Proyek
 
-Portal yayasan + 6 situs unit (TKQ, TKIT, SDIT, SMPIT, SMKIT, Pesantren) di subdomain `*.tiaraaksara.sch.id`, plus admin CMS di `admin.`. **Pendaftaran siswa ada di aplikasi SPMB terpisah**; situs ini hanya menautkan lewat `/daftar` dan mencatat jumlah klik. Pemilik: Yayasan Sekolah Islam Tiara Aksara. Pengembang: PT Sintech. Produksi: **shared hosting cPanel**.
+Portal yayasan + 6 situs unit (TKQ, TKIT, SDIT, SMPIT, SMKIT, Pesantren) di alamat path pada `tiaraaksara.sch.id` (`/tkq`, `/tk`, `/sd`, `/smp`, `/smk`, `/daarel-allaamah`; ADR-009), plus admin CMS di `admin.`. **Pendaftaran siswa ada di aplikasi SPMB terpisah**; situs ini hanya menautkan lewat `/daftar` dan mencatat jumlah klik. Pemilik: Yayasan Sekolah Islam Tiara Aksara. Pengembang: PT Sintech. Produksi: **shared hosting cPanel**.
 
 ## 2. Stack (terkunci — jangan ganti tanpa ADR)
 

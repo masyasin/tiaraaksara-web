@@ -14,8 +14,8 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * Halaman unit (subdomain `{unit}.`, 03 §5). BR-007: unit nonaktif
- * (`is_active = 0`) dialihkan 301 ke portal dengan path & query tetap,
+ * Halaman unit (`/sd` dsb., ADR-009). BR-007: unit nonaktif
+ * (`is_active = 0`) dialihkan 301 ke portal dengan query tetap,
  * bukan 404 — datanya tetap ada, hanya disembunyikan dari situs publik.
  * Meta SEO (T-026) dirender server lewat `MetaBuilder`, bukan dari React.
  */
@@ -26,9 +26,10 @@ final class UnitController
         $unit = Unit::query()->where('slug', $context->unit)->first();
 
         if (! $unit instanceof Unit || ! $unit->is_active) {
-            $domain = (string) config('tiara.domain');
+            // Sisa alamat sesudah path jenjang: kosong atau query.
+            $rest = substr($request->getRequestUri(), strlen('/'.SiteContext::pathFor((string) $context->unit)));
 
-            return redirect()->to($request->getScheme().'://'.$domain.$request->getRequestUri(), 301);
+            return redirect()->to($request->getSchemeAndHttpHost().'/'.ltrim($rest, '/'), 301);
         }
 
         return view('site', [

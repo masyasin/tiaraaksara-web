@@ -20,15 +20,17 @@ return [
     |--------------------------------------------------------------------------
     | Urutan tampil di portal mengikuti urutan di sini.
     | Sumber data nama & konten unit: tabel `units` setelah T-006/T-011.
+    | Kunci = slug internal (database, statistik, parameter SPMB); `path` =
+    | alamat publik di domain utama, mis. tiaraaksara.sch.id/sd (ADR-009).
     */
 
     'units' => [
-        'tkq' => ['name' => 'TKQ'],
-        'tkit' => ['name' => 'TKIT'],
-        'sdit' => ['name' => 'SDIT'],
-        'smpit' => ['name' => 'SMPIT'],
-        'smkit' => ['name' => 'SMKIT'],
-        'pesantren' => ['name' => 'Pesantren'],
+        'tkq' => ['name' => 'TKQ', 'path' => 'tkq'],
+        'tkit' => ['name' => 'TKIT', 'path' => 'tk'],
+        'sdit' => ['name' => 'SDIT', 'path' => 'sd'],
+        'smpit' => ['name' => 'SMPIT', 'path' => 'smp'],
+        'smkit' => ['name' => 'SMKIT', 'path' => 'smk'],
+        'pesantren' => ['name' => 'Pesantren', 'path' => 'daarel-allaamah'],
     ],
 
     /*

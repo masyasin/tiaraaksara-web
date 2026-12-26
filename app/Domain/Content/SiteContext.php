@@ -7,9 +7,9 @@ namespace App\Domain\Content;
 use InvalidArgumentException;
 
 /**
- * Konteks host yang sedang dilayani: portal yayasan (apex) atau salah satu
- * unit (subdomain). Sumber daftar unit: config/tiara.php sampai tabel `units`
- * tersedia pada T-006.
+ * Konteks halaman yang sedang dilayani: portal yayasan atau salah satu
+ * jenjang, dikenali dari segmen pertama alamat (`/sd`, ADR-009). Sumber daftar
+ * unit: config/tiara.php.
  */
 final readonly class SiteContext
 {
@@ -47,6 +47,24 @@ final readonly class SiteContext
             $slug,
             is_string($name) ? $name : strtoupper($slug),
         );
+    }
+
+    /** Alamat publik sebuah jenjang, tanpa garis miring. */
+    public static function pathFor(string $slug): string
+    {
+        return (string) config('tiara.units.'.$slug.'.path', $slug);
+    }
+
+    /** Slug jenjang pemilik alamat publik; `null` bila bukan alamat jenjang. */
+    public static function slugForPath(string $path): ?string
+    {
+        foreach ((array) config('tiara.units') as $slug => $unit) {
+            if (self::pathFor((string) $slug) === $path) {
+                return (string) $slug;
+            }
+        }
+
+        return null;
     }
 
     public function isPortal(): bool

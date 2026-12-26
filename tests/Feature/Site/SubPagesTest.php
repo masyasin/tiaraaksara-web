@@ -11,6 +11,7 @@ use App\Domain\Content\Models\Event;
 use App\Domain\Content\Models\Facility;
 use App\Domain\Content\Models\Page;
 use App\Domain\Content\Models\Staff;
+use App\Domain\Content\SiteContext;
 use App\Models\Unit;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -43,7 +44,10 @@ function subFoto(Album|Facility|Page $owner, string $collection, string $alt = '
 
 function subUrl(string $path, ?string $unit = null): string
 {
-    return 'http://'.($unit === null ? '' : $unit.'.').config('tiara.domain').$path;
+    $prefix = $unit === null ? '' : '/'.SiteContext::pathFor($unit);
+
+    // Beranda jenjang adalah `/sd`, bukan `/sd/`.
+    return 'http://'.config('tiara.domain').$prefix.($unit !== null && $path === '/' ? '' : $path);
 }
 
 /**
@@ -96,7 +100,7 @@ it('menyanitasi body_html lagi saat dirender', function (): void {
         ->and($view['html'])->not->toContain('onerror');
 });
 
-it('menjawab 404 untuk halaman draf, tidak ada, atau di subdomain', function (string $path): void {
+it('menjawab 404 untuk halaman draf atau tidak ada', function (string $path): void {
     /** @var TestCase $this */
     Unit::factory()->create(['slug' => 'sdit']);
     Page::factory()->system()->create(['slug' => 'ambulans', 'title' => 'Ambulans']);
@@ -273,7 +277,8 @@ it('memuat halaman yang berisi konten di sitemap domain utama', function (): voi
         expect($xml)->not->toContain($path);
     }
 
-    expect((string) $this->get(subUrl('/sitemap.xml', 'sdit'))->getContent())->not->toContain('/profil</loc>');
+    // Halaman ini tidak punya salinan di bawah alamat jenjang.
+    expect($xml)->not->toContain(subUrl('/profil', 'sdit'));
 });
 
 it('memberi judul dan deskripsi sendiri tiap halaman', function (): void {

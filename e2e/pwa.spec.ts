@@ -8,14 +8,14 @@ import { test, expect, type Page } from '@playwright/test';
 test.use({
     // Chromium penuh: headless shell bawaan Playwright mengabaikan flag di bawah.
     channel: 'chromium',
-    launchOptions: { args: ['--unsafely-treat-insecure-origin-as-secure=http://tiara.test,http://sdit.tiara.test'] },
+    launchOptions: { args: ['--unsafely-treat-insecure-origin-as-secure=http://tiara.test'] },
 });
 
 const PORTAL = 'http://tiara.test';
 
 /** Buka, tunggu worker mengambil alih, lalu muat ulang agar halaman ini tersimpan olehnya. */
-async function install(page: Page, origin: string) {
-    await page.goto(`${origin}/`, { waitUntil: 'load' });
+async function install(page: Page, path = '/') {
+    await page.goto(`${PORTAL}${path}`, { waitUntil: 'load' });
     await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
     await page.reload({ waitUntil: 'load' });
 }
@@ -31,16 +31,17 @@ const cachedPaths = (page: Page) =>
     });
 
 test.describe('PWA', () => {
-    for (const [host, origin] of [['portal', PORTAL], ['sdit', 'http://sdit.tiara.test']] as const) {
-        test(`${host}: manifest dan ikon diterima peramban untuk pemasangan`, async ({ page, context }) => {
-            await install(page, origin);
+    // Satu origin, satu PWA (ADR-009): halaman jenjang memakai manifest yang sama.
+    for (const [name, path] of [['portal', '/'], ['jenjang', '/sd']] as const) {
+        test(`${name}: manifest dan ikon diterima peramban untuk pemasangan`, async ({ page, context }) => {
+            await install(page, path);
             const session = await context.newCDPSession(page);
 
             const manifest = await session.send('Page.getAppManifest');
             const { installabilityErrors } = await session.send('Page.getInstallabilityErrors');
 
             expect(manifest.errors).toEqual([]);
-            expect(manifest.url).toBe(`${origin}/manifest.webmanifest`);
+            expect(manifest.url).toBe(`${PORTAL}/manifest.webmanifest`);
             // Konteks Playwright mirip mode penyamaran; hanya keberatan itu yang boleh tersisa.
             expect(installabilityErrors.map((error) => error.errorId).filter((id) => id !== 'in-incognito')).toEqual([]);
         });
@@ -51,7 +52,7 @@ test.describe('PWA', () => {
         page.on('console', (message) => {
             if (/Content Security Policy/i.test(message.text())) violations.push(message.text());
         });
-        await install(page, PORTAL);
+        await install(page);
         const heading = await page.locator('h1').first().innerText();
         await expect.poll(() => cachedPaths(page)).toContain('/');
 
@@ -73,7 +74,7 @@ test.describe('PWA', () => {
     });
 
     test('yang tersimpan: halaman luring, aset build, tanpa tautan Daftar', async ({ page }) => {
-        await install(page, PORTAL);
+        await install(page);
 
         await expect.poll(() => cachedPaths(page)).toContain('/luring');
         const paths = await cachedPaths(page);

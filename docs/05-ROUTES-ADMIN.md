@@ -12,12 +12,14 @@
 | Bahasa | Locale `id` untuk Laravel & Filament |
 | Request ID | Header `X-Request-Id` (ULID) di semua respons |
 
-## 2. Rute Publik (host portal & unit)
+## 2. Rute Publik (domain utama)
+
+`{jenjang}` = alamat jenjang (`tkq`, `tk`, `sd`, `smp`, `smk`, `daarel-allaamah`; 03 §5, ADR-009). Subdomain jenjang lama dialihkan 301 ke alamat ini.
 
 | Method | Path | Nama | Halaman React (`page`) | Data utama | FR |
 |---|---|---|---|---|---|
-| GET | `/` (apex) | `site.home` | `Portal` | `site` (§2.1) dan `units` | FR-002 |
-| GET | `/` (unit) | `unit.home` | `UnitPage` | `site`, `units`, dan `page.view = 'unit'` (sambutan kepala, visi, misi, profil lulusan, mata pelajaran, ekstrakurikuler, guru, prestasi, galeri) | FR-003 |
+| GET | `/` | `site.home` | `Portal` | `site` (§2.1) dan `units` | FR-002 |
+| GET | `/{jenjang}` | `unit.home` | `UnitPage` | `site`, `units`, dan `page.view = 'unit'` (sambutan kepala, visi, misi, profil lulusan, mata pelajaran, ekstrakurikuler, guru, prestasi, galeri) | FR-003 |
 | GET | `/profil` · `/kurikulum` · `/ambulans` (apex saja) | `site.profile` · `site.curriculum` · `site.ambulance` | `ContentPage` | `page.view = 'profile'` (profil, dengan `staff[]`) atau `'text'`: `title`, `lead`, `html`, `image` | — |
 | GET | `/halaman/{slug}` (apex saja) | `site.pages.show` | `ContentPage` | `page.view = 'text'`; `profil`, `kurikulum`, `ambulans` dialihkan 301 ke alamat pendeknya | — |
 | GET | `/fasilitas` · `/fasilitas/{slug}` (apex saja) | `site.facilities` · `site.facilities.show` | `ContentPage` | `'facilities'`: `items[]` · `'facility'`: satu fasilitas + `gallery[]` | — |
@@ -25,18 +27,18 @@
 | GET | `/galeri` · `/galeri/{slug}` (apex saja) | `site.albums` · `site.albums.show` | `ContentPage` | `'albums'`: `items[]` dengan `cover`, `count` · `'album'`: `photos[]` | — |
 | GET | `/agenda` (apex saja) | `site.events` | `ContentPage` | `'events'`: `upcoming[]`, `past[]` (maks. 50) | — |
 | GET | `/unduhan` (apex saja) | `site.downloads` | `ContentPage` | `'downloads'`: `items[]` | — |
-| GET | `/berita` | `site.news.index` · `unit.news.index` | `NewsIndex` | `posts[]`, `meta`, `filter.unit` | FR-004 |
-| GET | `/berita/halaman/{n}` | `site.news.page` · `unit.news.page` | `NewsIndex` | sama; `halaman/1` dialihkan 301 ke alamat tanpa nomor | FR-004 |
-| GET | `/berita/unit/{unit}[/halaman/{n}]` (apex saja) | `site.news.unit` · `site.news.unit.page` | `NewsIndex` | disaring per jenjang | FR-004 |
-| GET | `/berita/{slug}` | `site.news.show` · `unit.news.show` | `NewsShow` | `post` (HTML tersanitasi), `related[3]`, `latest[5]` (tanpa berita ini dan `related`); canonical ke domain utama | FR-004 |
-| GET | `/privasi` | `site.privacy` · `unit.privacy` | Blade | teks pengaturan sebagai Markdown; HTML mentah dibuang, tautan tidak aman ditolak | FR-009 |
+| GET | `/berita` · `/{jenjang}/berita` | `site.news.index` · `unit.news.index` | `NewsIndex` | `posts[]`, `meta`, `filter.unit` | FR-004 |
+| GET | `/berita/halaman/{n}` · `/{jenjang}/berita/halaman/{n}` | `site.news.page` · `unit.news.page` | `NewsIndex` | sama; `halaman/1` dialihkan 301 ke alamat tanpa nomor | FR-004 |
+| GET | `/berita/unit/{jenjang}[/halaman/{n}]` (apex saja) | `site.news.unit` · `site.news.unit.page` | `NewsIndex` | disaring per jenjang | FR-004 |
+| GET | `/berita/{slug}` · `/{jenjang}/berita/{slug}` | `site.news.show` · `unit.news.show` | `NewsShow` | `post` (HTML tersanitasi), `related[3]`, `latest[5]` (tanpa berita ini dan `related`); canonical ke domain utama | FR-004 |
+| GET | `/privasi` | `site.privacy` | Blade | teks pengaturan sebagai Markdown; HTML mentah dibuang, tautan tidak aman ditolak | FR-009 |
 | GET | `/spmb` (apex saja) | `site.spmb` | `SpmbPage` (dipilih dari alamat) | data halaman yang sama dengan beranda portal; hanya informasi, tanpa formulir | FR-011 |
 | GET | `/daftar` | `site.daftar` | — (302) | — | FR-011 |
-| GET | `/pratinjau/{token}` | `site.preview` · `unit.preview` | sesuai entitas | data situs seandainya revisi disetujui (`preview: true`; diterapkan dalam transaksi lalu di-rollback); `X-Robots-Tag: noindex`, tanpa cache | FR-023 |
+| GET | `/pratinjau/{token}` | `site.preview` | sesuai entitas | data situs seandainya revisi disetujui (`preview: true`; diterapkan dalam transaksi lalu di-rollback); `X-Robots-Tag: noindex`, tanpa cache | FR-023 |
 | GET | `/sitemap.xml` | `site.sitemap` | XML | — | FR-006 |
 | GET | `/robots.txt` | `site.robots` | teks | — | FR-006 |
-| GET | `/manifest.webmanifest` | `site.manifest` · `unit.manifest` | JSON (`application/manifest+json`) | nama dan warna sesuai host | ADR-008 |
-| GET | `/luring` | `site.offline` · `unit.offline` | Blade berdiri sendiri, `noindex` | alamat, telepon, WhatsApp dari pengaturan | ADR-008 |
+| GET | `/manifest.webmanifest` | `site.manifest` | JSON (`application/manifest+json`) | nama dan warna yayasan | ADR-008, ADR-009 |
+| GET | `/luring` | `site.offline` | Blade berdiri sendiri, `noindex` | alamat, telepon, WhatsApp dari pengaturan | ADR-008 |
 | GET | `/up` | — | teks | Health check bawaan + cek DB | FR-034 |
 | POST | `/csp-report` | `site.csp-report` | — | Laporan CSP (204) | SEC-023 |
 
@@ -57,7 +59,7 @@ type SpmbState = { status: 'open' | 'soon' | 'closed'; periodLabel: string | nul
 type ResponsiveImage = { src: string; srcset: string; width: number; height: number; alt: string; lqip: string | null };
 ```
 
-Data halaman publik juga memuat `heroSlides[]` (dengan `image`, `imageMobile`, dan `link`), `programs[]`, `facilities[]`, `news[]` (9 terbaru; `unit: null` = berita yayasan; di host unit hanya berita unit itu), `spmbSteps[]`, dan `images` per unit; tiap foto berupa `ResponsiveImage | null` dari media library.
+Data halaman publik juga memuat `heroSlides[]` (dengan `image`, `imageMobile`, dan `link`), `programs[]`, `facilities[]`, `news[]` (9 terbaru; `unit: null` = berita yayasan; di halaman jenjang hanya berita unit itu), `spmbSteps[]`, dan `images` per unit; tiap foto berupa `ResponsiveImage | null` dari media library.
 
 Isi yang dapat disunting admin (rancangan portal dinamis §5): `sections` (judul, paragraf, foto, `hidden` per kunci seksi; juga `units[].sections`), `ribbon[]`, `curriculum[]`, `videos[]`, `partners` (`ptn`, `industri`, `strategis`), `leaders[]`, `chairman`, `sambutanPhotos[0..2]` (foto tambahan seksi "Tentang"), `achievements[3]`, `gallery[8]`, `events[3]`, `downloads[]`, `pages[]` (slug dan judul halaman terbit), dan `nav` (`profil`, `fasilitas`, `galeri`: menu yang tujuannya berisi).
 

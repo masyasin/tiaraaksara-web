@@ -10,8 +10,8 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 /**
  * Bentuk `ResponsiveImage` (05 §2.1) untuk satu berkas media library.
  *
- * URL dikirim relatif akar (`/storage/...`): payload yang sama dipakai di
- * subdomain unit, dan CSP `img-src 'self'` memblokir URL absolut ke host lain.
+ * URL dikirim relatif akar (`/storage/...`): CSP `img-src 'self'` memblokir
+ * URL absolut ke host lain.
  */
 final class ResponsiveImageData
 {

@@ -1,6 +1,6 @@
 # TIARA-WEB — Paket Dokumen AI Agent
 
-**Proyek:** Portal & situs unit Sekolah Islam Tiara Aksara (`tiaraaksara.sch.id` + 6 subdomain)
+**Proyek:** Portal & situs unit Sekolah Islam Tiara Aksara (`tiaraaksara.sch.id`; tiap jenjang di `/{alamat}`, ADR-009)
 **Versi dokumen:** 2.0 · 25 November 2026
 **Penyusun:** R&D PT Sintech
 **Pembaca:** engineer Sintech, Claude Code / AI coding agent, perwakilan yayasan
@@ -55,7 +55,7 @@ Satu konsep = satu sumber kebenaran. Dokumen lain hanya **merujuk** (tabel di 04
 ## Asumsi Utama (berlaku sampai dibatalkan di 12-OPEN-QUESTIONS)
 
 1. Shared hosting cPanel menyediakan **PHP 8.5** (EasyApache 4 sudah menyediakan `ea-php85`), **MariaDB ≥ 10.11 LTS**, SSH (jailshell), cron, dan ekstensi GD dengan WebP (Q-01).
-2. DNS & subdomain `tiaraaksara.sch.id` dikelola di cPanel yang sama (Q-02).
+2. DNS & subdomain (`www`, `admin`) `tiaraaksara.sch.id` dikelola di cPanel yang sama (Q-02).
 3. Aplikasi SPMB terpisah tersedia di alamat tetap (usulan `https://spmb.tiaraaksara.sch.id`) dan menerima parameter `unit` (Q-03).
 4. Pengedit konten: humas yayasan (semua unit) dan 1–2 admin per unit (Q-04).
 5. Volume: ≤ 25 akun admin, puncak ≤ 5.000 kunjungan/hari saat SPMB dibuka.

@@ -44,6 +44,8 @@ export type UnitFaq = { q: string; a: string };
 
 export type Unit = {
     id: UnitId;
+    /** Segmen alamatnya di domain utama, mis. `sd` (03 ADR-009). */
+    path: string;
     short: string;
     name: string;
     full: string;

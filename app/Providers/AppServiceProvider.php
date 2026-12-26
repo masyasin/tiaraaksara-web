@@ -6,6 +6,7 @@ use App\Domain\Access\Support\LoginLockout;
 use App\Domain\Audit\Listeners\AuthEventSubscriber;
 use App\Domain\Content\Models\ContentRevision;
 use App\Domain\Content\Services\WebAppIdentity;
+use App\Domain\Content\SiteContext;
 use App\Models\User;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login as LoginEvent;
@@ -70,11 +71,11 @@ class AppServiceProvider extends ServiceProvider
         Event::subscribe(AuthEventSubscriber::class);
         User::updated(fn (User $user) => app(AuthEventSubscriber::class)->handleUserUpdated($user));
 
-        // PWA (ADR-008): tag pemasangan di <head> mengikuti host yang dirender.
+        // PWA (ADR-008): tag di <head> mengikuti jenjang halaman yang dirender.
         View::composer('site', function (ViewContract $view): void {
-            $unit = request()->route('unit');
+            $context = request()->attributes->get(SiteContext::class);
 
-            $view->with('webApp', app(WebAppIdentity::class)->for(is_string($unit) ? $unit : null));
+            $view->with('webApp', app(WebAppIdentity::class)->for($context instanceof SiteContext ? $context->unit : null));
         });
     }
 }

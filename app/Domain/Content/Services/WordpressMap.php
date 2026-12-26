@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Content\Services;
 
 use App\Domain\Content\Enums\AlbumCategory;
+use App\Domain\Content\SiteContext;
 
 /**
  * Peta alamat dan halaman situs lama ke struktur baru (rancangan portal §9).
@@ -61,7 +62,7 @@ final class WordpressMap
         'TKQ' => 'tkq',
     ];
 
-    /** @var array<string, string> slug halaman lama => slug unit (subdomain) */
+    /** @var array<string, string> slug halaman lama => slug unit */
     private const UNIT_PAGES = [
         'tkq-tiara-aksara' => 'tkq',
         'tkit-tiara-aksara' => 'tkit',
@@ -114,10 +115,10 @@ final class WordpressMap
      *
      * @param  list<string>  $publishedFacilities  slug fasilitas terbit
      */
-    public static function target(string $slug, string $domain, array $publishedFacilities): ?string
+    public static function target(string $slug, array $publishedFacilities): ?string
     {
         if (isset(self::UNIT_PAGES[$slug])) {
-            return 'https://'.self::UNIT_PAGES[$slug].'.'.$domain.'/';
+            return '/'.SiteContext::pathFor(self::UNIT_PAGES[$slug]);
         }
 
         if (isset(self::FACILITY_PAGES[$slug])) {

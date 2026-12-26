@@ -3,7 +3,7 @@
 | Istilah | Arti dalam proyek ini |
 |---|---|
 | **Yayasan** | Pengelola Sekolah Islam Tiara Aksara; pemilik situs |
-| **Unit** | Satu jenjang dengan subdomain sendiri: TKQ, TKIT, SDIT, SMPIT, SMKIT, Pesantren |
+| **Unit** | Satu jenjang dengan alamat sendiri di domain utama: TKQ, TKIT, SDIT, SMPIT, SMKIT, Pesantren |
 | **Portal** | Halaman utama yayasan di `tiaraaksara.sch.id` |
 | **TKQ** | Taman Kanak-kanak Al-Qur'an |
 | **TKIT / SDIT / SMPIT / SMKIT** | TK / SD / SMP / SMK Islam Terpadu |

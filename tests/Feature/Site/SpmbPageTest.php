@@ -28,20 +28,20 @@ it('menyajikan halaman Informasi SPMB di host apex dengan meta sendiri dan data 
         ->and((string) $response->headers->get('Cache-Control'))->toContain('private');
 });
 
-it('tidak menyajikan /spmb di host unit', function (): void {
+it('tidak menyajikan /spmb di bawah alamat jenjang', function (): void {
     /** @var TestCase $this */
     Unit::factory()->create(['slug' => 'sdit', 'is_active' => true, 'sort_order' => 0]);
 
-    $this->get('http://sdit.'.(string) config('tiara.domain').'/spmb')->assertNotFound();
+    $this->get('http://'.(string) config('tiara.domain').'/sd/spmb')->assertNotFound();
 });
 
-it('memasukkan /spmb ke sitemap apex saja', function (): void {
+it('memasukkan /spmb ke sitemap sekali, tanpa salinan per jenjang', function (): void {
     /** @var TestCase $this */
     $domain = (string) config('tiara.domain');
     Unit::factory()->create(['slug' => 'sdit', 'is_active' => true, 'sort_order' => 0]);
 
-    expect((string) $this->get('http://'.$domain.'/sitemap.xml')->getContent())
-        ->toContain('<loc>http://'.$domain.'/spmb</loc>')
-        ->and((string) $this->get('http://sdit.'.$domain.'/sitemap.xml')->getContent())
-        ->not->toContain('/spmb');
+    $sitemap = (string) $this->get('http://'.$domain.'/sitemap.xml')->getContent();
+
+    expect($sitemap)->toContain('<loc>http://'.$domain.'/spmb</loc>')
+        ->and($sitemap)->not->toContain('/sd/spmb');
 });

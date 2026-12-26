@@ -49,8 +49,8 @@ describe('alamat berita', () => {
     it('berupa segmen, halaman pertama tanpa nomor', () => {
         expect(newsPath(null, 1)).toBe('/berita');
         expect(newsPath(null, 3)).toBe('/berita/halaman/3');
-        expect(newsPath('sdit', 1)).toBe('/berita/unit/sdit');
-        expect(newsPath('sdit', 2)).toBe('/berita/unit/sdit/halaman/2');
+        expect(newsPath('sdit', 1)).toBe('/berita/unit/sd');
+        expect(newsPath('sdit', 2)).toBe('/berita/unit/sd/halaman/2');
     });
 });
 
@@ -81,12 +81,12 @@ describe('Daftar berita', () => {
         render(<NewsIndex view="portal" data={index({ filter: { unit: 'sdit' } })} />);
 
         const chips = screen.getByRole('navigation', { name: 'Saring berita per jenjang' });
-        expect(hrefs(chips)).toEqual(['/berita', ...units.map((u) => `/berita/unit/${u.id}`)]);
+        expect(hrefs(chips)).toEqual(['/berita', ...units.map((u) => `/berita/unit/${u.path}`)]);
         expect(within(chips).getByRole('link', { name: 'SDIT' })).toHaveAttribute('aria-current', 'page');
         expect(within(chips).getByRole('link', { name: 'Semua' })).not.toHaveAttribute('aria-current');
     });
 
-    it('subdomain jenjang: tanpa chip, ada jalan ke berita semua jenjang', () => {
+    it('halaman jenjang: tanpa chip, ada jalan ke berita semua jenjang', () => {
         render(<NewsIndex view="sdit" data={index({ filter: { unit: 'sdit' } })} />);
 
         expect(screen.queryByRole('navigation', { name: 'Saring berita per jenjang' })).not.toBeInTheDocument();
@@ -94,7 +94,7 @@ describe('Daftar berita', () => {
         expect(screen.getByRole('link', { name: 'Lihat berita semua jenjang' }).getAttribute('href')).toMatch(/\/berita$/);
         // "Beranda" ada di menu atas dan di menu ponsel; keduanya ke beranda jenjang ini.
         for (const home of screen.getAllByRole('link', { name: 'Beranda' })) {
-            expect(home.getAttribute('href')).toMatch(/\/\/sdit\./);
+            expect(home.getAttribute('href')).toBe('/sd');
         }
     });
 
@@ -102,8 +102,8 @@ describe('Daftar berita', () => {
         render(<NewsIndex view="portal" data={index({ filter: { unit: 'sdit' }, meta: { page: 2, lastPage: 3, total: 30 } })} />);
 
         const pages = screen.getByRole('navigation', { name: 'Halaman berita' });
-        expect(within(pages).getByRole('link', { name: /Lebih baru/ })).toHaveAttribute('href', '/berita/unit/sdit');
-        expect(within(pages).getByRole('link', { name: /Lebih lama/ })).toHaveAttribute('href', '/berita/unit/sdit/halaman/3');
+        expect(within(pages).getByRole('link', { name: /Lebih baru/ })).toHaveAttribute('href', '/berita/unit/sd');
+        expect(within(pages).getByRole('link', { name: /Lebih lama/ })).toHaveAttribute('href', '/berita/unit/sd/halaman/3');
         expect(pages).toHaveTextContent('Halaman 2 dari 3');
     });
 
@@ -135,7 +135,7 @@ describe('Detail berita', () => {
         expect(screen.getByText('25 Desember 2026', { selector: 'article time' })).toHaveAttribute('datetime', article.publishedAt);
         const tags = within(screen.getByRole('list', { name: 'Jenjang terkait' })).getAllByRole('link');
         expect(tags.map((a) => a.textContent)).toEqual(['SDIT', 'TKIT']);
-        expect(tags[0]).toHaveAttribute('href', '/berita/unit/sdit');
+        expect(tags[0]).toHaveAttribute('href', '/berita/unit/sd');
         expect(screen.getByText('lomba').tagName).toBe('STRONG');
         expect(screen.getByRole('link', { name: /Kabar Lain/ })).toHaveAttribute('href', '/berita/lain');
         expect(screen.getByRole('link', { name: 'Semua berita' })).toHaveAttribute('href', '/berita');
@@ -175,10 +175,10 @@ describe('Menu atas di halaman berita', () => {
         expect(screen.getByRole('button', { name: 'Buka menu' })).toBeInTheDocument();
     });
 
-    it('subdomain jenjang: menunya menuju bagian halaman jenjang itu', () => {
+    it('halaman jenjang: menunya menuju bagian halaman jenjang itu', () => {
         render(<NewsIndex view="sdit" data={index({ filter: { unit: 'sdit' } })} />);
 
-        expect(hrefs(nav())).toEqual(expect.arrayContaining(['/#profil', '/#program', '/berita']));
+        expect(hrefs(nav())).toEqual(expect.arrayContaining(['/sd#profil', '/sd#program', '/sd/berita']));
     });
 });
 

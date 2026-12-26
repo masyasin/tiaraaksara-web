@@ -11,8 +11,9 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Resolusi host situs (03 §5): apex = portal, subdomain unit dikenal = unit,
- * www & slug tidak dikenal = 301 ke apex dengan path/query tetap, admin
+ * Resolusi alamat situs (03 §5, ADR-009): di domain utama, segmen pertama
+ * `/sd` dsb. menandai halaman jenjang, selain itu portal. Subdomain (termasuk
+ * alamat jenjang lama dan www) 301 ke padanannya di domain utama; admin
  * dilewatkan ke panel Filament. Host di luar TIARA_DOMAIN tidak diberi konteks
  * dan ditolak TrustHosts.
  */
@@ -27,37 +28,40 @@ final class ResolveSiteContext
             return $next($request);
         }
 
-        if ($host === 'www.'.$domain) {
-            return $this->redirectToApex($request, $domain);
-        }
-
         if ($host === $domain) {
-            $this->bind($request, SiteContext::portal());
+            $slug = SiteContext::slugForPath((string) $request->segment(1));
+            $this->bind($request, $slug === null ? SiteContext::portal() : SiteContext::unit($slug));
 
             return $next($request);
         }
 
         if (str_ends_with($host, '.'.$domain)) {
-            $slug = substr($host, 0, -strlen('.'.$domain));
-            $units = config('tiara.units');
-
-            if (is_array($units) && array_key_exists($slug, $units)) {
-                $this->bind($request, SiteContext::unit($slug));
-
-                return $next($request);
-            }
-
-            return $this->redirectToApex($request, $domain);
+            return $this->redirectToApex($request, $domain, substr($host, 0, -strlen('.'.$domain)));
         }
 
         return $next($request);
     }
 
-    private function redirectToApex(Request $request, string $domain): RedirectResponse
+    /**
+     * Beranda dan berita subdomain jenjang lama pindah ke bawah path-nya;
+     * halaman lain (privasi, daftar, pratinjau) memang milik domain utama.
+     */
+    private function redirectToApex(Request $request, string $domain, string $subdomain): RedirectResponse
     {
-        $target = $request->getScheme().'://'.$domain.$request->getRequestUri();
+        $uri = $request->getRequestUri();
+        $path = $request->getPathInfo();
 
-        return redirect()->to($target, 301);
+        if (is_array(config('tiara.units.'.$subdomain))) {
+            $unit = '/'.SiteContext::pathFor($subdomain);
+
+            if ($path === '/') {
+                $uri = $unit.substr($uri, 1);
+            } elseif ($path === '/berita' || str_starts_with($path, '/berita/')) {
+                $uri = $unit.$uri;
+            }
+        }
+
+        return redirect()->to($request->getScheme().'://'.$domain.$uri, 301);
     }
 
     private function bind(Request $request, SiteContext $context): void

@@ -7,7 +7,7 @@ import { ChevronLeft, ChevronRight, Clock, House, Mail,MapPin, Menu, MessageCirc
 import { site, waLink } from '@/data/site';
 import { unitById, units } from '@/data/units';
 import { judul } from '@/lib/judul';
-import { brochure, portalPath, sitePages, type NavItem } from '@/lib/pages';
+import { brochure, sitePages, type NavItem } from '@/lib/pages';
 import { hrefFor, scrollToId, type View } from '@/lib/routing';
 import { warnaTerbaca } from '@/lib/contrast';
 import { sectionOf } from '@/lib/sections';
@@ -337,7 +337,7 @@ export function EnrollPanel({ theme, unitName, unit, image }: { theme: Theme; un
     const year = periodYear(spmb.periodLabel).slice(0, 4);
     const msg = `Assalamu'alaikum, saya ingin informasi ${['SPMB', year, unitName].filter(Boolean).join(' ')}.`;
     const section = sectionOf(sections, 'spmb');
-    const file = brochure(unit, unit);
+    const file = brochure(unit);
 
     if (!section) return null;
 
@@ -442,7 +442,7 @@ export function Footer({ theme, view }: { theme: Theme; view: View }) {
                 <nav aria-label="Halaman" className="border-t border-white/10">
                     <ul className="wrap flex flex-wrap gap-x-6 py-3 text-[15px]">
                         {pages.map((p) => (
-                            <li key={p.id}><a href={portalPath(view, p.path)} className="inline-flex min-h-[44px] items-center text-white/75 transition-colors hover:text-white">{p.label}</a></li>
+                            <li key={p.id}><a href={p.path} className="inline-flex min-h-[44px] items-center text-white/75 transition-colors hover:text-white">{p.label}</a></li>
                         ))}
                     </ul>
                 </nav>

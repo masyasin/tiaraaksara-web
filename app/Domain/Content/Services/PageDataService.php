@@ -21,6 +21,7 @@ use App\Domain\Content\Models\Post;
 use App\Domain\Content\Models\SiteSetting as Setting;
 use App\Domain\Content\Models\Staff;
 use App\Domain\Content\Models\Testimonial;
+use App\Domain\Content\SiteContext;
 use App\Models\Unit;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -897,6 +898,7 @@ final class PageDataService
     {
         return [
             'id' => $unit->slug,
+            'path' => SiteContext::pathFor((string) $unit->slug),
             'short' => $unit->short_name,
             'name' => $unit->name,
             'full' => $unit->full_name,

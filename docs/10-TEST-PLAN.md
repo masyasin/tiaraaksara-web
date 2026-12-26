@@ -10,7 +10,7 @@
 | Filament | Pest 4 + helper uji Livewire/Filament (`livewire()` pada Resource page) | Form, aksi, Policy, scope, alur persetujuan | Setiap push |
 | Unit (TS) | Vitest + Testing Library | Tema, `RegisterButton`, komponen kunci | Setiap push |
 | E2E | Playwright (Chromium + WebKit, 390 & 1440 px) | 7 halaman publik, tombol Daftar, tema gelap, reduced motion, alur admin utama, CSP tanpa pelanggaran | PR ke `main` & nightly staging |
-| Aksesibilitas | `@axe-core/playwright` | 7 host publik kedua tema + 4 halaman admin | PR ke `main` |
+| Aksesibilitas | `@axe-core/playwright` | beranda + 6 halaman jenjang kedua tema + 4 halaman admin | PR ke `main` |
 | Visual | Screenshot Playwright (ambang 0,2%) | Hero tiap unit vs prototipe | PR ke `main` |
 | Performa | Lighthouse CI mobile | Portal, SDIT, Pesantren, berita | Nightly staging |
 | Beban | k6 di staging Hetzner | 50 request/detik ke halaman cache 2 menit | Sekali sebelum go-live |
@@ -36,7 +36,7 @@
 | ID | Skenario | Langkah | Hasil diharapkan | Rujukan |
 |---|---|---|---|---|
 | UAT-01 | Orang tua membuka portal di HP | Buka `tiaraaksara.sch.id` di Android 4G | Hero tampil < 3 detik, 6 jenjang terlihat, tanpa scroll horizontal | FR-002, NFR-003 |
-| UAT-02 | Pindah ke halaman unit | Ketuk kartu SDIT | `sdit.tiaraaksara.sch.id` bertema biru | FR-001, FR-003 |
+| UAT-02 | Pindah ke halaman unit | Ketuk kartu SDIT | `tiaraaksara.sch.id/sd` bertema biru | FR-001, FR-003 |
 | UAT-03 | Daftar dari halaman unit | Tekan "Daftar di SDIT Tiara Aksara" | Tiba di formulir SDIT aplikasi SPMB; klik tercatat di dashboard | FR-011 |
 | UAT-04 | Daftar dari portal | Header "Daftar" → pilih SMKIT | Tiba di formulir SMKIT | FR-011 |
 | UAT-05 | SPMB unit ditutup | Admin set TKQ "Ditutup", buka halaman TKQ | Tombol "Tanya panitia" ke WhatsApp TKQ | FR-012, BR-002 |

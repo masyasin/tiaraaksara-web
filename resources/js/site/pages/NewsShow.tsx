@@ -52,8 +52,8 @@ export function NewsShow({ view, post, related, latest }: { view: View; post: Ne
                     <ul aria-label="Jenjang terkait" className="mt-4 flex flex-wrap gap-2.5">
                         {post.units.map((id) => (
                             <li key={id}>
-                                {/* Saringan per jenjang hanya ada di portal; di subdomain menuju daftar jenjangnya. */}
-                                <a href={view === 'portal' ? newsPath(id, 1) : `${hrefFor(id)}berita`} className="chip !min-h-[44px] font-semibold">{unitById[id]?.short ?? id}</a>
+                                {/* Saringan per jenjang hanya ada di portal; di halaman jenjang menuju daftar jenjangnya. */}
+                                <a href={view === 'portal' ? newsPath(id, 1) : `${hrefFor(id)}/berita`} className="chip !min-h-[44px] font-semibold">{unitById[id]?.short ?? id}</a>
                             </li>
                         ))}
                     </ul>

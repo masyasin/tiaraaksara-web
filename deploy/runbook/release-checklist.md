@@ -6,7 +6,7 @@ Gate T-034 dan T-039 (09 §9). Setiap butir diisi **bukti** (keluaran perintah, 
 |---|---|---|---|
 | 1 | `APP_DEBUG=false`, `APP_ENV=production`, kunci unik tersimpan di password manager | `php artisan about --only=environment` | |
 | 2 | Uji `tests/Authorization` dan `tests/Feature/Security` hijau; Larastan, `composer audit`, `npm audit`, gitleaks bersih | CI pada commit yang dirilis | |
-| 3 | Header dan CSP sesuai 09 §8 di 9 host; SSL Labs ≥ A | `curl -sI https://<host>/`; ssllabs.com | |
+| 3 | Header dan CSP sesuai 09 §8 di apex, `www`, dan `admin`; SSL Labs ≥ A | `curl -sI https://<host>/`; ssllabs.com | |
 | 4 | Semua akun admin sudah MFA; tidak ada akun demo | panel → Pengguna | |
 | 5 | Backup terenkripsi berjalan, salinan di luar hosting, **uji restore sukses** | [backup-restore](backup-restore.md) | |
 | 6 | Manifest integritas terpasang; peringatan diuji | lihat di bawah | |
@@ -16,7 +16,7 @@ Gate T-034 dan T-039 (09 §9). Setiap butir diisi **bukti** (keluaran perintah, 
 | 10 | Kontak insiden terisi; tabletop dilakukan | [incident](incident.md) | |
 | 11 | Akses vendor terdokumentasi dan dapat dicabut | daftar akun dan kunci | |
 | 12 | Cron jalan; antrean, terbit terjadwal, retensi tercatat | `php artisan schedule:list`, Log aktivitas | |
-| 13 | Uptime monitor 8 host aktif | [maintenance](maintenance.md) | |
+| 13 | Uptime monitor 8 alamat aktif | [maintenance](maintenance.md) | |
 | 14 | Pratinjau tidak terindeks; staging ber-sandi dan `noindex` | `curl -sI` | |
 
 ## Uji integritas (butir 6)
@@ -46,7 +46,7 @@ Ulangi di tiap server: perilaku LiteSpeed dan Apache bisa berbeda.
 
 1. Rilis dengan `CSP_ENFORCE=false`.
 2. Selama 2 minggu, tinjau `storage/logs/csp-*.log` (disimpan 7 hari: tinjau minimal tiap minggu). Admin dipakai penuh: unggah foto, editor berita, persetujuan.
-3. Tidak ada pelanggaran sah → `CSP_ENFORCE=true`, [segel ulang cache](maintenance.md#segel-ulang-cache), jalankan E2E di 9 host.
+3. Tidak ada pelanggaran sah → `CSP_ENFORCE=true`, [segel ulang cache](maintenance.md#segel-ulang-cache), jalankan E2E di apex (termasuk enam halaman jenjang) dan `admin`.
 
 ## Pemindaian
 

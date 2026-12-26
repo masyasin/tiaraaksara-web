@@ -11,13 +11,15 @@ Pakai layanan pemantau **di luar hosting**. `/up` menjawab 200 hanya bila aplika
 ```text
 https://tiaraaksara.sch.id/up
 https://admin.tiaraaksara.sch.id/up
-https://tkq.tiaraaksara.sch.id/up
-https://tkit.tiaraaksara.sch.id/up
-https://sdit.tiaraaksara.sch.id/up
-https://smpit.tiaraaksara.sch.id/up
-https://smkit.tiaraaksara.sch.id/up
-https://pesantren.tiaraaksara.sch.id/up
+https://tiaraaksara.sch.id/tkq
+https://tiaraaksara.sch.id/tk
+https://tiaraaksara.sch.id/sd
+https://tiaraaksara.sch.id/smp
+https://tiaraaksara.sch.id/smk
+https://tiaraaksara.sch.id/daarel-allaamah
 ```
+
+Jenjang yang dinonaktifkan menjawab 301 ke beranda: lepas alamatnya dari monitor saat menonaktifkan.
 
 Tambahkan peringatan sertifikat kedaluwarsa < 14 hari dan perubahan DNS. Peringatan "5xx > 1% per 5 menit" (NFR-012) tidak bisa dipenuhi monitor luar; butuh analisis log hosting.
 

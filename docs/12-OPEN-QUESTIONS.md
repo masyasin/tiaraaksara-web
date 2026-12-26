@@ -7,7 +7,7 @@
 | ID | Pertanyaan | Untuk | Blocker untuk | Default sementara | Dampak bila berbeda |
 |---|---|---|---|---|---|
 | Q-01 | Spesifikasi hosting: **PHP 8.5** tersedia (path biner CLI untuk cron)? Versi MariaDB (≥ 10.11)? SSH, cron, GD+WebP, intl, sodium, `memory_limit`, disk? | IT yayasan / penyedia hosting | **T-002** | PHP 8.5, MariaDB 10.11, SSH ada | PHP 8.4 masih bisa (minimum paket backup); tanpa SSH → deploy FTPS + perintah lewat cron sekali jalan; MariaDB 10.6 → minta upgrade |
-| Q-02 | Siapa memegang DNS & cPanel `tiaraaksara.sch.id`? Bisa tambah 8 subdomain + AutoSSL? | IT yayasan | **T-005**, T-036 | Ya, di cPanel yang sama | Perlu akses registrar/Cloudflare |
+| Q-02 | Siapa memegang DNS & cPanel `tiaraaksara.sch.id`? Bisa tambah subdomain `www` & `admin` + AutoSSL? (ADR-009: jenjang tidak lagi butuh subdomain) | IT yayasan | **T-005**, T-036 | Ya, di cPanel yang sama | Perlu akses registrar/Cloudflare |
 | Q-03 | Aplikasi SPMB: URL produksi & staging, format parameter unit (`?unit=sdit`?) dan jalur (SMKIT/Pesantren), siapa pengelolanya, URL kebijakan privasinya | Pengelola aplikasi SPMB | **T-020**, T-027 | `https://spmb.tiaraaksara.sch.id/?unit={slug}` | Ubah `spmb.base_url`/`units.spmb_url`; tidak ada perubahan kode |
 | Q-04 | Siapa saja pengedit konten (humas, admin per unit, guru penulis)? Perlu four-eyes? | Humas / kepala unit | **T-021**, T-038 | Humas = admin_yayasan; 1 admin_unit per unit; editor opsional; four-eyes mati | Ubah akun & pengaturan |
 | Q-05 | Kontak resmi: telepon, WhatsApp panitia **per unit**, email, alamat, media sosial | Humas | **T-014**, T-037 | WA `6281287814227` untuk semua unit | Isi pengaturan & kolom unit |
@@ -17,7 +17,7 @@
 | Q-09 | Lokasi backup di luar hosting (S3-kompatibel milik Sintech/yayasan) & penanggung biaya | Sintech / yayasan | T-032 | Bucket S3-kompatibel Sintech | Ubah `.env` |
 | Q-10 | Apakah admin perlu tema visual kustom (bukan hanya warna)? | Humas | — | Tidak (tema bawaan Filament + warna yayasan) | Tambah pipeline Tailwind 4 khusus admin (ADR-006) |
 | Q-11 | Mode CSP admin: apakah seluruh komponen Filament 5 yang dipakai berjalan dengan mode CSP-safe Livewire 4? | Sintech R&D | T-004 | **Diputuskan 29 Nov 2026 (T-004):** belum kompatibel pada Filament 5.12.1 — `livewire.csp_safe=false`, `'unsafe-eval'` hanya di host admin; evaluasi ulang saat Filament mendukung | Bila kelak `csp_safe=true`, `'unsafe-eval'` otomatis hilang dari CSP admin (sudah dikodekan) |
-| Q-12 | Impor WordPress: semua berita atau hanya 2 tahun terakhir? Halaman lama mana yang dipetakan ke unit? | Humas | T-031 | Semua berita; halaman unit lama → subdomain | Filter impor |
+| Q-12 | Impor WordPress: semua berita atau hanya 2 tahun terakhir? Halaman lama mana yang dipetakan ke unit? | Humas | T-031 | Semua berita; halaman unit lama → alamat jenjang | Filter impor |
 | Q-13 | Target tanggal go-live (idealnya ≥ 2 minggu sebelum SPMB dibuka) | Yayasan | T-039 | Minggu ke-7 sejak mulai | Jadwal |
 | Q-14 | Formulir berlangganan newsletter (ditemukan di beranda live `tiaraaksara.sch.id`, belum ada di TASKS.md/SRS): apakah tetap dibutuhkan di situs baru? Perlu migrasi `newsletter_subscribers`, route, controller, dan kebijakan privasi/consent — bukan tampilan semata | Humas / yayasan | — | Tidak dikerjakan di T-024 (di luar scope "tampilan"); ditahan sampai ada keputusan & task tersendiri | Bila "ya": tambah task baru (migrasi + endpoint + rate limit + consent), bukan bagian T-024 |
 
