@@ -19,7 +19,7 @@ const belumSesuai = () =>
 
 describe('Judul huruf besar-kecil', () => {
     it('beranda, termasuk isi yang diketik pengelola dengan huruf kecil', () => {
-        site.heroSlides = [{ title: 'belajar dengan adab', body: 'Isi', image: null, link: null }];
+        site.heroSlides = [{ title: 'belajar dengan adab', body: 'Isi', image: null, imageMobile: null, link: null }];
         site.news = [{ slug: 'siswa-juara', unit: null, t: 'siswa juara lomba di tangerang', d: 'Ringkasan', image: null }];
         site.programs = [{ t: 'kreativitas seni', items: ['a'], image: null }];
         site.facilities = [{ name: 'ruang kelas', image: null }];
@@ -28,7 +28,7 @@ describe('Judul huruf besar-kecil', () => {
         render(<Portal />);
 
         expect(belumSesuai()).toEqual([]);
-        expect(screen.getByRole('heading', { level: 1 })).toHaveAccessibleName('Belajar dengan Adab');
+        expect(screen.getByRole('heading', { level: 2, name: 'Belajar dengan Adab' })).toBeInTheDocument();
         // Judul yang tidak memakai elemen heading.
         for (const teks of ['Kreativitas Seni', 'Ruang Kelas', 'Lokasi Strategis', 'Program Akademik', 'Program Khusus']) {
             expect(screen.getByText(teks)).toBeInTheDocument();

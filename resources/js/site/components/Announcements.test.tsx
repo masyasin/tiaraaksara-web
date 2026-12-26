@@ -176,6 +176,9 @@ describe('teks berjalan', () => {
 
         // getByRole mengabaikan salinan yang `aria-hidden`.
         expect(screen.getByRole('link', { name: 'Libur semester' })).toHaveAttribute('href', '/agenda');
+        // Tanpa garis bawah tetap (permintaan engineer); garisnya muncul saat disorot atau difokus.
+        expect(screen.getByRole('link', { name: 'Libur semester' })).not.toHaveClass('underline');
+        expect(screen.getByRole('link', { name: 'Libur semester' })).toHaveClass('hover:underline', 'focus-visible:underline');
         expect(screen.getByRole('region', { name: 'Pengumuman' })).toHaveTextContent('Rapor hari Sabtu');
         expect(screen.queryByText('Lewat')).toBeNull();
         const salinan = screen.getAllByText('Rapor hari Sabtu')[1]!.closest('[aria-hidden="true"]');

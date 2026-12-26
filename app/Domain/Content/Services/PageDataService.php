@@ -47,12 +47,12 @@ final class PageDataService
      * sama untuk portal maupun tiap unit.
      */
     private const PORTAL_THEME = [
-        'brand' => '#0E7C84',
-        'deep' => '#0D4C60',
-        'accent' => '#0F848C',
-        'soft' => '#E6F7F9',
-        'brand_dark' => '#4FC4C7',
-        'soft_dark' => '#11282E',
+        'brand' => '#0764B0',
+        'deep' => '#074B83',
+        'accent' => '#2695F2',
+        'soft' => '#E2F1FD',
+        'brand_dark' => '#6EBEFB',
+        'soft_dark' => '#102637',
         'night' => false,
     ];
 
@@ -60,7 +60,7 @@ final class PageDataService
 
     private const GLOBAL_PAPER = '255 255 255';
 
-    private const GLOBAL_INK = '20 45 53';
+    private const GLOBAL_INK = '18 41 64';
 
     /**
      * @param  string|null  $unit  slug host unit; `null` = portal
@@ -719,7 +719,7 @@ final class PageDataService
     /**
      * `link` = tombol kedua slide; `null` bila tautan atau labelnya kosong.
      *
-     * @return list<array{title: string, body: string, image: array<string, mixed>|null, link: array{url: string, label: string}|null}>
+     * @return list<array{title: string, body: string, image: array<string, mixed>|null, imageMobile: array<string, mixed>|null, link: array{url: string, label: string}|null}>
      */
     private function heroSlides(): array
     {
@@ -729,6 +729,7 @@ final class PageDataService
                 'title' => (string) $block->title,
                 'body' => (string) $block->body,
                 'image' => $this->blockImage($block),
+                'imageMobile' => $this->blockImage($block, MediaCollection::BLOCK_IMAGE_MOBILE),
                 'link' => self::safeLink((string) $block->link_url) === '' || (string) $block->link_label === ''
                     ? null
                     : ['url' => (string) $block->link_url, 'label' => (string) $block->link_label],
@@ -761,11 +762,11 @@ final class PageDataService
     /**
      * @return array<string, mixed>|null
      */
-    private function blockImage(ContentBlock $block): ?array
+    private function blockImage(ContentBlock $block, string $collection = MediaCollection::BLOCK_IMAGE): ?array
     {
         return ResponsiveImageData::from(
-            $block->getFirstMedia(MediaCollection::BLOCK_IMAGE),
-            $block->widthsFor(MediaCollection::BLOCK_IMAGE),
+            $block->getFirstMedia($collection),
+            $block->widthsFor($collection),
         );
     }
 

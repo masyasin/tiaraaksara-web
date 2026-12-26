@@ -3,14 +3,16 @@
  * Ditumpuk dalam satu kolom agar keduanya tidak pernah saling menindih, dan di
  * z-30 agar tertutup header/menu ponsel (z-40) serta popup pencarian.
  */
-import { ArrowUp, Clock, MessageCircleHeart } from 'lucide-react';
+import { ArrowUp, MessageCircleHeart, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { site, waLink } from '@/data/site';
 
-/** Sesudah ini tombol chat di ponsel menyusut jadi bulatan, supaya tidak menutupi isi. */
-const RINGKAS = 80;
 /** Sesudah ini tombol "kembali ke atas" berguna. */
 const JAUH = 500;
+/** Tanda "sudah disapa". `localStorage`, bukan cookie (SEC-021). */
+const SAPA_KEY = 'tiara_sapa';
+const SAPA_TUNDA = 2500;
+const SAPA_LAMA = 8000;
 
 function useScrollY(): number {
     const [y, setY] = useState(0);
@@ -26,6 +28,58 @@ function useScrollY(): number {
     return y;
 }
 
+function sudahDisapa(): boolean {
+    try {
+        return localStorage.getItem(SAPA_KEY) === '1';
+    } catch {
+        return false;
+    }
+}
+
+function tandaiDisapa(): void {
+    try {
+        localStorage.setItem(SAPA_KEY, '1');
+    } catch {
+        // Storage diblokir: sapaannya muncul lagi di halaman berikutnya.
+    }
+}
+
+/**
+ * Sapaan sekali: muncul sesaat setelah pengunjung melewati layar pertama, lalu
+ * hilang sendiri. Di layar pertama ia menutupi tombol slide.
+ */
+function useSapaan(aktif: boolean) {
+    const [tampil, setTampil] = useState(false);
+    const [tahan, setTahan] = useState(false);
+
+    useEffect(() => {
+        if (!aktif || sudahDisapa()) return;
+
+        let id = 0;
+        const coba = () => {
+            // Popup pengumuman (dialog modal) menutupi halaman; tunggu sampai ditutup.
+            if (document.querySelector('dialog[open]')) {
+                id = window.setTimeout(coba, SAPA_TUNDA);
+                return;
+            }
+            tandaiDisapa();
+            setTampil(true);
+        };
+        id = window.setTimeout(coba, SAPA_TUNDA);
+
+        return () => window.clearTimeout(id);
+    }, [aktif]);
+
+    useEffect(() => {
+        if (!tampil || tahan) return;
+        const id = window.setTimeout(() => setTampil(false), SAPA_LAMA);
+
+        return () => window.clearTimeout(id);
+    }, [tampil, tahan]);
+
+    return { tampil, setTahan, tutup: () => setTampil(false) };
+}
+
 function keAtas() {
     const kurangiGerak = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     window.scrollTo({ top: 0, behavior: kurangiGerak ? 'auto' : 'smooth' });
@@ -35,8 +89,10 @@ function keAtas() {
 
 export function FloatingActions({ about = 'Tiara Aksara' }: { about?: string }) {
     const y = useScrollY();
-    const { whatsapp, hours } = site.contact;
-    const ringkas = y > RINGKAS;
+    const { whatsapp } = site.contact;
+    const lewatLayarPertama = y > JAUH;
+    const sapaan = useSapaan(!!whatsapp && lewatLayarPertama);
+    const href = waLink(`Assalamu'alaikum, saya ingin bertanya tentang ${about}.`);
 
     return (
         <div
@@ -44,7 +100,7 @@ export function FloatingActions({ about = 'Tiara Aksara' }: { about?: string }) 
             className="pointer-events-none fixed right-4 z-30 flex flex-col items-end gap-3 print:hidden"
             style={{ bottom: 'calc(16px + env(safe-area-inset-bottom))' }}
         >
-            {y > JAUH && (
+            {lewatLayarPertama && (
                 <button
                     type="button"
                     onClick={keAtas}
@@ -54,29 +110,31 @@ export function FloatingActions({ about = 'Tiara Aksara' }: { about?: string }) 
                     <ArrowUp size={20} aria-hidden />
                 </button>
             )}
-            {whatsapp && (
-                <a
-                    href={waLink(`Assalamu'alaikum, saya ingin bertanya tentang ${about}.`)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`chat-fab pointer-events-auto flex max-w-[calc(100vw-2rem)] items-center rounded-full p-1.5 text-head motion-safe:animate-[enter_.4s_ease-out] sm:gap-3 sm:pr-6 ${ringkas ? '' : 'gap-3 pr-6'}`}
+            {whatsapp && sapaan.tampil && lewatLayarPertama && (
+                <div
+                    className="chat-sapa pointer-events-auto motion-safe:animate-[enter_.4s_ease-out]"
+                    onPointerEnter={() => sapaan.setTahan(true)}
+                    onPointerLeave={() => sapaan.setTahan(false)}
+                    onFocus={() => sapaan.setTahan(true)}
+                    onBlur={() => sapaan.setTahan(false)}
                 >
-                    <span className="relative grid h-12 w-12 flex-none place-items-center">
-                        <span aria-hidden className="chat-halo absolute inset-0 rounded-full" />
-                        <span className="chat-badge relative grid h-full w-full place-items-center rounded-full text-white">
-                            <MessageCircleHeart size={24} strokeWidth={1.8} aria-hidden />
-                        </span>
+                    <a href={href} target="_blank" rel="noopener noreferrer" className="block py-3 pl-4 pr-11">
+                        <span className="block text-[14px] font-bold leading-tight text-head">Assalamu&apos;alaikum</span>
+                        <span className="mt-1 block text-[13px] leading-snug text-ink/75">Ada yang bisa kami bantu?</span>
+                        <span className="sr-only"> (membuka WhatsApp di tab baru)</span>
+                    </a>
+                    <button type="button" aria-label="Tutup sapaan" onClick={sapaan.tutup} className="absolute right-0 top-0 grid h-11 w-11 place-items-center rounded-full text-muted hover:text-head">
+                        <X size={15} aria-hidden />
+                    </button>
+                </div>
+            )}
+            {whatsapp && (
+                <a href={href} target="_blank" rel="noopener noreferrer" className="chat-fab pointer-events-auto motion-safe:animate-[enter_.4s_ease-out]">
+                    <span aria-hidden className="chat-halo absolute inset-0 rounded-full" />
+                    <span className="chat-badge absolute inset-0 grid place-items-center rounded-full text-white">
+                        <MessageCircleHeart size={28} strokeWidth={1.8} aria-hidden />
                     </span>
-                    <span className={ringkas ? 'max-sm:sr-only' : ''}>
-                        <span className="block text-[15px] font-bold leading-tight">Yuk, mulai percakapan</span>
-                        {hours && (
-                            <span className="mt-1 flex items-center gap-1.5 text-[12px] leading-tight text-muted">
-                                <Clock size={12} aria-hidden className="flex-none text-tint" />
-                                Aktif {hours}
-                            </span>
-                        )}
-                    </span>
-                    <span className="sr-only"> lewat WhatsApp (membuka tab baru)</span>
+                    <span className="sr-only">Chat kami lewat WhatsApp (membuka tab baru)</span>
                 </a>
             )}
         </div>

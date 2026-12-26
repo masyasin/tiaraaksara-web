@@ -13,7 +13,7 @@ use App\Models\Unit;
 final class WebAppIdentity
 {
     /** Token `--night` (07 §2.2): bidang malam portal. */
-    private const PORTAL_COLOR = '#07303A';
+    private const PORTAL_COLOR = '#0A3A5C';
 
     private const PORTAL_NAME = 'Tiara Aksara';
 

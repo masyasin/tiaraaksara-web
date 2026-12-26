@@ -18,7 +18,7 @@ Acuan visual: **prototipe v5.1 "Galeri terang"** (`prototype/`, read-only). Situ
 | Peran | Font | Ukuran (mobile → desktop) | Catatan |
 |---|---|---|---|
 | Display (H1 hero) | Plus Jakarta Sans 700 | 40 → 76 px, line-height 1.08, `-0.025em` | Per kata muncul berurutan (RevealWords) |
-| Judul hero portal | Plus Jakarta Sans 600 | ponsel 30–34, tablet 44, desktop 40–56 px, 1.2 | §3.1.1 |
+| Judul slide hero portal (bilah di bawah banner) | Plus Jakarta Sans 700 | 14–15 px, 1.35, maksimal 2 baris | §3.1.1; bannernya sudah memuat tulisan besar |
 | H2 seksi | Plus Jakarta Sans 700 | 30 → 48 px, 1.14 | Di tengah dengan bintang delapan; kiri bila berbagi baris dengan kendali |
 | H3 kartu | Plus Jakarta Sans 700 | 18 → 24 px | — |
 | Angka statistik | Plus Jakarta Sans 700 | 38 → 68 px | Di tengah kolom |
@@ -34,12 +34,13 @@ Semua warna diekspos sebagai triplet RGB agar bisa dipakai Tailwind `rgb(var(--b
 
 ```css
 :root {                      /* tema terang (default) */
-  --paper: 255 255 255;  --ink: 20 45 53;  --muted: 84 107 114;  --line: 221 235 238;
-  --surface: 242 249 250;  /* kartu/panel */
+  --paper: 255 255 255;  --ink: 18 41 64;  --muted: 83 102 123;  --line: 218 234 246;
+  --surface: 242 248 254;  /* kartu/panel */
+  --night: 10 58 92;       /* bidang gelap portal */
 }
 .dark {
-  --paper: 11 23 28;     --ink: 230 240 242; --muted: 158 180 186; --line: 34 55 62;
-  --surface: 18 34 40;
+  --paper: 11 21 33;     --ink: 230 238 247; --muted: 158 174 194; --line: 33 52 72;
+  --surface: 18 31 47;
 }
 .theme-scope {               /* per unit, §2.3 */
   --brand: var(--brand-light); --soft: var(--soft-light);
@@ -51,13 +52,13 @@ Semua warna diekspos sebagai triplet RGB agar bisa dipakai Tailwind `rgb(var(--b
 
 `--tint-light/-dark` dihitung `ThemeScope`: sama dengan `brand`/`brandDark` bila sudah ≥ 4,5:1 di atas `soft`/`softDark`, selain itu digeser bertahap menuju `deep` (terang) atau putih (gelap). Kertas lebih kontras daripada `soft`, jadi satu nilai aman di keduanya (NFR-007).
 
-`ThemeScope` menulis `--brand-light/-dark`, `--soft-light/-dark`, `--deep`, dan `--cta` (ujung terang tombol utama: `accentText` bila ada, selain itu `brand`) ke elemen pembungkus. Netralnya bernada teal. Token ini hanya untuk bundle situs; admin memakai tema Filament (§8).
+`ThemeScope` menulis `--brand-light/-dark`, `--soft-light/-dark`, `--deep`, dan `--cta` (ujung terang tombol utama: `accentText` bila ada, selain itu `brand`) ke elemen pembungkus. Netralnya bernada biru. Token ini hanya untuk bundle situs; admin memakai tema Filament (§8).
 
 ### 2.3 Tema Unit
 
 | Unit | brand | deep | accent | soft | brand-dark* | soft-dark* | Catatan |
 |---|---|---|---|---|---|---|---|
-| Portal | `#0E7C84` | `#0D4C60` | `#0F848C` | `#E6F7F9` | `#4FC4C7` | `#11282E` | Palet teal pilihan engineer |
+| Portal | `#0764B0` | `#074B83` | `#2695F2` | `#E2F1FD` | `#6EBEFB` | `#102637` | Biru langit dari poster referensi pengguna (26 Des 2026); menggantikan teal |
 | TKQ | `#0E6B63` | `#073E3A` | `#F2B84B` | `#ECF5F2` | `#51948F` | `#142725` | — |
 | TKIT | `#D6563A` | `#7A2A1B` | `#F6C445` | `#FCEEE6` | `#D9644A` | `#2A1A15` | Kontras brand di putih 4,0:1 → teks kecil & tombol pakai `#C54F35` (4,6:1) |
 | SDIT | `#1D5FA8` | `#0E2D56` | `#3EAE6A` | `#EAF1FA` | `#5C8CC0` | `#141E2B` | — |
@@ -86,7 +87,7 @@ Tema unit disimpan di `units.theme` (JSON hex) dan dikonversi ke triplet RGB di 
 
 ```text
 ┌───────────────────────── Navbar (transparan → solid saat gulir) ──── [Tema ☾] [Informasi SPMB ↗] ┐
-│ HERO "gerbang lengkung" di bidang malam: 3 slide (§3.1.1)                                 │
+│ HERO slider banner di bidang malam (§3.1.1)                                               │
 ├── Pita keunggulan (diam, petak 4/2 kolom) ────────────────────────────────────────────────┤
 │ ANGKA: 4 angka berhitung                                                                 │
 │ TENTANG: cerita yayasan, 1 foto lebar + 2 foto, kutipan → /profil   (engineer, 26 Des)    │
@@ -109,7 +110,7 @@ Tema unit disimpan di `units.theme` (JSON hex) dan dikonversi ke triplet RGB di 
 
 **Cerita yayasan dan sambutan ketua** (permintaan engineer, 26 Des 2026). "Tentang" (blok `section` `sambutan`): foto utama mendatar 3:2 dengan sudut daun, di bawahnya paling banyak dua foto 4:3 (satu saja: selebar kolom, 2:1); foto tambahan berasal dari baris kedua dan ketiga berkunci sama. "Sambutan ketua" (blok `section` `sambutan-ketua`): judul, kalimat sambutan besar, nama dan jabatan ketua, tautan "Baca sambutan lengkap" → `/profil`, dan foto lengkung berbingkai (foto seksi, atau foto ketua bila kosong); di ponsel foto di atas. Tanpa teks sambutan seksinya tidak dirender dan nama ketua tampil di bawah cerita yayasan seperti semula.
 
-**Angka:** tiap angka berupa kartu berlatar lembut dengan bintang delapan kecil dan warna sendiri, bergiliran: teal portal, lalu TKIT, SDIT, SMPIT (permintaan engineer, 25 Des 2026). Dua kolom di ponsel, empat mulai 1024 px.
+**Angka:** tiap angka berupa kartu berlatar lembut dengan bintang delapan kecil dan warna sendiri, bergiliran: biru portal, lalu TKIT, SDIT, SMPIT (permintaan engineer, 25 Des 2026). Dua kolom di ponsel, empat mulai 1024 px.
 
 **Butir alasan dan kurikulum** (permintaan engineer, 25 Des 2026): kartu rata dalam petak (ponsel 1 kolom, lalu 2; mulai 1024 px 3–5 kolom mengikuti jumlah butir). Ikon dipilih dari kata kunci judul (`lib/ikon.ts`) dan tidak berulang dalam satu daftar; judul tanpa kata kunci memakai ikon cadangan. Ikon tampil polos tanpa pembungkus. Warna kartu bergiliran seperti kartu angka: portal, TKIT, SDIT, SMPIT (`lib/warna.ts`). Pilar halaman jenjang memakai kartu yang sama; kartu programnya tetap putih dengan ikon berwarna bergiliran (SMKIT: singkatan kompetensi sebagai ganti ikon).
 
@@ -133,13 +134,15 @@ Beranda **tidak** punya panel pendaftaran (keputusan engineer, 25 Des 2026; pane
 
 #### 3.1.1 Hero slider dan navbar portal
 
-Menggantikan kolase tiga foto prototipe (keputusan engineer, 25 Des 2026).
+Menggantikan kolase tiga foto prototipe (keputusan engineer, 25 Des 2026), lalu hero "gerbang lengkung" diganti model kartu banner ("Model C", engineer, 26 Des 2026).
 
-- **Isi slide** mengikuti blok konten `hero` (04 §5.2): judul, kalimat, foto, dan tautan tombol kedua.
-- "Informasi SPMB" (tab baru, §4) tetap di tempat; tombol kedua mengikuti tautan tiap slide (`/#seksi` menggulir, selain itu tautan biasa; kosong = tidak ada tombol).
-- **Putaran** 6 dtk, digerakkan selesainya bilah progres. Tertahan saat teks disorot atau fokus papan ketik ada di dalamnya. Ada panah, penanda slide, jeda/putar, dan geser jari (≥ 48 px).
-- **Gerak dikurangi:** tidak berputar sendiri; pengunjung bisa menyalakannya, pergantian hanya fade.
-- **Ukuran:** judul terpanjang maksimal 3 baris; di 1366×700 kontrol slider terlihat tanpa menggulir. Di bawah 1024 px foto berada di atas teks, dan seluruh teks, tombol, serta kontrol berada di tengah mengikuti sumbu gerbang; di ponsel kedua tombol selebar sama dan bertumpuk (permintaan engineer, 25 Des 2026). Di bawah judul ada garis kecil berbintang khatam.
+- **Isi slide** mengikuti blok konten `hero` (04 §5.2): judul, kalimat, foto mendatar 1890×1063, foto tegak opsional 1063×1890 untuk ponsel, dan satu tautan. Foto tegak dipakai (di bawah 640 px) hanya bila **semua** slide memilikinya, supaya tinggi kartu tidak melompat.
+- **Susunan:** kartu banner di tengah (utuh, tanpa teks di atasnya), tetangganya mengintip miring di kiri-kanan, latar bercahaya dari salinan kecil foto aktif. Di bawahnya bilah kaca berisi judul (`h2`), kalimat, tautan slide, penanda, dan jeda; chip status SPMB dan usia yayasan. `h1` halaman adalah nama yayasan, hanya untuk pembaca layar.
+- "Informasi SPMB" di header. Di dalam slider tombolnya hanya muncul di bawah 640 px, karena header ponsel tidak memuatnya. Tautan slide mengikuti blok (`/#seksi` menggulir, selain itu tautan biasa; kosong = tidak ada).
+- **Putaran** 6 dtk, digerakkan selesainya bilah progres. Tertahan saat bilah disorot atau fokus papan ketik ada di dalam slider. Ada panah, penanda slide, jeda/putar, seret tetikus pada kartu, geser jari (≥ 48 px), dan klik kartu samping.
+- **Animasi:** pembukaan sekali, zoom pelan, kilau saat kartu tiba, latar "bernapas", teks bilah naik, kartu miring mengikuti kursor. **Tetap bergerak walaupun `prefers-reduced-motion: reduce`** (keputusan engineer, 26 Des 2026; pengecualian dari §6), sehingga tombol jeda wajib selalu ada. Selama popup terbuka gerak ditahan.
+- **Ukuran:** lebar kartu selebar isi halaman tetapi tidak lebih tinggi dari sisa layar; di 1366×700 bilah terlihat tanpa menggulir. Tidak ada gulir mendatar.
+- **Tanpa slide terbit:** bidang malam berisi nama yayasan dan dua tombol.
 - **Navbar:** tembus di atas hero, menjadi padat setelah digulir ≥ 24 px (tinggi tetap 80 px, tanpa blur). Menu portal: Profil, Jenjang, Fasilitas, Kegiatan, Berita; satu garis meluncur ke item yang disorot atau difokus.
 
 ### 3.2 Unit
@@ -173,8 +176,8 @@ Tautan unit memakai URL absolut subdomain (`https://sdit.tiaraaksara.sch.id`), d
 
 Pojok kanan bawah semua halaman publik (permintaan engineer, 25 Des 2026), di bawah header, menu ponsel, dan popup pencarian (z-30).
 
-- **Chat:** tombol pil "Yuk, mulai percakapan" + "Aktif {jam}" membuka WhatsApp di tab baru; pesan awalnya menyebut nama unit (portal: "Tiara Aksara"). Ikonnya balon chat berhati, bukan logo WhatsApp. Bentuknya kartu terang bergaris gradasi dengan lencana warna unit dan denyut halus (mati bila animasi dimatikan); di ponsel menyusut menjadi lencana sesudah digulir. Tidak ada penanda "online": jam layanan teks bebas, jadi situs tidak tahu apakah petugas sedang aktif. Nomor dari `contact.whatsapp`, jam dari `contact.hours` (pengaturan "Jam layanan"). Tanpa nomor, tombol tidak tampil; tanpa jam, baris "Aktif" tidak tampil.
-- **Ponsel:** setelah digulir lebih dari 80 px tombol chat menyusut menjadi bulatan agar tidak menutupi isi; teksnya tetap terbaca pembaca layar.
+- **Chat:** bulatan warna unit berikon balon chat berhati (bukan logo WhatsApp) dengan denyut halus (mati bila animasi dimatikan), membuka WhatsApp di tab baru; pesan awalnya menyebut nama unit (portal: "Tiara Aksara"). Nomor dari `contact.whatsapp`; tanpa nomor tidak tampil. Jam layanan tidak ditampilkan di sini (engineer, 26 Des 2026), tetap ada di footer.
+- **Sapaan sekali** (engineer, 26 Des 2026): 2,5 dtk setelah pengunjung menggulir lewat layar pertama (500 px) muncul balon "Assalamu'alaikum / Ada yang bisa kami bantu?" di atas tombol (di layar pertama ia menutupi tombol slide; bersembunyi bila kembali ke atas), hilang sendiri sesudah 8 dtk (tertahan selama disorot atau difokus), bisa ditutup, dan menuju WhatsApp bila diklik. Menunggu popup pengumuman ditutup. Sekali per peramban per situs, ditandai `localStorage('tiara_sapa')`, bukan cookie (SEC-021).
 - **Kembali ke atas:** muncul setelah digulir lebih dari 500 px, ditumpuk di atas tombol chat. Gulir halus (langsung bila `prefers-reduced-motion`), fokus pindah ke header.
 - Baris bawah footer diberi ruang agar tidak tertutup tombol.
 
@@ -223,14 +226,15 @@ Dialog 4 langkah di prototipe (`Registration.tsx`) **dihapus**. Komponen `Regist
 
 | Pola | Penerapan | Durasi/easing | `prefers-reduced-motion: reduce` |
 |---|---|---|---|
-| Hero masuk | Judul per kata, foto | 700–900 ms, `cubic-bezier(.2,.7,.2,1)`, stagger 70 ms | Fade 300 ms tanpa geser |
-| Hero slider | Ganti slide: tirai foto, judul naik per kata | 900 ms tirai, 700 ms kata; putaran 6 dtk | Tidak berputar sendiri; fade saja |
+| Hero masuk | Unit: judul per kata, foto. Portal: kartu naik, tetangga masuk dari samping | 700–1100 ms, `cubic-bezier(.22,.8,.2,1)` | Unit: fade 300 ms tanpa geser. Slider portal: tetap (§3.1.1) |
+| Hero slider | Ganti slide: kartu meluncur, teks bilah naik, kilau | 900 ms kartu, 500 ms teks; putaran 6 dtk | Tetap bergerak; tombol jeda (§3.1.1) |
 | Navbar | Latar memadat saat digulir, garis menu meluncur | 300 ms | Tanpa transisi gerak |
 | Reveal seksi | `.reveal`, `.reveal-img` (tirai clip-path) saat masuk layar | 600–800 ms | Fade saja |
 | Counter | Angka statistik | 1,4 s ease-out | Tetap berjalan (bukan gerak spasial) |
 | Testimoni | Autoplay 6,5 dtk + bar progres; tombol jeda/putar | 500 ms slide | Fade; autoplay tetap, jeda saat fokus atau lewat tombol |
 | Parallax | `[data-speed]` di hero | — | Mati |
-| Ken Burns | Foto hero | 18 s | Mati |
+| Ken Burns | Foto hero unit | 18 s | Mati |
+| Zoom slider | Foto kartu aktif, latar slider | 6,5 dtk; latar 14 dtk | Tetap (§3.1.1) |
 | Tilt kartu | Desktop pointer halus | 200 ms | Mati |
 | Bintang | Bintang Pesantren | lambat (3 s) | Mati |
 | Menu mobile | Masuk/keluar | 220 ms | Fade 120 ms |

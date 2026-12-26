@@ -52,7 +52,7 @@ final class ContentBlock extends Model implements HasMedia, RevisionableModel
      */
     protected function photoCollections(): array
     {
-        return [MediaCollection::BLOCK_IMAGE];
+        return [MediaCollection::BLOCK_IMAGE, MediaCollection::BLOCK_IMAGE_MOBILE];
     }
 
     /**
@@ -68,7 +68,7 @@ final class ContentBlock extends Model implements HasMedia, RevisionableModel
      */
     protected function revisionMediaRelations(): array
     {
-        return [MediaCollection::BLOCK_IMAGE];
+        return [MediaCollection::BLOCK_IMAGE, MediaCollection::BLOCK_IMAGE_MOBILE];
     }
 
     public const TYPE_SECTION = 'section';

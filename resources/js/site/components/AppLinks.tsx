@@ -11,7 +11,7 @@ const android = (
     <svg width={24} height={24} viewBox="0 0 24 24" aria-hidden>
         <path fill="#3DDC84" d="M2.5 18a9.5 9.5 0 0 1 19 0z" />
         <path stroke="#3DDC84" strokeWidth={1.4} strokeLinecap="round" d="m7.6 9.9-2-3.2M16.4 9.9l2-3.2" />
-        <g fill="#07303A">
+        <g style={{ fill: 'rgb(var(--night))' }}>
             <circle cx={8.1} cy={14.2} r={1.05} />
             <circle cx={15.9} cy={14.2} r={1.05} />
         </g>

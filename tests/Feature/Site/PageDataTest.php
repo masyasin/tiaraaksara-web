@@ -122,7 +122,8 @@ it('mengirim slide hero dan kegiatan terbit beserta fotonya, urut sort_order', f
     $site = pdSite();
 
     expect(array_column($site['heroSlides'], 'title'))->toBe(['Slide pertama', 'Slide kedua'])
-        ->and(array_keys($site['heroSlides'][0]))->toBe(['title', 'body', 'image', 'link'])
+        ->and(array_keys($site['heroSlides'][0]))->toBe(['title', 'body', 'image', 'imageMobile', 'link'])
+        ->and($site['heroSlides'][0]['imageMobile'])->toBeNull()
         // Tombol kedua hero hanya ada bila admin mengisinya.
         ->and($site['heroSlides'][0]['link'])->toBeNull()
         ->and($site['heroSlides'][0]['body'])->toBe('Isi Slide pertama')
@@ -134,6 +135,17 @@ it('mengirim slide hero dan kegiatan terbit beserta fotonya, urut sort_order', f
 
     pdExpectImage($site['heroSlides'][0]['image'], 'Foto slide');
     pdExpectImage($site['programs'][0]['image'], 'Foto kegiatan');
+});
+
+it('mengirim gambar ponsel slide hero terpisah dari gambar layar lebar', function (): void {
+    $slide = pdBlock('hero', 'Banner');
+    pdPhoto($slide, MediaCollection::BLOCK_IMAGE, 'Banner lebar');
+    pdPhoto($slide, MediaCollection::BLOCK_IMAGE_MOBILE, 'Banner tegak');
+
+    $sent = pdSite()['heroSlides'][0];
+
+    pdExpectImage($sent['image'], 'Banner lebar');
+    pdExpectImage($sent['imageMobile'], 'Banner tegak');
 });
 
 it('mengirim hanya fasilitas terbit yang diunggulkan, urut sort_order', function (): void {

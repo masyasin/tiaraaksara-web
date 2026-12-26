@@ -1,13 +1,13 @@
 import { useRef, useState, type CSSProperties, type FocusEvent, type PointerEvent as RPointerEvent } from 'react';
-import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { judul } from '@/lib/judul';
 import { site } from '@/data/site';
 import { units } from '@/data/units';
-import { reduced } from '@/lib/reveal';
 import { scrollToId } from '@/lib/routing';
 import { sectionOf } from '@/lib/sections';
 import { combinedSpmb, spmbAnnouncement } from '@/lib/spmb';
 import { yayasanAge } from '@/lib/yayasan';
+import type { HeroSlide } from '@/types/page-data';
 import { Counter, at } from './motion';
 import { Star } from './ornaments';
 import { Photo } from './Photo';
@@ -15,73 +15,17 @@ import { SpmbInfoLink } from './SpmbInfoLink';
 
 const T = site.portalTheme;
 const HERO_SLIDE_MS = 6000;
-/** Jarak geser jari minimum agar dihitung sebagai ganti slide, bukan ketukan. */
+/** Jarak geser minimum agar dihitung sebagai ganti slide. */
 const SWIPE_PX = 48;
+/** Di bawah jarak ini gerakan dianggap ketukan, bukan geseran. */
+const TAP_PX = 6;
+/** Jumlah kartu minimum agar kartu yang berpindah ujung selalu di luar pandangan. */
+const MIN_CARDS = 5;
 
-const control = 'grid h-11 w-11 flex-none place-items-center rounded-full bg-white/10 text-white transition-transform hover:-translate-y-0.5';
-/** Jeda/putar sengaja halus: jarang dipakai, tetapi wajib ada (WCAG 2.2.2). */
-const quietControl = 'grid h-11 w-11 flex-none place-items-center rounded-full text-white/60 transition-colors hover:bg-white/10 hover:text-white focus-visible:bg-white/10 focus-visible:text-white active:bg-white/10 active:text-white';
+const mod = (n: number, m: number) => ((n % m) + m) % m;
 
-/** Lebar kolom hero: di ponsel gerbang di atas teks, di layar lebar bersebelahan. */
-const gateSize = 'h-[clamp(230px,36svh,330px)] max-w-[270px] sm:h-[clamp(300px,46svh,600px)] sm:max-w-[440px] lg:h-[clamp(500px,74svh,660px)] lg:max-w-[480px]';
-
-/** Bintang khatam bergaris di puncak gerbang: dua persegi bertumpuk 45°. */
-function GateStar() {
-    return (
-        <svg className="gate-star absolute left-1/2 top-[-11%] z-10 -ml-6 -mt-6 h-12 w-12 text-glow-night" viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
-            <rect x="8" y="8" width="24" height="24" />
-            <rect x="8" y="8" width="24" height="24" transform="rotate(45 20 20)" />
-            <circle cx="20" cy="20" r="4" fill="currentColor" stroke="none" />
-        </svg>
-    );
-}
-
-/** Tiga lengkung sepusat di belakang foto. */
-function GateRings() {
-    return (
-        <svg className="pointer-events-none absolute -left-[13%] -top-[11%] h-[111%] w-[126%] overflow-visible text-glow-night" viewBox="0 0 504 777" preserveAspectRatio="none" fill="none" stroke="currentColor" aria-hidden>
-            {[
-                'M38 777 V300 C38 175 135 77 252 77 S466 175 466 300 V777',
-                'M19 777 V300 C19 160 122 48 252 48 S485 160 485 300 V777',
-                'M1 777 V300 C1 145 112 19 252 19 S503 145 503 300 V777',
-            ].map((d, i) => (
-                <path key={d} d={d} className="gate-ring" style={{ opacity: [0.55, 0.3, 0.16][i], ...at(200 + i * 250) }} />
-            ))}
-        </svg>
-    );
-}
-
-/** Judul yang naik per kata setiap kali slide-nya aktif. */
-function RisingWords({ text }: { text: string }) {
-    return (
-        <>
-            <span className="sr-only">{text}</span>
-            <span aria-hidden>
-                {text.split(' ').map((word, i) => (
-                    <span key={i}>
-                        <span className="word hero-rise" style={at(80 + i * 70)}>{word}</span>{' '}
-                    </span>
-                ))}
-            </span>
-        </>
-    );
-}
-
-/** Tiga ukuran judul: ponsel, tablet, desktop. */
-const titleClass = 'hero-title h-display mx-auto mt-6 max-w-[16ch] text-[clamp(30px,8.4vw,34px)] sm:text-[44px] lg:mx-0 lg:text-[clamp(40px,4vw,56px)]';
-/** Di ponsel dua tombol selebar sama bertumpuk; mulai tablet berdampingan. */
-const actionsClass = 'mx-auto flex max-w-[300px] flex-col gap-3 sm:max-w-none sm:flex-row sm:flex-wrap sm:justify-center lg:mx-0 lg:justify-start';
-
-/** Bintang khatam dan garis memudar di bawah judul; simetris saat teksnya di tengah. */
-function TitleOrnament({ delay }: { delay: number }) {
-    return (
-        <span aria-hidden className="hero-rise mt-4 flex items-center justify-center gap-2.5 text-glow-night lg:justify-start" style={at(delay)}>
-            <span className="h-[2px] w-12 rounded-full bg-gradient-to-l from-glow-night to-transparent lg:hidden" />
-            <Star size={13} />
-            <span className="h-[2px] w-12 rounded-full bg-gradient-to-r from-glow-night to-transparent lg:w-20" />
-        </span>
-    );
-}
+/** Posisi kartu ke-`k` terhadap tengah: 0 aktif, -1 kiri, 1 kanan. */
+const offsetOf = (k: number, turn: number, total: number) => (total === 1 ? 0 : mod(k - turn + 2, total) - 2);
 
 /** `:focus-visible` = fokus papan ketik; klik tetikus tidak menahan putaran. */
 const isKeyboardFocus = (element: Element) => {
@@ -92,50 +36,89 @@ const isKeyboardFocus = (element: Element) => {
     }
 };
 
-/** Chip status SPMB gabungan di atas judul. */
-function StatusChip() {
-    return <span className="enter chip !bg-white/10 !text-white" style={at(40)}><span className="h-2 w-2 rounded-full bg-glow-night" />{spmbAnnouncement('SPMB', combinedSpmb(units))}</span>;
+/** Chip status SPMB gabungan (BR-002). */
+function StatusChip({ className = '' }: { className?: string }) {
+    return <span className={`chip !bg-white/10 !text-white ${className}`}><span className="h-2 w-2 rounded-full bg-glow-night" />{spmbAnnouncement('SPMB', combinedSpmb(units))}</span>;
 }
 
-/** Tombol kedua slide: `/#bagian` menggulir di halaman ini, selain itu tautan biasa. */
-function SlideLink({ link }: { link: { url: string; label: string } | null }) {
+/** Tautan slide: `/#bagian` menggulir di halaman ini, selain itu tautan biasa. Di ponsel tinggal ikon. */
+function SlideLink({ link }: { link: HeroSlide['link'] }) {
     if (!link) return null;
 
+    const isi = (
+        <>
+            <span className="max-sm:sr-only">{link.label}</span>
+            <ArrowRight size={18} aria-hidden className="sm:hidden" />
+        </>
+    );
+
     return link.url.startsWith('/#')
-        ? <button type="button" onClick={() => scrollToId(link.url.slice(2))} className="btn btn-ghost">{link.label}</button>
-        : <a href={link.url} className="btn btn-ghost">{link.label}</a>;
+        ? <button type="button" onClick={() => scrollToId(link.url.slice(2))} className="slider-tautan">{isi}</button>
+        : <a href={link.url} className="slider-tautan">{isi}</a>;
 }
 
-/**
- * Di ponsel tombol bertumpuk, jadi slide tanpa tautan akan memendekkan hero dan
- * halaman melompat tiap ganti slide. Label slide lain ditumpuk tak terlihat di
- * sel yang sama untuk menahan tingginya; mulai tablet tombol sebaris, tidak perlu.
- */
-function SlideLinkSlot({ slides, index }: { slides: typeof site.heroSlides; index: number }) {
-    if (!slides.some((s) => s.link)) return null;
-    const current = slides[index]?.link ?? null;
+/** Foto satu slide. Ponsel memakai versi tegak bila `tegak` (semua slide punya). */
+function SlidePicture({ slide, tegak }: { slide: HeroSlide; tegak: boolean }) {
+    const { image, imageMobile } = slide;
+
+    if (!image) return <Photo image={null} alt={slide.title} theme={T} shape="soft" eager className="h-full w-full" />;
 
     return (
-        <div className={`grid ${current ? '' : 'sm:hidden'}`}>
-            {slides.map((s, i) => {
-                if (!s.link) return null;
-                return i === index
-                    ? <div key={i} className="grid [grid-area:1/1]"><SlideLink link={s.link} /></div>
-                    : <span key={i} aria-hidden className="btn btn-ghost invisible [grid-area:1/1] sm:hidden">{s.link.label}</span>;
-            })}
-        </div>
+        <picture className="block h-full w-full">
+            {tegak && imageMobile && <source media="(max-width: 639px)" srcSet={imageMobile.srcset || imageMobile.src} sizes="92vw" />}
+            <img
+                src={image.src}
+                srcSet={image.srcset || undefined}
+                sizes="(min-width: 1360px) 1240px, 92vw"
+                width={image.width}
+                height={image.height}
+                alt={image.alt}
+                decoding="async"
+                draggable={false}
+                className="h-full w-full object-cover"
+                style={image.lqip ? { backgroundImage: `url("${image.lqip}")`, backgroundSize: 'cover' } : undefined}
+            />
+        </picture>
     );
 }
+
+/** Miringkan kartu aktif mengikuti kursor; nilainya dibaca `.slider-miring` di site.css. */
+const tilt = (event: RPointerEvent<HTMLDivElement>) => {
+    if (event.pointerType !== 'mouse' || event.buttons !== 0) return;
+    const el = event.currentTarget;
+    const box = el.getBoundingClientRect();
+    const x = event.clientX - box.left;
+    const y = event.clientY - box.top;
+    el.style.setProperty('--ry', `${((x / box.width - 0.5) * 5).toFixed(2)}deg`);
+    el.style.setProperty('--rx', `${((0.5 - y / box.height) * 4).toFixed(2)}deg`);
+    el.style.setProperty('--gx', `${Math.round(x)}px`);
+    el.style.setProperty('--gy', `${Math.round(y)}px`);
+    el.dataset.sorot = '';
+};
+
+const untilt = (event: RPointerEvent<HTMLDivElement>) => {
+    const el = event.currentTarget;
+    delete el.dataset.sorot;
+    el.style.removeProperty('--rx');
+    el.style.removeProperty('--ry');
+};
+
+/** Judul di `PlainHero`: tiga ukuran, ponsel, tablet, desktop. */
+const titleClass = 'hero-title h-display mx-auto mt-6 max-w-[16ch] text-[clamp(30px,8.4vw,34px)] sm:text-[44px] lg:mx-0 lg:text-[clamp(40px,4vw,56px)]';
 
 /** Belum ada slide terbit: judul yayasan dan tombol saja, tanpa carousel. */
 function PlainHero() {
     return (
         <section className="night-field on-deep relative -mt-20 overflow-hidden pt-20 text-white">
             <div className="wrap relative pb-20 pt-10 text-center lg:pb-28 lg:pt-16 lg:text-left">
-                <StatusChip />
+                <StatusChip className="enter" />
                 <h1 className={titleClass}>{site.contact.yayasan}</h1>
-                <TitleOrnament delay={140} />
-                <div className={`enter mt-9 ${actionsClass}`} style={at(200)}>
+                <span aria-hidden className="mt-4 flex items-center justify-center gap-2.5 text-glow-night lg:justify-start">
+                    <span className="h-[2px] w-12 rounded-full bg-gradient-to-l from-glow-night to-transparent lg:hidden" />
+                    <Star size={13} />
+                    <span className="h-[2px] w-12 rounded-full bg-gradient-to-r from-glow-night to-transparent lg:w-20" />
+                </span>
+                <div className="enter mx-auto mt-9 flex max-w-[300px] flex-col gap-3 sm:max-w-none sm:flex-row sm:flex-wrap sm:justify-center lg:mx-0 lg:justify-start" style={at(200)}>
                     <SpmbInfoLink className="btn btn-glow" />
                     <button type="button" onClick={() => scrollToId('jenjang')} className="btn btn-ghost">Lihat enam jenjang</button>
                 </div>
@@ -144,34 +127,63 @@ function PlainHero() {
     );
 }
 
+/**
+ * Slider beranda portal (07 §3.1.1): kartu banner di tengah, tetangganya
+ * mengintip, latar bercahaya dari salinan kecil tiap foto. Teks slide ada di
+ * bilah kaca di bawahnya karena banner sudah memuat tulisannya sendiri.
+ *
+ * Geraknya SENGAJA tidak mengikuti `prefers-reduced-motion` (keputusan
+ * engineer); tombol jeda menghentikan putaran, zoom, dan latar.
+ */
 export function HeroSlider() {
     const slides = site.heroSlides;
     const count = slides.length;
     const rotates = count > 1;
-    const [{ index, previous }, setShown] = useState({ index: 0, previous: -1 });
-    // Gerak dikurangi: tidak berputar sendiri, pengunjung bisa menyalakannya.
-    const [playing, setPlaying] = useState(() => !reduced());
+    const total = rotates ? count * Math.ceil(MIN_CARDS / count) : count;
+    const [{ turn, before }, setTurn] = useState({ turn: 0, before: 0 });
+    const [playing, setPlaying] = useState(true);
     const [hovered, setHovered] = useState(false);
     const [focused, setFocused] = useState(false);
-    const swipeFrom = useRef<number | null>(null);
+    const [entering, setEntering] = useState(true);
+    const koridor = useRef<HTMLDivElement>(null);
+    const from = useRef<number | null>(null);
+    const dragged = useRef(false);
     const held = hovered || focused;
+    const index = count ? mod(turn, count) : 0;
+    const tegak = count > 0 && slides.every((s) => s.imageMobile);
     // Keterangan di samping usia yayasan = paragraf seksi `angka`.
     const caption = sectionOf(site.sections, 'angka')?.lead;
 
-    const show = (next: (current: number) => number) =>
-        setShown((shown) => {
-            const to = (next(shown.index) + count) % count;
-            return to === shown.index ? shown : { index: to, previous: shown.index };
-        });
-    const step = (delta: number) => show((current) => current + delta);
+    const step = (delta: number) => {
+        if (rotates && delta !== 0) setTurn((now) => ({ turn: now.turn + delta, before: now.turn }));
+    };
 
+    const release = () => {
+        from.current = null;
+        koridor.current?.classList.remove('diseret');
+        koridor.current?.style.removeProperty('--seret');
+    };
     const onPointerDown = (event: RPointerEvent) => {
-        swipeFrom.current = event.pointerType === 'mouse' ? null : event.clientX;
+        const target = event.target as Element;
+        dragged.current = false;
+        if (target.closest('button, a')) return;
+        // Tetikus hanya menyeret kartunya; teks di bawah tetap bisa disorot.
+        if (event.pointerType === 'mouse' && (event.button !== 0 || !koridor.current?.contains(target))) return;
+        from.current = event.clientX;
+    };
+    const onPointerMove = (event: RPointerEvent) => {
+        if (from.current === null) return;
+        const moved = event.clientX - from.current;
+        if (Math.abs(moved) < TAP_PX) return;
+        koridor.current?.classList.add('diseret');
+        koridor.current?.style.setProperty('--seret', `${moved}px`);
     };
     const onPointerUp = (event: RPointerEvent) => {
-        if (swipeFrom.current === null) return;
-        const moved = event.clientX - swipeFrom.current;
-        swipeFrom.current = null;
+        if (from.current === null) return;
+        const moved = event.clientX - from.current;
+        release();
+        // Klik yang menyusul geseran tidak boleh memindahkan slide sekali lagi.
+        dragged.current = Math.abs(moved) >= TAP_PX;
         if (Math.abs(moved) >= SWIPE_PX) step(moved < 0 ? 1 : -1);
     };
     const onBlur = (event: FocusEvent) => {
@@ -184,51 +196,105 @@ export function HeroSlider() {
         <section
             aria-roledescription={rotates ? 'carousel' : undefined}
             aria-label="Sorotan Tiara Aksara"
-            className="night-field on-deep relative -mt-20 touch-pan-y overflow-hidden pt-20 text-white"
+            className="slider-hero on-deep relative -mt-20 touch-pan-y pt-20 text-white"
+            // Kotak `overflow: hidden` masih bisa digulir browser ke arah kartu tetangga; kembalikan.
+            // (`overflow: clip` mencegahnya, tetapi membuat WebKit crash di uji e2e.)
+            onScroll={(event) => { event.currentTarget.scrollLeft = 0; }}
+            data-masuk={entering || undefined}
+            data-diam={!playing || undefined}
+            data-tegak={tegak || undefined}
             onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
+            onPointerCancel={release}
+            onPointerLeave={release}
             onFocus={(event) => { if (isKeyboardFocus(event.target)) setFocused(true); }}
             onBlur={onBlur}
         >
-            <div className="hero-grid wrap relative grid items-end gap-2 pt-4 lg:min-h-[calc(100svh-80px)] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-12 lg:pt-8">
-                {/* Ponsel dan tablet: teks mengikuti sumbu gerbang di atasnya. Desktop: rata kiri di sampingnya. */}
-                <div className="self-center pb-14 pt-6 text-center lg:pb-20 lg:text-left">
-                    <StatusChip />
+            <h1 className="sr-only">{site.contact.yayasan}</h1>
 
-                    <div onPointerEnter={() => setHovered(true)} onPointerLeave={() => setHovered(false)}>
-                        {/* Semua slide menempati sel yang sama: tinggi mengikuti yang terpanjang, halaman tidak melompat. */}
-                        <div className="grid" aria-live={playing ? 'off' : 'polite'}>
-                            {slides.map((s, i) => {
-                                const on = i === index;
-                                const Title = i === 0 ? 'h1' : 'h2';
-                                const afterTitle = 140 + s.title.split(' ').length * 70;
-                                return (
-                                    <div key={i} role={rotates ? 'group' : undefined} aria-roledescription={rotates ? 'slide' : undefined} aria-label={rotates ? `${i + 1} dari ${count}` : undefined} className="hero-slide [grid-area:1/1]" data-on={on} aria-hidden={!on || undefined} inert={!on}>
-                                        {/* Ukuran dijaga agar judul terpanjang tetap 3 baris: kontrol muat di layar laptop. */}
-                                        <Title className={titleClass}><RisingWords text={judul(s.title)} /></Title>
-                                        <TitleOrnament delay={afterTitle} />
-                                        <p className="lead hero-rise mx-auto mt-4 max-w-[38ch] text-[16px] text-white/75 sm:max-w-[46ch] sm:text-[17px] lg:mx-0 lg:text-[clamp(17px,1.4vw,19px)]" style={at(afterTitle + 80)}>{s.body}</p>
-                                    </div>
-                                );
-                            })}
+            <div aria-hidden className="slider-latar">
+                {slides.map((s, i) => (
+                    <span key={i} data-testid="hero-ambient" data-aktif={i === index || undefined} style={s.image?.lqip ? { backgroundImage: `url("${s.image.lqip}")` } : undefined} />
+                ))}
+            </div>
+
+            <div ref={koridor} className="slider-koridor">
+                {Array.from({ length: total }, (_, k) => {
+                    const slide = slides[k % count]!;
+                    const offset = offsetOf(k, turn, total);
+                    const on = offset === 0;
+                    // Kartu yang pindah ke ujung seberang tidak ikut meluncur.
+                    const wrapped = offset !== offsetOf(k, before, total) - (turn - before);
+
+                    return (
+                        <div
+                            key={k}
+                            data-testid="hero-card"
+                            data-offset={offset}
+                            data-aktif={on || undefined}
+                            data-sisi={offset > 0 ? 'kanan' : offset < 0 ? 'kiri' : undefined}
+                            data-jauh={Math.abs(offset) > 1 || undefined}
+                            role={rotates && on ? 'group' : undefined}
+                            aria-roledescription={rotates && on ? 'slide' : undefined}
+                            aria-label={rotates && on ? `${index + 1} dari ${count}` : undefined}
+                            aria-hidden={!on || undefined}
+                            className="slider-kartu"
+                            style={{ '--o': offset, transition: wrapped ? 'none' : undefined } as CSSProperties}
+                            onClick={() => { if (!on && !dragged.current) step(offset); }}
+                        >
+                            <div className="slider-miring" onPointerMove={on ? tilt : undefined} onPointerLeave={untilt}>
+                                <SlidePicture slide={slide} tegak={tegak} />
+                                <span aria-hidden className="slider-sorot" />
+                                <span aria-hidden className="slider-sapu" />
+                            </div>
                         </div>
-                        <div className={`enter mt-7 ${actionsClass}`} style={at(700)}>
-                            <SpmbInfoLink className="btn btn-glow" />
-                            <SlideLinkSlot slides={slides} index={index} />
-                        </div>
+                    );
+                })}
+
+                {rotates && (
+                    <>
+                        <button type="button" aria-label="Slide sebelumnya" onClick={() => step(-1)} className="slider-panah slider-panah-kiri"><ChevronLeft size={22} aria-hidden /></button>
+                        <button type="button" aria-label="Slide berikutnya" onClick={() => step(1)} className="slider-panah slider-panah-kanan"><ChevronRight size={22} aria-hidden /></button>
+                    </>
+                )}
+            </div>
+
+            <div className="slider-kaki" onAnimationEnd={(event) => { if (event.target === event.currentTarget) setEntering(false); }}>
+                <StatusChip className="order-3 lg:order-1" />
+
+                <div className="slider-kaca order-1 lg:order-2" onPointerEnter={() => setHovered(true)} onPointerLeave={() => setHovered(false)}>
+                    {/* Semua judul menempati sel yang sama: lebar dan tinggi bilah tidak melompat. */}
+                    <div className="slider-judul" aria-live={playing ? 'off' : 'polite'}>
+                        {slides.map((s, i) => (
+                            <div key={i} data-aktif={i === index || undefined} aria-hidden={i !== index || undefined}>
+                                <h2>{judul(s.title)}</h2>
+                                <p>{s.body}</p>
+                            </div>
+                        ))}
                     </div>
 
+                    {/* Semua tautan menempati sel yang sama, seperti judulnya; yang tidak tampil disembunyikan. */}
+                    {slides.some((s) => s.link) && (
+                        <div className="grid flex-none">
+                            {slides.map((s, i) => s.link && (
+                                <div key={i} className="col-start-1 row-start-1 flex justify-center" style={{ visibility: i === index ? undefined : 'hidden' }}>
+                                    <SlideLink link={s.link} />
+                                </div>
+                            ))}
+                        </div>
+                    )}
+
                     {rotates && (
-                        <div className="enter mt-7 flex items-center justify-center gap-2 lg:justify-start" style={at(820)}>
-                            <button type="button" aria-label="Slide sebelumnya" onClick={() => step(-1)} className={control}><ChevronLeft size={20} aria-hidden /></button>
+                        <>
                             <div className="flex items-center">
                                 {slides.map((_, i) => (
-                                    <button key={i} type="button" aria-label={`Tampilkan slide ${i + 1}`} aria-current={i === index || undefined} onClick={() => show(() => i)} className="grid h-11 w-12 place-items-center px-1">
-                                        <span className="block h-[3px] w-full overflow-hidden rounded-full bg-white/20">
+                                    <button key={i} type="button" aria-label={`Tampilkan slide ${i + 1}`} aria-current={i === index || undefined} onClick={() => step(i - index)} className="grid h-11 w-8 place-items-center px-0.5 sm:w-12 sm:px-1">
+                                        <span className="block h-[3px] w-full overflow-hidden rounded-full bg-white/25">
                                             {i === index && (
                                                 <span
                                                     data-testid="hero-progress"
-                                                    className={`block h-full w-full bg-glow-night ${playing ? 'autoplay-bar' : ''} ${held ? 'paused' : ''}`}
+                                                    className={`block h-full w-full bg-white ${playing ? 'autoplay-bar' : ''} ${held ? 'paused' : ''}`}
                                                     style={{ '--dur': `${HERO_SLIDE_MS}ms` } as CSSProperties}
                                                     onAnimationEnd={() => { if (playing && !held) step(1); }}
                                                 />
@@ -237,39 +303,33 @@ export function HeroSlider() {
                                     </button>
                                 ))}
                             </div>
-                            <button type="button" aria-label="Slide berikutnya" onClick={() => step(1)} className={control}><ChevronRight size={20} aria-hidden /></button>
                             <button
                                 type="button"
                                 aria-label={playing ? 'Jeda slide' : 'Putar slide otomatis'}
                                 // Permintaan eksplisit untuk memutar mengalahkan jeda karena fokus.
                                 onClick={() => { setFocused(false); setPlaying((p) => !p); }}
-                                className={quietControl}
+                                className="grid h-11 w-11 flex-none place-items-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white focus-visible:bg-white/10 focus-visible:text-white"
                             >
                                 {playing ? <Pause size={15} aria-hidden /> : <Play size={15} aria-hidden />}
                             </button>
-                        </div>
+                        </>
                     )}
                 </div>
 
-                {/* Gerbang lengkung. Di ponsel naik ke atas agar pergantian foto terlihat bersama judulnya. */}
-                <div className={`hero-gate relative order-first mx-auto mt-7 w-full lg:order-last lg:mt-12 ${gateSize}`}>
-                    <GateRings />
-                    <GateStar />
-                    <div className="absolute inset-0 overflow-hidden rounded-t-[999px] bg-deep">
-                        {slides.map((s, i) => (
-                            <div key={i} className="hero-shot absolute inset-0" data-state={i === index ? 'active' : i === previous ? 'previous' : 'idle'} aria-hidden={i !== index || undefined}>
-                                {/* Foto pertama dipotong agak ke atas agar wajah tidak terpangkas. */}
-                                <Photo image={s.image} alt={s.title} sizes="(min-width: 1024px) 480px, (min-width: 600px) 440px, 270px" theme={T} shape="door" eager kenburns position={i === 0 ? '50% 30%' : undefined} className="h-full w-full" />
-                            </div>
-                        ))}
-                    </div>
-                    {caption && (
-                        <div className="absolute bottom-3 left-0 z-10 flex items-center gap-2 rounded-2xl bg-white/95 px-3 py-2 sm:-left-8 sm:bottom-6 sm:gap-3 sm:px-5 sm:py-4">
-                            <Counter to={yayasanAge()} className="font-display text-[24px] leading-none text-deep sm:text-[30px]" />
-                            <span className="max-w-[24ch] whitespace-pre-line text-[12px] leading-snug text-deep/70 sm:text-[14px]">{caption}</span>
-                        </div>
-                    )}
+                {/*
+                  Baris pemisah sampai 1023 px: bilah sendirian, chip di bawahnya. Tombolnya hanya di ponsel
+                  (≥ 640 px sudah ada di header), selebar 200 px agar tidak tertindih tombol chat.
+                */}
+                <div className="order-2 flex basis-full justify-center sm:-my-1.5 lg:hidden">
+                    <SpmbInfoLink className="btn btn-glow w-full max-w-[200px] sm:!hidden" />
                 </div>
+
+                {caption && (
+                    <div className="chip order-3 !gap-2.5 !bg-white/10 py-1 !text-white">
+                        <Counter to={yayasanAge()} className="font-display text-[22px] font-bold leading-none" />
+                        <span className="max-w-[22ch] whitespace-pre-line text-[12px] leading-snug text-white/80">{caption}</span>
+                    </div>
+                )}
             </div>
         </section>
     );

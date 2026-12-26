@@ -70,7 +70,8 @@ export type Testimonial = { name: string; role: string; units: UnitId[]; summary
 /** Foto dari media library (05 §2.1); `src` relatif akar, `srcset` semua lebar konversi. */
 export type ResponsiveImage = { src: string; srcset: string; width: number; height: number; alt: string; lqip: string | null };
 
-export type HeroSlide = { title: string; body: string; image: ResponsiveImage | null; link: { url: string; label: string } | null };
+/** `imageMobile` = versi tegak untuk ponsel (05 §2.1); dipakai hanya bila semua slide memilikinya. */
+export type HeroSlide = { title: string; body: string; image: ResponsiveImage | null; imageMobile: ResponsiveImage | null; link: { url: string; label: string } | null };
 
 /** Kunci blok `section` (`SectionKey` di PHP). */
 export type SectionKey =

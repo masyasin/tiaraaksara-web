@@ -443,6 +443,83 @@ it('yayasan tetap bisa mengganti foto blok terbit', function (): void {
     expect(portalBlockPhotos($block))->toBe(['Foto resmi']);
 });
 
+/**
+ * @return list<string>
+ */
+function portalBlockMobilePhotos(ContentBlock $block): array
+{
+    return $block->fresh()
+        ?->getMedia(MediaCollection::BLOCK_IMAGE_MOBILE)
+        ->map(static fn ($media): string => (string) $media->getCustomProperty('alt'))
+        ->values()
+        ->all() ?? [];
+}
+
+it('menampilkan kolom gambar ponsel hanya untuk slide hero', function (): void {
+    /** @var TestCase $this */
+    $this->actingAs(portalBlockUser(Role::SuperAdmin, true));
+
+    Livewire::test(CreatePortalBlock::class)
+        ->fillForm(['block_type' => 'hero'])
+        ->assertFormFieldVisible('block_image_mobile')
+        ->fillForm(['block_type' => 'activity'])
+        ->assertFormFieldHidden('block_image_mobile');
+});
+
+it('yayasan mengunggah gambar ponsel slide hero dengan alt yang sama', function (): void {
+    $yayasan = portalBlockUser(Role::SuperAdmin, true);
+    $block = portalBlockWithPhoto();
+
+    /** @var TestCase $this */
+    $this->actingAs($yayasan);
+
+    Livewire::test(EditPortalBlock::class, ['record' => $block->getRouteKey()])
+        ->fillForm(['block_alt' => 'Banner kejuaraan', 'block_image_mobile' => [UploadedFile::fake()->image('tegak.jpg', 1063, 1890)]])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect(portalBlockMobilePhotos($block))->toBe(['Banner kejuaraan'])
+        ->and(portalBlockPhotos($block))->toHaveCount(1);
+});
+
+it('editor tidak bisa menambah gambar ponsel pada slide terbit', function (): void {
+    $editor = portalBlockUser(Role::EditorKonten, true);
+    $block = portalBlockWithPhoto();
+
+    /** @var TestCase $this */
+    $this->actingAs($editor);
+
+    Livewire::test(EditPortalBlock::class, ['record' => $block->getRouteKey()])
+        ->fillForm(['block_alt' => 'Usulan', 'block_image_mobile' => [portalBlockJpeg('usulan.jpg')]])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect(portalBlockMobilePhotos($block))->toBe([]);
+});
+
+it('gambar ponsel pada draf tetap ada setelah usulan disetujui', function (): void {
+    $editor = portalBlockUser(Role::EditorKonten, true);
+    $yayasan = portalBlockUser(Role::SuperAdmin, true);
+    $block = portalBlock(['block_type' => 'hero', 'status' => 'draft']);
+
+    /** @var TestCase $this */
+    $this->actingAs($editor);
+
+    Livewire::test(EditPortalBlock::class, ['record' => $block->getRouteKey()])
+        ->fillForm(['block_alt' => 'Banner draf', 'block_image_mobile' => [portalBlockJpeg('draf.jpg')]])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    $this->actingAs($yayasan);
+
+    app(ApproveRevision::class)->handle(
+        ContentRevision::query()->forEntity('content_block', (int) $block->getKey())->firstOrFail(),
+        $yayasan,
+    );
+
+    expect(portalBlockMobilePhotos($block))->toBe(['Banner draf']);
+});
+
 it('foto yang diunggah editor pada draf tetap ada setelah usulan disetujui', function (): void {
     $editor = portalBlockUser(Role::EditorKonten, true);
     $yayasan = portalBlockUser(Role::SuperAdmin, true);

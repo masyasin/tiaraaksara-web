@@ -57,7 +57,7 @@ type SpmbState = { status: 'open' | 'soon' | 'closed'; periodLabel: string | nul
 type ResponsiveImage = { src: string; srcset: string; width: number; height: number; alt: string; lqip: string | null };
 ```
 
-Data halaman publik juga memuat `heroSlides[]` (dengan `link`), `programs[]`, `facilities[]`, `news[]` (9 terbaru; `unit: null` = berita yayasan; di host unit hanya berita unit itu), `spmbSteps[]`, dan `images` per unit; tiap foto berupa `ResponsiveImage | null` dari media library.
+Data halaman publik juga memuat `heroSlides[]` (dengan `image`, `imageMobile`, dan `link`), `programs[]`, `facilities[]`, `news[]` (9 terbaru; `unit: null` = berita yayasan; di host unit hanya berita unit itu), `spmbSteps[]`, dan `images` per unit; tiap foto berupa `ResponsiveImage | null` dari media library.
 
 Isi yang dapat disunting admin (rancangan portal dinamis §5): `sections` (judul, paragraf, foto, `hidden` per kunci seksi; juga `units[].sections`), `ribbon[]`, `curriculum[]`, `videos[]`, `partners` (`ptn`, `industri`, `strategis`), `leaders[]`, `chairman`, `sambutanPhotos[0..2]` (foto tambahan seksi "Tentang"), `achievements[3]`, `gallery[8]`, `events[3]`, `downloads[]`, `pages[]` (slug dan judul halaman terbit), dan `nav` (`profil`, `fasilitas`, `galeri`: menu yang tujuannya berisi).
 
@@ -133,6 +133,7 @@ Middleware `CachePublicPage` untuk GET publik (kecuali `/daftar`, `/pratinjau/*`
 | `Unit` | `model` (cutout, butuh transparansi), `hero2`, `hero3` | 1 file per koleksi | 480, 960, 1600 + LQIP |
 | `UnitProgram` | `photo` | 1 | 480, 960 |
 | `ContentBlock` | `image` | 1 | 480, 960, 1600 |
+| `ContentBlock` | `image_mobile` (slide hero, tegak, opsional) | 1 | 480, 960, 1600 |
 | `Facility` | `photo` | 1 | 480, 960, 1600 |
 | `Testimonial` | `photo` | 1 | 240, 480 |
 | `Post` | `cover` (1), `inline` (gambar di isi berita) | — | 480, 960, 1600 |

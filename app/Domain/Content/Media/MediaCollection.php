@@ -25,6 +25,9 @@ final class MediaCollection
     /** Foto blok portal — `ContentBlock`. */
     public const BLOCK_IMAGE = 'image';
 
+    /** Versi tegak foto slide hero untuk ponsel — `ContentBlock`. */
+    public const BLOCK_IMAGE_MOBILE = 'image_mobile';
+
     /** Foto fasilitas — `Facility`. */
     public const FACILITY_PHOTO = 'photo';
 
@@ -78,6 +81,7 @@ final class MediaCollection
         self::UNIT_HERO3,
         self::PROGRAM_PHOTO,
         self::BLOCK_IMAGE,
+        self::BLOCK_IMAGE_MOBILE,
         self::FACILITY_PHOTO,
         self::TESTIMONIAL_PHOTO,
         self::POST_COVER,

@@ -88,6 +88,16 @@ test.describe('T-024 — visual hero 7 host (tema terang)', () => {
         test(`hero ${host.name}`, async ({ page }) => {
             await openLight(page, host.url);
             const hero = page.locator('main > :first-child');
+            // Slider beranda berputar walau gerak dikurangi (07 §3.1.1): dijeda di slide pertama.
+            const jeda = hero.getByRole('button', { name: 'Jeda slide' });
+            if (await jeda.count() > 0) {
+                await jeda.click();
+                await hero.getByRole('button', { name: 'Tampilkan slide 1' }).click();
+                // Klik meninggalkan fokus dan sorotan; keduanya tidak boleh ikut terpotret.
+                await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+                await page.mouse.move(0, 0);
+                await page.waitForTimeout(1500);
+            }
             // Tombol melayang menumpang di atas hero; potret ini hanya menilai hero.
             await page.evaluate(() => document.querySelector('[data-testid="aksi-melayang"]')?.remove());
             await expect(hero).toHaveScreenshot(`hero-${host.name}.png`, { animations: 'disabled' });
@@ -99,10 +109,10 @@ test.describe('T-024 — font situs', () => {
     test('judul dan isi memakai Plus Jakarta Sans, dimuat dari server sendiri', async ({ page }) => {
         await page.goto('http://tiara.test/', { waitUntil: 'load' });
 
-        const heading = page.locator('h1').first();
+        // `h1` beranda hanya untuk pembaca layar; judul yang tampil di hero ada di bilah slider.
+        const heading = page.locator('.slider-judul h2').first();
         await expect(heading).toHaveCSS('font-family', /^"?Plus Jakarta Sans/);
-        // 07 §2: judul hero portal 600, lebih ringan daripada judul seksi.
-        await expect(heading).toHaveCSS('font-weight', '600');
+        await expect(heading).toHaveCSS('font-weight', '700');
         await expect(page.locator('body')).toHaveCSS('font-family', /^"?Plus Jakarta Sans/);
         // `font-family` saja lulus walau berkasnya gagal dimuat.
         const loaded = await page.evaluate(async () => {
@@ -237,12 +247,17 @@ test.describe('T-024 — tombol melayang', () => {
             await page.setViewportSize({ width, height: 844 });
             await page.emulateMedia({ reducedMotion: 'reduce' });
             await page.goto('http://tiara.test/', { waitUntil: 'load' });
-            const chat = page.getByRole('link', { name: /mulai percakapan/i });
+            const chat = page.getByRole('link', { name: /chat kami/i });
             const naik = page.getByRole('button', { name: 'Kembali ke atas' });
 
             await expect(chat).toBeInViewport({ ratio: 1 });
-            await expect(chat).toContainText('Aktif');
             await expect(naik).toHaveCount(0);
+            // Sapaan muncul sekali sesudah layar pertama, di atas tombol, lalu bisa ditutup.
+            const sapaan = page.getByRole('link', { name: /ada yang bisa kami bantu/i });
+            await page.evaluate(() => window.scrollTo(0, 600));
+            await expect(sapaan).toBeInViewport({ ratio: 1 });
+            await page.getByRole('button', { name: 'Tutup sapaan' }).click();
+            await expect(sapaan).toHaveCount(0);
 
             await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
             await expect(naik).toBeInViewport({ ratio: 1 });
@@ -267,7 +282,7 @@ test.describe('T-024 — tombol melayang', () => {
     test('390px: menu ponsel menutupi tombol melayang', async ({ page }) => {
         await page.setViewportSize({ width: 390, height: 844 });
         await page.goto('http://tiara.test/', { waitUntil: 'load' });
-        const box = (await page.getByRole('link', { name: /mulai percakapan/i }).boundingBox())!;
+        const box = (await page.getByRole('link', { name: /chat kami/i }).boundingBox())!;
         await page.getByRole('button', { name: 'Buka menu' }).click();
 
         await expect
@@ -327,8 +342,8 @@ test.describe('Informasi SPMB — satu tautan, halaman di tab baru', () => {
     }
 });
 
-test.describe('T-024 — tombol utama teal, bukan emas', () => {
-    test('tombol header portal bergradasi teal dengan tulisan putih', async ({ page }) => {
+test.describe('T-024 — tombol utama biru, bukan emas', () => {
+    test('tombol header portal bergradasi biru dengan tulisan putih', async ({ page }) => {
         await page.setViewportSize({ width: 1280, height: 800 });
         await page.emulateMedia({ colorScheme: 'light' });
         await page.goto('http://tiara.test/', { waitUntil: 'load' });
@@ -336,14 +351,14 @@ test.describe('T-024 — tombol utama teal, bukan emas', () => {
         await scrollPastHero(page);
 
         const button = page.locator('header nav + div').getByRole('link', { name: /Informasi SPMB/ });
-        await expect(button).toHaveCSS('background-image', /rgb\(14, 124, 132\).*rgb\(13, 76, 96\)/);
+        await expect(button).toHaveCSS('background-image', /rgb\(7, 100, 176\).*rgb\(7, 75, 131\)/);
         await expect(button).toHaveCSS('color', 'rgb(255, 255, 255)');
     });
 });
 
 test.describe('T-024 — warna menu navbar', () => {
     for (const { url, name, color } of [
-        { url: 'http://tiara.test/', name: 'header terang', color: 'rgba(20, 45, 53, 0.7)' },
+        { url: 'http://tiara.test/', name: 'header terang', color: 'rgba(18, 41, 64, 0.7)' },
         { url: 'http://pesantren.tiara.test/', name: 'header gelap', color: 'rgba(255, 255, 255, 0.8)' },
     ]) {
         test(`${name}: tautan menu memakai warnanya`, async ({ page }) => {
@@ -678,17 +693,18 @@ test.describe('T-024 — tanya jawab', () => {
 });
 
 test.describe('T-024 — prefers-reduced-motion', () => {
-    test('chip ".enter" beralih ke keyframe fade-only (tanpa transform), konten tetap terlihat', async ({ page }) => {
+    test('elemen ".enter" beralih ke keyframe fade-only (tanpa transform), konten tetap terlihat', async ({ page }) => {
         await page.emulateMedia({ reducedMotion: 'reduce' });
-        await page.goto('http://tiara.test/', { waitUntil: 'load' });
+        // Halaman jenjang: slider beranda punya aturannya sendiri (07 §3.1.1).
+        await page.goto('http://sdit.tiara.test/', { waitUntil: 'load' });
         // `.enter` (site.css §Motion) memakai keyframe `enter` (ada translateY) secara
         // normal; di bawah reduced-motion ditimpa ke `fade-only` (hanya opacity) —
         // ini bukti langsung animasi spasial dimatikan, bukan sekadar transform
         // "none" di akhir animasi (yang juga true untuk animasi normal setelah selesai).
-        const chip = page.locator('.enter.chip').first();
-        await expect(chip).toBeVisible();
-        await expect(chip).toHaveCSS('animation-name', 'fade-only');
-        await expect(chip).toHaveCSS('opacity', '1');
+        const masuk = page.locator('main .enter').first();
+        await expect(masuk).toBeVisible();
+        await expect(masuk).toHaveCSS('animation-name', 'fade-only');
+        await expect(masuk).toHaveCSS('opacity', '1');
     });
 
     test('bintang hias kartu angka tidak berputar', async ({ page }) => {

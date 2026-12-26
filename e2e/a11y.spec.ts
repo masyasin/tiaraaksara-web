@@ -46,16 +46,19 @@ async function settle(page: Page) {
 }
 
 /**
- * Testimoni tetap berganti saat gerak dikurangi (07 §6), sehingga halaman yang
- * memuatnya tidak pernah diam: dijeda lewat tombolnya sendiri dulu.
+ * Testimoni dan slider beranda tetap berganti saat gerak dikurangi (07 §6,
+ * §3.1.1), sehingga halaman yang memuatnya tidak pernah diam: dijeda lewat
+ * tombolnya sendiri dulu.
  */
-async function pauseTestimonials(page: Page) {
-    const pause = page.getByRole('button', { name: 'Jeda testimoni' });
-    if (await pause.count() > 0) await pause.click();
+async function pauseAutoplay(page: Page) {
+    for (const name of ['Jeda testimoni', 'Jeda slide']) {
+        const pause = page.getByRole('button', { name });
+        if (await pause.count() > 0) await pause.click();
+    }
 }
 
 async function seriousViolations(page: Page): Promise<string[]> {
-    await pauseTestimonials(page);
+    await pauseAutoplay(page);
     await settle(page);
     const { violations } = await new AxeBuilder({ page }).analyze();
 

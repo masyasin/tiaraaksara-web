@@ -29,7 +29,7 @@ it('menyajikan manifest portal dengan warna malam dan ikon yang benar-benar ada'
         'scope' => '/',
         'display' => 'standalone',
         'lang' => 'id',
-        'theme_color' => '#07303A',
+        'theme_color' => '#0A3A5C',
     ]);
 
     expect(array_column($manifest['icons'], 'purpose'))->toContain('maskable');
@@ -88,7 +88,7 @@ it('halaman situs menautkan manifest, ikon iOS, dan warna sesuai host', function
         'theme' => ['brand' => '#1D5FA8', 'deep' => '#0E2D56'],
     ]);
 
-    foreach (['http://'.$domain.'/' => '#07303A', 'http://sdit.'.$domain.'/' => '#0E2D56'] as $url => $color) {
+    foreach (['http://'.$domain.'/' => '#0A3A5C', 'http://sdit.'.$domain.'/' => '#0E2D56'] as $url => $color) {
         $html = (string) $this->get($url)->assertOk()->getContent();
 
         expect($html)->toContain('<link rel="manifest" href="/manifest.webmanifest">')

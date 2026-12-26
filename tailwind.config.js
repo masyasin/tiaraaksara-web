@@ -18,7 +18,7 @@ export default {
                 soft: 'rgb(var(--soft) / <alpha-value>)',
                 surface: 'rgb(var(--surface) / <alpha-value>)',
                 night: 'rgb(var(--night) / <alpha-value>)',
-                // Sorotan di bidang malam portal (teal muda), sama di kedua tema.
+                // Sorotan di bidang malam portal (biru langit muda), sama di kedua tema.
                 'glow-night': 'rgb(var(--brand-dark) / <alpha-value>)',
                 // `ThemeScope` (T-024) menurunkan ini dari theme unit yang
                 // sedang tampil: head = deep (judul), tint = brand (aksen).

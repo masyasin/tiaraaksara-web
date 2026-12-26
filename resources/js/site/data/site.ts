@@ -89,13 +89,13 @@ const fixtureSite: SiteData = {
     },
     portalTheme: {
         paper: '255 255 255',
-        ink: '20 45 53',
-        brand: '14 124 132',
-        deep: '13 76 96',
-        accent: '15 132 140',
-        soft: '230 247 249',
-        brandDark: '79 196 199',
-        softDark: '17 40 46',
+        ink: '18 41 64',
+        brand: '7 100 176',
+        deep: '7 75 131',
+        accent: '38 149 242',
+        soft: '226 241 253',
+        brandDark: '110 190 251',
+        softDark: '16 38 55',
     },
     stats: [
         { value: 1039, suffix: '', label: 'Siswa aktif' },
@@ -122,9 +122,9 @@ const fixtureSite: SiteData = {
         { t: 'Kegiatan luar ruang', items: ['Study tour & field trip', 'Outbound', 'Kunjungan industri'], image: null },
     ],
     heroSlides: [
-        { title: 'Mahkota ilmu untuk generasi berakhlak mulia.', body: 'Sekolah Islam ramah anak di Kota Tangerang. Dari TKQ hingga pesantren, dalam satu yayasan sejak 1997.', image: null, link: { url: '/#jenjang', label: 'Lihat enam jenjang' } },
-        { title: 'Belajar dengan adab dan prestasi', body: 'Kurikulum nasional terbaru yang terpadu dengan nilai Islam dan tahfidz.', image: null, link: { url: '/#kehidupan', label: 'Lihat kegiatan siswa' } },
-        { title: 'Satu keluarga, enam jenjang', body: 'TKQ, TKIT, SDIT, SMPIT, SMKIT, dan Pesantren Tiara Aksara.', image: null, link: { url: '/#tentang', label: 'Tentang yayasan' } },
+        { title: 'Mahkota ilmu untuk generasi berakhlak mulia.', body: 'Sekolah Islam ramah anak di Kota Tangerang. Dari TKQ hingga pesantren, dalam satu yayasan sejak 1997.', image: null, imageMobile: null, link: { url: '/#jenjang', label: 'Lihat enam jenjang' } },
+        { title: 'Belajar dengan adab dan prestasi', body: 'Kurikulum nasional terbaru yang terpadu dengan nilai Islam dan tahfidz.', image: null, imageMobile: null, link: { url: '/#kehidupan', label: 'Lihat kegiatan siswa' } },
+        { title: 'Satu keluarga, enam jenjang', body: 'TKQ, TKIT, SDIT, SMPIT, SMKIT, dan Pesantren Tiara Aksara.', image: null, imageMobile: null, link: { url: '/#tentang', label: 'Tentang yayasan' } },
     ],
     facilities: [
         { name: 'Kolam renang', image: null },

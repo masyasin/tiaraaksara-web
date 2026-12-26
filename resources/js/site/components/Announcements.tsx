@@ -127,7 +127,7 @@ function TickerRow({ items, copy = false }: { items: TickerItem[]; copy?: boolea
         <ul className="ticker-row" aria-hidden={copy || undefined} inert={copy}>
             {items.map((item, i) => (
                 <li key={i}>
-                    {item.href ? <a href={item.href} className="underline underline-offset-4">{item.text}</a> : item.text}
+                    {item.href ? <a href={item.href} className="underline-offset-4 hover:underline focus-visible:underline">{item.text}</a> : item.text}
                 </li>
             ))}
         </ul>

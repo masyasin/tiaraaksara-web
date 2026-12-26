@@ -167,6 +167,8 @@ final class PortalBlockForm
                     ->visible(fn (Get $get): bool => $get('block_type') === 'stat'),
                 PhotoUpload::make('block_image')
                     ->label('Foto blok')
+                    // Ukuran banner slider: lebar penuh tanpa terpotong.
+                    ->hint(fn (Get $get): ?string => $get('block_type') === 'hero' ? 'Mendatar 1890 × 1063 piksel' : null)
                     ->collection(MediaCollection::BLOCK_IMAGE)
                     ->alt(fn (Get $get): ?string => $get('block_alt'))
                     ->decorative(fn (Get $get): bool => (bool) $get('block_decorative'))
@@ -176,6 +178,17 @@ final class PortalBlockForm
                         ? LiveContentLock::PHOTO_HELP
                         : null)
                     ->visible(fn (Get $get): bool => in_array($get('block_type'), self::PHOTO_TYPES, true)),
+                PhotoUpload::make('block_image_mobile')
+                    ->label('Foto untuk ponsel (opsional)')
+                    ->hint('Tegak 1063 × 1890 piksel')
+                    ->collection(MediaCollection::BLOCK_IMAGE_MOBILE)
+                    ->alt(fn (Get $get): ?string => $get('block_alt'))
+                    ->columnSpanFull()
+                    ->disabled(fn (?ContentBlock $record): bool => LiveContentLock::applies($record))
+                    ->helperText(fn (?ContentBlock $record): string => LiveContentLock::applies($record)
+                        ? LiveContentLock::PHOTO_HELP
+                        : 'Bila kosong, ponsel menampilkan foto mendatar di atas. Memakai alt yang sama.')
+                    ->visible(fn (Get $get): bool => $get('block_type') === 'hero'),
                 TextInput::make('block_alt')
                     ->label('Alt foto')
                     ->maxLength(160)

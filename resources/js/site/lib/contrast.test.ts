@@ -6,9 +6,9 @@ import { themeVars } from '@/components/layout';
 import { warnaKartu } from './warna';
 
 const PAPER_LIGHT = '255 255 255';
-const PAPER_DARK = '11 23 28';
-const INK_LIGHT = '20 45 53';
-const INK_DARK = '230 240 242';
+const PAPER_DARK = '11 21 33';
+const INK_LIGHT = '18 41 64';
+const INK_DARK = '230 238 247';
 
 /** Warna latar hasil `rgb(atas / alpha)` di atas `bawah`. */
 const campur = (atas: string, bawah: string, alpha: number) => {
@@ -25,7 +25,7 @@ describe('kartu angka & pil pita lembut (latar --brand 9%)', () => {
 
         // Tulisan memakai --head: warna tua jenjang di tema terang, --ink di tema gelap.
         expect(contrastRatio(theme.deep, terang)).toBeGreaterThanOrEqual(4.5);
-        expect(contrastRatio('230 240 242', gelap)).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(INK_DARK, gelap)).toBeGreaterThanOrEqual(4.5);
         expect(contrastRatio(vars['--tint-light']!, terang)).toBeGreaterThanOrEqual(3);
         expect(contrastRatio(vars['--tint-dark']!, gelap)).toBeGreaterThanOrEqual(3);
     });
@@ -121,7 +121,7 @@ describe('tombol utama dan bidang gelap (07 §2.3)', () => {
         expect(contrastRatio(theme.soft, theme.deep)).toBeGreaterThanOrEqual(4.5);
     });
 
-    it('portal memakai teal', () => {
-        expect(site.portalTheme).toMatchObject({ brand: '14 124 132', deep: '13 76 96', soft: '230 247 249' });
+    it('portal memakai biru langit dari poster referensi', () => {
+        expect(site.portalTheme).toMatchObject({ brand: '7 100 176', deep: '7 75 131', soft: '226 241 253', brandDark: '110 190 251' });
     });
 });
