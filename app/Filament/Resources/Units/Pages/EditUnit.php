@@ -77,6 +77,24 @@ final class EditUnit extends EditRecord
         });
     }
 
+    /**
+     * Tab Tema hanya memuat sebagian kunci `theme`; kunci tanpa isian
+     * (`brand_dark`, `soft_dark`, `accent_text`) harus ikut tersimpan.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    protected function mutateFormDataBeforeSave(array $data): array
+    {
+        $record = $this->getRecord();
+
+        if ($record instanceof Unit && is_array($data['theme'] ?? null)) {
+            $data['theme'] = [...(array) $record->theme, ...$data['theme']];
+        }
+
+        return $data;
+    }
+
     private function canPublish(): bool
     {
         $record = $this->getRecord();
@@ -94,7 +112,7 @@ final class EditUnit extends EditRecord
 
         unset($data['programs']);
 
-        $record->fill($data);
+        $record->fill($this->mutateFormDataBeforeSave($data));
 
         app(SubmitRevision::class)->handle($record, $user, note: 'Diajukan dari form halaman unit.');
 

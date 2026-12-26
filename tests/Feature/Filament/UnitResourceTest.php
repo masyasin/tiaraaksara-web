@@ -99,6 +99,47 @@ it('mengajukan revisi tanpa mengubah konten terbit untuk editor', function (): v
         ->and(data_get($revision->snapshot, 'attributes.tagline'))->toBe('Usulan editor');
 });
 
+it('tidak membuang warna tema tanpa isian saat halaman unit disimpan', function (): void {
+    ['unit' => $unit, 'admin' => $admin] = unitActors();
+    $tema = [
+        'brand' => '#1D5FA8', 'deep' => '#0E2D56', 'accent' => '#D4AF5F', 'soft' => '#ECF2EE',
+        'brand_dark' => '#6EBEFB', 'soft_dark' => '#102637', 'accent_text' => '#C54F35',
+    ];
+    $unit->forceFill(['theme' => $tema])->save();
+
+    /** @var TestCase $this */
+    $this->actingAs($admin);
+
+    Livewire::test(EditUnit::class, ['record' => $unit->getRouteKey()])
+        ->fillForm(['theme.brand' => '#00706E'])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($unit->refresh()->theme)->toMatchArray([...$tema, 'brand' => '#00706E']);
+});
+
+it('membawa warna tema tanpa isian ke pengajuan editor', function (): void {
+    ['unit' => $unit, 'editor' => $editor] = unitActors();
+    $unit->forceFill(['theme' => [
+        'brand' => '#1D5FA8', 'deep' => '#0E2D56', 'accent' => '#D4AF5F', 'soft' => '#ECF2EE',
+        'brand_dark' => '#6EBEFB', 'soft_dark' => '#102637',
+    ]])->save();
+
+    /** @var TestCase $this */
+    $this->actingAs($editor);
+
+    Livewire::test(EditUnit::class, ['record' => $unit->getRouteKey()])
+        ->fillForm(['tagline' => 'Usulan editor'])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    $revision = ContentRevision::query()->where('status', 'submitted')->firstOrFail();
+
+    // Snapshot menyimpan atribut mentah: `theme` berupa string JSON.
+    expect(json_decode((string) data_get($revision->snapshot, 'attributes.theme'), true))
+        ->toMatchArray(['brand_dark' => '#6EBEFB', 'soft_dark' => '#102637']);
+});
+
 it('menolak URL SPMB unit dengan host di luar allowlist (T-020, SEC-012)', function (): void {
     ['unit' => $unit, 'admin' => $admin] = unitActors();
 
