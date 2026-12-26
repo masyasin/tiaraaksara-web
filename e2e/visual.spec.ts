@@ -416,9 +416,11 @@ test.describe('T-025 — tanya jawab dan galeri Pesantren rapi', () => {
 
     test('1440px: kedua kolom tanya jawab berakhir sejajar', async ({ page }) => {
         await page.goto(url, { waitUntil: 'load' });
-        const bawah = await page.locator('#faq [data-faq-column]').evaluateAll((kolom) => kolom.map((k) => k.lastElementChild!.getBoundingClientRect().bottom));
+        // `evaluateAll` tidak menunggu, dan React bisa menggambar sesudah `load`.
+        const columns = page.locator('#faq [data-faq-column]');
+        await expect(columns).toHaveCount(2);
+        const bawah = await columns.evaluateAll((kolom) => kolom.map((k) => k.lastElementChild!.getBoundingClientRect().bottom));
 
-        expect(bawah).toHaveLength(2);
         expect(Math.abs(bawah[0]! - bawah[1]!)).toBeLessThanOrEqual(2);
     });
 
@@ -447,12 +449,13 @@ test.describe('T-025 — daftar jenjang di footer', () => {
         test(`${width}px: ${kolom} kolom, nama tidak terpotong`, async ({ page }) => {
             await page.setViewportSize({ width, height: 900 });
             await page.goto(HOSTS.find((h) => h.name === 'pesantren')!.url, { waitUntil: 'load' });
-            const butir = await page.locator('#kontak h3:text-is("Jenjang") + ul > li').evaluateAll((items) => items.map((li) => {
+            const list = page.locator('#kontak h3:text-is("Jenjang") + ul > li');
+            await expect(list).toHaveCount(6);
+            const butir = await list.evaluateAll((items) => items.map((li) => {
                 const a = li.firstElementChild!.getBoundingClientRect();
                 return { x: Math.round(li.getBoundingClientRect().x), luber: a.right - li.getBoundingClientRect().right };
             }));
 
-            expect(butir).toHaveLength(6);
             expect(new Set(butir.map((b) => b.x)).size).toBe(kolom);
             expect(Math.max(...butir.map((b) => b.luber))).toBeLessThanOrEqual(1);
         });
@@ -462,12 +465,13 @@ test.describe('T-025 — daftar jenjang di footer', () => {
         test(`${width}px: hak cipta dan pengembang di tengah`, async ({ page }) => {
             await page.setViewportSize({ width, height: 900 });
             await page.goto(HOSTS.find((h) => h.name === 'pesantren')!.url, { waitUntil: 'load' });
-            const baris = await page.locator('#kontak > div:last-child > div > span').evaluateAll((spans) => spans.map((span) => {
+            const teks = page.locator('#kontak > div:last-child > div > span');
+            await expect(teks).toHaveCount(2);
+            const baris = await teks.evaluateAll((spans) => spans.map((span) => {
                 const r = span.getBoundingClientRect();
                 return { geser: r.left + r.width / 2 - document.documentElement.clientWidth / 2, rata: getComputedStyle(span).textAlign };
             }));
 
-            expect(baris).toHaveLength(2);
             for (const b of baris) {
                 expect(Math.abs(b.geser)).toBeLessThanOrEqual(2);
                 expect(b.rata).toBe('center');
@@ -739,6 +743,7 @@ test.describe('T-024 — tanya jawab', () => {
         await page.emulateMedia({ reducedMotion: 'reduce' });
         await page.goto(url, { waitUntil: 'load' });
         await page.evaluate(() => document.fonts.ready);
+        await expect(page.locator('#faq h3').first()).toBeAttached();
         const cards = await page.locator('#faq h3').evaluateAll((headers) =>
             headers.map((header) => {
                 const card = header.parentElement!;
