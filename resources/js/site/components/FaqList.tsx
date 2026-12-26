@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import type { UnitFaq } from '@/types/page-data';
 
@@ -11,12 +12,15 @@ type Props = {
     split?: boolean;
     defaultOpen?: boolean;
     className?: string;
+    /** Penutup daftar, mis. ajakan bertanya: mengisi sela kolom kedua bila jumlahnya ganjil. */
+    tail?: ReactNode;
 };
 
-export function FaqList({ faqs, tone, split = false, defaultOpen = false, className = '' }: Props) {
+export function FaqList({ faqs, tone, split = false, defaultOpen = false, className = '', tail }: Props) {
     const half = split ? Math.ceil(faqs.length / 2) : faqs.length;
     // Kolom berdiri sendiri (bukan satu grid) agar membuka jawaban tidak meregangkan kartu tetangganya.
     const columns = [faqs.slice(0, half), faqs.slice(half)].filter((column) => column.length > 0);
+    const isiSela = columns.length > 1 && faqs.length % 2 === 1;
 
     return (
         <Accordion
@@ -36,8 +40,10 @@ export function FaqList({ faqs, tone, split = false, defaultOpen = false, classN
                             <AccordionContent className="max-w-[62ch] pb-6 text-[17px] leading-relaxed text-white/85">{f.a}</AccordionContent>
                         </AccordionItem>
                     ))}
+                    {isiSela && c === 1 && tail}
                 </div>
             ))}
+            {!isiSela && tail && <div className={columns.length > 1 ? 'lg:col-span-2' : ''}>{tail}</div>}
         </Accordion>
     );
 }

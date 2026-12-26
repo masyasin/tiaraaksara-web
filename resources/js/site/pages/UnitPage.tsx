@@ -8,7 +8,8 @@ import { ikonDaftar } from '@/lib/ikon';
 import { unitNav } from '@/lib/pages';
 import { domainFor, hrefFor } from '@/lib/routing';
 import { paragraphs, sectionOf } from '@/lib/sections';
-import { warnaKartu } from '@/lib/warna';
+import { ownBrand } from '@/lib/brand';
+import { warnaKartu, warnaKartuMerek } from '@/lib/warna';
 import { GeoPattern, Star, rgb } from '@/components/ornaments';
 import { NewsCarousel } from '@/components/NewsCarousel';
 import { Photo } from '@/components/Photo';
@@ -21,6 +22,8 @@ import type { SectionKey, Unit, UnitExtra } from '@/types/page-data';
 
 /** Teks seksi jenjang dari admin; `null` = disembunyikan. */
 const section = (u: Unit, key: SectionKey) => sectionOf(u.sections, key);
+
+const warnaButir = (u: Unit, i: number) => (ownBrand(u.id) ? warnaKartuMerek(u.theme, i) : warnaKartu(i));
 
 function Hero({ u }: { u: Unit }) {
     const t = u.theme;
@@ -88,12 +91,13 @@ function Pillars({ u }: { u: Unit }) {
         <section id="profil" className="band">
             <div className="wrap">
                 <SectionHead title={head.title} lead={head.lead} />
-                <div className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
+                {/* Jumlah kartu dari admin: tiga atau enam disusun tiga kolom agar tidak merapat ke kiri. */}
+                <div className={`grid gap-4 sm:gap-5 ${u.pillars.length % 3 === 0 ? 'md:grid-cols-3' : 'sm:grid-cols-2 lg:grid-cols-4'}`}>
                     {u.pillars.map((p, i) => {
                         const Icon = icons[i]!;
 
                         return (
-                            <div key={p.t} data-butir className="theme-scope reveal kartu-butir flex gap-4 p-5 sm:flex-col sm:items-center sm:gap-5 sm:py-8 sm:text-center" style={{ ...themeVars(warnaKartu(i)), ...at(i * 90) }}>
+                            <div key={p.t} data-butir className="theme-scope reveal kartu-butir flex gap-4 p-5 sm:flex-col sm:items-center sm:gap-5 sm:py-8 sm:text-center" style={{ ...themeVars(warnaButir(u, i)), ...at(i * 90) }}>
                                 <Icon size={38} strokeWidth={1.5} aria-hidden className="flex-none self-start text-tint sm:self-center" />
                                 <div className="flex flex-col sm:items-center">
                                     <h3 className="text-balance font-display text-[20px] leading-snug text-head sm:text-[22px]">{judul(p.t)}</h3>
@@ -128,7 +132,7 @@ function Programs({ u }: { u: Unit }) {
                         const Icon = icons[i]!;
 
                         return (
-                            <article key={p.t} data-butir className="theme-scope reveal flex gap-6 rounded-[28px] bg-paper p-7 shadow-[0_20px_50px_-35px_rgba(9,40,52,.5)] transition-[transform,box-shadow] duration-500 hover:-translate-y-1 hover:shadow-[0_30px_60px_-30px_rgba(9,40,52,.55)] sm:p-8" style={{ ...themeVars(warnaKartu(i)), ...at(i * 80) }}>
+                            <article key={p.t} data-butir className="theme-scope reveal flex gap-6 rounded-[28px] bg-paper p-7 shadow-[0_20px_50px_-35px_rgba(9,40,52,.5)] transition-[transform,box-shadow] duration-500 hover:-translate-y-1 hover:shadow-[0_30px_60px_-30px_rgba(9,40,52,.55)] sm:p-8" style={{ ...themeVars(warnaButir(u, i)), ...at(i * 80) }}>
                                 {smk
                                     ? <span className="w-14 flex-none font-display text-[20px] font-bold text-tint">{p.tags?.[0]}</span>
                                     : <Icon size={34} strokeWidth={1.6} aria-hidden className="flex-none self-start text-tint" />}
@@ -179,17 +183,41 @@ function Day({ u }: { u: Unit }) {
     );
 }
 
+/** Di atas jumlah ini, judul di samping daftar menyisakan kolom kosong yang panjang. */
+const FAQ_SAMPING_MAKS = 6;
+
 function Faq({ u }: { u: Unit }) {
     const head = section(u, 'faq');
     if (!head || u.faq.length === 0) return null;
+
+    const lead = head.lead.replace('{jam}', site.contact.hours);
+    const tanya = (className: string) => (
+        <a href={waLink(`Assalamu'alaikum, saya punya pertanyaan tentang ${u.name}.`)} target="_blank" rel="noreferrer" className={`btn btn-line ${className}`}>Tanya lewat WhatsApp</a>
+    );
+
+    if (u.faq.length > FAQ_SAMPING_MAKS) {
+        return (
+            <section id="faq" className="band">
+                <div className="wrap">
+                    <SectionHead title={head.title} lead={lead} />
+                    <FaqList
+                        faqs={u.faq}
+                        tone="deep"
+                        split
+                        tail={<div className="flex min-h-[72px] items-center justify-center rounded-3xl border border-dashed border-brand/30 bg-soft px-6 py-3 lg:min-h-[96px]">{tanya('')}</div>}
+                    />
+                </div>
+            </section>
+        );
+    }
 
     return (
         <section id="faq" className="band">
             <div className="wrap grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20">
                 <div className="reveal">
                     {head.title && <h2 className="h-section text-head">{judul(head.title)}</h2>}
-                    {head.lead && <p className="lead mt-5 text-ink/70">{head.lead.replace('{jam}', site.contact.hours)}</p>}
-                    <a href={waLink(`Assalamu'alaikum, saya punya pertanyaan tentang ${u.name}.`)} target="_blank" rel="noreferrer" className="btn btn-line mt-7">Tanya lewat WhatsApp</a>
+                    {lead && <p className="lead mt-5 text-ink/70">{lead}</p>}
+                    {tanya('mt-7')}
                 </div>
                 {/* Tanpa `split`: judulnya sudah mengisi kolom kiri. */}
                 <FaqList faqs={u.faq} tone="deep" defaultOpen className="content-start" />

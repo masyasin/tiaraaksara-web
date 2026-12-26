@@ -391,11 +391,62 @@ test.describe('T-024 — tema gelap tanpa kedip saat muat ulang', () => {
     });
 });
 
+test.describe('T-024 — kartu alasan halaman jenjang berada di tengah', () => {
+    // Jumlah kartu berasal dari admin: Pesantren punya tiga, jenjang lain empat.
+    for (const host of HOSTS.filter((h) => ['sdit', 'pesantren'].includes(h.name))) {
+        test(`${host.name} 1440px: jarak kiri dan kanan baris kartu sama`, async ({ page }) => {
+            await page.goto(host.url, { waitUntil: 'load' });
+            // `.wrap` berjarak tepi sama di kiri dan kanan; animasi muncul hanya menggeser tegak.
+            const { left, right } = await page.locator('#profil .wrap').evaluate((wrap) => {
+                const box = wrap.getBoundingClientRect();
+                const cards = Array.from(wrap.querySelectorAll('[data-butir]'), (card) => card.getBoundingClientRect());
+                return {
+                    left: Math.min(...cards.map((c) => c.left)) - box.left,
+                    right: box.right - Math.max(...cards.map((c) => c.right)),
+                };
+            });
+            expect(Math.abs(left - right)).toBeLessThanOrEqual(2);
+        });
+    }
+});
+
+test.describe('T-025 — tanya jawab dan galeri Pesantren rapi', () => {
+    // Pesantren: sembilan pertanyaan dan lima foto, jumlah yang dulu meninggalkan petak kosong.
+    const { url } = HOSTS.find((h) => h.name === 'pesantren')!;
+
+    test('1440px: kedua kolom tanya jawab berakhir sejajar', async ({ page }) => {
+        await page.goto(url, { waitUntil: 'load' });
+        const bawah = await page.locator('#faq [data-faq-column]').evaluateAll((kolom) => kolom.map((k) => k.lastElementChild!.getBoundingClientRect().bottom));
+
+        expect(bawah).toHaveLength(2);
+        expect(Math.abs(bawah[0]! - bawah[1]!)).toBeLessThanOrEqual(2);
+    });
+
+    for (const width of [390, 1440]) {
+        test(`${width}px: tiap baris galeri terisi penuh`, async ({ page }) => {
+            await page.setViewportSize({ width, height: 900 });
+            await page.goto(url, { waitUntil: 'load' });
+            // `offset*` tidak terpengaruh animasi muncul maupun zoom saat disorot.
+            const sisa = await page.locator('#galeri ul').evaluate((ul: HTMLElement) => {
+                const baris = new Map<number, number>();
+                for (const li of Array.from(ul.children) as HTMLElement[]) {
+                    baris.set(li.offsetTop, Math.max(baris.get(li.offsetTop) ?? 0, li.offsetLeft - ul.offsetLeft + li.offsetWidth));
+                }
+                return Array.from(baris.values(), (kanan) => ul.offsetWidth - kanan);
+            });
+
+            expect(sisa.length).toBeGreaterThan(1);
+            expect(Math.max(...sisa.map(Math.abs))).toBeLessThanOrEqual(2);
+        });
+    }
+});
+
 test.describe('T-024 — logo PTN & mitra', () => {
     test('tampil dengan warna asli, tidak hitam putih atau diredupkan', async ({ page }) => {
         await page.goto('http://tiara.test/', { waitUntil: 'load' });
 
-        const logos = page.locator('img[alt^="Logo "]:not([alt="Logo Tiara Aksara"])');
+        // Kartu jenjang boleh menampilkan logo jenjang; yang dihitung di sini logo mitra.
+        const logos = page.locator('main section:not(#jenjang) img[alt^="Logo "]:not([alt="Logo Tiara Aksara"])');
         // 6 PTN + 8 industri + 4 strategis.
         await expect(logos).toHaveCount(18);
 

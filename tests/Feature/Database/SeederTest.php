@@ -53,13 +53,13 @@ it('mengisi konten prototipe, media, dan testimoni draft secara idempoten', func
     $expected = [
         'units' => 6,
         'programs' => 24,
-        'faqs' => 32,
+        'faqs' => 38,
         'facilities' => 13,
         'testimonials' => 6,
         'posts' => 3,
-        'blocks' => 127,
+        'blocks' => 129,
         'settings' => 23,
-        'media' => 78,
+        'media' => 90,
     ];
 
     $this->seed();
@@ -71,7 +71,7 @@ it('mengisi konten prototipe, media, dan testimoni draft secara idempoten', func
     expect(seederCounts())->toBe($expected);
 
     expect(Testimonial::query()->where('status', 'published')->count())->toBe(0)
-        ->and(Faq::query()->where('status', 'published')->count())->toBe(32)
+        ->and(Faq::query()->where('status', 'published')->count())->toBe(38)
         ->and(Post::query()->where('status', 'published')->count())->toBe(3)
         ->and(Facility::query()->where('status', 'published')->count())->toBe(13);
 
@@ -84,8 +84,9 @@ it('mengisi konten prototipe, media, dan testimoni draft secara idempoten', func
     expect($byCollection['model'] ?? 0)->toBe(5)
         ->and($byCollection['hero2'] ?? 0)->toBe(6)
         ->and($byCollection['hero3'] ?? 0)->toBe(6)
-        ->and($byCollection['photo'] ?? 0)->toBe(15)
-        ->and($byCollection['image'] ?? 0)->toBe(42)
+        ->and($byCollection['photo'] ?? 0)->toBe(21)
+        ->and($byCollection['image'] ?? 0)->toBe(43)
+        ->and($byCollection['gallery'] ?? 0)->toBe(5)
         ->and($byCollection['cover'] ?? 0)->toBe(4);
 
     $unit = Unit::query()->where('slug', 'sdit')->firstOrFail();

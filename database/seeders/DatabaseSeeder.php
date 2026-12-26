@@ -25,6 +25,7 @@ class DatabaseSeeder extends Seeder
         $this->call(PrototypeContentSeeder::class);
         $this->call(PrototypeMediaSeeder::class);
         $this->call(PortalContentSeeder::class);
+        $this->call(PesantrenProfileSeeder::class);
 
         // Data demo hanya local/staging (04 §8); produksi memakai akun awal T-039.
         if (app()->environment(['local', 'staging'])) {

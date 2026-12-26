@@ -55,11 +55,8 @@ final class PrototypeMediaSeeder extends Seeder
                 continue;
             }
 
-            // Pesantren memakai hero malam tanpa cutout; foto utamanya masuk
-            // hero2. Foto ketiga menempel ke program pertama agar tetap terpakai.
-            $this->attach($unit, $slug, MediaCollection::UNIT_HERO2, 'Suasana pesantren Tiara Aksara');
-            $this->attach($unit, $slug.'-2', MediaCollection::UNIT_HERO3, 'Kegiatan pesantren Tiara Aksara');
-
+            // Pesantren beridentitas sendiri: foto heronya diisi
+            // `PesantrenProfileSeeder`, bukan foto sekolah Tiara Aksara.
             $program = UnitProgram::query()->where('unit_id', $unit->getKey())->orderBy('sort_order')->first();
 
             if ($program instanceof UnitProgram) {

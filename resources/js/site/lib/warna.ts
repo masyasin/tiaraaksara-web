@@ -11,3 +11,23 @@ export const warnaKartu = (i: number): Theme => {
 
     return colors[i % colors.length] ?? site.portalTheme;
 };
+
+/** `porsi` 1 = `warna` utuh, 0 = `dasar`. */
+const campur = (warna: string, dasar: number, porsi: number): string =>
+    warna.split(' ').map((v) => Math.round(Number(v) * porsi + dasar * (1 - porsi))).join(' ');
+
+/**
+ * Jenjang bermerek sendiri tidak meminjam warna jenjang lain: warna utamanya
+ * bergiliran dengan hijau daun yang diturunkan dari `accent`-nya.
+ */
+export const warnaKartuMerek = (theme: Theme, i: number): Theme => {
+    if (i % 2 === 0) return theme;
+
+    return {
+        ...theme,
+        brand: campur(theme.accent, 0, 0.55),
+        deep: campur(theme.accent, 0, 0.38),
+        soft: campur(theme.accent, 255, 0.15),
+        brandDark: theme.accent,
+    };
+};

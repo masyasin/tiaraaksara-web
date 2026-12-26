@@ -71,8 +71,16 @@ final class PageDataService
     {
         $sections = $this->sectionsByUnit();
 
+        // Jenjang dengan logo dan nama sendiri (bukan 0 = portal): galerinya
+        // tetap di halamannya, tidak ikut galeri beranda yayasan.
+        $ownIdentity = array_keys(array_filter(
+            $sections,
+            static fn (array $blocks, int $id): bool => $id !== 0 && ($blocks['identitas']['image'] ?? null) !== null && $blocks['identitas']['title'] !== '',
+            ARRAY_FILTER_USE_BOTH,
+        ));
+
         return [
-            'site' => $this->site($unit, $sections[0] ?? []),
+            'site' => $this->site($unit, $sections[0] ?? [], $ownIdentity),
             'units' => $this->units($sections),
         ];
     }
@@ -603,13 +611,16 @@ final class PageDataService
 
     /**
      * @param  array<string, array<string, mixed>>  $sections
+     * @param  list<int>  $ownIdentity  id jenjang beridentitas sendiri
      * @return array<string, mixed>
      */
-    private function site(?string $unit, array $sections): array
+    private function site(?string $unit, array $sections, array $ownIdentity): array
     {
         $pages = Page::query()->published()->orderBy('sort_order')->orderBy('title')->get(['id', 'slug', 'title']);
         $profile = $pages->firstWhere('slug', 'profil');
-        $gallery = $this->galleryPhotos(Album::query());
+        $gallery = $this->galleryPhotos(Album::query()->where(static fn (Builder $query) => $query
+            ->whereNull('unit_id')
+            ->orWhereNotIn('unit_id', $ownIdentity)));
 
         return [
             'sections' => $sections,

@@ -143,6 +143,55 @@ describe('halaman jenjang', () => {
         for (const id of ['sambutan', 'visi', 'lulusan', 'pelajaran', 'guru', 'prestasi', 'galeri']) expect(el(id)).toBeNull();
     });
 
+    it('sambutan pesantren berjudul "Sambutan Pengasuh", sesuai jabatan di profilnya', () => {
+        render(<UnitPage u={units.find((u) => u.id === 'pesantren')!} extra={extra({ unit: 'pesantren', greeting: 'Selamat datang.' })} />);
+
+        expect(within(el('sambutan')!).getByRole('heading', { name: 'Sambutan Pengasuh' })).toBeInTheDocument();
+    });
+
+    it('jenjang dengan merek sendiri tidak membawa pengunjung ke halaman galeri dan prestasi yayasan', () => {
+        const pesantren = units.find((u) => u.id === 'pesantren')!;
+        pesantren.sections = { ...pesantren.sections, identitas: { title: "Daar el-'Allaamah", lead: 'Pondok Pesantren', image: responsiveImage('logo-daar'), hidden: false } };
+        const foto = responsiveImage('foto');
+
+        render(<UnitPage u={pesantren} extra={extra({
+            unit: 'pesantren',
+            achievements: [{ title: 'juara', description: '', level: '', year: null, unit: 'pesantren', image: null }],
+            gallery: [{ image: foto, album: 'rancangan', title: 'Rancangan' }],
+        })} />);
+
+        expect(within(el('galeri')!).queryByRole('link', { name: 'Lihat semua foto' })).toBeNull();
+        expect(within(el('prestasi')!).queryByRole('link', { name: 'Lihat semua prestasi' })).toBeNull();
+        // Ctrl+klik membuka berkas fotonya, bukan halaman album bermerek yayasan.
+        expect(within(el('galeri')!).getByRole('img', { name: 'Alt foto' }).closest('a')).toHaveAttribute('href', foto.src);
+    });
+
+    const tanyaJawab = (jumlah: number) => {
+        const u = sdit();
+        u.faq = Array.from({ length: jumlah }, (_, i) => ({ q: `Pertanyaan ${i + 1}?`, a: `Jawaban ${i + 1}.` }));
+        render(<UnitPage u={u} extra={extra()} />);
+
+        return { faq: within(el('faq')!), kolom: el('faq')!.querySelectorAll<HTMLElement>('[data-faq-column]') };
+    };
+
+    it('tanya jawab yang panjang dibagi dua kolom, dan ajakan WhatsApp mengisi sela kolom kedua', () => {
+        const { faq, kolom } = tanyaJawab(9);
+
+        expect(kolom).toHaveLength(2);
+        expect(within(kolom[1]!).getByRole('link', { name: 'Tanya lewat WhatsApp' })).toBeInTheDocument();
+        // Jawaban yang terbuka dari awal membuat kedua kolom timpang.
+        expect(faq.getByRole('button', { name: 'Pertanyaan 1?' })).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it('tanya jawab yang pendek tetap satu kolom dengan jawaban pertama terbuka', () => {
+        const { faq, kolom } = tanyaJawab(5);
+
+        expect(kolom).toHaveLength(1);
+        expect(within(kolom[0]!).queryByRole('link', { name: 'Tanya lewat WhatsApp' })).toBeNull();
+        expect(faq.getByRole('link', { name: 'Tanya lewat WhatsApp' })).toBeInTheDocument();
+        expect(faq.getByRole('button', { name: 'Pertanyaan 1?' })).toHaveAttribute('aria-expanded', 'true');
+    });
+
     it('menampilkan sambutan, visi misi, lulusan, pelajaran, ekskul, guru, prestasi, dan galeri', () => {
         const person = { name: 'Bu Kepala', position: 'Kepala SDIT', units: ['sdit' as const], image: null };
         render(<UnitPage u={sdit()} extra={extra({

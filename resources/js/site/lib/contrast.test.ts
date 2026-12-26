@@ -3,7 +3,7 @@ import { contrastRatio } from './contrast';
 import { units } from '@/data/units';
 import { site } from '@/data/site';
 import { themeVars } from '@/components/layout';
-import { warnaKartu } from './warna';
+import { warnaKartu, warnaKartuMerek } from './warna';
 
 const PAPER_LIGHT = '255 255 255';
 const PAPER_DARK = '11 21 33';
@@ -35,6 +35,23 @@ describe('kartu butir (gradasi --brand sampai 12%)', () => {
     // `ink` 70% di atas latar kartu: teks penjelas. Nilai tinta mengikuti `--ink` di site.css.
     it.each([0, 1, 2, 3])('warna ke-%i: judul, penjelas, dan ikon terbaca di bidang terpekat', (i) => {
         const theme = warnaKartu(i);
+        const vars = themeVars(theme) as Record<string, string>;
+        const terang = campur(theme.brand, PAPER_LIGHT, 0.12);
+        const gelap = campur(theme.brandDark, PAPER_DARK, 0.12);
+
+        expect(contrastRatio(theme.deep, terang)).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(campur(INK_LIGHT, terang, 0.7), terang)).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(campur(INK_DARK, gelap, 0.7), gelap)).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(vars['--tint-light']!, terang)).toBeGreaterThanOrEqual(3);
+        expect(contrastRatio(vars['--tint-dark']!, gelap)).toBeGreaterThanOrEqual(3);
+    });
+});
+
+describe('kartu jenjang bermerek sendiri (palet Daar el-\'Allaamah)', () => {
+    const palet = { ...site.portalTheme, brand: '0 112 110', deep: '5 59 58', accent: '146 220 107', soft: '230 247 242', brandDark: '79 211 209', softDark: '14 42 40' };
+
+    it.each([0, 1])('warna ke-%i: judul, penjelas, dan ikon terbaca di bidang terpekat', (i) => {
+        const theme = warnaKartuMerek(palet, i);
         const vars = themeVars(theme) as Record<string, string>;
         const terang = campur(theme.brand, PAPER_LIGHT, 0.12);
         const gelap = campur(theme.brandDark, PAPER_DARK, 0.12);

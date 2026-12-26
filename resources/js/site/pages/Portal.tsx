@@ -3,6 +3,7 @@ import { Ambulance, Play } from 'lucide-react';
 import { site, waLink } from '@/data/site';
 import { units } from '@/data/units';
 import { useAutoRow } from '@/lib/auto-row';
+import { ownBrand } from '@/lib/brand';
 import { ikonDaftar } from '@/lib/ikon';
 import { judul } from '@/lib/judul';
 import { newsPath } from '@/lib/news';
@@ -105,8 +106,8 @@ function Angka() {
 /** Satu "pintu" lengkung per jenjang, bergradasi warna unitnya. */
 function Pintu({ u }: { u: Unit }) {
     // Tanpa foto potong, pintunya memakai foto kegiatan unit agar tidak kosong.
-    const photo = u.images.model ?? u.images.hero2 ?? u.images.hero3;
-    // Jenjang tanpa foto sama sekali menampilkan logonya (Teks seksi → Identitas jenjang itu).
+    // Jenjang beridentitas sendiri, atau tanpa foto, menampilkan logonya.
+    const photo = ownBrand(u.id) ? null : (u.images.model ?? u.images.hero2 ?? u.images.hero3);
     const logo = u.sections.identitas?.image;
     // Pesantren dan foto kegiatan diisi penuh; foto potong (latar tembus pandang) berdiri di bawah.
     const full = u.id === 'pesantren' || !u.images.model;

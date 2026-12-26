@@ -57,6 +57,20 @@ describe('merek jenjang sendiri', () => {
         expect(within(footer()).getByRole('link', { name: 'YouTube' })).toBeInTheDocument();
     });
 
+    it('ikon tab peramban memakai logo jenjang itu', () => {
+        document.head.innerHTML = '<link rel="icon" type="image/png" sizes="64x64" href="/images/brand/favicon-64.png">';
+        const ikon = () => document.head.querySelector('link[rel="icon"]')!;
+
+        render(<Navbar links={[]} view="sdit" title="SDIT Tiara Aksara" sub="Sekolah" />);
+        expect(ikon()).toHaveAttribute('href', '/images/brand/favicon-64.png');
+
+        render(<Navbar links={[]} view="pesantren" title="Pesantren Daar el-'Allaamah" sub="Pondok" />);
+        expect(ikon()).toHaveAttribute('href', responsiveImage('logo-daar').src);
+        // Ukuran dan jenis lama tidak berlaku untuk logo unggahan.
+        expect(ikon()).not.toHaveAttribute('sizes');
+        expect(ikon()).not.toHaveAttribute('type');
+    });
+
     it('seksi identitas yang disembunyikan tidak mengganti merek', () => {
         unitById.pesantren.sections.identitas!.hidden = true;
         render(<Footer view="pesantren" theme={unitById.pesantren.theme} />);

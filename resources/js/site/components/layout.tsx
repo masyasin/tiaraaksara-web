@@ -7,7 +7,7 @@ import { ChevronLeft, ChevronRight, Clock, House, Mail,MapPin, Menu, MessageCirc
 import { site, waLink } from '@/data/site';
 import { unitById, units } from '@/data/units';
 import { judul } from '@/lib/judul';
-import { mapsSearch, ownBrand, type OwnBrand } from '@/lib/brand';
+import { mapsSearch, ownBrand, useBrandIcon, type OwnBrand } from '@/lib/brand';
 import { brochure, sitePages, type NavItem } from '@/lib/pages';
 import { hrefFor, scrollToId, type View } from '@/lib/routing';
 import { warnaTerbaca } from '@/lib/contrast';
@@ -97,7 +97,8 @@ function Brand({ title, sub, light, own, subClassName = 'max-w-[220px] truncate'
             <span className="leading-tight">
                 {/* Merek jenjang: sebutannya di atas nama, juga di ponsel. */}
                 {own?.kicker && <span className={`block text-[12px] sm:text-[13px] ${faint}`}>{own.kicker}</span>}
-                <span className={`block font-display text-[16px] font-bold tracking-tight max-[359px]:text-[15px] min-[420px]:text-[18px] lg:max-xl:!text-[16px] xl:text-[20px] ${light ? 'text-white' : 'text-head'}`}>{title}</span>
+                {/* Nama jenjang bermerek lebih panjang: di 360 px ia merapat ke tombol bila 16 px. */}
+                <span className={`block font-display text-[16px] font-bold tracking-tight max-[359px]:text-[15px] min-[420px]:text-[18px] lg:max-xl:!text-[16px] xl:text-[20px] ${own ? 'max-[379px]:text-[15px]' : ''} ${light ? 'text-white' : 'text-head'}`}>{title}</span>
                 {!own && <span className={`hidden text-[13px] sm:block ${subClassName} ${faint}`}>{sub}</span>}
             </span>
         </span>
@@ -154,7 +155,9 @@ export function Navbar({ links, title, sub, view, onDark, current }: { links: Na
     const light = !!onDark && !solid;
     const [mode, cycleTheme] = useThemeMode();
     const [mark, setMark] = useState({ x: 0, width: 0, on: false });
-    const pointAt = (item: HTMLElement) => setMark({ x: item.offsetLeft + 8, width: item.offsetWidth - 16, on: true });
+    const own = ownBrand(view);
+    useBrandIcon(own?.logo);
+    const pointAt =(item: HTMLElement) => setMark({ x: item.offsetLeft + 8, width: item.offsetWidth - 16, on: true });
     const unpoint = () => setMark((m) => ({ ...m, on: false }));
 
     useEffect(() => {
@@ -183,7 +186,7 @@ export function Navbar({ links, title, sub, view, onDark, current }: { links: Na
             <div className="wrap flex h-[80px] items-center justify-between gap-1 min-[380px]:gap-2 sm:gap-4 lg:max-xl:!gap-2">
                 {/* Nama tautan = teks yang terlihat + tujuannya (WCAG 2.5.3). */}
                 <a href={hrefFor(view)}>
-                    <Brand title={title} sub={sub} light={light} own={ownBrand(view)} />
+                    <Brand title={title} sub={sub} light={light} own={own} />
                     <span className="sr-only">, ke beranda</span>
                 </a>
                 {/* Menu dan tombol tidak menyusut; bila header penuh, judul yang turun baris. */}

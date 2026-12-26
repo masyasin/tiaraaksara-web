@@ -95,6 +95,19 @@ it('mengirim tautan seksi hanya bila diisi dan aman (Instagram jenjang beridenti
         ->and($sections['faq'])->not->toHaveKey('link');
 });
 
+it('tidak memasukkan album jenjang beridentitas sendiri ke galeri beranda yayasan', function (): void {
+    $sendiri = kontenUnit('pesantren');
+    $logo = kontenBlok('section', 'Daar', ['label_small' => 'identitas', 'unit_id' => $sendiri->getKey()]);
+    kontenFoto($logo, MediaCollection::BLOCK_IMAGE, 'Logo Daar');
+    $sekolah = kontenUnit('sdit');
+
+    foreach ([[$sendiri->getKey(), 'Daar'], [$sekolah->getKey(), 'SD'], [null, 'Yayasan']] as [$unitId, $judul]) {
+        kontenFoto(Album::factory()->create(['unit_id' => $unitId, 'title' => $judul, 'status' => 'published']), MediaCollection::ALBUM_GALLERY);
+    }
+
+    expect(array_column(kontenSitus()['gallery'], 'title'))->toEqualCanonicalizing(['SD', 'Yayasan']);
+});
+
 it('memisahkan teks seksi jenjang dari teks seksi portal', function (): void {
     $unit = kontenUnit();
     kontenBlok('section', 'FAQ portal', ['label_small' => 'faq']);

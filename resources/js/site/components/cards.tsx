@@ -84,13 +84,27 @@ export function PhotoGrid({ photos, sizes = '(min-width: 1024px) 300px, (min-wid
         setTerbuka(i);
     };
 
+    // Lima foto di kisi empat kolom menyisakan satu sendirian; susunan ini memenuhi setiap baris:
+    // dua foto lebar lalu tiga (ponsel: satu lebar lalu 2 × 2).
+    const lima = photos.length === 5;
+    const petak = (i: number) => {
+        if (!lima) return { li: '', img: 'aspect-square', sizes };
+        if (i > 1) return { li: 'sm:col-span-2', img: 'aspect-square sm:aspect-[4/3]', sizes };
+
+        return {
+            li: i === 0 ? 'col-span-2 sm:col-span-3' : 'sm:col-span-3',
+            img: i === 0 ? 'aspect-video' : 'aspect-square sm:aspect-video',
+            sizes: '(min-width: 640px) 600px, 90vw',
+        };
+    };
+
     return (
         <>
-            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+            <ul className={`grid grid-cols-2 gap-3 sm:gap-4 ${lima ? 'sm:grid-cols-6' : 'sm:grid-cols-3 lg:grid-cols-4'}`}>
                 {photos.map((photo, i) => (
-                    <li key={`${photo.image.src}-${i}`} className="reveal overflow-hidden rounded-[22px] bg-soft">
-                        <a href={photo.href ?? photo.image.src} title={photo.title} aria-haspopup="dialog" onClick={(e) => buka(e, i)} className="block">
-                            <MediaImage image={photo.image} sizes={sizes} className="aspect-square w-full object-cover" />
+                    <li key={`${photo.image.src}-${i}`} className={`reveal overflow-hidden rounded-[22px] bg-soft ${petak(i).li}`}>
+                        <a href={photo.href ?? photo.image.src} title={photo.title} aria-haspopup="dialog" onClick={(e) => buka(e, i)} className="group block overflow-hidden rounded-[22px]">
+                            <MediaImage image={photo.image} sizes={petak(i).sizes} className={`${petak(i).img} w-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105`} />
                         </a>
                     </li>
                 ))}

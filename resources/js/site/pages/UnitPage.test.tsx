@@ -46,6 +46,20 @@ describe('Halaman unit — ikon butir', () => {
     });
 });
 
+describe('Halaman unit — kartu jenjang bermerek sendiri', () => {
+    it('hanya memakai warna dari palet jenjang itu, dan tetap bergiliran', () => {
+        const pesantren = units.find((u) => u.id === 'pesantren')!;
+        pesantren.theme = { ...pesantren.theme, brand: '0 112 110', accent: '146 220 107' };
+        pesantren.sections = { identitas: { title: "Daar el-'Allaamah", lead: 'Pondok Pesantren', image: responsiveImage('logo-daar'), hidden: false } };
+        render(<UnitPage u={pesantren} />);
+
+        for (const id of ['profil', 'program']) {
+            const warna = Array.from(document.getElementById(id)!.querySelectorAll<HTMLElement>('[data-butir]'), (card) => card.style.getPropertyValue('--brand-light'));
+            expect(new Set(warna)).toEqual(new Set(['0 112 110', '80 121 59']));
+        }
+    });
+});
+
 describe('Halaman unit — jenjang tanpa foto potong', () => {
     const pesantren = () => units.find((u) => u.id === 'pesantren')!;
 

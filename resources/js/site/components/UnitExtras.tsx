@@ -7,6 +7,7 @@ import { AchievementCard, PersonCard, PhotoGrid } from '@/components/cards';
 import { at } from '@/components/motion';
 import { MoreLink, SectionHead } from '@/components/layout';
 import { Star } from '@/components/ornaments';
+import { ownBrand } from '@/lib/brand';
 import { paragraphs } from '@/lib/sections';
 import type { Unit, UnitExtra } from '@/types/page-data';
 
@@ -14,10 +15,13 @@ export function Greeting({ u, extra }: { u: Unit; extra: UnitExtra }) {
     const text = paragraphs(extra.greeting);
     if (!extra.head && text.length === 0) return null;
 
+    // Pimpinan pesantren di profilnya berjabatan pengasuh, bukan kepala.
+    const jabatan = u.id === 'pesantren' ? 'Pengasuh' : `Kepala ${u.short}`;
+
     return (
         <section id="sambutan" className="band bg-soft">
             <div className="wrap">
-                <SectionHead title={text.length > 0 ? `Sambutan Kepala ${u.short}` : `Kepala ${u.short}`} />
+                <SectionHead title={text.length > 0 ? `Sambutan ${jabatan}` : jabatan} />
                 <div className={`grid gap-8 ${extra.head && text.length > 0 ? 'md:grid-cols-[240px_minmax(0,1fr)] md:items-start md:gap-12' : ''}`}>
                     {extra.head && <div className="reveal"><PersonCard person={extra.head} /></div>}
                     {text.length > 0 && (
@@ -154,7 +158,7 @@ export function Achievements({ u, extra }: { u: Unit; extra: UnitExtra }) {
                         <li key={i} className="reveal" style={at((i % 3) * 80)}><AchievementCard item={item} /></li>
                     ))}
                 </ul>
-                <MoreLink href="/prestasi">Lihat semua prestasi</MoreLink>
+                {!ownBrand(u.id) && <MoreLink href="/prestasi">Lihat semua prestasi</MoreLink>}
             </div>
         </section>
     );
@@ -163,12 +167,16 @@ export function Achievements({ u, extra }: { u: Unit; extra: UnitExtra }) {
 export function Gallery({ u, extra }: { u: Unit; extra: UnitExtra }) {
     if (extra.gallery.length === 0) return null;
 
+    // `/galeri` hanya ada di situs yayasan, bermerek Tiara Aksara dan memuat album semua jenjang.
+    // Jenjang dengan merek sendiri cukup membuka fotonya di halaman ini.
+    const own = ownBrand(u.id);
+
     return (
         <section id="galeri" className="band bg-soft">
             <div className="wrap">
                 <SectionHead title={`Galeri ${u.short}`} />
-                <PhotoGrid photos={extra.gallery.map((g) => ({ image: g.image, href: `/galeri/${g.album}`, title: g.title }))} />
-                <MoreLink href="/galeri">Lihat semua foto</MoreLink>
+                <PhotoGrid photos={extra.gallery.map((g) => ({ image: g.image, href: own ? undefined : `/galeri/${g.album}`, title: g.title }))} />
+                {!own && <MoreLink href="/galeri">Lihat semua foto</MoreLink>}
             </div>
         </section>
     );

@@ -8,7 +8,6 @@ use App\Domain\Content\Enums\PartnerGroup;
 use App\Domain\Content\Enums\PublishStatus;
 use App\Domain\Content\Enums\SectionKey;
 use App\Domain\Content\Media\MediaCollection;
-use App\Domain\Content\Media\MediaValidator;
 use App\Domain\Content\Models\ContentBlock;
 use App\Domain\Content\Models\Download;
 use App\Domain\Content\Models\Page;
@@ -17,14 +16,11 @@ use App\Domain\Content\Models\Staff;
 use App\Domain\Content\Services\HtmlSanitizer;
 use App\Domain\Content\Services\PageCache;
 use App\Models\Unit;
+use Database\Seeders\Concerns\AttachesSeedPhotos;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Seeder;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use RuntimeException;
-use Spatie\MediaLibrary\HasMedia;
 
 /**
  * Teks dan gambar yang tampil di situs publik, ditanam **terbit** agar semuanya
@@ -45,6 +41,8 @@ use Spatie\MediaLibrary\HasMedia;
  */
 final class PortalContentSeeder extends Seeder
 {
+    use AttachesSeedPhotos;
+
     /** Domain resmi pada rancangan §6.2; host lokal tidak memuatnya. */
     private const OFFICIAL_DOMAIN = 'tiaraaksara.sch.id';
 
@@ -468,24 +466,5 @@ final class PortalContentSeeder extends Seeder
             'sort_order' => $order,
             ...$extra,
         ]);
-    }
-
-    /**
-     * Jalur yang sama dengan unggahan panel. Berkas dicari di `PortalPhotos`
-     * lalu di foto prototipe; berkas yang hilang menghentikan seed.
-     */
-    private function attach(Model&HasMedia $model, string $key, string $collection, string $alt): void
-    {
-        $found = glob(__DIR__.'/PortalPhotos/'.$key.'.*') ?: [];
-        $path = $found[0] ?? PrototypeData::photoPath($key);
-        $store = [$model, 'storeValidatedPhoto'];
-
-        if ($path === null || ! is_callable($store)) {
-            throw new RuntimeException("Foto seeder '{$key}' tidak ditemukan.");
-        }
-
-        $file = new UploadedFile($path, basename($path), null, null, true);
-
-        $store($file, $collection, app(MediaValidator::class)->inspect($file, $collection), $alt);
     }
 }
