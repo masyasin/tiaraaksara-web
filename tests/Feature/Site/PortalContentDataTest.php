@@ -81,6 +81,20 @@ it('mengirim teks seksi terbit, dan menandai seksi draf sebagai disembunyikan ta
         ->and(json_encode($sections))->not->toContain('rahasia');
 });
 
+it('mengirim tautan seksi hanya bila diisi dan aman (Instagram jenjang beridentitas sendiri)', function (): void {
+    $unit = kontenUnit('pesantren');
+    kontenBlok('section', 'Daar', ['label_small' => 'identitas', 'unit_id' => $unit->getKey(), 'link_url' => 'https://www.instagram.com/contoh']);
+    $jahat = kontenBlok('section', 'Alamat', ['label_small' => 'footer', 'unit_id' => $unit->getKey()]);
+    DB::table('content_blocks')->where('id', $jahat->getKey())->update(['link_url' => 'javascript:alert(1)']);
+    kontenBlok('section', 'Tanya', ['label_small' => 'faq', 'unit_id' => $unit->getKey()]);
+
+    $sections = app(PageDataService::class)->build()['units'][0]['sections'];
+
+    expect($sections['identitas']['link'])->toBe('https://www.instagram.com/contoh')
+        ->and($sections['footer'])->not->toHaveKey('link')
+        ->and($sections['faq'])->not->toHaveKey('link');
+});
+
 it('memisahkan teks seksi jenjang dari teks seksi portal', function (): void {
     $unit = kontenUnit();
     kontenBlok('section', 'FAQ portal', ['label_small' => 'faq']);

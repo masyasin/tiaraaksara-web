@@ -77,9 +77,12 @@ export function Photo({
     );
 }
 
-/** Logo yayasan (foto pada seksi `identitas`); tanpa itu berkas merek di `public/`. */
-export function Logo({ size = 44, alt = 'Logo Tiara Aksara' }: { size?: number; alt?: string }) {
-    const src = site.sections.identitas?.image?.src ?? '/images/brand/logo.webp';
+/**
+ * Logo yayasan (foto pada seksi `identitas`); tanpa itu berkas merek di
+ * `public/`. `src` dipakai jenjang yang berlogo sendiri.
+ */
+export function Logo({ size = 44, alt = 'Logo Tiara Aksara', src }: { size?: number; alt?: string; src?: string }) {
+    src ??= site.sections.identitas?.image?.src ?? '/images/brand/logo.webp';
 
     return <img src={src} alt={alt} width={size} height={size} className="flex-none object-contain" style={{ width: size, height: size }} />;
 }

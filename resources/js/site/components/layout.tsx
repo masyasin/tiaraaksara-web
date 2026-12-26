@@ -7,6 +7,7 @@ import { ChevronLeft, ChevronRight, Clock, House, Mail,MapPin, Menu, MessageCirc
 import { site, waLink } from '@/data/site';
 import { unitById, units } from '@/data/units';
 import { judul } from '@/lib/judul';
+import { mapsSearch, ownBrand, type OwnBrand } from '@/lib/brand';
 import { brochure, sitePages, type NavItem } from '@/lib/pages';
 import { hrefFor, scrollToId, type View } from '@/lib/routing';
 import { warnaTerbaca } from '@/lib/contrast';
@@ -83,18 +84,21 @@ export function MoreLink({ href, children }: { href: string; children: ReactNode
     );
 }
 
-function Brand({ title, sub, light, subClassName = 'max-w-[220px] truncate' }: { title?: string; sub?: string; light?: boolean; subClassName?: string }) {
+function Brand({ title, sub, light, own, subClassName = 'max-w-[220px] truncate' }: { title?: string; sub?: string; light?: boolean; own?: OwnBrand | null; subClassName?: string }) {
     const identity = site.sections.identitas;
-    title ??= identity?.title || 'Tiara Aksara';
+    title = own?.name ?? title ?? (identity?.title || 'Tiara Aksara');
     sub ??= identity?.lead ?? '';
+    const faint = light ? 'text-white/70' : 'text-ink/70';
 
     return (
         <span className="flex items-center min-h-[44px] gap-2 min-[420px]:gap-3 max-[419px]:[&>img]:!h-9 max-[419px]:[&>img]:!w-9 max-[359px]:gap-1.5 max-[359px]:[&>img]:!h-[30px] max-[359px]:[&>img]:!w-[30px]">
             {/* Namanya tertulis di sebelahnya, jadi gambarnya dekoratif. */}
-            <Logo size={44} alt="" />
+            <Logo size={44} alt="" src={own?.logo} />
             <span className="leading-tight">
+                {/* Merek jenjang: sebutannya di atas nama, juga di ponsel. */}
+                {own?.kicker && <span className={`block text-[12px] sm:text-[13px] ${faint}`}>{own.kicker}</span>}
                 <span className={`block font-display text-[16px] font-bold tracking-tight max-[359px]:text-[15px] min-[420px]:text-[18px] lg:max-xl:!text-[16px] xl:text-[20px] ${light ? 'text-white' : 'text-head'}`}>{title}</span>
-                <span className={`hidden text-[13px] sm:block ${subClassName} ${light ? 'text-white/70' : 'text-ink/70'}`}>{sub}</span>
+                {!own && <span className={`hidden text-[13px] sm:block ${subClassName} ${faint}`}>{sub}</span>}
             </span>
         </span>
     );
@@ -179,7 +183,7 @@ export function Navbar({ links, title, sub, view, onDark, current }: { links: Na
             <div className="wrap flex h-[80px] items-center justify-between gap-1 min-[380px]:gap-2 sm:gap-4 lg:max-xl:!gap-2">
                 {/* Nama tautan = teks yang terlihat + tujuannya (WCAG 2.5.3). */}
                 <a href={hrefFor(view)}>
-                    <Brand title={title} sub={sub} light={light} />
+                    <Brand title={title} sub={sub} light={light} own={ownBrand(view)} />
                     <span className="sr-only">, ke beranda</span>
                 </a>
                 {/* Menu dan tombol tidak menyusut; bila header penuh, judul yang turun baris. */}
@@ -373,7 +377,7 @@ export function EnrollPanel({ theme, unitName, unit, image }: { theme: Theme; un
                         )}
                     </div>
                     <div className="relative hidden min-h-[420px] p-8 lg:block">
-                        <Photo image={image} sizes="460px" alt="Suasana sekolah Tiara Aksara" theme={theme} shape="arch" className="absolute inset-y-10 right-10 left-6" />
+                        <Photo image={image} sizes="460px" alt={`Suasana ${unitName}`} theme={theme} shape="arch" className="absolute inset-y-10 right-10 left-6" />
                     </div>
                 </div>
             </div>
@@ -398,23 +402,29 @@ const CONTACT_ROWS = [
 ] as const;
 
 export function Footer({ theme, view }: { theme: Theme; view: View }) {
-    const about = sectionOf(site.sections, 'footer')?.lead;
+    // Jenjang bermerek sendiri tidak memakai teks, media sosial, dan aplikasi Tiara Aksara.
+    const own = ownBrand(view);
+    const about = own && view !== 'portal' ? unitById[view].tagline : sectionOf(site.sections, 'footer')?.lead;
+    const socials = own ? (own.instagram ? [{ label: 'Instagram', href: own.instagram }] : []) : site.contact.socials;
+    const holder = own?.holder || site.contact.yayasan;
+    const address = own?.address || site.contact.address;
+    const maps = own?.address ? mapsSearch(own.address) : site.contact.maps;
     const pages = sitePages();
 
     return (
         <footer id="kontak" className="text-white" style={{ background: view === 'portal' ? 'rgb(var(--night))' : rgb(theme.deep) }}>
             <div className="wrap grid gap-x-10 gap-y-14 py-20 md:grid-cols-2 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.85fr)_minmax(0,1fr)_minmax(0,1.15fr)]">
                 <div>
-                    <Brand sub={site.contact.yayasan} subClassName="max-w-[260px]" light />
+                    <Brand sub={site.contact.yayasan} subClassName="max-w-[260px]" own={own} light />
                     {about && <p className="mt-6 max-w-[40ch] text-[15px] leading-relaxed text-white/65">{about}</p>}
                     <div className="mt-7 flex flex-wrap gap-2.5">
-                        {site.contact.socials.map((s) => (
+                        {socials.map((s) => (
                             <a key={s.label} href={s.href} target="_blank" rel="noreferrer" aria-label={s.label} title={s.label} className="grid h-11 w-11 place-items-center rounded-full border border-white/15 transition-[border-color,translate] duration-300 hover:-translate-y-0.5 hover:border-glow/70">
                                 <SocialIcon label={s.label} />
                             </a>
                         ))}
                     </div>
-                    <AppLinks />
+                    {!own && <AppLinks />}
                 </div>
                 <div>
                     <FooterHeading>Jenjang</FooterHeading>
@@ -426,8 +436,8 @@ export function Footer({ theme, view }: { theme: Theme; view: View }) {
                 </div>
                 <div>
                     <FooterHeading>Alamat</FooterHeading>
-                    <p className="mt-5 flex gap-2.5 text-[15px] leading-relaxed text-white/75"><MapPin size={17} className="mt-0.5 flex-none text-glow/70" aria-hidden />{site.contact.address}</p>
-                    <a href={site.contact.maps} target="_blank" rel="noreferrer" className="mt-3 inline-flex min-h-[44px] items-center gap-2.5 text-[14px] font-medium text-glow underline-offset-4 hover:underline"><GoogleMapsIcon />Buka di Google Maps</a>
+                    <p className="mt-5 flex gap-2.5 text-[15px] leading-relaxed text-white/75"><MapPin size={17} className="mt-0.5 flex-none text-glow/70" aria-hidden />{address}</p>
+                    <a href={maps} target="_blank" rel="noreferrer" className="mt-3 inline-flex min-h-[44px] items-center gap-2.5 text-[14px] font-medium text-glow underline-offset-4 hover:underline"><GoogleMapsIcon />Buka di Google Maps</a>
                 </div>
                 <div>
                     <FooterHeading>Hubungi Kami</FooterHeading>
@@ -455,7 +465,7 @@ export function Footer({ theme, view }: { theme: Theme; view: View }) {
                 {/* Ruang untuk tombol melayang (FloatingActions): bawah untuk pil chat, kanan untuk
                     panah naik yang lebih tinggi. Di atas 1400 px tepi `.wrap` sudah cukup jauh. */}
                 <div className="wrap flex flex-wrap items-center justify-between gap-3 pb-24 pt-6 text-[13px] text-white/70 max-[1399px]:pr-20">
-                    <span>© {new Date().getFullYear()} {site.contact.yayasan}</span>
+                    <span>© {new Date().getFullYear()} {holder}</span>
                     <span>
                         Dikembangkan oleh{' '}
                         <a href="https://sintechabadi.com/" target="_blank" rel="noopener noreferrer" className="whitespace-nowrap font-medium text-white/90 underline-offset-4 hover:text-white hover:underline">PT Sintech Berkah Abadi</a>

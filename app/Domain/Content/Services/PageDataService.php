@@ -438,7 +438,7 @@ final class PageDataService
      * dalam = `label_small`. Terbit = tampil; draf = disembunyikan, tanpa
      * membawa isinya. Tanpa baris = tampil tanpa judul.
      *
-     * @return array<int, array<string, array{title: string, lead: string, image: array<string, mixed>|null, hidden: bool}>>
+     * @return array<int, array<string, array{title: string, lead: string, image: array<string, mixed>|null, hidden: bool, link?: string}>>
      */
     private function sectionsByUnit(): array
     {
@@ -463,8 +463,10 @@ final class PageDataService
                 continue;
             }
 
+            $link = self::safeLink((string) $block->link_url);
+
             $sections[$unit][$key] = $published
-                ? ['title' => (string) $block->title, 'lead' => (string) $block->body, 'image' => $this->blockImage($block), 'hidden' => false]
+                ? ['title' => (string) $block->title, 'lead' => (string) $block->body, 'image' => $this->blockImage($block), 'hidden' => false, ...($link === '' ? [] : ['link' => $link])]
                 : ['title' => '', 'lead' => '', 'image' => null, 'hidden' => true];
         }
 

@@ -466,6 +466,17 @@ it('menampilkan kolom gambar ponsel hanya untuk slide hero', function (): void {
         ->assertFormFieldHidden('block_image_mobile');
 });
 
+it('menampilkan kolom tautan untuk seksi identitas saja di antara teks seksi', function (): void {
+    /** @var TestCase $this */
+    $this->actingAs(portalBlockUser(Role::SuperAdmin, true));
+
+    Livewire::test(CreatePortalBlock::class)
+        ->fillForm(['block_type' => ContentBlock::TYPE_SECTION, 'label_small' => 'identitas'])
+        ->assertFormFieldVisible('link_url')
+        ->fillForm(['label_small' => 'alasan'])
+        ->assertFormFieldHidden('link_url');
+});
+
 it('yayasan mengunggah gambar ponsel slide hero dengan alt yang sama', function (): void {
     $yayasan = portalBlockUser(Role::SuperAdmin, true);
     $block = portalBlockWithPhoto();

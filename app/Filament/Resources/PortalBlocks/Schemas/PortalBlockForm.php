@@ -96,7 +96,14 @@ final class PortalBlockForm
                     ->label('Bagian halaman')
                     ->options(self::sectionOptions())
                     ->required()
+                    ->live()
                     ->native(false)
+                    // Dua seksi ini membentuk identitas jenjang yang berdiri sendiri.
+                    ->helperText(fn (Get $get): ?string => match ($get('label_small')) {
+                        SectionKey::Identitas->value => 'Untuk jenjang dengan identitas sendiri: Judul = nama di header, Isi = sebutan di atas nama, Foto = logo, Tautan = Instagram.',
+                        SectionKey::Footer->value => 'Untuk jenjang dengan identitas sendiri: Judul = pemegang hak cipta, Isi = alamat.',
+                        default => null,
+                    })
                     ->visible(fn (Get $get): bool => $get('block_type') === ContentBlock::TYPE_SECTION),
                 // Dikosongkan untuk tipe lain juga saat tersembunyi, agar blok
                 // yang diganti tipenya tidak tertinggal ber-unit.
@@ -146,7 +153,8 @@ final class PortalBlockForm
                             $fail('Tautan harus diawali "/" atau "https://".');
                         }
                     })
-                    ->visible(fn (Get $get): bool => in_array($get('block_type'), ['hero', 'partner'], true)),
+                    ->visible(fn (Get $get): bool => in_array($get('block_type'), ['hero', 'partner'], true)
+                        || ($get('block_type') === ContentBlock::TYPE_SECTION && $get('label_small') === SectionKey::Identitas->value)),
                 TextInput::make('link_label')
                     ->label('Teks tombol')
                     ->maxLength(40)

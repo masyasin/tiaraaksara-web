@@ -82,7 +82,7 @@ export type SectionKey =
     | 'ambulans' | 'spmb' | 'footer' | 'keseharian';
 
 /** `hidden` = blok masih draf: seksinya disembunyikan. */
-export type Section = { title: string; lead: string; image: ResponsiveImage | null; hidden: boolean };
+export type Section = { title: string; lead: string; image: ResponsiveImage | null; hidden: boolean; link?: string };
 export type Sections = Partial<Record<SectionKey, Section>>;
 
 /** `units` kosong = staf yayasan. */
