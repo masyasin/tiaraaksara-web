@@ -178,7 +178,7 @@ export function Navbar({ links, title, sub, view, onDark, current }: { links: Na
         <header data-solid={solid} className={`sticky top-0 z-40 transition-[background-color,box-shadow] duration-300 ${solid ? 'bg-paper shadow-[0_10px_30px_-20px_rgba(9,40,52,.35)]' : 'bg-paper/0'}`}>
             <div className="wrap flex h-[80px] items-center justify-between gap-1 min-[380px]:gap-2 sm:gap-4 lg:max-xl:!gap-2">
                 {/* Nama tautan = teks yang terlihat + tujuannya (WCAG 2.5.3). */}
-                <a href={hrefFor('portal')}>
+                <a href={hrefFor(view)}>
                     <Brand title={title} sub={sub} light={light} />
                     <span className="sr-only">, ke beranda</span>
                 </a>
@@ -207,7 +207,11 @@ export function Navbar({ links, title, sub, view, onDark, current }: { links: Na
                 </nav>
                 <div className="flex shrink-0 items-center gap-1 max-[359px]:gap-0.5 min-[380px]:gap-1.5 min-[420px]:gap-2 lg:max-xl:gap-1">
                     {view !== 'portal' && (
-                        <a href={hrefFor('portal')} className={`hidden min-h-[44px] items-center whitespace-nowrap px-3 text-[14px] font-medium 2xl:flex ${light ? 'text-white/70 hover:text-white' : 'text-ink/70 hover:text-head'}`}>Semua Jenjang</a>
+                        // Di bawah 1024 px ada di menu; sampai 1535 px tinggal ikon rumah agar header muat.
+                        <a href={hrefFor('portal')} title="Semua Jenjang" className={`hidden h-11 w-11 flex-none items-center justify-center whitespace-nowrap rounded-full text-[14px] font-medium lg:flex 2xl:w-auto 2xl:bg-transparent 2xl:px-3 ${light ? 'bg-white/10 text-white 2xl:text-white/70 2xl:hover:text-white' : 'bg-soft text-head 2xl:text-ink/70 2xl:hover:text-head'}`}>
+                            <House size={18} className="2xl:hidden" aria-hidden />
+                            <span className="sr-only 2xl:not-sr-only">Semua Jenjang</span>
+                        </a>
                     )}
                     <SiteSearch light={light} onOpen={closeMenu} />
                     <ThemeToggle mode={mode} onCycle={cycleTheme} light={light} />

@@ -134,6 +134,26 @@ describe('Navbar', () => {
         vi.restoreAllMocks();
     });
 
+    it('logo dan nama di header jenjang menuju beranda jenjang itu, di portal menuju beranda yayasan', () => {
+        const nama = () => screen.getByRole('link', { name: /ke beranda$/ });
+
+        const { unmount } = render(<Navbar links={links} view="smpit" />);
+        expect(nama()).toHaveAttribute('href', '/smp');
+        unmount();
+
+        render(<Navbar links={links} view="portal" />);
+        expect(nama()).toHaveAttribute('href', '/');
+    });
+
+    // Logo di header jenjang tidak lagi ke beranda yayasan, jadi jalan pulangnya harus selalu ada.
+    it('header jenjang memuat jalan ke beranda yayasan sejak lebar laptop', () => {
+        render(<Navbar links={links} view="smpit" />);
+
+        const pulang = within(header().firstElementChild as HTMLElement).getByRole('link', { name: 'Semua Jenjang' });
+        expect(pulang).toHaveAttribute('href', '/');
+        expect(pulang.className.split(' ')).toContain('lg:flex');
+    });
+
     it('halaman SPMB tanpa menu: satu pengalih tema di header', () => {
         render(<Navbar links={[]} view="portal" current="spmb" />);
 
