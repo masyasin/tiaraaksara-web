@@ -120,7 +120,9 @@ final class CachePublicPage
         return implode(':', [
             (string) config('tiara.cache.prefix'),
             $request->getSchemeAndHttpHost(),
-            $request->getPathInfo(),
+            // Sama dengan yang dicocokkan router (UriValidator): tanpa ini tiap
+            // tambahan '/' di ujung menjadi entri baru.
+            rtrim($request->getPathInfo(), '/') ?: '/',
             'v'.$version,
         ]);
     }

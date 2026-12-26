@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 use App\Domain\Content\Models\ContentBlock;
 use App\Domain\Content\Services\PageCache;
+use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Vite;
 use Livewire\Features\SupportAutoInjectedAssets\SupportAutoInjectedAssets;
@@ -69,6 +71,20 @@ it('menyimpan cache saat MISS dan menyajikannya tanpa query ulang saat HIT', fun
     // BR-010/cache-correctness adalah data halaman itu sendiri identik.
     expect(pageDataFromCache((string) $second->getContent()))
         ->toBe(pageDataFromCache((string) $first->getContent()));
+});
+
+it('memakai satu entri cache untuk beranda berapa pun garis miring di alamatnya (05 §2.3)', function (): void {
+    $domain = (string) config('tiara.domain');
+    $store = Cache::store((string) config('tiara.cache.store'));
+    $prefix = (string) config('tiara.cache.prefix').':http://'.$domain.':';
+    $version = app(PageCache::class)->version();
+
+    // `$this->get()` memangkas garis miring di ujung, jadi kernel dipanggil langsung.
+    $response = app(Kernel::class)->handle(Request::create('http://'.$domain.'////'));
+
+    expect($response->getStatusCode())->toBe(200)
+        ->and($store->has($prefix.'////:v'.$version))->toBeFalse()
+        ->and($store->has($prefix.'/:v'.$version))->toBeTrue();
 });
 
 it('nonce CSP pada HTML tersaji selalu cocok dengan header CSP, baik MISS maupun HIT', function (): void {
