@@ -70,6 +70,8 @@ it('menanam konten lama sebagai draf', function (): void {
         ->and(Event::query()->count())->toBe(9)
         ->and(Download::query()->count())->toBe(5)
         ->and(Page::query()->orderBy('slug')->pluck('slug')->all())->toBe(['kurikulum', 'panduan-pendaftaran', 'profil'])
+        // Judul ini juga menjadi tautan footer; alamat halamannya tetap.
+        ->and(Page::query()->where('slug', 'panduan-pendaftaran')->sole()->title)->toBe('Panduan SPMB')
         ->and(Page::query()->where('slug', 'profil')->sole()->is_system)->toBeTruthy()
         ->and(Page::query()->where('slug', 'profil')->sole()->body_html)->toContain('<h2>Visi</h2>');
 });

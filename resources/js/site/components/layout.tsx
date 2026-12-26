@@ -431,7 +431,8 @@ export function Footer({ theme, view }: { theme: Theme; view: View }) {
                 </div>
                 <div>
                     <FooterHeading>Jenjang</FooterHeading>
-                    <ul className="mt-5 grid gap-1 text-[15px]">
+                    {/* Di ponsel enam nama pendek ini bersanding, agar tidak memanjang ke bawah. */}
+                    <ul className="mt-5 grid grid-cols-3 gap-x-4 gap-y-1 text-[15px] md:grid-cols-1">
                         {units.map((u) => (
                             <li key={u.id}><a href={hrefFor(u.id)} aria-current={view === u.id ? 'page' : undefined} className="inline-flex min-h-[34px] items-center whitespace-nowrap text-white/75 transition-colors hover:text-white aria-[current=page]:text-glow">{u.short}</a></li>
                         ))}
@@ -466,8 +467,9 @@ export function Footer({ theme, view }: { theme: Theme; view: View }) {
             )}
             <div className="border-t border-white/10">
                 {/* Ruang untuk tombol melayang (FloatingActions): bawah untuk pil chat, kanan untuk
-                    panah naik yang lebih tinggi. Di atas 1400 px tepi `.wrap` sudah cukup jauh. */}
-                <div className="wrap flex flex-wrap items-center justify-between gap-3 pb-24 pt-6 text-[13px] text-white/70 max-[1399px]:pr-20">
+                    panah naik yang lebih tinggi. Di atas 1400 px tepi `.wrap` sudah cukup jauh.
+                    Di ponsel ruangnya sama di kiri dan kanan agar teksnya benar-benar di tengah. */}
+                <div className="wrap flex flex-wrap items-center justify-between gap-3 pb-24 pt-6 text-[13px] text-white/70 max-[1399px]:pr-20 max-sm:flex-col max-sm:px-[72px] max-sm:text-center">
                     <span>© {new Date().getFullYear()} {holder}</span>
                     <span>
                         Dikembangkan oleh{' '}

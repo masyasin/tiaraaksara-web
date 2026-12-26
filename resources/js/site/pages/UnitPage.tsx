@@ -68,7 +68,7 @@ function Hero({ u }: { u: Unit }) {
                 </div>
 
                 <div className="enter relative mx-auto h-[460px] w-full max-w-[560px] sm:h-[580px]" style={at(H.title + 100)}>
-                    <Photo image={model ?? hero2} sizes={promoted ? '(min-width: 640px) 500px, 88vw' : '(min-width: 640px) 370px, 66vw'} alt={`Siswa ${u.name}`} theme={t} shape="arch" frame eager kenburns={u.id === 'pesantren'} cutout={u.id !== 'pesantren' && !!model} position="center 30%" className={`group absolute right-0 top-0 h-[94%] ${promoted ? 'w-[88%]' : 'w-[66%]'}`} />
+                    <Photo image={model ?? hero2} sizes={promoted ? '(min-width: 640px) 500px, 88vw' : '(min-width: 640px) 370px, 66vw'} alt={`Siswa ${u.name}`} theme={t} shape="arch" frame eager kenburns={u.id === 'pesantren'} cutout={u.id !== 'pesantren' && !!model} position="center 30%" className={`group absolute top-0 h-[94%] ${promoted ? 'right-[6%] w-[88%] lg:right-0' : 'right-0 w-[66%]'}`} />
                     {!promoted && (
                         <div data-speed="0.05" className="absolute bottom-0 left-0 h-[42%] w-[52%]">
                             <Photo image={hero2} sizes="(min-width: 640px) 290px, 52vw" alt={`Kegiatan belajar ${u.name}`} theme={t} shape="soft" eager kenburns className="h-full w-full" />

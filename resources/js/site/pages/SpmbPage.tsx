@@ -41,7 +41,7 @@ export function SpmbPage() {
                     <div className="mt-8 flex flex-wrap gap-3">
                         <a href={waLink("Assalamu'alaikum, saya ingin informasi SPMB Tiara Aksara.")} target="_blank" rel="noreferrer" className="btn btn-primary">Tanya panitia lewat WhatsApp</a>
                         {file && <a href={file.href} target={file.external ? '_blank' : undefined} rel={file.external ? 'noreferrer' : undefined} className="btn btn-line">Brosur dan biaya</a>}
-                        {hasPage('panduan-pendaftaran') && <a href="/halaman/panduan-pendaftaran" className="btn btn-line">Panduan pendaftaran</a>}
+                        {hasPage('panduan-pendaftaran') && <a href="/halaman/panduan-pendaftaran" className="btn btn-line">Panduan SPMB</a>}
                         {/* Aplikasi pendaftaran sekolah; alamatnya diisi admin (`contact.app_url`). */}
                         {site.contact.appUrl && (
                             <a href={site.contact.appUrl} target="_blank" rel="noopener noreferrer" className="btn btn-line !whitespace-normal py-2 text-center">Unduh aplikasi Tiara Aksara Mobile</a>

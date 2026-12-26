@@ -93,14 +93,14 @@ describe('Halaman Informasi SPMB', () => {
         const { appUrl } = site.contact;
         const pages = site.pages;
         site.contact.appUrl = 'https://play.google.com/store/apps/details?id=com.ziad.tiaraaksara';
-        site.pages = [{ slug: 'panduan-pendaftaran', title: 'Panduan Pendaftaran Siswa Baru' }];
+        site.pages = [{ slug: 'panduan-pendaftaran', title: 'Panduan SPMB' }];
         render(<SpmbPage />);
 
         const app = within(main()).getByRole('link', { name: /Unduh aplikasi Tiara Aksara Mobile/ });
         expect(app).toHaveAttribute('href', site.contact.appUrl);
         expect(app).toHaveAttribute('target', '_blank');
         expect(app.getAttribute('rel')).toContain('noopener');
-        expect(within(main()).getByRole('link', { name: 'Panduan pendaftaran' })).toHaveAttribute('href', '/halaman/panduan-pendaftaran');
+        expect(within(main()).getByRole('link', { name: 'Panduan SPMB' })).toHaveAttribute('href', '/halaman/panduan-pendaftaran');
 
         site.contact.appUrl = appUrl;
         site.pages = pages;
@@ -111,7 +111,7 @@ describe('Halaman Informasi SPMB', () => {
         site.pages = [];
         render(<SpmbPage />);
 
-        expect(within(main()).queryByRole('link', { name: /Unduh aplikasi|Panduan pendaftaran/ })).toBeNull();
+        expect(within(main()).queryByRole('link', { name: /Unduh aplikasi|Panduan SPMB/ })).toBeNull();
         site.pages = pages;
     });
 

@@ -441,6 +441,56 @@ test.describe('T-025 — tanya jawab dan galeri Pesantren rapi', () => {
     }
 });
 
+test.describe('T-025 — daftar jenjang di footer', () => {
+    // Ponsel: enam jenjang bersanding tiga kolom. Di layar lebar footernya sudah berkolom.
+    for (const [width, kolom] of [[320, 3], [390, 3], [1440, 1]] as const) {
+        test(`${width}px: ${kolom} kolom, nama tidak terpotong`, async ({ page }) => {
+            await page.setViewportSize({ width, height: 900 });
+            await page.goto(HOSTS.find((h) => h.name === 'pesantren')!.url, { waitUntil: 'load' });
+            const butir = await page.locator('#kontak h3:text-is("Jenjang") + ul > li').evaluateAll((items) => items.map((li) => {
+                const a = li.firstElementChild!.getBoundingClientRect();
+                return { x: Math.round(li.getBoundingClientRect().x), luber: a.right - li.getBoundingClientRect().right };
+            }));
+
+            expect(butir).toHaveLength(6);
+            expect(new Set(butir.map((b) => b.x)).size).toBe(kolom);
+            expect(Math.max(...butir.map((b) => b.luber))).toBeLessThanOrEqual(1);
+        });
+    }
+
+    for (const width of [320, 390]) {
+        test(`${width}px: hak cipta dan pengembang di tengah`, async ({ page }) => {
+            await page.setViewportSize({ width, height: 900 });
+            await page.goto(HOSTS.find((h) => h.name === 'pesantren')!.url, { waitUntil: 'load' });
+            const baris = await page.locator('#kontak > div:last-child > div > span').evaluateAll((spans) => spans.map((span) => {
+                const r = span.getBoundingClientRect();
+                return { geser: r.left + r.width / 2 - document.documentElement.clientWidth / 2, rata: getComputedStyle(span).textAlign };
+            }));
+
+            expect(baris).toHaveLength(2);
+            for (const b of baris) {
+                expect(Math.abs(b.geser)).toBeLessThanOrEqual(2);
+                expect(b.rata).toBe('center');
+            }
+        });
+    }
+});
+
+test.describe('T-025 — foto utama Pesantren', () => {
+    for (const width of [390, 768]) {
+        test(`${width}px: lengkung foto berada di tengah`, async ({ page }) => {
+            await page.setViewportSize({ width, height: 900 });
+            await page.goto(HOSTS.find((h) => h.name === 'pesantren')!.url, { waitUntil: 'load' });
+            // `offset*` tidak terpengaruh animasi masuk.
+            // Seksi pertama adalah hero; `.group` di dalamnya lengkung foto utama.
+            const geser = await page.locator('main section').first().locator('.group').evaluate((foto: HTMLElement) =>
+                foto.offsetLeft + foto.offsetWidth / 2 - (foto.offsetParent as HTMLElement).offsetWidth / 2);
+
+            expect(Math.abs(geser)).toBeLessThanOrEqual(2);
+        });
+    }
+});
+
 test.describe('T-024 — logo PTN & mitra', () => {
     test('tampil dengan warna asli, tidak hitam putih atau diredupkan', async ({ page }) => {
         await page.goto('http://tiara.test/', { waitUntil: 'load' });

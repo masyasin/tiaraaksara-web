@@ -194,7 +194,7 @@ final class LegacyContentData
                 self::curriculumBody(),
             ],
             'panduan-pendaftaran' => [
-                'Panduan Pendaftaran Siswa Baru',
+                'Panduan SPMB',
                 'Daftar secara online lewat aplikasi Tiara Aksara Mobile, atau datang langsung ke sekolah.',
                 self::registrationGuideBody(),
             ],
