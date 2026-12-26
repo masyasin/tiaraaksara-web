@@ -109,6 +109,18 @@ it('menyaring berita menurut path jenjang', function (): void {
     $this->get(atApex('/berita/unit/sdit'))->assertNotFound();
 });
 
+// Kunci cache memakai path mentah: tiap ejaan ter-encode akan menambah satu berkas cache.
+it('menolak alamat ter-encode di halaman yang disimpan di cache (05 §2.3)', function (string $path): void {
+    /** @var TestCase $this */
+    Unit::factory()->create(['slug' => 'sdit', 'is_active' => true]);
+
+    $this->get(atApex($path))->assertNotFound();
+})->with([
+    'beranda jenjang' => ['/%73d'],
+    'beranda jenjang, huruf lain' => ['/s%64'],
+    'halaman domain utama' => ['/%73pmb'],
+]);
+
 it('memuat halaman jenjang aktif di satu sitemap domain utama', function (): void {
     /** @var TestCase $this */
     Unit::factory()->create(['slug' => 'sdit', 'is_active' => true, 'sort_order' => 0]);

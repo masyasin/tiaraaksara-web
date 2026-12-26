@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * Cache halaman publik penuh (05 §2.3, BR-010). Kunci = skema + host + path +
@@ -52,6 +53,14 @@ final class CachePublicPage
         // lazim tidak boleh masuk cache (peracunan cache).
         if (! $request->isMethod('GET') || $request->getHttpHost() !== $request->getHost()) {
             return $next($request);
+        }
+
+        // Rute mencocokkan path yang sudah di-decode, sedangkan kunci cache
+        // memakai path mentah: tiap ejaan ter-encode akan menjadi berkas baru
+        // di store `file`. Slug situs ini ASCII, jadi tidak ada alamat sah
+        // yang memuat '%'.
+        if (str_contains($request->getPathInfo(), '%')) {
+            throw new NotFoundHttpException;
         }
 
         $store = Cache::store((string) config('tiara.cache.store'));
