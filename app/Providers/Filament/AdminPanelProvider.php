@@ -57,7 +57,7 @@ class AdminPanelProvider extends PanelProvider
                 // sampingnya sudah jadi nama aksesibel tautan, menghindari
                 // pembaca layar mengumumkan "Tiara Aksara" dua kali.
                 '<img src="'.e(asset('images/brand/logo.webp')).'" alt="" style="height:100%;width:auto" class="shrink-0" />'
-                // Warnanya diatur theme.css: putih di sidebar teal, gelap di kartu masuk.
+                // Warnanya diatur theme.css: putih di sidebar biru, gelap di kartu masuk.
                 .'<span class="tiara-wordmark">Tiara Aksara</span>',
             ))
             ->brandLogoHeight('2.5rem')
@@ -66,9 +66,9 @@ class AdminPanelProvider extends PanelProvider
             ->defaultAvatarProvider(InitialsAvatarProvider::class)
             // Grup menu baku 06 §5; Resource berikutnya hanya merujuk nama ini.
             ->navigationGroups(NavigationGroup::labels())
-            // Teal yayasan, sama dengan situs publik — tema bawaan Filament tanpa Tailwind kustom (ADR-006).
+            // Biru langit yayasan, sama dengan situs publik — tema bawaan Filament tanpa Tailwind kustom (ADR-006).
             ->colors([
-                'primary' => Color::hex('#0E7C84'),
+                'primary' => Color::hex('#0764B0'),
                 'gray' => Color::Slate,
             ])
             // Lebar sidebar ala dashboard admin modern; nilai dibaca Filament

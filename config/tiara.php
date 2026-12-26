@@ -133,7 +133,7 @@ return [
     */
 
     'avatar' => [
-        'background' => env('TIARA_AVATAR_BACKGROUND', '#0D4C60'),
+        'background' => env('TIARA_AVATAR_BACKGROUND', '#074B83'),
     ],
 
 ];

@@ -252,8 +252,8 @@ Aturan: hanya `transform` dan `opacity` (dan `clip-path` untuk tirai), tanpa `fi
 
 ### 8.1 Tampilan
 
-- Tema bawaan Filament dengan lapisan CSS biasa (`resources/css/filament/admin/theme.css`, ADR-006). Warna primer teal `#0E7C84`, netral Slate, sama dengan situs publik portal; font Plus Jakarta Sans lokal, favicon.
-- Identitas: sidebar teal tua `#07303A` berpola khatam dengan lambang beralas putih; halaman masuk berlatar sama, kartunya berpuncak lengkung. Tanpa animasi tambahan (§6).
+- Tema bawaan Filament dengan lapisan CSS biasa (`resources/css/filament/admin/theme.css`, ADR-006). Warna primer biru langit `#0764B0`, sama dengan portal (§2.3; engineer, 26 Des 2026, menggantikan teal), netral Slate; font Plus Jakarta Sans lokal, favicon.
+- Identitas: sidebar biru tua `#0A3A5C` berpola khatam dengan lambang beralas putih; halaman masuk berlatar sama, kartunya berpuncak lengkung. Tanpa animasi tambahan (§6).
 - Dasbor: sapaan "Assalamu'alaikum, {nama}"; kartu statistik berwarna sesuai keadaan (peringatan jingga, info biru, baik hijau, bahaya merah).
 - Dark mode bawaan Filament aktif (standar Sintech).
 - Bahasa Indonesia (`id`), format tanggal `d MMM yyyy HH.mm` WIB.

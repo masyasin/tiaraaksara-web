@@ -377,6 +377,7 @@ Diperbarui agent setiap task selesai (`CLAUDE.md` §4). Format: `- [x] T-xxx —
 - **Cacat spasi kelas lolos dari semua uji (26 Des 2026, salah agent)** `sm:py-10rounded-[…]` membuat kartu angka bersudut siku sementara seluruh uji hijau; terlihat hanya di potret. Ditambah asersi `border-radius` di `e2e/visual.spec.ts` (dipastikan gagal dulu).
 - **CI gagal sesudah push (26 Des 2026, salah agent)** Satu uji T-013 mengharapkan URL `http`, padahal CI memakai `.env.example` (`APP_URL` `https`) dan skema URL diambil dari situ. Uji kini memaksa skema `https` seperti produksi. **Pelajaran:** "lulus di lokal" harus dijalankan ulang dengan nilai `.env.example`, bukan `.env` mesin sendiri.
 - **Pratinjau foto di admin (26 Des 2026, disetujui engineer)** SEC-002, 09 §8. CSP panel admin ditambah `worker-src 'self' blob:` karena FilePond memproses pratinjau di worker blob; `script-src` dan CSP situs tidak berubah. Uji: `SecurityHeadersTest`; diperiksa di peramban (foto tampil, tanpa pelanggaran CSP).
+- **Panel admin ikut biru langit (26 Des 2026, permintaan engineer)** 07 §8.1. Sidebar, latar, halaman masuk, warna primer, grafik klik SPMB, dan avatar inisial. Uji: `AdminThemeTest`, `DefaultAvatarTest`.
 
 ## 7. Komunikasi
 

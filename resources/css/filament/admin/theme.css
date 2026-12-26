@@ -20,23 +20,23 @@ html.fi {
     --font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
 
     /* Warna yayasan, sama dengan situs publik (portal). */
-    --tiara-night: #07303a;
-    --tiara-deep: #0d4c60;
-    --tiara-brand: #0e7c84;
-    --tiara-aqua: #4ec4c8;
+    --tiara-night: #0a3a5c;
+    --tiara-deep: #074b83;
+    --tiara-brand: #0764b0;
+    --tiara-aqua: #6ebefb;
     /* Bintang khatam delapan, untuk bidang gelap (data: diizinkan img-src). */
     --tiara-khatam: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='88' fill='none' stroke='%23ffffff' stroke-opacity='.06'%3E%3Cpath d='M30 30h28v28H30z'/%3E%3Cpath d='M44 24l20 20-20 20-20-20z'/%3E%3Ccircle cx='44' cy='44' r='4'/%3E%3C/svg%3E");
 
-    --tiara-canvas: #f3f8f9;
+    --tiara-canvas: #f2f8fe;
     --tiara-surface: #ffffff;
-    --tiara-surface-muted: #f5fafa;
-    --tiara-border: #ddebee;
-    --tiara-border-strong: #c3d8dc;
-    --tiara-border-soft: #ebf3f4;
-    --tiara-hover: #eef6f7;
-    --tiara-heading: #0c252c;
-    --tiara-muted: #546b72;
-    --tiara-card-shadow: 0 1px 2px rgb(7 48 58 / 0.04), 0 12px 28px -18px rgb(7 48 58 / 0.28);
+    --tiara-surface-muted: #f5f9fe;
+    --tiara-border: #daeaf6;
+    --tiara-border-strong: #c2d9ee;
+    --tiara-border-soft: #eaf3fb;
+    --tiara-hover: #ecf5fd;
+    --tiara-heading: #122940;
+    --tiara-muted: #53667b;
+    --tiara-card-shadow: 0 1px 2px rgb(10 58 92 / 0.04), 0 12px 28px -18px rgb(10 58 92 / 0.28);
     --tiara-radius-card: 1.25rem;
     --tiara-radius-control: 0.75rem;
     --tiara-accent: var(--primary-600);
@@ -44,16 +44,16 @@ html.fi {
 }
 
 html.fi.dark {
-    --tiara-night: #061f26;
-    --tiara-canvas: #0b171c;
-    --tiara-surface: #122228;
-    --tiara-surface-muted: #172a31;
-    --tiara-border: #22373e;
-    --tiara-border-strong: #2f4a52;
-    --tiara-border-soft: #1b2f36;
-    --tiara-hover: #1a2e35;
-    --tiara-heading: #e6f0f2;
-    --tiara-muted: #9eb4ba;
+    --tiara-night: #072a45;
+    --tiara-canvas: #0b1520;
+    --tiara-surface: #122131;
+    --tiara-surface-muted: #17293b;
+    --tiara-border: #22374d;
+    --tiara-border-strong: #2f4b66;
+    --tiara-border-soft: #1b2f43;
+    --tiara-hover: #1a2e42;
+    --tiara-heading: #e6eef7;
+    --tiara-muted: #9eaec2;
     --tiara-card-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
     --tiara-accent: var(--primary-400);
     --tiara-accent-soft: rgb(255 255 255 / 0.06);
@@ -833,7 +833,7 @@ html.fi.dark .fi-ta-header-cell {
 }
 
 /* ══ Identitas yayasan (07 §8.1) ═════════════════════════════════════════
-   Satu hal yang menonjol: bidang teal tua berbintang khatam di sidebar dan
+   Satu hal yang menonjol: bidang biru tua berbintang khatam di sidebar dan
    halaman masuk. Selebihnya tenang. Tanpa animasi tambahan (07 §6). */
 
 /* ── Lambang & nama ─────────────────────────────────────────────────────── */
@@ -851,7 +851,7 @@ html.fi .tiara-wordmark {
     color: var(--tiara-heading);
 }
 
-/* Lambang merah di atas teal tua: beri alas putih seperti stempel. */
+/* Lambang merah di atas biru tua: beri alas putih seperti stempel. */
 html.fi .fi-topbar-start .fi-logo img,
 html.fi .fi-sidebar .fi-logo img,
 html.fi.dark .fi-simple-main .fi-logo img {
@@ -860,12 +860,12 @@ html.fi.dark .fi-simple-main .fi-logo img {
     background: #fff;
 }
 
-/* ── Sidebar teal tua ───────────────────────────────────────────────────── */
+/* ── Sidebar biru tua ───────────────────────────────────────────────────── */
 
 html.fi .fi-sidebar,
 html.fi.dark .fi-sidebar {
     background-color: var(--tiara-night);
-    background-image: var(--tiara-khatam), linear-gradient(180deg, var(--tiara-night) 0%, #093a47 100%);
+    background-image: var(--tiara-khatam), linear-gradient(180deg, var(--tiara-night) 0%, #0c4670 100%);
     border-inline-end-width: 0;
 }
 
@@ -874,7 +874,7 @@ html.fi .fi-sidebar-header {
     box-shadow: none;
 }
 
-/* Scrollbar tipis tanpa jalur putih di atas teal. */
+/* Scrollbar tipis tanpa jalur putih di atas biru tua. */
 html.fi .fi-sidebar-nav {
     scrollbar-width: thin;
     scrollbar-color: rgb(255 255 255 / 0.22) transparent;
@@ -920,15 +920,15 @@ html.fi .fi-topbar-start > .fi-logo {
 html.fi .fi-sidebar .fi-sidebar-group-label,
 html.fi .fi-sidebar .fi-sidebar-group-btn .fi-icon,
 html.fi .fi-sidebar .fi-sidebar-group-collapse-btn {
-    color: #9fc4ca;
+    color: #a9c9e8;
 }
 
 html.fi .fi-sidebar .fi-sidebar-item-btn > .fi-icon {
-    color: #8fbdc4;
+    color: #9abfe4;
 }
 
 html.fi .fi-sidebar .fi-sidebar-item-label {
-    color: #e3eff1;
+    color: #e4eef9;
 }
 
 html.fi .fi-sidebar .fi-sidebar-item.fi-sidebar-item-has-url > .fi-sidebar-item-btn:hover,
@@ -965,7 +965,7 @@ html.fi .fi-btn.fi-color-primary:not(.fi-outlined),
 html.fi.dark .fi-btn.fi-color-primary:not(.fi-outlined) {
     background: linear-gradient(120deg, var(--tiara-brand), var(--tiara-deep));
     color: #fff;
-    box-shadow: 0 10px 22px -14px rgb(13 76 96 / 0.9), inset 0 0 0 1px rgb(255 255 255 / 0.14);
+    box-shadow: 0 10px 22px -14px rgb(7 75 131 / 0.9), inset 0 0 0 1px rgb(255 255 255 / 0.14);
 }
 
 html.fi .fi-btn.fi-color-primary:not(.fi-outlined):hover {
@@ -1028,8 +1028,8 @@ html.fi .fi-simple-layout {
     background-color: var(--tiara-night);
     background-image:
         var(--tiara-khatam),
-        radial-gradient(70% 60% at 80% 12%, rgb(78 196 200 / 0.28), transparent 70%),
-        radial-gradient(80% 70% at 12% 96%, rgb(14 124 132 / 0.45), transparent 70%);
+        radial-gradient(70% 60% at 80% 12%, rgb(110 190 251 / 0.28), transparent 70%),
+        radial-gradient(80% 70% at 12% 96%, rgb(7 100 176 / 0.45), transparent 70%);
 }
 
 /* Kartu berpuncak lengkung, seperti bingkai foto di situs publik. */
