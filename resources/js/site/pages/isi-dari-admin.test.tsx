@@ -215,6 +215,24 @@ describe('halaman jenjang', () => {
         expect(within(el('galeri')!).getByRole('img', { name: 'Alt foto' }).closest('a')?.getAttribute('href')).toMatch(/\/galeri\/outing$/);
     });
 
+    it('kartu guru yang tidak memenuhi satu baris tetap di tengah', () => {
+        const person = { name: 'Bu Guru', position: 'Guru', units: ['tkq' as const], image: null };
+        render(<UnitPage u={sdit()} extra={extra({ staff: [person] })} />);
+
+        const butir = within(el('guru')!).getByText('Bu Guru').closest('li')!;
+        // Lebarnya tetap seukuran satu dari lima kolom di layar lebar.
+        expect(butir).toHaveClass('lg:w-[calc((100%-96px)/5)]');
+        expect(butir.parentElement).toHaveClass('flex', 'flex-wrap', 'justify-center');
+    });
+
+    it('kartu prestasi yang tidak memenuhi satu baris tetap di tengah', () => {
+        render(<UnitPage u={sdit()} extra={extra({ achievements: [{ title: 'juara', description: '', level: '', year: null, unit: 'sdit', image: null }] })} />);
+
+        const butir = within(el('prestasi')!).getByRole('heading', { name: 'Juara' }).closest('li')!;
+        expect(butir).toHaveClass('lg:w-[calc((100%-40px)/3)]');
+        expect(butir.parentElement).toHaveClass('flex', 'flex-wrap', 'justify-center');
+    });
+
     it('seksi draf hilang beserta menunya, dan {jam} diganti jam layanan', () => {
         const u = sdit();
         u.sections = { ...u.sections, keseharian: draft };

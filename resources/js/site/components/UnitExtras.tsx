@@ -136,9 +136,10 @@ export function Staff({ u, extra }: { u: Unit; extra: UnitExtra }) {
         <section id="guru" className="band bg-soft">
             <div className="wrap">
                 <SectionHead title={`Guru dan Staf ${u.short}`} />
-                <ul className="grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-5">
+                {/* Flex, bukan grid: baris yang tidak penuh tetap di tengah. Lebarnya 2, 3, lalu 5 kolom. */}
+                <ul className="flex flex-wrap justify-center gap-x-4 gap-y-10 sm:gap-x-6">
                     {extra.staff.map((person) => (
-                        <li key={person.name} className="reveal"><PersonCard person={person} /></li>
+                        <li key={person.name} className="reveal w-[calc(50%-8px)] sm:w-[calc((100%-48px)/3)] lg:w-[calc((100%-96px)/5)]"><PersonCard person={person} /></li>
                     ))}
                 </ul>
             </div>
@@ -153,9 +154,9 @@ export function Achievements({ u, extra }: { u: Unit; extra: UnitExtra }) {
         <section id="prestasi" className="band">
             <div className="wrap">
                 <SectionHead title={`Prestasi ${u.short}`} />
-                <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                <ul className="flex flex-wrap justify-center gap-5">
                     {extra.achievements.map((item, i) => (
-                        <li key={i} className="reveal" style={at((i % 3) * 80)}><AchievementCard item={item} /></li>
+                        <li key={i} className="reveal w-full sm:w-[calc((100%-20px)/2)] lg:w-[calc((100%-40px)/3)]" style={at((i % 3) * 80)}><AchievementCard item={item} /></li>
                     ))}
                 </ul>
                 {!ownBrand(u.id) && <MoreLink href="/prestasi">Lihat semua prestasi</MoreLink>}
