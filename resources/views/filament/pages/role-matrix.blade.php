@@ -5,7 +5,7 @@
 <x-filament-panels::page>
     <x-filament::section
         heading="Matriks Role × Permission"
-        description="Sumber data langsung dari Role::permissions() — selalu sama dengan yang ditegakkan AccessSeeder (06 §4)."
+        description="Hak setiap peran di panel admin. Halaman ini hanya untuk dilihat."
         :icon="Heroicon::OutlinedShieldCheck"
     >
         <div style="overflow-x: auto; margin: -1.5rem;">

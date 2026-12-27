@@ -170,7 +170,7 @@ final class SiteSettings extends Page
                     ->schema([
                         Toggle::make('four_eyes')
                             ->label('Wajibkan peninjau berbeda dari pengaju (four-eyes)')
-                            ->helperText('BR-003: bila aktif, peninjau tidak boleh menyetujui revisinya sendiri.'),
+                            ->helperText('Bila aktif, peninjau tidak boleh menyetujui usulannya sendiri.'),
                     ]),
             ])
             ->disabled($disabled)

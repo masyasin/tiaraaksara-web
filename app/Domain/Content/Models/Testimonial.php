@@ -133,7 +133,7 @@ final class Testimonial extends Model implements HasMedia, MultiUnitContent, Rev
             }
 
             throw ValidationException::withMessages([
-                'data.consent_on_file' => 'Izin publikasi tertulis wajib ada sebelum testimoni diterbitkan (BR-004).',
+                'data.consent_on_file' => 'Izin publikasi tertulis wajib ada sebelum testimoni diterbitkan.',
             ]);
         });
     }

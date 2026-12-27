@@ -5,7 +5,7 @@
 <x-filament-panels::page>
     <x-filament::section
         heading="Sesi Aktif"
-        description="Perangkat yang sedang masuk ke akun Anda. Cabut sesi yang tidak Anda kenali (SEC-024)."
+        description="Perangkat yang sedang masuk ke akun Anda. Cabut sesi yang tidak Anda kenali."
         :icon="Heroicon::OutlinedComputerDesktop"
     >
         <x-slot name="afterHeader">

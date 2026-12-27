@@ -34,7 +34,7 @@ final class TestimonialForm
                     ->label('Nama')
                     ->required()
                     ->maxLength(100)
-                    ->helperText('Orang tua/alumni dewasa; jangan nama anak (BR-004).'),
+                    ->helperText('Orang tua/alumni dewasa; jangan nama anak.'),
                 TextInput::make('person_role')
                     ->label('Peran')
                     ->required()
@@ -68,10 +68,10 @@ final class TestimonialForm
                     ->columnSpanFull(),
                 Toggle::make('consent_on_file')
                     ->label('Izin publikasi tertulis tersimpan')
-                    ->helperText('BR-004: testimoni tidak dapat diterbitkan tanpa izin tertulis.')
+                    ->helperText('Testimoni tidak dapat diterbitkan tanpa izin tertulis.')
                     ->required(fn (Get $get): bool => $get('status') === PublishStatus::Published->value)
                     ->validationMessages([
-                        'required' => 'Izin publikasi tertulis wajib ada sebelum testimoni diterbitkan (BR-004).',
+                        'required' => 'Izin publikasi tertulis wajib ada sebelum testimoni diterbitkan.',
                     ])
                     ->inline(false),
                 TextInput::make('sort_order')

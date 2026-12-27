@@ -237,7 +237,7 @@ final class SpmbSettings extends Page
 
         if ($scheme !== 'https' || ! is_string($host) || ! in_array($host, $hosts, true)) {
             throw ValidationException::withMessages([
-                'globalData.base_url' => 'URL SPMB global harus https dan host-nya termasuk dalam allowlist yang disimpan (SEC-012).',
+                'globalData.base_url' => 'URL SPMB global harus https dan host-nya termasuk dalam allowlist yang disimpan.',
             ]);
         }
 

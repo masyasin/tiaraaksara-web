@@ -294,7 +294,7 @@ final class UnitForm
                                     ->url()
                                     ->maxLength(255)
                                     ->rules([self::spmbUrlAllowlistRule()])
-                                    ->helperText('Kosongkan untuk memakai URL SPMB global. Host tujuan wajib ada di allowlist SPMB (BR-001, SEC-012).'),
+                                    ->helperText('Kosongkan untuk memakai URL SPMB global. Host tujuan wajib ada di allowlist SPMB.'),
                                 TextInput::make('whatsapp_e164')
                                     ->label('WhatsApp (format 62…)')
                                     ->tel()
@@ -347,7 +347,7 @@ final class UnitForm
                 }
 
                 if (! app(SpmbLinkBuilder::class)->isAllowedUrl($value)) {
-                    $fail('Host URL SPMB harus ada di allowlist SPMB (SEC-012).');
+                    $fail('Host URL SPMB harus ada di allowlist SPMB.');
                 }
             }
         };

@@ -46,7 +46,7 @@ final class PostForm
                     ->disabled(fn (): bool => ! self::canPublish())
                     ->dehydrated(fn (): bool => self::canPublish())
                     ->unique(table: 'posts', column: 'slug', ignoreRecord: true)
-                    ->helperText('Hanya huruf kecil, angka, dan tanda hubung. Perubahan slug berita terbit membuat pengalihan otomatis (BR-011).')
+                    ->helperText('Hanya huruf kecil, angka, dan tanda hubung. Perubahan slug berita terbit membuat pengalihan otomatis.')
                     ->validationMessages([
                         'regex' => 'Slug hanya boleh huruf kecil, angka, dan tanda hubung.',
                     ]),
@@ -111,8 +111,8 @@ final class PostForm
                     ->after(fn (Get $get): ?string => $get('status') === PostStatus::Scheduled->value ? 'now' : null)
                     ->visible(fn (): bool => self::canPublish())
                     ->validationMessages([
-                        'required' => 'Tanggal terbit wajib diisi untuk berita terjadwal (BR-009).',
-                        'after' => 'Tanggal terbit berita terjadwal harus di masa depan (BR-009).',
+                        'required' => 'Tanggal terbit wajib diisi untuk berita terjadwal.',
+                        'after' => 'Tanggal terbit berita terjadwal harus di masa depan.',
                     ]),
                 TextInput::make('seo_title')
                     ->label('Judul SEO')

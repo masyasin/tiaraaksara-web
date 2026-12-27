@@ -23,7 +23,7 @@ final class RedirectDestinationValidator
         $toUrl = trim($toUrl);
 
         if (preg_match('/[\x00-\x1F]/', $toUrl) === 1 || str_contains($toUrl, '\\')) {
-            return 'Tujuan tidak boleh memuat karakter kendali atau garis miring terbalik (BR-008).';
+            return 'Tujuan tidak boleh memuat karakter kendali atau garis miring terbalik.';
         }
 
         // "//host/path" diawali "/" tetapi browser memperlakukannya sebagai
@@ -34,17 +34,17 @@ final class RedirectDestinationValidator
         }
 
         if (! str_starts_with($toUrl, 'https://')) {
-            return 'Tujuan harus path internal (diawali "/", bukan "//") atau URL https (BR-008).';
+            return 'Tujuan harus path internal (diawali "/", bukan "//") atau URL https.';
         }
 
         if (parse_url($toUrl, PHP_URL_USER) !== null) {
-            return 'Tujuan tidak boleh memuat info pengguna (user@host) pada URL (SEC-012).';
+            return 'Tujuan tidak boleh memuat info pengguna (user@host) pada URL.';
         }
 
         $host = parse_url($toUrl, PHP_URL_HOST);
 
         if (! is_string($host) || $host === '' || ! $this->isAllowedHost($host)) {
-            return 'Host tujuan harus '.(string) config('tiara.domain').', subdomainnya, atau host di allowlist SPMB (SEC-012).';
+            return 'Host tujuan harus '.(string) config('tiara.domain').', subdomainnya, atau host di allowlist SPMB.';
         }
 
         $path = parse_url($toUrl, PHP_URL_PATH);
@@ -62,7 +62,7 @@ final class RedirectDestinationValidator
     public function validateSource(string $fromHost, string $fromPath, string $toUrl, ?int $ignoreId = null): ?string
     {
         if ($this->destination($fromHost, $toUrl) === [$fromHost, $fromPath]) {
-            return 'Tujuan sama dengan asal redirect (BR-008).';
+            return 'Tujuan sama dengan asal redirect.';
         }
 
         $isDestination = Redirect::query()
@@ -75,7 +75,7 @@ final class RedirectDestinationValidator
             ->contains(fn (Redirect $redirect): bool => $this->pointsTo($redirect, $fromHost, $fromPath));
 
         return $isDestination
-            ? 'Asal ini sudah menjadi tujuan redirect lain — akan membentuk rantai (BR-008).'
+            ? 'Asal ini sudah menjadi tujuan redirect lain — akan membentuk rantai.'
             : null;
     }
 
@@ -133,7 +133,7 @@ final class RedirectDestinationValidator
             ->exists();
 
         return $isChain
-            ? 'Tujuan ini sudah menjadi asal redirect lain — akan membentuk rantai (BR-008).'
+            ? 'Tujuan ini sudah menjadi asal redirect lain — akan membentuk rantai.'
             : null;
     }
 }

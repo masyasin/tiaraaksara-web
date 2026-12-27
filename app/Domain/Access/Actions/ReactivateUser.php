@@ -43,7 +43,7 @@ final class ReactivateUser
     private function authorize(User $actor, User $target): void
     {
         if ($actor->is($target)) {
-            throw new AuthorizationException('Anda tidak dapat mengubah akun sendiri (06 §7.4).');
+            throw new AuthorizationException('Anda tidak dapat mengubah akun sendiri.');
         }
 
         if (! $actor->can(Permission::UserUpdate->value)) {

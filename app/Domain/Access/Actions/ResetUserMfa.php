@@ -31,7 +31,7 @@ final class ResetUserMfa
     public function handle(User $actor, User $target): void
     {
         if (! $actor->can('resetMultiFactorAuthentication', $target)) {
-            throw new AuthorizationException('Hanya Super Admin yang dapat mereset MFA pengguna lain (06 §7.5).');
+            throw new AuthorizationException('Hanya Super Admin yang dapat mereset MFA pengguna lain.');
         }
 
         DB::transaction(function () use ($target): void {

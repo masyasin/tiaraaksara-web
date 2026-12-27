@@ -52,7 +52,7 @@ final class UserForm
                     ])
                     ->columns(2),
                 Section::make('Role & akses')
-                    ->description('Perubahan di sini melalui AssignRoles (06 §7) — bukan disimpan langsung.')
+                    ->description('Menentukan apa yang boleh diubah akun ini, dan untuk jenjang mana.')
                     ->schema([
                         Select::make('role')
                             ->label('Role')
@@ -61,14 +61,14 @@ final class UserForm
                             ->live()
                             ->native(false),
                         Toggle::make('is_vendor')
-                            ->label('Akun vendor (SEC-020)')
+                            ->label('Akun vendor')
                             ->visible(fn (): bool => self::actorIsSuperAdmin())
-                            ->helperText('Akun Sintech per orang; tidak dihitung pada syarat minimal Super Admin aktif (06 §7.3).'),
+                            ->helperText('Akun tim Sintech, satu per orang. Tidak dihitung dalam syarat minimal satu Super Admin aktif.'),
                         Toggle::make('all_units')
                             ->label('Semua unit (konten yayasan)')
                             ->live()
                             ->visible(fn (): bool => self::actorCanGrantAllUnits())
-                            ->helperText('06 §7.2: hanya Super Admin/Admin Yayasan yang dapat memberi akses semua unit.')
+                            ->helperText('Hanya Super Admin dan Admin Yayasan yang dapat memberi akses semua unit.')
                             ->columnSpanFull(),
                         Select::make('units')
                             ->label('Unit')

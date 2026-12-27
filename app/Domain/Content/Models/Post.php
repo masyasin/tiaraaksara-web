@@ -238,7 +238,7 @@ final class Post extends Model implements HasMedia, MultiUnitContent, Revisionab
 
         if ($this->status === PostStatus::Scheduled) {
             throw ValidationException::withMessages([
-                'data.published_at' => 'Tanggal terbit wajib diisi untuk berita terjadwal (BR-009).',
+                'data.published_at' => 'Tanggal terbit wajib diisi untuk berita terjadwal.',
             ]);
         }
     }

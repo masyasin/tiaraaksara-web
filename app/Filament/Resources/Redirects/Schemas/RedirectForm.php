@@ -23,7 +23,7 @@ final class RedirectForm
                     ->label('Path asal')
                     ->required()
                     ->maxLength(255)
-                    ->helperText('Dinormalkan otomatis: huruf kecil, diawali & diakhiri "/" (BR-008).'),
+                    ->helperText('Dinormalkan otomatis: huruf kecil, diawali & diakhiri "/".'),
                 TextInput::make('to_url')
                     ->label('Tujuan')
                     ->required()

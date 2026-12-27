@@ -42,7 +42,7 @@ final class DeactivateUser
         $this->authorize($actor, $target);
 
         if ($target->highestRole() === Role::SuperAdmin && ! $target->is_vendor && $this->activeSuperAdmins() <= 1) {
-            throw new AuthorizationException('Minimal satu Super Admin aktif non-vendor harus tetap ada (06 §7.3).');
+            throw new AuthorizationException('Minimal satu Super Admin aktif non-vendor harus tetap ada.');
         }
 
         DB::transaction(function () use ($target): void {
@@ -73,7 +73,7 @@ final class DeactivateUser
     private function authorize(User $actor, User $target): void
     {
         if ($actor->is($target)) {
-            throw new AuthorizationException('Anda tidak dapat menonaktifkan akun sendiri (06 §7.4).');
+            throw new AuthorizationException('Anda tidak dapat menonaktifkan akun sendiri.');
         }
 
         if (! $actor->can(Permission::UserUpdate->value)) {
