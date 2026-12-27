@@ -91,14 +91,17 @@ Tema unit disimpan di `units.theme` (JSON hex) dan dikonversi ke triplet RGB di 
 ├── Pita keunggulan (diam, petak 4/2 kolom) ────────────────────────────────────────────────┤
 │ ANGKA: 4 angka berhitung                                                                 │
 │ TENTANG: cerita yayasan, 1 foto lebar + 2 foto, kutipan → /profil   (engineer, 26 Des)    │
-│ JENJANG "Enam pintu": 6 lengkung tinggi bergradasi warna unit; di HP digeser              │
+│ JENJANG "Lima pintu": 5 lengkung tinggi bergradasi warna unit; di HP digeser              │
+│ LEMBAGA TERKAIT: panel Pesantren Daar el-'Allaamah → situsnya (tab baru)                  │
 │ BERITA: slider 9 terbaru → /berita · AGENDA (3) → /agenda   (engineer, 26 Des 2026)       │
 │ SAMBUTAN KETUA (foto besar + sambutan) · PIMPINAN · 10 ALASAN · KURIKULUM                 │
 │ FASILITAS: rel geser → /fasilitas · PRESTASI (3) → /prestasi                              │
 │ KEHIDUPAN: mozaik + 8 foto → /galeri · VIDEO · TESTIMONI                                  │
 │ LOGO PTN & mitra · FAQ umum · AMBULANS (kartu ringkas → /ambulans)                        │
-└── Footer: kontak, peta, 6 unit, media sosial, tautan halaman yang berisi ─────────────────┘
+└── Footer: kontak, peta, 5 jenjang + lembaga terkait, media sosial, tautan halaman ────────┘
 ```
+
+**Lembaga terkait** (yayasan, 27 Des 2026). Pondok Pesantren Daar el-'Allaamah didirikan orang yang sama tetapi bernaung di Yayasan Daar el-'Allaamah, jadi tidak dihitung sebagai jenjang (`config tiara.units.pesantren.affiliated`). Ia tidak muncul di kartu jenjang, deretan kepala sekolah, status SPMB yayasan, hero, dan "Jenjang Lain"; di footer dan pencarian masuk kelompok "Lembaga Terkait". Panel beranda (blok `section` `lembaga-terkait`: judul, isi, tautan, teks tombol) tampil dengan redaksi bawaan selama bloknya belum dibuat; blok draf menyembunyikannya. Di halaman pesantren sendiri, footer dan bagian bawahnya menautkan kelima sekolah Tiara Aksara sebagai lembaga terkait.
 
 **Kolom footer** tanpa garis pemisah tegak (keputusan engineer, 26 Des 2026; menyimpang dari prototipe); tautan "Buka di Google Maps" berikon pin warna asli Google Maps.
 
@@ -208,7 +211,7 @@ Dialog 4 langkah di prototipe (`Registration.tsx`) **dihapus**. Komponen `Regist
 | `closed` | "Tanya panitia" (WhatsApp) | "Pendaftaran sedang ditutup" + kontak |
 
 - Portal: header dan menu ponsel berisi **satu** tautan "Informasi SPMB" yang membuka `/spmb` di tab baru (keputusan engineer, 25 Des 2026; menggantikan pemilih enam jenjang, yang saat SPMB ditutup menjadi enam tombol "Tanya panitia" yang sama). Halaman unit tetap punya satu tombol unitnya.
-- **Halaman `/spmb`:** ringkasan status ("Pendaftaran dibuka untuk N jenjang" / "segera dibuka" / "sedang ditutup"), satu tombol WhatsApp, brosur (bila lebih dari satu, menuju `/unduhan`), tautan "Panduan pendaftaran" bila halaman `panduan-pendaftaran` terbit, tautan "Unduh aplikasi Tiara Aksara Mobile" bila `contact.app_url` diisi, status enam jenjang (tombol daftar hanya pada yang `open`), alur, dan pertanyaan umum. Header berisi tautan "Beranda" saja.
+- **Halaman `/spmb`:** ringkasan status ("Pendaftaran dibuka untuk N jenjang" / "segera dibuka" / "sedang ditutup"), satu tombol WhatsApp, brosur (bila lebih dari satu, menuju `/unduhan`), tautan "Panduan pendaftaran" bila halaman `panduan-pendaftaran` terbit, tautan "Unduh aplikasi Tiara Aksara Mobile" bila `contact.app_url` diisi, status lima jenjang (tombol daftar hanya pada yang `open`; lembaga terkait tidak termasuk), alur, dan pertanyaan umum. Header berisi tautan "Beranda" saja.
 - Badge kecil "SPMB dibuka" di kartu jenjang portal bila `open`.
 - Teks tautan menjelaskan tujuan: "Daftar di SDIT Tiara Aksara"; ikon `arrow-up-right` kecil + teks khusus pembaca layar ", membuka aplikasi pendaftaran …" **sesudah** teks tombol. Jangan memakai `aria-label`: ia menggantikan teks yang terlihat (melanggar WCAG 2.5.3, gagal axe).
 

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Ambulance, Play } from 'lucide-react';
+import { Ambulance, ArrowUpRight, Play } from 'lucide-react';
 import { site, waLink } from '@/data/site';
-import { units } from '@/data/units';
+import { affiliates, ownUnits } from '@/data/units';
 import { useAutoRow } from '@/lib/auto-row';
 import { ownBrand } from '@/lib/brand';
 import { ikonDaftar } from '@/lib/ikon';
@@ -109,9 +109,9 @@ function Pintu({ u }: { u: Unit }) {
     // Jenjang beridentitas sendiri, atau tanpa foto, menampilkan logonya.
     const photo = ownBrand(u.id) ? null : (u.images.model ?? u.images.hero2 ?? u.images.hero3);
     const logo = u.sections.identitas?.image;
-    // Pesantren dan foto kegiatan diisi penuh; foto potong (latar tembus pandang) berdiri di bawah.
-    const full = u.id === 'pesantren' || !u.images.model;
-    // Nama selalu dipatahkan di tempat yang sama agar keenam kartu sejajar.
+    // Foto kegiatan diisi penuh; foto potong (latar tembus pandang) berdiri di bawah.
+    const full = !u.images.model;
+    // Nama selalu dipatahkan di tempat yang sama agar semua kartu sejajar.
     const rest = u.name.startsWith(u.short) ? u.name.slice(u.short.length).trim() : '';
 
     return (
@@ -153,9 +153,44 @@ function Jenjang() {
         <section id="jenjang" className="band">
             <div className="wrap">
                 <SectionHead title={head.title} lead={head.lead} />
-                <Stagger as="ul" className="flex snap-x snap-mandatory items-start gap-4 overflow-x-auto pb-1 pt-4 min-[600px]:grid min-[600px]:grid-cols-3 min-[600px]:gap-y-10 min-[600px]:overflow-visible lg:grid-cols-6">
-                    {units.map((u) => <Pintu key={u.id} u={u} />)}
+                <Stagger as="ul" className="flex snap-x snap-mandatory items-start gap-4 overflow-x-auto pb-1 pt-4 min-[600px]:grid min-[600px]:grid-cols-3 min-[600px]:gap-y-10 min-[600px]:overflow-visible lg:grid-cols-5">
+                    {ownUnits.map((u) => <Pintu key={u.id} u={u} />)}
                 </Stagger>
+            </div>
+        </section>
+    );
+}
+
+/** Redaksi bawaan panel; diganti dari admin lewat seksi "Lembaga terkait". */
+const TERKAIT_LEAD = "Pondok Pesantren Daar el-'Allaamah adalah lembaga pendidikan pesantren di Leuwisadeng, Bogor, yang juga didirikan oleh K.H. Saiful Milah, S.Pd.I, yang akrab disapa Abah. Pesantren ini bernaung di bawah Yayasan Daar el-'Allaamah, terpisah dari Yayasan Lembaga Islam Tiara Aksara.";
+
+function LembagaTerkait() {
+    const head = section('lembaga-terkait');
+    const u = affiliates[0];
+    if (!head || !u) return null;
+
+    const logo = u.sections.identitas?.image;
+
+    return (
+        <section id="lembaga-terkait" className="band pt-0">
+            <div className="wrap">
+                <div style={themeVars(u.theme)} className="theme-scope reveal flex flex-col items-center gap-6 rounded-[36px] bg-soft p-7 text-center sm:p-10 md:flex-row md:gap-10 md:text-left">
+                    {logo && (
+                        <img
+                            src={logo.src} srcSet={logo.srcset || undefined} sizes="160px" width={logo.width} height={logo.height} alt={logo.alt} loading="lazy" decoding="async"
+                            className="aspect-square h-auto w-[132px] flex-none rounded-full bg-white object-contain p-2 md:w-[160px]"
+                        />
+                    )}
+                    <div>
+                        <h2 className="font-display text-[clamp(24px,2.6vw,32px)] leading-snug text-head">{judul(head.title || u.full)}</h2>
+                        <p className="mt-3 max-w-[68ch] leading-relaxed text-ink/80">{head.lead || TERKAIT_LEAD}</p>
+                        <a href={head.link ?? hrefFor(u.id)} target="_blank" rel="noopener noreferrer" className="btn btn-primary mt-6 inline-flex items-center gap-1.5">
+                            {head.linkLabel ?? 'Kunjungi Website Pesantren'}
+                            <span className="sr-only">, membuka tab baru</span>
+                            <ArrowUpRight size={16} aria-hidden />
+                        </a>
+                    </div>
+                </div>
             </div>
         </section>
     );
@@ -625,6 +660,7 @@ export function Portal() {
                 <Angka />
                 <Tentang />
                 <Jenjang />
+                <LembagaTerkait />
                 <Berita />
                 <Agenda />
                 <Sambutan />

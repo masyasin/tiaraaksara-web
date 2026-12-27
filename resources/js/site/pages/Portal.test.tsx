@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { site } from '@/data/site';
-import { units } from '@/data/units';
+import { ownUnits, units } from '@/data/units';
 import { responsiveImage, restoreData, setSpmb } from '@/test/data';
 import { Portal } from './Portal';
 
@@ -326,12 +326,12 @@ describe('Portal — susunan beranda (rancangan §5.1)', () => {
         expect(icons[6]).toContain('lucide-waves');
     });
 
-    it('enam pintu: satu tautan per jenjang ke situsnya sendiri', () => {
+    it('lima pintu: satu tautan per jenjang ke situsnya sendiri', () => {
         render(<Portal />);
 
         const links = within(section('jenjang')!).getAllByRole('link');
-        expect(links).toHaveLength(units.length);
-        units.forEach((u, i) => expect(links[i]).toHaveTextContent(u.name));
+        expect(links).toHaveLength(ownUnits.length);
+        ownUnits.forEach((u, i) => expect(links[i]).toHaveTextContent(u.name));
     });
 
     // Sebagian nama muat satu baris dan sebagian tidak; dipatahkan sama agar sejajar.
@@ -346,7 +346,7 @@ describe('Portal — susunan beranda (rancangan §5.1)', () => {
     });
 
     it('jenjang tanpa foto potong memakai foto kegiatannya, bukan pintu kosong', () => {
-        const last = units.length - 1;
+        const last = ownUnits.length - 1;
         units[last]!.images = { model: null, hero2: responsiveImage('kegiatan'), hero3: null };
         render(<Portal />);
 
@@ -355,7 +355,7 @@ describe('Portal — susunan beranda (rancangan §5.1)', () => {
     });
 
     it('jenjang tanpa foto sama sekali menampilkan logonya sendiri, utuh', () => {
-        const last = units.length - 1;
+        const last = ownUnits.length - 1;
         units[last]!.images = { model: null, hero2: null, hero3: null };
         units[last]!.sections = { identitas: { title: 'Yayasan Contoh', lead: '', image: responsiveImage('logo'), hidden: false } };
         render(<Portal />);
@@ -365,7 +365,7 @@ describe('Portal — susunan beranda (rancangan §5.1)', () => {
     });
 
     it('jenjang beridentitas sendiri menampilkan logonya walau punya foto', () => {
-        const last = units.length - 1;
+        const last = ownUnits.length - 1;
         units[last]!.images = { model: null, hero2: responsiveImage('kegiatan'), hero3: null };
         units[last]!.sections = { identitas: { title: 'Yayasan Contoh', lead: '', image: responsiveImage('logo'), hidden: false } };
         render(<Portal />);

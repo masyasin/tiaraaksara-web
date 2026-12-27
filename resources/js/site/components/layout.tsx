@@ -5,7 +5,7 @@ import { AnnouncementPopup } from './Announcements';
 import { useScrollProgress } from '@/lib/reveal';
 import { ChevronLeft, ChevronRight, Clock, House, Mail,MapPin, Menu, MessageCircle, Monitor, Moon, Pause, Phone, Play, Quote, Sun, X } from 'lucide-react';
 import { site, waLink, whatsappOf } from '@/data/site';
-import { unitById, units } from '@/data/units';
+import { affiliates, ownUnits, unitById } from '@/data/units';
 import { judul } from '@/lib/judul';
 import { mapsSearch, ownBrand, useBrandIcon, type OwnBrand } from '@/lib/brand';
 import { brochure, sitePages, type NavItem } from '@/lib/pages';
@@ -404,6 +404,8 @@ const contactRows = (whatsappLabel: string) => [
     { k: 'Jam layanan', v: site.contact.hours, Icon: Clock },
 ];
 
+const FOOTER_UNIT = 'inline-flex min-h-[34px] items-center whitespace-nowrap text-white/75 transition-colors hover:text-white aria-[current=page]:text-glow';
+
 export function Footer({ theme, view }: { theme: Theme; view: View }) {
     // Jenjang bermerek sendiri tidak memakai teks, media sosial, dan aplikasi Tiara Aksara.
     const own = ownBrand(view);
@@ -413,6 +415,10 @@ export function Footer({ theme, view }: { theme: Theme; view: View }) {
     const address = own?.address || site.contact.address;
     const maps = own?.address ? mapsSearch(own.address) : site.contact.maps;
     const pages = sitePages();
+    // Di halaman lembaga terkait, "terkait"-nya adalah sekolah-sekolah yayasan.
+    const affiliated = view !== 'portal' && !!unitById[view].affiliated;
+    const terkait = affiliated ? ownUnits : affiliates;
+    const terkaitHref = (u: Unit) => (u.affiliated ? sectionOf(site.sections, 'lembaga-terkait')?.link : undefined) ?? hrefFor(u.id);
 
     return (
         <footer id="kontak" className="text-white" style={{ background: view === 'portal' ? 'rgb(var(--night))' : rgb(theme.deep) }}>
@@ -430,11 +436,21 @@ export function Footer({ theme, view }: { theme: Theme; view: View }) {
                     {!own && <AppLinks />}
                 </div>
                 <div>
-                    <FooterHeading>Jenjang</FooterHeading>
-                    {/* Di ponsel enam nama pendek ini bersanding, agar tidak memanjang ke bawah. */}
-                    <ul className="mt-5 grid grid-cols-3 gap-x-4 gap-y-1 text-[15px] md:grid-cols-1">
-                        {units.map((u) => (
-                            <li key={u.id}><a href={hrefFor(u.id)} aria-current={view === u.id ? 'page' : undefined} className="inline-flex min-h-[34px] items-center whitespace-nowrap text-white/75 transition-colors hover:text-white aria-[current=page]:text-glow">{u.short}</a></li>
+                    {!affiliated && (
+                        <div className="mb-8">
+                            <FooterHeading>Jenjang</FooterHeading>
+                            {/* Di ponsel nama-nama pendek ini bersanding, agar tidak memanjang ke bawah. */}
+                            <ul aria-label="Jenjang" className="mt-5 grid grid-cols-3 gap-x-4 gap-y-1 text-[15px] md:grid-cols-1">
+                                {ownUnits.map((u) => (
+                                    <li key={u.id}><a href={hrefFor(u.id)} aria-current={view === u.id ? 'page' : undefined} className={FOOTER_UNIT}>{u.short}</a></li>
+                                ))}
+                            </ul>
+                        </div>
+                    )}
+                    <FooterHeading>Lembaga Terkait</FooterHeading>
+                    <ul aria-label="Lembaga Terkait"className={`mt-5 grid gap-x-4 gap-y-1 text-[15px] ${affiliated ? 'grid-cols-3 md:grid-cols-1' : 'grid-cols-1'}`}>
+                        {terkait.map((u) => (
+                            <li key={u.id}><a href={terkaitHref(u)} className={`${FOOTER_UNIT} ${affiliated ? '' : '!whitespace-normal'}`}>{affiliated ? u.short : u.name}</a></li>
                         ))}
                     </ul>
                 </div>

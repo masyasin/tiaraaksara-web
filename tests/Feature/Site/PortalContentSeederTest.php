@@ -153,7 +153,7 @@ it('tidak menggandakan apa pun saat diulang, juga lewat DatabaseSeeder', functio
     $tautan = array_column(app(PageDataService::class)->build()['site']['heroSlides'], 'link');
 
     expect($tautan)->toBe([
-        ['url' => '/#jenjang', 'label' => 'Lihat enam jenjang'],
+        ['url' => '/#jenjang', 'label' => 'Lihat lima jenjang'],
         ['url' => '/#kehidupan', 'label' => 'Lihat kegiatan siswa'],
         ['url' => '/#tentang', 'label' => 'Tentang yayasan'],
     ]);

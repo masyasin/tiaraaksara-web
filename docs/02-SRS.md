@@ -9,7 +9,7 @@ Setiap kebutuhan memiliki ID tetap; task di `TASKS.md` merujuk ID ini (traceabil
 | ID | Kebutuhan | Prioritas | Rujukan |
 |---|---|---|---|
 | FR-001 | Konteks ditentukan dari alamat di domain utama: `/` → portal; `/{alamat jenjang}` unit aktif → halaman unit, unit nonaktif → 301 portal; `admin.` → panel Filament; `www` dan subdomain lain → 301 ke domain utama (subdomain jenjang lama ke alamat jenjangnya) | P0 | BR-007, 03 §5, ADR-009 |
-| FR-002 | Portal menampilkan: hero, pita keunggulan, galeri 6 jenjang, sejarah & statistik, kegiatan, alasan memilih, galeri fasilitas, testimoni, FAQ umum, berita terbaru, ambulans gratis, footer kontak. Panel SPMB di beranda dihapus atas permintaan engineer (25 Des 2026); informasi SPMB ada di `/spmb` | P0 | 07 §3.1 |
+| FR-002 | Portal menampilkan: hero, pita keunggulan, galeri 5 jenjang dan panel lembaga terkait (Pesantren Daar el-'Allaamah, bernaung di yayasan lain; 07 §3.1), sejarah & statistik, kegiatan, alasan memilih, galeri fasilitas, testimoni, FAQ umum, berita terbaru, ambulans gratis, footer kontak. Panel SPMB di beranda dihapus atas permintaan engineer (25 Des 2026); informasi SPMB ada di `/spmb` | P0 | 07 §3.1 |
 | FR-003 | Halaman unit menampilkan: hero bertema unit (Pesantren bertema malam), fakta, pilar, program/kompetensi, keseharian, testimoni unit, FAQ unit, panel SPMB unit, jenjang lain | P0 | 07 §3.2 |
 | FR-004 | Daftar berita (12 per halaman, filter unit) dan detail berita di `/berita` dan `/berita/{slug}` | P1 | 05 §2 |
 | FR-005 | Setiap halaman publik memiliki title, meta description, canonical, Open Graph, Twitter Card, JSON-LD (`EducationalOrganization`/`School`, `BreadcrumbList`, `NewsArticle`) yang dirender server | P0 | ADR-002 |

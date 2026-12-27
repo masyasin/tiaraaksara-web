@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import App from '@/App';
 import { site } from '@/data/site';
-import { units } from '@/data/units';
+import { ownUnits, units } from '@/data/units';
 import { hrefFor } from '@/lib/routing';
 import { SpmbPage } from './SpmbPage';
 
@@ -26,15 +26,15 @@ describe('Halaman Informasi SPMB', () => {
         expect(screen.queryByRole('region', { name: 'Sorotan Tiara Aksara' })).toBeNull();
     });
 
-    it('semua ditutup: status "ditutup", enam jenjang, dan hanya satu tombol WhatsApp', () => {
+    it('semua ditutup: status "ditutup", lima jenjang, dan hanya satu tombol WhatsApp', () => {
         setStatus('closed');
         const { container } = render(<SpmbPage />);
 
         expect(within(main()).getByText('Pendaftaran sedang ditutup')).toBeInTheDocument();
         const list = within(main()).getByRole('list', { name: 'Status per Jenjang' });
         const items = within(list).getAllByRole('listitem');
-        expect(items).toHaveLength(6);
-        units.forEach((u, i) => {
+        expect(items).toHaveLength(5);
+        ownUnits.forEach((u, i) => {
             expect(items[i]).toHaveTextContent(u.name);
             expect(items[i]).toHaveTextContent('Ditutup');
         });

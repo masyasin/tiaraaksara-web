@@ -2,7 +2,7 @@ import { useRef, useState, type CSSProperties, type FocusEvent, type PointerEven
 import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { judul } from '@/lib/judul';
 import { site } from '@/data/site';
-import { units } from '@/data/units';
+import { ownUnits } from '@/data/units';
 import { scrollToId } from '@/lib/routing';
 import { sectionOf } from '@/lib/sections';
 import { combinedSpmb, spmbAnnouncement } from '@/lib/spmb';
@@ -38,7 +38,7 @@ const isKeyboardFocus = (element: Element) => {
 
 /** Chip status SPMB gabungan (BR-002). */
 function StatusChip({ className = '' }: { className?: string }) {
-    return <span className={`chip !bg-white/10 !text-white ${className}`}><span className="h-2 w-2 rounded-full bg-glow-night" />{spmbAnnouncement('SPMB', combinedSpmb(units))}</span>;
+    return <span className={`chip !bg-white/10 !text-white ${className}`}><span className="h-2 w-2 rounded-full bg-glow-night" />{spmbAnnouncement('SPMB', combinedSpmb(ownUnits))}</span>;
 }
 
 /** Tautan slide: `/#bagian` menggulir di halaman ini, selain itu tautan biasa. Di ponsel tinggal ikon. */
@@ -120,7 +120,7 @@ function PlainHero() {
                 </span>
                 <div className="enter mx-auto mt-9 flex max-w-[300px] flex-col gap-3 sm:max-w-none sm:flex-row sm:flex-wrap sm:justify-center lg:mx-0 lg:justify-start" style={at(200)}>
                     <SpmbInfoLink className="btn btn-glow" />
-                    <button type="button" onClick={() => scrollToId('jenjang')} className="btn btn-ghost">Lihat enam jenjang</button>
+                    <button type="button" onClick={() => scrollToId('jenjang')} className="btn btn-ghost">Lihat lima jenjang</button>
                 </div>
             </div>
         </section>

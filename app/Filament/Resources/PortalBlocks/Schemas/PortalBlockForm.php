@@ -102,6 +102,7 @@ final class PortalBlockForm
                     ->helperText(fn (Get $get): ?string => match ($get('label_small')) {
                         SectionKey::Identitas->value => 'Untuk jenjang dengan identitas sendiri: Judul = nama di header, Isi = sebutan di atas nama, Foto = logo, Tautan = Instagram.',
                         SectionKey::Footer->value => 'Untuk jenjang dengan identitas sendiri: Judul = pemegang hak cipta, Isi = alamat.',
+                        SectionKey::LembagaTerkait->value => 'Panel pesantren di beranda: Judul, Isi, Tautan = alamat websitenya, dan Teks tombol. Logonya mengikuti identitas pesantren.',
                         default => null,
                     })
                     ->visible(fn (Get $get): bool => $get('block_type') === ContentBlock::TYPE_SECTION),
@@ -154,11 +155,13 @@ final class PortalBlockForm
                         }
                     })
                     ->visible(fn (Get $get): bool => in_array($get('block_type'), ['hero', 'partner'], true)
-                        || ($get('block_type') === ContentBlock::TYPE_SECTION && $get('label_small') === SectionKey::Identitas->value)),
+                        || ($get('block_type') === ContentBlock::TYPE_SECTION
+                            && in_array($get('label_small'), [SectionKey::Identitas->value, SectionKey::LembagaTerkait->value], true))),
                 TextInput::make('link_label')
                     ->label('Teks tombol')
                     ->maxLength(40)
-                    ->visible(fn (Get $get): bool => $get('block_type') === 'hero'),
+                    ->visible(fn (Get $get): bool => $get('block_type') === 'hero'
+                        || ($get('block_type') === ContentBlock::TYPE_SECTION && $get('label_small') === SectionKey::LembagaTerkait->value)),
                 TextInput::make('value_num')
                     ->label('Angka')
                     ->numeric()

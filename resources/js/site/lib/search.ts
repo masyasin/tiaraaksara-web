@@ -12,7 +12,7 @@ import { hrefFor } from '@/lib/routing';
 import type { PageData } from '@/types/page-data';
 
 /** Urutan di sini = urutan kelompok pada hasil. */
-export const SEARCH_GROUPS = ['Jenjang', 'Halaman', 'Program', 'Fasilitas', 'Berita', 'Tanya Jawab'] as const;
+export const SEARCH_GROUPS = ['Jenjang', 'Lembaga Terkait', 'Halaman','Program', 'Fasilitas', 'Berita', 'Tanya Jawab'] as const;
 
 export type SearchGroup = (typeof SEARCH_GROUPS)[number];
 
@@ -32,7 +32,7 @@ export function buildIndex({ site, units }: PageData): SearchItem[] {
     };
 
     for (const u of units) {
-        add('Jenjang', u.name, hrefFor(u.id), u.age, [u.full, u.tagline, u.intro, ...u.facilities].join(' '));
+        add(u.affiliated ? 'Lembaga Terkait' : 'Jenjang', u.name, hrefFor(u.id), u.age,[u.full, u.tagline, u.intro, ...u.facilities].join(' '));
     }
 
     add('Halaman', 'Profil Yayasan', site.nav.profil ? `${portal}profil` : `${portal}#tentang`, '', `tentang sejarah ${site.reasons.map((r) => r.t).join(' ')}`);
@@ -71,7 +71,7 @@ export function buildIndex({ site, units }: PageData): SearchItem[] {
 /** Semua kata harus ada; yang cocok di judul didahulukan. Kueri kosong: pintu-pintu utama. */
 export function search(index: SearchItem[], query: string): SearchItem[] {
     const words = rapikan(query).split(' ').filter(Boolean);
-    if (words.length === 0) return index.filter((item) => item.group === 'Jenjang' || item.group === 'Halaman');
+    if (words.length === 0) return index.filter((item) => item.group === 'Jenjang' || item.group === 'Lembaga Terkait' || item.group === 'Halaman');
 
     const has = (text: string) => {
         const plain = rapikan(text);

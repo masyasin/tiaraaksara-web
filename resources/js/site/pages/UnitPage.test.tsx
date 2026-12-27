@@ -130,7 +130,7 @@ describe('Halaman unit — jenjang tanpa foto potong', () => {
     });
 
     it('kartu "jenjang lain" juga memakai foto kegiatannya', () => {
-        pesantren().images = { model: null, hero2: responsiveImage('asrama'), hero3: null };
+        units.find((u) => u.id === 'smkit')!.images = { model: null, hero2: responsiveImage('asrama'), hero3: null };
         render(<UnitPage u={sdit()} />);
 
         expect(screen.getByRole('img', { name: 'Alt asrama' })).toBeInTheDocument();

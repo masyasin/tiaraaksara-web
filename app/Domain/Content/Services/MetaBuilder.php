@@ -21,7 +21,7 @@ use Carbon\CarbonImmutable;
  */
 final class MetaBuilder
 {
-    private const DEFAULT_DESCRIPTION = 'Portal resmi 6 unit pendidikan Islam di bawah Yayasan Sekolah Islam Tiara Aksara: TKQ, TKIT, SDIT, SMPIT, SMKIT, dan Pesantren.';
+    private const DEFAULT_DESCRIPTION = 'Portal resmi 5 jenjang pendidikan Islam di bawah Yayasan Sekolah Islam Tiara Aksara: TKQ, TKIT, SDIT, SMPIT, dan SMKIT.';
 
     /**
      * Gambar OG/Twitter statis (logo yayasan). Pengaturan gambar OG lewat
@@ -66,7 +66,7 @@ final class MetaBuilder
     {
         $yayasan = $this->yayasanName();
         $title = sprintf('Informasi SPMB — %s', $yayasan);
-        $description = 'Status penerimaan murid baru TKQ, TKIT, SDIT, SMPIT, SMKIT, dan Pesantren Tiara Aksara, alur pendaftaran, dan kontak panitia.';
+        $description = 'Status penerimaan murid baru TKQ, TKIT, SDIT, SMPIT, dan SMKIT Tiara Aksara, alur pendaftaran, dan kontak panitia.';
         $canonical = route('site.spmb');
 
         $breadcrumb = [

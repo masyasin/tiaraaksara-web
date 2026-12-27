@@ -334,7 +334,7 @@ test.describe('Informasi SPMB — satu tautan, halaman di tab baru', () => {
             await tab.waitForLoadState('load');
             expect(tab.url()).toBe('http://tiara.test/spmb');
             await expect(tab.getByRole('heading', { level: 1 })).toHaveText('Informasi SPMB');
-            await expect(tab.getByRole('list', { name: 'Status per jenjang' }).getByRole('listitem')).toHaveCount(6);
+            await expect(tab.getByRole('list', { name: 'Status per jenjang' }).getByRole('listitem')).toHaveCount(5);
             expect(await tab.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
             // Halaman asal tetap di tempatnya.
             expect(page.url()).toBe('http://tiara.test/');
@@ -444,13 +444,14 @@ test.describe('T-025 — tanya jawab dan galeri Pesantren rapi', () => {
 });
 
 test.describe('T-025 — daftar jenjang di footer', () => {
-    // Ponsel: enam jenjang bersanding tiga kolom. Di layar lebar footernya sudah berkolom.
+    // Ponsel: lima jenjang bersanding tiga kolom. Di layar lebar footernya sudah berkolom.
+    // Di halaman Pesantren (lembaga terkait) daftar itu berjudul "Lembaga Terkait".
     for (const [width, kolom] of [[320, 3], [390, 3], [1440, 1]] as const) {
         test(`${width}px: ${kolom} kolom, nama tidak terpotong`, async ({ page }) => {
             await page.setViewportSize({ width, height: 900 });
             await page.goto(HOSTS.find((h) => h.name === 'pesantren')!.url, { waitUntil: 'load' });
-            const list = page.locator('#kontak h3:text-is("Jenjang") + ul > li');
-            await expect(list).toHaveCount(6);
+            const list = page.locator('#kontak ul[aria-label="Lembaga Terkait"] > li');
+            await expect(list).toHaveCount(5);
             const butir = await list.evaluateAll((items) => items.map((li) => {
                 const a = li.firstElementChild!.getBoundingClientRect();
                 return { x: Math.round(li.getBoundingClientRect().x), luber: a.right - li.getBoundingClientRect().right };
@@ -499,8 +500,8 @@ test.describe('T-024 — logo PTN & mitra', () => {
     test('tampil dengan warna asli, tidak hitam putih atau diredupkan', async ({ page }) => {
         await page.goto('http://tiara.test/', { waitUntil: 'load' });
 
-        // Kartu jenjang boleh menampilkan logo jenjang; yang dihitung di sini logo mitra.
-        const logos = page.locator('main section:not(#jenjang) img[alt^="Logo "]:not([alt="Logo Tiara Aksara"])');
+        // Kartu jenjang dan panel lembaga terkait boleh menampilkan logo lembaga; yang dihitung di sini logo mitra.
+        const logos = page.locator('main section:not(#jenjang):not(#lembaga-terkait) img[alt^="Logo "]:not([alt="Logo Tiara Aksara"])');
         // 6 PTN + 8 industri + 4 strategis.
         await expect(logos).toHaveCount(18);
 
@@ -709,11 +710,11 @@ test.describe('T-024 — jarak tepi kiri dan kanan seragam', () => {
     }
 });
 
-test.describe('T-024 — enam pintu jenjang sama besar', () => {
+test.describe('T-024 — lima pintu jenjang sama besar', () => {
     for (const { width, perRow } of [
         { width: 768, perRow: 3 },
-        { width: 1024, perRow: 6 },
-        { width: 1440, perRow: 6 },
+        { width: 1024, perRow: 5 },
+        { width: 1440, perRow: 5 },
     ]) {
         test(`${width}px: ${perRow} pintu per baris, selebar kontainer`, async ({ page }) => {
             await page.setViewportSize({ width, height: 900 });
@@ -729,9 +730,9 @@ test.describe('T-024 — enam pintu jenjang sama besar', () => {
                 right: ul.getBoundingClientRect().right,
             }));
 
-            expect(doors).toHaveLength(6);
+            expect(doors).toHaveLength(5);
             expect(new Set(doors.map((door) => door.width)).size).toBe(1);
-            expect(new Set(doors.map((door) => door.top)).size).toBe(6 / perRow);
+            expect(new Set(doors.map((door) => door.top)).size).toBe(Math.ceil(5 / perRow));
             expect(Math.abs(right - doors[perRow - 1]!.right)).toBeLessThanOrEqual(2);
         });
     }

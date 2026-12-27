@@ -46,6 +46,8 @@ export type Unit = {
     id: UnitId;
     /** Segmen alamatnya di domain utama, mis. `sd` (03 ADR-009). */
     path: string;
+    /** Bernaung di yayasan lain: halamannya ada di sini, tetapi tidak dihitung sebagai jenjang. */
+    affiliated?: boolean;
     short: string;
     name: string;
     full: string;
@@ -80,12 +82,12 @@ export type HeroSlide = { title: string; body: string; image: ResponsiveImage | 
 
 /** Kunci blok `section` (`SectionKey` di PHP). */
 export type SectionKey =
-    | 'identitas' | 'angka' | 'jenjang' | 'kepala-sekolah' | 'sambutan' | 'sambutan-ketua' | 'alasan' | 'kurikulum' | 'fasilitas' | 'prestasi'
+    | 'identitas' | 'angka' | 'jenjang' | 'lembaga-terkait' | 'kepala-sekolah' | 'sambutan' | 'sambutan-ketua' | 'alasan' | 'kurikulum' | 'fasilitas' | 'prestasi'
     | 'galeri' | 'video' | 'testimoni' | 'berita' | 'agenda' | 'alumni-ptn' | 'mitra-industri' | 'mitra-strategis' | 'faq'
     | 'ambulans' | 'spmb' | 'footer' | 'keseharian';
 
 /** `hidden` = blok masih draf: seksinya disembunyikan. */
-export type Section = { title: string; lead: string; image: ResponsiveImage | null; hidden: boolean; link?: string };
+export type Section = { title: string; lead: string; image: ResponsiveImage | null; hidden: boolean; link?: string; linkLabel?: string };
 export type Sections = Partial<Record<SectionKey, Section>>;
 
 /** `units` kosong = staf yayasan. */

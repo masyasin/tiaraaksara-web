@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import { FaqList } from '@/components/FaqList';
 import { site, waLink, whatsappOf } from '@/data/site';
-import { units } from '@/data/units';
+import { ownUnits } from '@/data/units';
 import { judul } from '@/lib/judul';
 import { newsPath } from '@/lib/news';
 import { ikonDaftar } from '@/lib/ikon';
@@ -259,12 +259,12 @@ function Berita({ u }: { u: Unit }) {
 }
 
 function OtherUnits({ u }: { u: Unit }) {
-    const others = units.filter((x) => x.id !== u.id);
+    const others = ownUnits.filter((x) => x.id !== u.id);
     return (
         <section className="band pt-0">
             <div className="wrap">
-                <h2 className="reveal font-display text-[28px] text-head">Jenjang Lain di Tiara Aksara</h2>
-                <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
+                <h2 className="reveal font-display text-[28px] text-head">{u.affiliated ? 'Sekolah Tiara Aksara' : 'Jenjang Lain di Tiara Aksara'}</h2>
+                <div className={`mt-8 grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 ${others.length === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-5'}`}>
                     {others.map((x, i) => <MiniCard key={x.id} x={x} i={i} />)}
                 </div>
             </div>

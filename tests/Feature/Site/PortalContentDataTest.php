@@ -288,3 +288,29 @@ it('tidak menambah query saat guru, prestasi, album, dan logo bertambah', functi
 
     expect($hitung())->toBe($satu);
 });
+
+it('tidak memasukkan kepala lembaga terkait ke deretan kepala sekolah yayasan', function (): void {
+    $sekolah = kontenUnit('sdit');
+    $pesantren = kontenUnit('pesantren');
+    Staff::factory()->published()->leader()->forUnits($sekolah)->create(['name' => 'Kepala SD']);
+    Staff::factory()->published()->leader()->forUnits($pesantren)->create(['name' => 'Pimpinan Pesantren']);
+    Staff::factory()->published()->leader()->forUnits($sekolah, $pesantren)->create(['name' => 'Kepala Rangkap']);
+
+    expect(array_column(kontenSitus()['leaders'], 'name'))->toEqualCanonicalizing(['Kepala SD', 'Kepala Rangkap']);
+});
+
+it('menandai jenjang yang bernaung di yayasan lain', function (): void {
+    kontenUnit('sdit');
+    kontenUnit('pesantren');
+
+    $units = collect(app(PageDataService::class)->build()['units'])->pluck('affiliated', 'id');
+
+    expect($units->all())->toEqual(['sdit' => false, 'pesantren' => true]);
+});
+
+it('mengirim tautan dan teks tombol panel lembaga terkait', function (): void {
+    kontenBlok('section', 'Daar', ['label_small' => 'lembaga-terkait', 'link_url' => 'https://contoh.sch.id', 'link_label' => 'Buka situsnya']);
+
+    expect(kontenSitus()['sections']['lembaga-terkait'])
+        ->toMatchArray(['title' => 'Daar', 'link' => 'https://contoh.sch.id', 'linkLabel' => 'Buka situsnya']);
+});

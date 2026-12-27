@@ -22,6 +22,9 @@ return [
     | Sumber data nama & konten unit: tabel `units` setelah T-006/T-011.
     | Kunci = slug internal (database, statistik, parameter SPMB); `path` =
     | alamat publik di domain utama, mis. tiaraaksara.sch.id/sd (ADR-009).
+    | `affiliated` = didirikan orang yang sama tetapi bernaung di yayasan lain:
+    | halamannya tetap ada di sini, namun tidak dihitung sebagai jenjang dan
+    | tidak masuk daftar milik yayasan (kepala sekolah, SPMB, menu jenjang).
     */
 
     'units' => [
@@ -30,7 +33,7 @@ return [
         'sdit' => ['name' => 'SDIT', 'path' => 'sd'],
         'smpit' => ['name' => 'SMPIT', 'path' => 'smp'],
         'smkit' => ['name' => 'SMKIT', 'path' => 'smk'],
-        'pesantren' => ['name' => 'Pesantren', 'path' => 'daarel-allaamah'],
+        'pesantren' => ['name' => 'Pesantren', 'path' => 'daarel-allaamah', 'affiliated' => true],
     ],
 
     /*

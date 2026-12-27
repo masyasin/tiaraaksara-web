@@ -55,6 +55,12 @@ final readonly class SiteContext
         return (string) config('tiara.units.'.$slug.'.path', $slug);
     }
 
+    /** Bernaung di yayasan lain (config `tiara.units.*.affiliated`). */
+    public static function isAffiliated(string $slug): bool
+    {
+        return (bool) config('tiara.units.'.$slug.'.affiliated', false);
+    }
+
     /** Slug jenjang pemilik alamat publik; `null` bila bukan alamat jenjang. */
     public static function slugForPath(string $path): ?string
     {

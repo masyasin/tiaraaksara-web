@@ -2,7 +2,7 @@ import { Footer, Navbar, ThemeScope } from '@/components/layout';
 import { RegisterButton } from '@/components/RegisterButton';
 import { FaqList } from '@/components/FaqList';
 import { site, waLink } from '@/data/site';
-import { units } from '@/data/units';
+import { ownUnits } from '@/data/units';
 import { judul } from '@/lib/judul';
 import { brochure, hasPage } from '@/lib/pages';
 import { sectionOf } from '@/lib/sections';
@@ -14,11 +14,11 @@ const STATUS_LABEL: Record<Unit['spmb']['status'], string> = { open: 'Dibuka', s
 
 /** Ringkasan seluruh jenjang: satu buka sudah berarti "dibuka". */
 const headline = (): string => {
-    const open = units.filter((u) => u.spmb.status === 'open').length;
+    const open = ownUnits.filter((u) => u.spmb.status === 'open').length;
 
     if (open > 0) return `Pendaftaran dibuka untuk ${open} jenjang`;
 
-    return units.some((u) => u.spmb.status === 'soon') ? 'Pendaftaran segera dibuka' : 'Pendaftaran sedang ditutup';
+    return ownUnits.some((u) => u.spmb.status === 'soon') ? 'Pendaftaran segera dibuka' : 'Pendaftaran sedang ditutup';
 };
 
 /**
@@ -52,7 +52,7 @@ export function SpmbPage() {
                 <section className="wrap pb-16" aria-labelledby="status-jenjang">
                     <h2 id="status-jenjang" className="font-display text-[28px] text-head">Status per Jenjang</h2>
                     <ul aria-labelledby="status-jenjang" className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                        {units.map((u) => (
+                        {ownUnits.map((u) => (
                             <li key={u.id} className="flex flex-col items-start rounded-3xl border border-ink/10 p-6">
                                 <h3 className="font-display text-[21px] text-head">{u.name}</h3>
                                 <p className="mt-1 text-[14px] text-ink/70">{u.age}</p>

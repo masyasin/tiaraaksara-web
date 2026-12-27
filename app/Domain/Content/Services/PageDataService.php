@@ -446,7 +446,7 @@ final class PageDataService
      * dalam = `label_small`. Terbit = tampil; draf = disembunyikan, tanpa
      * membawa isinya. Tanpa baris = tampil tanpa judul.
      *
-     * @return array<int, array<string, array{title: string, lead: string, image: array<string, mixed>|null, hidden: bool, link?: string}>>
+     * @return array<int, array<string, array{title: string, lead: string, image: array<string, mixed>|null, hidden: bool, link?: string, linkLabel?: string}>>
      */
     private function sectionsByUnit(): array
     {
@@ -472,9 +472,10 @@ final class PageDataService
             }
 
             $link = self::safeLink((string) $block->link_url);
+            $label = (string) $block->link_label;
 
             $sections[$unit][$key] = $published
-                ? ['title' => (string) $block->title, 'lead' => (string) $block->body, 'image' => $this->blockImage($block), 'hidden' => false, ...($link === '' ? [] : ['link' => $link])]
+                ? ['title' => (string) $block->title, 'lead' => (string) $block->body, 'image' => $this->blockImage($block), 'hidden' => false, ...($link === '' ? [] : ['link' => $link]), ...($label === '' ? [] : ['linkLabel' => $label])]
                 : ['title' => '', 'lead' => '', 'image' => null, 'hidden' => true];
         }
 
@@ -548,7 +549,7 @@ final class PageDataService
 
     /**
      * Kepala jenjang (`is_leader` ber-unit) dan ketua yayasan (`is_leader`
-     * tanpa unit).
+     * tanpa unit). Pimpinan lembaga terkait tidak masuk deretan kepala sekolah.
      *
      * @return array{leaders: list<array<string, mixed>>, chairman: array<string, mixed>|null}
      */
@@ -567,7 +568,9 @@ final class PageDataService
 
         return [
             'leaders' => $heads
-                ->filter(static fn (Staff $staff): bool => $staff->units->contains('is_active', true))
+                ->filter(static fn (Staff $staff): bool => $staff->units->contains(
+                    static fn (Unit $unit): bool => (bool) $unit->is_active && ! SiteContext::isAffiliated((string) $unit->slug),
+                ))
                 ->map(fn (Staff $staff): array => $this->person($staff))
                 ->values()
                 ->all(),
@@ -912,6 +915,7 @@ final class PageDataService
         return [
             'id' => $unit->slug,
             'path' => SiteContext::pathFor((string) $unit->slug),
+            'affiliated' => SiteContext::isAffiliated((string) $unit->slug),
             'short' => $unit->short_name,
             'name' => $unit->name,
             'full' => $unit->full_name,

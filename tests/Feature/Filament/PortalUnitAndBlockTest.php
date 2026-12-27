@@ -264,3 +264,26 @@ it('memberi label setiap jenis konten di daftar persetujuan', function (): void 
     expect(array_keys(RevisionsTable::typeLabels()))
         ->toEqualCanonicalizing(array_keys(ContentRevision::MORPH_MAP));
 });
+
+it('menyunting panel lembaga terkait: alamat website dan teks tombolnya', function (): void {
+    /** @var TestCase $this */
+    $this->actingAs(portalAdmin());
+
+    Livewire::test(CreatePortalBlock::class)
+        ->fillForm([
+            'block_type' => 'section',
+            'label_small' => 'lembaga-terkait',
+            'title' => 'Pondok Pesantren',
+            'status' => 'published',
+        ])
+        ->assertFormFieldVisible('link_url')
+        ->assertFormFieldVisible('link_label')
+        ->fillForm(['link_url' => 'https://contoh.sch.id', 'link_label' => 'Kunjungi Website Pesantren'])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    $block = ContentBlock::query()->where('title', 'Pondok Pesantren')->firstOrFail();
+
+    expect($block->link_url)->toBe('https://contoh.sch.id')
+        ->and($block->link_label)->toBe('Kunjungi Website Pesantren');
+});

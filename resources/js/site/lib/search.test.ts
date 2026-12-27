@@ -7,10 +7,10 @@ const index = buildIndex({ site, units });
 const find = (query: string) => search(index, query);
 
 describe('pencarian situs', () => {
-    it('menampilkan halaman dan jenjang saja selagi kotaknya kosong', () => {
+    it('menampilkan pintu-pintu utama saja selagi kotaknya kosong', () => {
         const groups = new Set(find('  ').map((item) => item.group));
 
-        expect([...groups].sort()).toEqual(['Halaman', 'Jenjang']);
+        expect([...groups].sort()).toEqual(['Halaman', 'Jenjang', 'Lembaga Terkait']);
     });
 
     it('menaruh jenjang paling atas saat namanya dicari', () => {

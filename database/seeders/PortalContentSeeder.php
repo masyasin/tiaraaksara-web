@@ -54,7 +54,13 @@ final class PortalContentSeeder extends Seeder
     private const SECTIONS = [
         'identitas' => ['Tiara Aksara', 'Sekolah Islam di Kota Tangerang', ['logo', 'Logo Tiara Aksara']],
         'angka' => ['Tiara Aksara dalam Angka', "tahun mendidik,\nberawal dari sebuah TPA", null],
-        'jenjang' => ['Enam Pintu, Satu Keluarga', 'Setiap jenjang punya situsnya sendiri. Pilih pintu anak Anda untuk melihat program, keseharian, dan cara mendaftar.', null],
+        'jenjang' => ['Lima Pintu, Satu Keluarga', 'Setiap jenjang punya situsnya sendiri. Pilih pintu anak Anda untuk melihat program, keseharian, dan cara mendaftar.', null],
+        // Tautan dan teks tombolnya di `SECTION_LINKS`.
+        'lembaga-terkait' => [
+            "Pondok Pesantren Daar el-'Allaamah",
+            "Pondok Pesantren Daar el-'Allaamah adalah lembaga pendidikan pesantren di Leuwisadeng, Bogor, yang juga didirikan oleh K.H. Saiful Milah, S.Pd.I, yang akrab disapa Abah. Pesantren ini bernaung di bawah Yayasan Daar el-'Allaamah, terpisah dari Yayasan Lembaga Islam Tiara Aksara.",
+            null,
+        ],
         'kepala-sekolah' => ['Dipimpin Guru-Guru Terbaik', 'Kepala sekolah di tiap jenjang, mendampingi langsung keseharian belajar anak Anda.', null],
         // Sumber: beranda tiaraaksara.sch.id. Tanpa foto di sini: memakai foto ketua yayasan.
         'sambutan-ketua' => [
@@ -64,7 +70,7 @@ final class PortalContentSeeder extends Seeder
         ],
         'sambutan' => [
             'Berawal dari Sebuah TPA Kecil di Kampung Gebang',
-            "Pada 25 April 1997, Abah Saiful Milah merintis Taman Pendidikan Al-Qur'an sederhana. Rintisan itu kini tumbuh menjadi Yayasan Lembaga Islam Tiara Aksara dengan enam jenjang pendidikan.\n\nTiara Aksara berarti mahkota ilmu: harapan agar ilmu menjadi kemuliaan yang dikenakan setiap anak sepanjang hidupnya.\n\n“Melahirkan generasi yang berilmu, beriman, dan berakhlak mulia.”",
+            "Pada 25 April 1997, Abah Saiful Milah merintis Taman Pendidikan Al-Qur'an sederhana. Rintisan itu kini tumbuh menjadi Yayasan Lembaga Islam Tiara Aksara dengan lima jenjang pendidikan.\n\nTiara Aksara berarti mahkota ilmu: harapan agar ilmu menjadi kemuliaan yang dikenakan setiap anak sepanjang hidupnya.\n\n“Melahirkan generasi yang berilmu, beriman, dan berakhlak mulia.”",
             ['about', 'Halaman dan gedung sekolah Tiara Aksara'],
         ],
         'alasan' => ['Sepuluh Alasan Keluarga Memilih Kami', 'Yang paling sering disebut orang tua, dari mutu akademik hingga pembiasaan ibadah.', null],
@@ -85,8 +91,17 @@ final class PortalContentSeeder extends Seeder
             self::AMBULANCE_INTRO,
             ['ambulans', 'Armada ambulans gratis Tiara Aksara'],
         ],
-        'spmb' => ['Informasi SPMB', 'Penerimaan murid baru Tiara Aksara untuk TKQ, TKIT, SDIT, SMPIT, SMKIT, dan Pesantren. Panitia siap membantu dari konsultasi sampai kunjungan sekolah.', null],
+        'spmb' => ['Informasi SPMB', 'Penerimaan murid baru Tiara Aksara untuk TKQ, TKIT, SDIT, SMPIT, dan SMKIT. Panitia siap membantu dari konsultasi sampai kunjungan sekolah.', null],
         'footer' => ['Tiara Aksara', 'Sekolah Islam ramah anak berbasis Multiple Intelligence di Kota Tangerang, sejak 1997.', null],
+    ];
+
+    /**
+     * Seksi bertombol: kunci => [tautan, teks tombol].
+     *
+     * @var array<string, array{0: string, 1: string}>
+     */
+    private const SECTION_LINKS = [
+        'lembaga-terkait' => ['/daarel-allaamah', 'Kunjungi Website Pesantren'],
     ];
 
     private const AMBULANCE_INTRO = 'Tiara Aksara selalu berkomitmen menebar kebaikan dan kepedulian. Melalui program ambulans gratis, kami siap melayani murid, wali murid, dewan guru, serta masyarakat sekitar — wujud nyata nilai Islami yang mengajarkan berbagi, tolong-menolong, dan membantu sesama.';
@@ -162,7 +177,7 @@ final class PortalContentSeeder extends Seeder
 
     /** Tombol kedua hero, per urutan slide prototipe. */
     private const HERO_LINKS = [
-        ['/#jenjang', 'Lihat enam jenjang'],
+        ['/#jenjang', 'Lihat lima jenjang'],
         ['/#kehidupan', 'Lihat kegiatan siswa'],
         ['/#tentang', 'Tentang yayasan'],
     ];
@@ -197,7 +212,11 @@ final class PortalContentSeeder extends Seeder
             }
 
             [$title, $body, $photo] = $section;
-            $block = $this->block('section', $title, $body, $order, ['label_small' => $key->value]);
+            $link = self::SECTION_LINKS[$key->value] ?? null;
+            $block = $this->block('section', $title, $body, $order, [
+                'label_small' => $key->value,
+                ...($link === null ? [] : ['link_url' => $link[0], 'link_label' => $link[1]]),
+            ]);
 
             if ($photo !== null) {
                 $this->attach($block, $photo[0], MediaCollection::BLOCK_IMAGE, $photo[1]);

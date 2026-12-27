@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { site } from '@/data/site';
-import { units } from '@/data/units';
+import { affiliates, ownUnits } from '@/data/units';
 import { Footer, Navbar, Testimonials } from './layout';
 
 const theme = site.portalTheme;
@@ -162,12 +162,13 @@ describe('Navbar', () => {
 });
 
 describe('Footer', () => {
-    it('memuat nama yayasan dan tautan keenam jenjang', () => {
+    it('memuat nama yayasan dan tautan kelima jenjang serta lembaga terkait', () => {
         render(<Footer theme={theme} view="portal" />);
 
         const footer = within(screen.getByRole('contentinfo'));
         expect(footer.getAllByText(site.contact.yayasan, { exact: false }).length).toBeGreaterThan(0);
-        for (const u of units) expect(footer.getByRole('link', { name: u.short })).toBeInTheDocument();
+        for (const u of ownUnits) expect(footer.getByRole('link', { name: u.short })).toBeInTheDocument();
+        for (const u of affiliates) expect(footer.getByRole('link', { name: u.name })).toBeInTheDocument();
     });
 
     it.each(['portal', 'sdit'] as const)('menyebut pengembang dengan tautan yang terbuka di tab baru (%s)', (view) => {

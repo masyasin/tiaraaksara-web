@@ -268,6 +268,7 @@ const fixtureUnits: Omit<Unit, 'sections'>[] = [
     {
         id: 'pesantren',
         path: 'daarel-allaamah',
+        affiliated: true,
         short: 'Pesantren',
         name: 'Pesantren Tiara Aksara',
         full: 'Pondok Pesantren Tiara Aksara',
@@ -316,6 +317,10 @@ const fixtureUnits: Omit<Unit, 'sections'>[] = [
 ];
 
 export const units: Unit[] = (typeof window !== 'undefined' && window.__PAGE_DATA__?.units) || fixtureUnits.map((u) => ({ ...u, sections: sectionsFor(u) }));
+
+/** Jenjang milik yayasan; `affiliates` bernaung di yayasan lain (config `tiara.units`). */
+export const ownUnits = units.filter((u) => !u.affiliated);
+export const affiliates = units.filter((u) => u.affiliated);
 
 export const unitById = Object.fromEntries(units.map((u) => [u.id, u])) as Record<UnitId, Unit>;
 export const isUnitId = (s: string): s is UnitId => s in unitById;

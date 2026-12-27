@@ -13,6 +13,8 @@ enum SectionKey: string
     case Identitas = 'identitas';
     case Angka = 'angka';
     case Jenjang = 'jenjang';
+    // Panel lembaga di yayasan lain, tepat di bawah deretan jenjang.
+    case LembagaTerkait = 'lembaga-terkait';
     case SambutanKetua = 'sambutan-ketua';
     case KepalaSekolah = 'kepala-sekolah';
     // Cerita yayasan (`#tentang`). Baris berikutnya berkunci sama hanya foto tambahannya.
@@ -42,6 +44,7 @@ enum SectionKey: string
             self::Identitas => 'Identitas dan logo',
             self::Angka => 'Angka',
             self::Jenjang => 'Jenjang',
+            self::LembagaTerkait => 'Lembaga terkait',
             self::SambutanKetua => 'Sambutan ketua yayasan',
             self::KepalaSekolah => 'Kepala sekolah',
             self::Sambutan => 'Cerita yayasan',
