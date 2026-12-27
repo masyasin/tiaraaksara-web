@@ -1,10 +1,10 @@
-@php($title = 'Sedang Luring — Yayasan Sekolah Islam Tiara Aksara')
+@php($title = 'Sedang Luring — Yayasan Lembaga Islam Tiara Aksara')
 @php($robotsNoindex = true)
 @extends('layouts.error')
 
 @section('content')
     <main class="error-shell">
-        <img src="/images/brand/logo.webp" alt="Logo Yayasan Sekolah Islam Tiara Aksara">
+        <img src="/images/brand/logo.webp" alt="Logo Yayasan Lembaga Islam Tiara Aksara">
         <h1>Anda Sedang Luring</h1>
         <p>Halaman ini belum pernah dibuka di perangkat ini. Sambungkan internet lalu coba lagi.</p>
         <p>

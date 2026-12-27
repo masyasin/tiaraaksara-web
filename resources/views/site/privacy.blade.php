@@ -1,12 +1,12 @@
-@php($title = 'Kebijakan Privasi — Yayasan Sekolah Islam Tiara Aksara')
-@php($description = 'Penjelasan data yang diproses situs Yayasan Sekolah Islam Tiara Aksara: log server dan cookie preferensi tema.')
+@php($title = 'Kebijakan Privasi — Yayasan Lembaga Islam Tiara Aksara')
+@php($description = 'Penjelasan data yang diproses situs Yayasan Lembaga Islam Tiara Aksara saat Anda berkunjung.')
 @php($canonical = url()->current())
 @extends('layouts.error')
 
 @section('content')
     <article class="error-article">
         <header>
-            <img src="{{ asset('images/brand/logo.webp') }}" alt="Logo Yayasan Sekolah Islam Tiara Aksara">
+            <img src="{{ asset('images/brand/logo.webp') }}" alt="Logo Yayasan Lembaga Islam Tiara Aksara">
             <h1>Kebijakan Privasi</h1>
             @if ($updatedAt)
                 <p>Terakhir diperbarui: {{ $updatedAt }}</p>

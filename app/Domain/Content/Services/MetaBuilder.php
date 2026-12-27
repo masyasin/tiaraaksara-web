@@ -21,7 +21,7 @@ use Carbon\CarbonImmutable;
  */
 final class MetaBuilder
 {
-    private const DEFAULT_DESCRIPTION = 'Portal resmi 5 jenjang pendidikan Islam di bawah Yayasan Sekolah Islam Tiara Aksara: TKQ, TKIT, SDIT, SMPIT, dan SMKIT.';
+    private const DEFAULT_DESCRIPTION = 'Portal resmi 5 jenjang pendidikan Islam di bawah Yayasan Lembaga Islam Tiara Aksara: TKQ, TKIT, SDIT, SMPIT, dan SMKIT.';
 
     /**
      * Gambar OG/Twitter statis (logo yayasan). Pengaturan gambar OG lewat

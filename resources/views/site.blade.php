@@ -29,7 +29,7 @@
                 <script type="application/ld+json" nonce="{{ Illuminate\Support\Facades\Vite::cspNonce() }}">{!! json_encode($schema, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) !!}</script>
             @endforeach
         @else
-            <title>@yield('title', 'Yayasan Sekolah Islam Tiara Aksara')</title>
+            <title>@yield('title', 'Yayasan Lembaga Islam Tiara Aksara')</title>
         @endisset
         @include('partials.theme-anti-flash')
         @isset($pageData)
