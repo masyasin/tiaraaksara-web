@@ -557,26 +557,36 @@ function Agenda() {
     );
 }
 
+/**
+ * Lebar satu logo menurut jumlahnya, yang diatur admin. Barisnya `flex` di tengah,
+ * jadi sisa baris tidak pernah menumpuk di satu sisi. Celahnya `gap-x-8` (2rem).
+ */
+const lebarLogo = (jumlah: number): string => {
+    if (jumlah % 4 === 0) return 'w-[calc((100%-2rem)/2)] md:w-[calc((100%-6rem)/4)]';
+    if (jumlah === 5) return 'w-[calc((100%-2rem)/2)] sm:w-[calc((100%-4rem)/3)] lg:w-[calc((100%-8rem)/5)]';
+
+    return 'w-[calc((100%-2rem)/2)] sm:w-[calc((100%-4rem)/3)] lg:w-[calc((100%-10rem)/6)]';
+};
+
 function LogoStrip({ id, sectionKey, partners, soft }: { id?: string; sectionKey: SectionKey; partners: Partner[]; soft?: boolean }) {
     const head = section(sectionKey);
     if (!head || partners.length === 0) return null;
 
-    // Kolomnya pembagi habis jumlah logo, jadi tidak ada satu logo tertinggal di baris bawah.
-    const columns = partners.length % 4 === 0 ? 'grid-cols-2 md:grid-cols-4' : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-6';
+    const lebar = lebarLogo(partners.length);
 
     return (
         <section id={id} className={`band ${soft ? 'bg-soft' : ''}`}>
             <div className="wrap text-center">
                 {head.title && <h2 className="h-section text-head">{judul(head.title)}</h2>}
                 {head.lead && <p className="lead mx-auto mt-5 max-w-[58ch] text-ink/70">{head.lead}</p>}
-                <ul className={`reveal mt-10 grid items-center gap-x-8 gap-y-8 ${columns}`}>
+                <ul className="reveal mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-8">
                     {partners.map((partner, i) => {
                         const logo = partner.image
                             ? <MediaImage image={partner.image} sizes="180px" flat className="h-16 w-full object-contain" />
                             : <span className="block font-display text-[15px] text-head">{partner.name}</span>;
 
                         return (
-                            <li key={i}>
+                            <li key={i} className={lebar}>
                                 {partner.url
                                     ? <a href={partner.url} target="_blank" rel="noreferrer" aria-label={partner.name} className="block">{logo}</a>
                                     : logo}

@@ -420,6 +420,23 @@ describe('Portal — tanya jawab', () => {
     });
 });
 
+// Jumlah logo diatur admin, jadi barisnya tidak boleh menyisakan kolom kosong di satu sisi.
+describe('Portal — baris logo mitra', () => {
+    it.each([
+        [4, 'md:w-[calc((100%-6rem)/4)]'],
+        [5, 'lg:w-[calc((100%-8rem)/5)]'],
+        [7, 'lg:w-[calc((100%-10rem)/6)]'],
+    ])('%i logo: di tengah, selebar %s', (jumlah, lebar) => {
+        const strategis = Array.from({ length: jumlah }, (_, i) => ({ name: `Mitra ${i}`, image: null, url: '' }));
+        site.partners = { ...site.partners, strategis };
+        render(<Portal />);
+
+        const butir = screen.getByText('Mitra 0').closest('li')!;
+        expect(butir).toHaveClass(lebar);
+        expect(butir.parentElement).toHaveClass('flex', 'flex-wrap', 'justify-center');
+    });
+});
+
 describe('Portal — tanpa panel pendaftaran', () => {
     it('pintu SPMB hanya lewat tautan "Informasi SPMB", tanpa seksi panel di bawah', () => {
         render(<Portal />);
