@@ -6,41 +6,25 @@ namespace App\Filament\Widgets;
 
 use App\Domain\Access\Enums\Permission;
 use App\Domain\Content\Services\SpmbClickStats;
-use App\Models\Unit;
 use App\Models\User;
-use Filament\Widgets\ChartWidget;
+use Filament\Widgets\Widget;
 use Illuminate\Support\Facades\Auth;
 
 /**
- * FR-027: total klik tombol Daftar 30 hari terakhir per unit, dibatasi scope
+ * FR-027: total klik tombol Daftar 30 hari terakhir per jenjang, dibatasi scope
  * unit aktor (06 §4) lewat `SpmbClickStats`.
+ *
+ * Berbentuk daftar berbilah, bukan diagram Chart.js: nama dan angka tertulis
+ * sebagai teks, sehingga jenjang tanpa klik tetap terbaca.
  */
-final class SpmbClicksChartWidget extends ChartWidget
+final class SpmbClicksChartWidget extends Widget
 {
-    /**
-     * Palet warna per batang (bukan token CSS situs 07 §2.2 — ini konfigurasi
-     * chart.js admin, dipilih agar kontras & enak dilihat di tema terang/gelap).
-     *
-     * @var list<string>
-     */
-    private const PALETTE = [
-        '#0764B0', // biru primer panel
-        '#475569', // abu, agar tidak kembar dengan biru primer
-        '#D97706',
-        '#DB2777',
-        '#7C3AED',
-        '#059669',
-        '#DC2626',
-    ];
+    protected string $view = 'filament.widgets.spmb-clicks-by-unit';
 
-    protected ?string $heading = 'Klik "Daftar" (30 hari terakhir)';
-
-    // 1 dari grid 2 kolom Dashboard — berdampingan dengan SpmbClicksTrendWidget
-    // (keduanya diisi penuh via CSS section, tidak menyisakan ruang kosong).
+    // 1 dari grid 2 kolom Dashboard, berdampingan dengan SpmbClicksTrendWidget.
     protected int|string|array $columnSpan = 1;
 
-    // Chart tetap dimuat sejak halaman dibuka, tidak menunggu digulir ke
-    // area pandang (default lazy Filament membuatnya tampak macet "Memuat...").
+    // Dimuat sejak halaman dibuka, tidak menunggu digulir ke area pandang.
     protected static ?bool $isLazyLoaded = false;
 
     protected static ?int $sort = -2;
@@ -52,44 +36,22 @@ final class SpmbClicksChartWidget extends ChartWidget
         return $user instanceof User && $user->can(Permission::DashboardView->value);
     }
 
-    protected function getType(): string
-    {
-        return 'bar';
-    }
-
     /**
-     * @return array<string, mixed>
+     * @return array{rows: list<array{slug: string, label: string, total: int, share: float}>}
      */
-    protected function getData(): array
+    protected function getViewData(): array
     {
-        $totals = app(SpmbClickStats::class)->totalsPerUnit(Auth::user());
+        $user = Auth::user();
+        $rows = $user instanceof User ? app(SpmbClickStats::class)->breakdownPerUnit($user) : [];
 
-        $labels = Unit::query()
-            ->whereIn('slug', array_keys($totals))
-            ->orderBy('sort_order')
-            ->pluck('short_name', 'slug');
-
-        $data = [];
-        $chartLabels = [];
-        $colors = [];
-        $index = 0;
-
-        foreach ($totals as $slug => $total) {
-            $chartLabels[] = $slug === 'semua' ? 'Portal' : ($labels[$slug] ?? $slug);
-            $data[] = $total;
-            $colors[] = self::PALETTE[$index % count(self::PALETTE)];
-            $index++;
-        }
+        // Panjang bilah relatif terhadap jenjang terbanyak.
+        $max = max([1, ...array_column($rows, 'total')]);
 
         return [
-            'datasets' => [
-                [
-                    'label' => 'Klik',
-                    'data' => $data,
-                    'backgroundColor' => $colors,
-                ],
-            ],
-            'labels' => $chartLabels,
+            'rows' => array_map(
+                static fn (array $row): array => [...$row, 'share' => round($row['total'] / $max, 4)],
+                $rows,
+            ),
         ];
     }
 }

@@ -43,11 +43,11 @@ final class DashboardStatsWidget extends StatsOverviewWidget
     /**
      * Warna kartu mengikuti keadaannya; gayanya di `theme.css` (`.tiara-stat`).
      */
-    private function tinted(Stat $stat, string $color): Stat
+    private function tinted(Stat $stat, string $color, string $class = ''): Stat
     {
         return $stat
             ->color($color)
-            ->extraAttributes(['class' => "tiara-stat tiara-stat--{$color}"]);
+            ->extraAttributes(['class' => trim("tiara-stat tiara-stat--{$color} {$class}")]);
     }
 
     private function pendingRevisionsStat(): Stat
@@ -63,11 +63,17 @@ final class DashboardStatsWidget extends StatsOverviewWidget
 
     private function clicksStat(): Stat
     {
-        $total = array_sum(app(SpmbClickStats::class)->totalsPerUnit(Auth::user()));
+        $daily = app(SpmbClickStats::class)->dailyTotals(Auth::user());
+        $total = array_sum($daily);
 
         $stat = Stat::make('Klik "Daftar" (30 hari)', (string) $total)
             ->description('Gabungan unit yang Anda kelola')
             ->icon(Heroicon::OutlinedCursorArrowRays);
+
+        // Garis mini tren di dasar kartu; garis rata tanpa klik tidak digambar.
+        if ($total > 0) {
+            $stat->chart(array_map(floatval(...), array_values($daily)));
+        }
 
         return $this->tinted($stat, 'info');
     }
@@ -80,22 +86,22 @@ final class DashboardStatsWidget extends StatsOverviewWidget
             $stat = Stat::make('Backup terakhir', 'Disk tidak terjangkau')
                 ->icon(Heroicon::OutlinedExclamationTriangle);
 
-            return $this->tinted($stat, 'danger');
+            return $this->tinted($stat, 'danger', 'tiara-stat--text');
         }
 
         if ($report->newestBackupAt === null) {
             $stat = Stat::make('Backup terakhir', 'Belum ada backup')
                 ->icon(Heroicon::OutlinedExclamationTriangle);
 
-            return $this->tinted($stat, 'warning');
+            return $this->tinted($stat, 'warning', 'tiara-stat--text');
         }
 
         $at = $report->newestBackupAt->setTimezone('Asia/Jakarta');
 
-        $stat = Stat::make('Backup terakhir', $at->translatedFormat('d M Y H:i'))
-            ->description('WIB')
+        $stat = Stat::make('Backup terakhir', $at->translatedFormat('d M Y'))
+            ->description('Pukul '.$at->format('H:i').' WIB')
             ->icon(Heroicon::OutlinedShieldCheck);
 
-        return $this->tinted($stat, 'success');
+        return $this->tinted($stat, 'success', 'tiara-stat--text');
     }
 }

@@ -49,6 +49,36 @@ final class SpmbClickStats
     }
 
     /**
+     * Rincian per jenjang untuk dasbor: semua jenjang dalam scope, termasuk
+     * yang belum diklik, berurut seperti di situs. "Portal" (klik tanpa memilih
+     * jenjang) hanya untuk pemegang `all_units`.
+     *
+     * @return list<array{slug: string, label: string, total: int}>
+     */
+    public function breakdownPerUnit(User $user, int $days = self::WINDOW_DAYS): array
+    {
+        $totals = $this->totalsPerUnit($user, $days);
+        $slugs = $this->allowedSlugs($user);
+
+        $rows = [];
+
+        foreach (Unit::query()->whereIn('slug', $slugs)->orderBy('sort_order')->get() as $unit) {
+            // Jenjang nonaktif hanya ditampilkan bila masih punya klik.
+            if (! $unit->is_active && ! isset($totals[$unit->slug])) {
+                continue;
+            }
+
+            $rows[] = ['slug' => $unit->slug, 'label' => $unit->short_name, 'total' => $totals[$unit->slug] ?? 0];
+        }
+
+        if (in_array('semua', $slugs, true)) {
+            $rows[] = ['slug' => 'semua', 'label' => 'Portal', 'total' => $totals['semua'] ?? 0];
+        }
+
+        return $rows;
+    }
+
+    /**
      * Total klik per hari (seluruh unit dalam scope digabung), untuk tren
      * harian 30 hari terakhir. Hari tanpa klik sama sekali tetap muncul
      * dengan nilai 0 agar garis tren berkesinambungan (tidak bolong).

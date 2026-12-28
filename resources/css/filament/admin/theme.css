@@ -994,31 +994,188 @@ html.fi .fi-wi-stats-overview-stat.tiara-stat {
     --tiara-stat: var(--tiara-brand);
     position: relative;
     overflow: hidden;
-    background: linear-gradient(135deg, color-mix(in srgb, var(--tiara-stat) 11%, var(--tiara-surface)) 0%, var(--tiara-surface) 62%);
-}
-
-html.fi .fi-wi-stats-overview-stat.tiara-stat::before {
-    content: '';
-    position: absolute;
-    inset: 0 0 auto;
-    height: 4px;
-    background: var(--tiara-stat);
+    padding: 1.5rem 1.625rem 1.75rem;
+    /* Semburat warna keadaan di sudut, tanpa garis tebal di atas kartu. */
+    background:
+        radial-gradient(14rem 9rem at 100% 0%, color-mix(in srgb, var(--tiara-stat) 10%, transparent), transparent 70%),
+        var(--tiara-surface);
 }
 
 /* Dua kelas: spesifisitasnya harus menyamai aturan default di atas. */
 html.fi .tiara-stat.tiara-stat--warning { --tiara-stat: #d97706; }
-html.fi .tiara-stat.tiara-stat--info { --tiara-stat: #2563eb; }
 html.fi .tiara-stat.tiara-stat--success { --tiara-stat: #059669; }
 html.fi .tiara-stat.tiara-stat--danger { --tiara-stat: #dc2626; }
 
+/* Ikon di sudut kanan atas, tanpa pembungkus. */
 html.fi .tiara-stat .fi-wi-stats-overview-stat-label-ctn > .fi-icon {
-    width: 1.75rem;
-    height: 1.75rem;
+    order: 2;
+    margin-inline-start: auto;
+    width: 1.5rem;
+    height: 1.5rem;
     color: var(--tiara-stat);
 }
 
 html.fi .fi-wi-stats-overview-stat-value {
     color: var(--tiara-heading);
+}
+
+html.fi .tiara-stat .fi-wi-stats-overview-stat-value {
+    font-size: 2.25rem;
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    font-variant-numeric: proportional-nums;
+}
+
+html.fi .tiara-stat .fi-wi-stats-overview-stat-description {
+    color: var(--tiara-muted);
+}
+
+/* Kartu backup berisi tanggal atau kalimat, bukan angka: sedikit lebih kecil. */
+html.fi .tiara-stat.tiara-stat--text .fi-wi-stats-overview-stat-value {
+    font-size: 1.625rem;
+    line-height: 1.6;
+}
+
+/* Kartu utama: klik "Daftar", biru tua bermotif khatam seperti halaman masuk. */
+html.fi .fi-wi-stats-overview-stat.tiara-stat.tiara-stat--info {
+    background:
+        var(--tiara-khatam),
+        radial-gradient(18rem 12rem at 100% 0%, rgb(110 190 251 / 0.32), transparent 70%),
+        linear-gradient(140deg, #0a3a5c, #0764b0);
+    border-color: transparent;
+    box-shadow: 0 18px 36px -22px rgb(7 75 131 / 0.85);
+}
+
+html.fi .tiara-stat.tiara-stat--info .fi-wi-stats-overview-stat-label,
+html.fi .tiara-stat.tiara-stat--info .fi-wi-stats-overview-stat-description {
+    color: #d8eafc;
+}
+
+html.fi .tiara-stat.tiara-stat--info .fi-wi-stats-overview-stat-value {
+    font-size: 3rem;
+    line-height: 1.05;
+    color: #fff;
+}
+
+/* Garis mini diberi tinggi sendiri di dasar kartu agar terbaca. */
+html.fi .tiara-stat.tiara-stat--info:has(.fi-wi-stats-overview-stat-chart) {
+    padding-bottom: 3.25rem;
+}
+
+html.fi .tiara-stat.tiara-stat--info .fi-wi-stats-overview-stat-chart > canvas {
+    height: 3rem;
+}
+
+html.fi .tiara-stat.tiara-stat--info .fi-wi-stats-overview-stat-label-ctn > .fi-icon {
+    color: #6ebefb;
+}
+
+html.fi .tiara-stat.tiara-stat--info .fi-wi-stats-overview-stat-chart-border-color {
+    color: #6ebefb;
+}
+
+html.fi .tiara-stat.tiara-stat--info .fi-wi-stats-overview-stat-chart-bg-color {
+    color: rgb(110 190 251 / 0.18);
+}
+
+/* Grafik tren: satu biru, lolos uji kontras di permukaan terang dan gelap. */
+html.fi .fi-wi-chart .fi-wi-chart-border-color { color: #0764b0; }
+html.fi .fi-wi-chart .fi-wi-chart-bg-color { color: rgb(7 100 176 / 0.1); }
+html.fi.dark .fi-wi-chart .fi-wi-chart-border-color { color: #3b93dd; }
+html.fi.dark .fi-wi-chart .fi-wi-chart-bg-color { color: rgb(59 147 221 / 0.14); }
+html.fi .fi-wi-chart .fi-wi-chart-grid-color { color: var(--tiara-border-soft); }
+html.fi .fi-wi-chart .fi-wi-chart-text-color { color: var(--tiara-muted); }
+html.fi .fi-wi-chart .fi-wi-chart-tooltip-bg-color { color: #0a3a5c; }
+
+html.fi .fi-wi-chart {
+    --chart-tooltip-corner-radius: 10;
+}
+
+/*
+ * Elemen kosong pembawa warna grafik tidak boleh bertransisi: saat
+ * prefers-reduced-motion aktif, transisi 0,01 ms membuat Chart.js membaca warna
+ * tema sebelumnya ketika tema diganti.
+ */
+html.fi .fi-wi-chart-canvas-ctn > span {
+    transition-property: none;
+}
+
+/* Kedua kartu grafik sama tinggi. */
+html.fi .fi-wi-chart > .fi-section,
+html.fi .tiara-units > .fi-section {
+    height: 100%;
+}
+
+/* Daftar berbilah: klik per jenjang. */
+html.fi .tiara-bars {
+    display: grid;
+    gap: 0.125rem;
+}
+
+html.fi .tiara-bars-row {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr) 2.5rem;
+    align-items: center;
+    gap: 0.875rem;
+    min-height: 2.25rem;
+    padding-inline: 0.5rem;
+    margin-inline: -0.5rem;
+    border-radius: var(--tiara-radius-control);
+}
+
+html.fi .tiara-bars-row:hover {
+    background: var(--tiara-hover);
+}
+
+html.fi .tiara-bars-label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--tiara-heading);
+}
+
+html.fi .tiara-bars-track {
+    height: 0.5rem;
+    border-radius: 0 0.25rem 0.25rem 0;
+    background: var(--tiara-border-soft);
+}
+
+html.fi .tiara-bars-fill {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: #0764b0;
+    transform: scaleX(var(--tiara-bar));
+    transform-origin: left;
+}
+
+html.fi.dark .tiara-bars-fill {
+    background: #3b93dd;
+}
+
+html.fi .tiara-bars-value {
+    text-align: end;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--tiara-heading);
+}
+
+html.fi .tiara-bars-row--empty .tiara-bars-label,
+html.fi .tiara-bars-row--empty .tiara-bars-value {
+    color: var(--tiara-muted);
+    font-weight: 500;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html.fi .tiara-bars-fill {
+        animation: tiara-bar-grow 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+}
+
+@keyframes tiara-bar-grow {
+    from {
+        transform: scaleX(0);
+    }
 }
 
 /* ── Halaman masuk & MFA ────────────────────────────────────────────────── */

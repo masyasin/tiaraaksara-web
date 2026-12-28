@@ -40,8 +40,8 @@ beforeEach(function (): void {
 function dashboardTestUnits(): array
 {
     return [
-        Unit::factory()->create(['slug' => 'sdit']),
-        Unit::factory()->create(['slug' => 'tkit']),
+        Unit::factory()->create(['slug' => 'sdit', 'short_name' => 'SDIT']),
+        Unit::factory()->create(['slug' => 'tkit', 'short_name' => 'TKIT']),
     ];
 }
 
@@ -283,4 +283,100 @@ it('halaman dashboard memuat seluruh widget tanpa galat untuk super_admin', func
     Livewire::test(Dashboard::class)->assertOk();
     Livewire::test(SpmbClicksChartWidget::class)->assertOk();
     Livewire::test(SpmbClicksTrendWidget::class)->assertOk();
+});
+
+it('rincian per jenjang memuat semua jenjang termasuk yang belum diklik, urut seperti situs', function (): void {
+    $tkit = Unit::factory()->create(['slug' => 'tkit', 'short_name' => 'TKIT', 'sort_order' => 2]);
+    $sdit = Unit::factory()->create(['slug' => 'sdit', 'short_name' => 'SDIT', 'sort_order' => 3]);
+    Unit::factory()->create(['slug' => 'tkq', 'short_name' => 'TKQ', 'sort_order' => 1]);
+
+    seedDashboardClicks($sdit->slug, 3);
+    seedDashboardClicks($tkit->slug, 1);
+
+    $rows = app(SpmbClickStats::class)->breakdownPerUnit(dashboardTestUser(Role::AdminYayasan, allUnits: true));
+
+    expect($rows)->toBe([
+        ['slug' => 'tkq', 'label' => 'TKQ', 'total' => 0],
+        ['slug' => 'tkit', 'label' => 'TKIT', 'total' => 1],
+        ['slug' => 'sdit', 'label' => 'SDIT', 'total' => 3],
+        ['slug' => 'semua', 'label' => 'Portal', 'total' => 0],
+    ]);
+});
+
+it('rincian per jenjang membatasi scope: admin_unit hanya melihat jenjangnya, tanpa baris Portal', function (): void {
+    [$sdit, $tkit] = dashboardTestUnits();
+
+    seedDashboardClicks($tkit->slug, 2);
+
+    $rows = app(SpmbClickStats::class)->breakdownPerUnit(dashboardTestUser(Role::AdminUnit, $sdit));
+
+    expect($rows)->toBe([['slug' => 'sdit', 'label' => 'SDIT', 'total' => 0]]);
+});
+
+it('widget per jenjang menampilkan nama dan angka tiap jenjang langsung sebagai teks', function (): void {
+    [$sdit] = dashboardTestUnits();
+    seedDashboardClicks($sdit->slug, 4);
+
+    /** @var TestCase $this */
+    $this->actingAs(dashboardTestUser(Role::AdminYayasan, allUnits: true));
+
+    Livewire::test(SpmbClicksChartWidget::class)
+        ->assertSeeInOrder(['SDIT', '4'])
+        ->assertSee('TKIT')
+        ->assertSee('Portal')
+        ->assertSeeHtml('--tiara-bar: 1')
+        ->assertSeeHtml('--tiara-bar: 0');
+});
+
+it('grafik tren menyebut total dan puncak, dan menyediakan tabel hari yang ada kliknya', function (): void {
+    [$sdit] = dashboardTestUnits();
+    seedDashboardClicks($sdit->slug, 2, clicksPerDay: 3);
+
+    /** @var TestCase $this */
+    $this->actingAs(dashboardTestUser(Role::AdminYayasan, allUnits: true));
+
+    $today = now('Asia/Jakarta')->translatedFormat('d M');
+
+    Livewire::test(SpmbClicksTrendWidget::class)
+        ->assertSee('6 klik, terbanyak 3 pada ')
+        ->assertSeeHtml('<th scope="row">'.$today.'</th>');
+});
+
+it('grafik tren tanpa klik mengatakan belum ada klik', function (): void {
+    dashboardTestUnits();
+
+    /** @var TestCase $this */
+    $this->actingAs(dashboardTestUser(Role::AdminYayasan, allUnits: true));
+
+    Livewire::test(SpmbClicksTrendWidget::class)->assertSee('Belum ada klik dalam 30 hari terakhir');
+});
+
+it('grafik tren: sumbu bilangan bulat dan lengkung garis tidak turun di bawah nol', function (): void {
+    dashboardTestUnits();
+
+    /** @var TestCase $this */
+    $this->actingAs(dashboardTestUser(Role::AdminYayasan, allUnits: true));
+
+    $widget = new SpmbClicksTrendWidget;
+    $options = (fn (): array => $this->getOptions())->call($widget);
+    $dataset = (fn (): array => $this->getData())->call($widget)['datasets'][0];
+
+    expect($options['scales']['y']['beginAtZero'])->toBeTrue()
+        ->and($options['scales']['y']['ticks']['precision'])->toBe(0)
+        ->and($dataset['cubicInterpolationMode'])->toBe('monotone')
+        // Warna diatur theme.css agar mengikuti tema terang dan gelap.
+        ->and($dataset)->not->toHaveKeys(['borderColor', 'backgroundColor']);
+});
+
+it('kartu klik memuat garis mini tren hanya bila ada klik', function (): void {
+    [$sdit] = dashboardTestUnits();
+
+    /** @var TestCase $this */
+    $this->actingAs(dashboardTestUser(Role::AdminYayasan, allUnits: true));
+
+    Livewire::test(DashboardStatsWidget::class)->assertDontSeeHtml('fi-wi-stats-overview-stat-chart');
+
+    seedDashboardClicks($sdit->slug, 2);
+
+    Livewire::test(DashboardStatsWidget::class)->assertSeeHtml('fi-wi-stats-overview-stat-chart');
 });

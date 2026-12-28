@@ -20,3 +20,11 @@ it('tidak menyisakan warna teal lama di panel admin', function (string $file): v
     'app/Filament/AvatarProviders/InitialsAvatarProvider.php',
     'config/tiara.php',
 ]);
+
+// Diverifikasi di browser: tanpa aturan ini grafik memakai warna tema lama saat
+// tema diganti pada perangkat yang mengurangi gerakan.
+it('mematikan transisi pada elemen pembawa warna grafik', function (): void {
+    $css = (string) file_get_contents(base_path('resources/css/filament/admin/theme.css'));
+
+    expect($css)->toMatch('/\.fi-wi-chart-canvas-ctn > span \{\s*transition-property: none;/');
+});
