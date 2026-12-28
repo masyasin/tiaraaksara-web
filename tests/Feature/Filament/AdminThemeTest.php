@@ -28,3 +28,11 @@ it('mematikan transisi pada elemen pembawa warna grafik', function (): void {
 
     expect($css)->toMatch('/\.fi-wi-chart-canvas-ctn > span \{\s*transition-property: none;/');
 });
+
+// Bawaan Filament merentangkan garis mini sampai tepi; di kartu bersudut bulat
+// titik paling kanan (klik hari ini) ikut terpotong.
+it('memberi garis mini kartu klik jarak dari sudut bulat kartu', function (): void {
+    $css = (string) file_get_contents(base_path('resources/css/filament/admin/theme.css'));
+
+    expect($css)->toMatch('/\.tiara-stat--info \.fi-wi-stats-overview-stat-chart \{[^}]*inset-inline: 1\.625rem;/');
+});

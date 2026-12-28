@@ -1060,11 +1060,18 @@ html.fi .tiara-stat.tiara-stat--info .fi-wi-stats-overview-stat-value {
 
 /* Garis mini diberi tinggi sendiri di dasar kartu agar terbaca. */
 html.fi .tiara-stat.tiara-stat--info:has(.fi-wi-stats-overview-stat-chart) {
-    padding-bottom: 3.25rem;
+    padding-bottom: 3.5rem;
+}
+
+/* Sejajar dengan teks kartu: bila menempel ke tepi, sudut bulat memotong titik hari ini. */
+html.fi .tiara-stat.tiara-stat--info .fi-wi-stats-overview-stat-chart {
+    inset-inline: 1.625rem;
+    bottom: 0.625rem;
+    border-radius: 0;
 }
 
 html.fi .tiara-stat.tiara-stat--info .fi-wi-stats-overview-stat-chart > canvas {
-    height: 3rem;
+    height: 2.75rem;
 }
 
 html.fi .tiara-stat.tiara-stat--info .fi-wi-stats-overview-stat-label-ctn > .fi-icon {
